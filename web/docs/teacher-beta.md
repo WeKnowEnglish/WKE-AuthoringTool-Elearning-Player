@@ -1,5 +1,5 @@
 # Teacher beta
-Updated 2026-12-02
+Updated 2026-12-03
 
 Status: Hostinger connected. Beta SQL applied and read back on 2026-12-02.
 Local beta tests (81), TypeScript and focused lint pass. Production build and
@@ -71,6 +71,16 @@ convert, or reset an existing account. It cannot create Plus or administrator ac
 No shared password is shipped, returned in action results, placed in a URL, or audited.
 The account list labels test accounts and exposes existing suspension/restoration
 controls. Creation records teacher_beta_test_account_created in the admin audit log.
+
+## Production release integration
+The production candidate merges main at 2b28870, retaining the memory-homework
+readability fix and explicit yjs dependency. A real Auth confirmation test exposed
+a second app-metadata save during verification. The additive migration
+20261203010000_teacher_beta_confirmation_persistence.sql preserves only the
+audited, one-time approval during that same transaction. The metadata guard still
+rejects state changes outside the audited admin operation, including suspension
+bypass and attempts in later transactions. Email delivery remains a separate
+owner inbox acceptance check.
 
 ## Account and data boundaries
 Apply 20261025090000_teacher_beta_signup.sql after the existing lifecycle migrations.

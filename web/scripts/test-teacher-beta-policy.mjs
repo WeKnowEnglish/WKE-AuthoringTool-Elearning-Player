@@ -52,6 +52,7 @@ try {
   assert(start >= 0 && end > start);
   await db.exec(lifecycle.slice(start, end));
   await db.exec(await readFile(new URL("../supabase/migrations/20261025090000_teacher_beta_signup.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261203010000_teacher_beta_confirmation_persistence.sql", import.meta.url), "utf8"));
 
   async function signup(userMetadata, appMetadata = {}, confirmed = false) {
     const id = randomUUID();
@@ -70,10 +71,17 @@ try {
   assert.equal((await metadata(teacher)).teacher_tier, "light");
   assert.equal((await metadata(teacher)).admin, undefined);
   assert.equal((await db.query("select count(*)::int as count from admin_audit_log")).rows[0].count, 0);
-  await confirm(teacher);
+  await db.transaction(async (tx) => {
+    const stale = (await tx.query("select raw_app_meta_data as metadata from auth.users where id=$1", [teacher])).rows[0].metadata;
+    await tx.query("update auth.users set email_confirmed_at=now() where id=$1", [teacher]);
+    // Match Auth's later save of the metadata it read before confirmation.
+    await tx.query("update auth.users set raw_app_meta_data=$2 where id=$1", [teacher, JSON.stringify(stale)]);
+  });
   assert.equal((await metadata(teacher)).teacher_access_status, "approved");
   assert.equal((await metadata(teacher)).teacher_beta_pending_verification, false);
   assert.equal((await metadata(teacher)).teacher_tier, "light");
+  // The narrow stale-write allowance must expire at transaction end.
+  await assert.rejects(db.query("update auth.users set raw_app_meta_data=raw_app_meta_data || '{\"teacher_access_status\":\"pending\",\"teacher_beta_pending_verification\":true}'::jsonb where id=$1", [teacher]), /audited teacher access/);
   await confirm(teacher);
   assert.equal((await db.query("select count(*)::int as count from admin_audit_log")).rows[0].count, 1);
 

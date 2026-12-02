@@ -1,4 +1,3 @@
-import type { NextConfig } from "next";
 import bundleAnalyzer from "@next/bundle-analyzer";
 import path from "node:path";
 
@@ -20,13 +19,7 @@ const exploreHotspotsAuthorEntry = path.join(
 // functions; each endpoint returns 403 before touching the filesystem in prod.
 const devSourceWriterTraceExcludes = ["./public/**/*", "./docs/**/*", "./tmp/**/*"];
 
-function supabaseStoragePattern():
-  | {
-      protocol: "https";
-      hostname: string;
-      pathname: string;
-    }
-  | undefined {
+function supabaseStoragePattern() {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   if (!raw) return undefined;
   try {
@@ -42,7 +35,8 @@ function supabaseStoragePattern():
   }
 }
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   // Embed the exact build commit in server bundles. Hostinger does not expose
   // the checked-out Git SHA to the running process after a native Next.js
   // deployment, so runtime-only environment lookup would report development.

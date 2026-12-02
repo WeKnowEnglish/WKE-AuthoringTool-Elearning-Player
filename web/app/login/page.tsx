@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 type Props = {
   searchParams?: Promise<{
     portal?: string;
+    mode?: string;
     next?: string;
     band?: string;
     error?: string;
@@ -66,7 +67,7 @@ export default async function LoginPage({ searchParams }: Props) {
       <div className="rounded-2xl border-4 border-kid-ink bg-[#fff8eb] p-6 shadow-lg">
         <h1 className="text-2xl font-extrabold text-kid-ink">We Know English</h1>
         <p className="mt-2 text-sm font-semibold text-kid-ink/85">
-          One place to sign in — students and teachers go to the right home automatically.
+          Teachers can sign up for Beta access or sign in. Students can open their learning space.
         </p>
         <PortalLoginPanel
           learningBand={resolveStudentDoorBand({
@@ -74,6 +75,7 @@ export default async function LoginPage({ searchParams }: Props) {
             nextPath: firstParam(sp.next) || null,
           })}
           defaultPortal={defaultPortal}
+          initialTeacherMode={sp.mode === "signup" ? "sign_up" : sp.mode === "signin" ? "sign_in" : undefined}
           nextPath={firstParam(sp.next) || undefined}
           initialError={firstParam(sp.error) || undefined}
           initialMessage={initialMessage}

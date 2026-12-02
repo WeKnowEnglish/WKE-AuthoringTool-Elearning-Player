@@ -27,7 +27,7 @@ import {
 import { writeLearningBandCookie } from "@/lib/learning-band-cookie";
 import { setLearningBand } from "@/lib/progress/local-storage";
 import { createClient } from "@/lib/supabase/client";
-import { TeacherAccessRequestForm } from "@/components/auth/TeacherAccessRequestForm";
+import { TeacherSignupForm } from "@/components/auth/TeacherSignupForm";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 
@@ -42,6 +42,7 @@ type Props = {
   /** When true, hide teacher tab (Secondary student portal). */
   studentOnly?: boolean;
   defaultPortal?: PortalKind;
+  initialTeacherMode?: "sign_in" | "sign_up";
   nextPath?: string;
   initialError?: string;
   initialMessage?: string;
@@ -61,6 +62,7 @@ export function PortalLoginPanel({
   learningBand,
   studentOnly = false,
   defaultPortal = "student",
+  initialTeacherMode,
   nextPath,
   initialError,
   initialMessage,
@@ -84,7 +86,9 @@ export function PortalLoginPanel({
   );
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
-  const [requestingTeacherAccess, setRequestingTeacherAccess] = useState(false);
+  const [teacherMode, setTeacherMode] = useState<"sign_in" | "sign_up">(
+    initialTeacherMode ?? (initialError || initialMessage || nextPath ? "sign_in" : "sign_up"),
+  );
 
   async function finishStudentSession(
     band: LearningBand,
@@ -336,7 +340,7 @@ export function PortalLoginPanel({
       {!studentOnly ?
         <div
           role="tablist"
-          aria-label="Sign in as"
+          aria-label="Account type"
           className="flex rounded-xl border-2 border-kid-ink bg-white p-1"
         >
           {(["student", "teacher"] as const).map((kind) => (
@@ -362,6 +366,18 @@ export function PortalLoginPanel({
           ))}
         </div>
       : null}
+
+      {portal === "teacher" ? (
+        <div className="grid grid-cols-2 gap-2" aria-label="Teacher account options">
+          {(["sign_up", "sign_in"] as const).map((mode) => (
+            <button key={mode} type="button" aria-pressed={teacherMode === mode}
+              onClick={() => { setTeacherMode(mode); setMessage(""); setInfo(""); }}
+              className={clsx("min-h-11 rounded-lg border-2 px-3 py-2 text-sm font-bold",
+                teacherMode === mode ? "border-teal-800 bg-teal-800 text-white" : "border-neutral-300 bg-white text-neutral-800")}
+            >{mode === "sign_up" ? "Teacher sign up" : "Teacher sign in"}</button>
+          ))}
+        </div>
+      ) : null}
 
       {portal === "student" ?
         <>
@@ -466,8 +482,8 @@ export function PortalLoginPanel({
             </KidButton>
           </form>
         </>
-      : requestingTeacherAccess ?
-        <TeacherAccessRequestForm onCancel={() => setRequestingTeacherAccess(false)} />
+      : teacherMode === "sign_up" ?
+        <TeacherSignupForm onCancel={() => setTeacherMode("sign_in")} />
       : <form
           onSubmit={onTeacherSubmit}
           className="space-y-3"
@@ -532,24 +548,15 @@ export function PortalLoginPanel({
             >
               {resetLoading ? "Sending…" : "Forgot password (email reset)"}
             </button>
-            <p className="mt-3 text-center text-xs text-neutral-600">
-              Teacher beta access is automatic after email confirmation.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setRequestingTeacherAccess(true);
-                setMessage("");
-                setInfo("");
-              }}
-              className="mt-2 w-full rounded border border-neutral-300 bg-white py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
-            >
-              Join the teacher beta
-            </button>
           </div>
         </form>
       }
 
+      {portal === "student" && !studentOnly ? (
+        <Link href="/teacher/signup" className="block rounded-lg border-2 border-teal-800 bg-teal-50 px-3 py-3 text-center text-sm font-bold text-teal-950">
+          Teacher sign up · automatic Beta access
+        </Link>
+      ) : null}
       <p className="text-center text-xs text-kid-ink/70">
         <Link href="/" className="font-semibold underline">
           Back to path picker

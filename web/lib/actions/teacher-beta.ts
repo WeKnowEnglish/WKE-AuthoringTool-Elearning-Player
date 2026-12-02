@@ -1,24 +1,26 @@
 "use server";
 
 import { headers } from "next/headers";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimitAllow } from "@/lib/rate-limit/memory";
 import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
-import { validateTeacherAccessRequest, type TeacherAccessRequestInput } from "@/lib/teacher-access/request-validation";
+
+const signupSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter your full name.").max(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
+  password: z.string().min(10, "Choose a password between 10 and 128 characters.").max(128),
+  school: z.string().trim().max(180).optional(),
+  website: z.string().trim().max(0, "Signup could not be submitted.").optional(),
+});
+type SignupInput = z.input<typeof signupSchema>;
 
 export async function signUpTeacherBeta(
-  input: TeacherAccessRequestInput & { password: string },
+  input: SignupInput,
 ): Promise<{ ok: true; signedIn: boolean } | { ok: false; error: string }> {
-  if (!input || ["fullName", "email", "school", "reason"].some(
-    (key) => typeof input[key as keyof TeacherAccessRequestInput] !== "string",
-  ) || (input.website != null && typeof input.website !== "string")) {
-    return { ok: false, error: "Enter your name, email, school, and teaching plans." };
-  }
-  const validated = validateTeacherAccessRequest(input);
-  if (!validated.ok) return validated;
-  if (typeof input.password !== "string" || input.password.length < 10 || input.password.length > 128) {
-    return { ok: false, error: "Choose a password between 10 and 128 characters." };
-  }
+  const parsed = signupSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || "Enter your name, email, and password." };
+  const value = parsed.data;
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
   if (!rateLimitAllow(`teacher-beta:${ip}`, 6, 60 * 60 * 1000)) {
@@ -32,15 +34,14 @@ export async function signUpTeacherBeta(
       return { ok: false, error: "Teacher beta signup is temporarily unavailable. Please try again later." };
     }
     const { data, error } = await supabase.auth.signUp({
-      email: validated.value.email,
-      password: input.password,
+      email: value.email,
+      password: value.password,
       options: {
         emailRedirectTo: authCallbackRedirectUrl("/teacher/beta", h.get("origin")),
         data: {
-          full_name: validated.value.fullName,
-          school: validated.value.school,
+          full_name: value.fullName,
+          school: value.school || "",
           teacher_beta_signup: true,
-          teacher_beta_reason: validated.value.reason,
         },
       },
     });

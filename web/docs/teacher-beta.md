@@ -16,6 +16,13 @@ Light/Plus tier. Ordinary Light teachers retain their existing workspace. Beta h
 a focused workspace; Plus includes live hosting. Administrators can change profiles
 without resetting passwords or deleting classes and work.
 
+## Public signup
+The teacher account screen leads with Teacher sign up and keeps Teacher sign in
+available beside it. /teacher/signup opens the canonical signup view. Signup needs
+name, email, and password; school is optional and no application statement or manual
+review is required. Protected deep links and password-reset returns open sign in.
+The student screen also links prominently to Teacher sign up.
+
 ## Teacher workspace
 - Start here: first-lesson guide, sample class, and support feedback.
 - Classes: teacher-owned classes, enrollment, assignments, and activity bank.

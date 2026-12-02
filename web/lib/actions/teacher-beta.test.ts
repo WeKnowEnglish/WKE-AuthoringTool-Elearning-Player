@@ -19,9 +19,13 @@ describe("teacher beta signup", () => {
       email: "teacher@example.test", password: input.password,
       options: {
         emailRedirectTo: "http://localhost:3000/auth/callback?next=%2Fteacher%2Fbeta",
-        data: { full_name: input.fullName, school: input.school, teacher_beta_signup: true, teacher_beta_reason: input.reason },
+        data: { full_name: input.fullName, school: input.school, teacher_beta_signup: true },
       },
     });
+  });
+  it("signs up with name, email, and password without an access application", async () => {
+    expect(await signUpTeacherBeta({ fullName: input.fullName, email: input.email, password: input.password })).toEqual({ ok: true, signedIn: false });
+    expect(mocks.signup).toHaveBeenCalledWith(expect.objectContaining({ options: expect.objectContaining({ data: { full_name: input.fullName, school: "", teacher_beta_signup: true } }) }));
   });
   it("refuses signup until the policy migration is available", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "missing function" } });

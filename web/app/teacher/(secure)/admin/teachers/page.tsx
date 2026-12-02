@@ -16,8 +16,8 @@ export default async function TeacherAdminTeachersPage() {
       <div>
         <h1 className="text-2xl font-bold text-neutral-900">Teachers</h1>
         <p className="mt-1 text-sm text-neutral-600">
-          Change light/plus tier, resend invitation (if they haven’t set a password yet), or reset a
-          temporary password and force induction.
+          Create a beta test account, manage Beta, Light, or Plus access, suspend or restore access,
+          and resend secure setup invitations.
         </p>
       </div>
 

@@ -55,6 +55,7 @@ export type TeacherClassHubClientProps = {
   joinCode: string;
   archived: boolean;
   teacherTier: TeacherTier;
+  betaMode?: boolean;
   studentCount: number;
   pendingSentenceTotal: number;
   activeSession: {
@@ -103,6 +104,7 @@ export function TeacherClassHubClient({
   joinCode,
   archived,
   teacherTier,
+  betaMode = false,
   studentCount,
   pendingSentenceTotal,
   activeSession,
@@ -132,9 +134,9 @@ export function TeacherClassHubClient({
 }: TeacherClassHubClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tabs = classHubTabsForTier(teacherTier);
+  const tabs = classHubTabsForTier(teacherTier, betaMode);
   const isLight = teacherTier === "light";
-  const activeTab = parseClassHubTab(searchParams.get("tab"), teacherTier);
+  const activeTab = parseClassHubTab(searchParams.get("tab"), teacherTier, betaMode);
   const lessonId = searchParams.get("lessonId");
 
   const setTab = (tab: ClassHubTab) => {
@@ -236,7 +238,7 @@ export function TeacherClassHubClient({
             onClick={() => setHistoryOpen(true)}
             className="rounded border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
           >
-            History
+            {betaMode ? "Class history" : "History"}
           </button>
           <ArchiveClassButton classId={classId} archived={archived} />
         </div>
@@ -275,7 +277,7 @@ export function TeacherClassHubClient({
                 }`}
                 aria-current={selected ? "page" : undefined}
               >
-                {TAB_LABELS[tab]}
+                {betaMode ? tab === "students" ? "Students & Results" : tab === "lesson" ? "Activities" : "Class settings" : TAB_LABELS[tab]}
               </Link>
             );
           })}

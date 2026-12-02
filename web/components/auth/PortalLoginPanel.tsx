@@ -266,6 +266,7 @@ export function PortalLoginPanel({
         ok?: boolean;
         error?: string;
         mustChangePassword?: boolean;
+        teacherBeta?: boolean;
       } | null;
       if (!response.ok || !result?.ok) {
         recordAppDiagnostic("teacher", "authentication", "login_failed", {
@@ -279,6 +280,7 @@ export function PortalLoginPanel({
         role: "teacher",
         next: nextPath,
         mustChangePassword: result.mustChangePassword === true,
+        teacherBeta: result.teacherBeta === true,
       });
       recordAppDiagnostic("teacher", "authentication", "login_succeeded", {
         portal: "teacher",
@@ -531,7 +533,7 @@ export function PortalLoginPanel({
               {resetLoading ? "Sending…" : "Forgot password (email reset)"}
             </button>
             <p className="mt-3 text-center text-xs text-neutral-600">
-              Teacher accounts are approved by an administrator.
+              Teacher beta access is automatic after email confirmation.
             </p>
             <button
               type="button"
@@ -542,7 +544,7 @@ export function PortalLoginPanel({
               }}
               className="mt-2 w-full rounded border border-neutral-300 bg-white py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
             >
-              Request teacher access
+              Join the teacher beta
             </button>
           </div>
         </form>

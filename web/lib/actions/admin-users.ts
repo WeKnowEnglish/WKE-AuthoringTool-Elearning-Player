@@ -14,7 +14,13 @@ import {
   searchAdminStudents as searchAdminStudentsData,
   type AdminStudentSummary,
 } from "@/lib/data/admin-users";
-import { getTeacherTier, type TeacherTier } from "@/lib/auth/roles";
+import {
+  getTeacherAccessProfile,
+  getTeacherAccessStatus,
+  getTeacherTier,
+  type TeacherAccessProfile,
+  type TeacherTier,
+} from "@/lib/auth/roles";
 import { validateStudentPin } from "@/lib/auth/student-credentials";
 import { sendTeacherWelcomeEmail } from "@/lib/email/teacher-welcome";
 import { isLearningBand } from "@/lib/learning-band";
@@ -296,6 +302,10 @@ export async function listAdminTeachers(): Promise<
           email: u.email,
           app_metadata: u.app_metadata as Record<string, unknown>,
         });
+        const accessProfile = getTeacherAccessProfile({
+          email: u.email,
+          app_metadata: u.app_metadata as Record<string, unknown>,
+        });
         const adminFlag =
           u.app_metadata?.admin === true ||
           u.app_metadata?.admin === "true" ||
@@ -307,8 +317,11 @@ export async function listAdminTeachers(): Promise<
         return {
           id: u.id,
           email: u.email ?? "",
-          tier: tier ?? "plus",
+          tier: tier ?? (u.app_metadata?.teacher_tier === "plus" ? "plus" : "light"),
+          accessProfile: accessProfile ?? (u.app_metadata?.teacher_tier === "plus" ? "plus" : u.app_metadata?.teacher_experience === "beta" ? "beta" : "light"),
+          accessStatus: getTeacherAccessStatus(u),
           isAdmin: Boolean(adminFlag),
+          isBetaTestAccount: u.app_metadata?.teacher_beta_test_account === true,
           mustChangePassword: Boolean(mustChange),
           createdAt: u.created_at ?? null,
         };
@@ -323,14 +336,14 @@ export async function listAdminTeachers(): Promise<
   }
 }
 
-export async function setTeacherTier(input: {
+export async function setTeacherAccessProfile(input: {
   userId: string;
-  tier: TeacherTier;
+  accessProfile: TeacherAccessProfile;
 }): Promise<AdminActionResult> {
   const gate = await requireAdminContext();
   if (!gate.ok) return gate;
-  if (input.tier !== "light" && input.tier !== "plus") {
-    return { ok: false, error: "Pick light or plus." };
+  if (!["beta", "light", "plus"].includes(input.accessProfile)) {
+    return { ok: false, error: "Pick beta, light, or plus." };
   }
 
   const { data, error: getError } = await gate.ctx.service.auth.admin.getUserById(input.userId);
@@ -341,21 +354,35 @@ export async function setTeacherTier(input: {
     return { ok: false, error: "That account is not a teacher." };
   }
 
+  const previousProfile = getTeacherAccessProfile(data.user) ?? "plus";
+  const nextMetadata = {
+    ...data.user.app_metadata,
+    role: "teacher",
+    teacher_tier: input.accessProfile === "plus" ? "plus" : "light",
+  } as Record<string, unknown>;
+  if (input.accessProfile === "beta") {
+    nextMetadata.teacher_experience = "beta";
+  } else {
+    delete nextMetadata.teacher_experience;
+  }
+
   const { error } = await gate.ctx.service.auth.admin.updateUserById(input.userId, {
     app_metadata: {
-      ...data.user.app_metadata,
-      role: "teacher",
-      teacher_tier: input.tier,
+      ...nextMetadata,
     },
   });
   if (error) return { ok: false, error: error.message };
   await recordAdminAuditEvent(gate.ctx.service, {
     actorUserId: gate.ctx.userId,
-    action: "teacher.tier_changed",
+    action: "teacher.access_profile_changed",
     targetType: "teacher",
     targetId: input.userId,
     targetEmail: data.user.email,
-    metadata: { tier: input.tier },
+    metadata: {
+      previous_profile: previousProfile,
+      access_profile: input.accessProfile,
+      tier: input.accessProfile === "plus" ? "plus" : "light",
+    },
   });
   revalidateAdmin();
   return { ok: true };

@@ -30,6 +30,7 @@ import "./teacher-theme.css";
 type Props = {
   userEmail: string;
   teacherTier?: TeacherTier;
+  teacherBeta?: boolean;
   isAdmin?: boolean;
   children: React.ReactNode;
 };
@@ -135,9 +136,9 @@ function TeacherSettingsMenu({
                 }
               />
               <span>
-                <span className="block">Preview Teacher Light</span>
+                <span className="block">Preview Teacher Beta</span>
                 <span className="teacher-chrome-muted mt-0.5 block text-[11px] font-normal leading-snug">
-                  Hide Go Live, Admin, and unshipped Activity Builder tools.
+                  Try the simplified teacher navigation and authoring menu.
                 </span>
               </span>
             </label>
@@ -159,11 +160,13 @@ function TeacherSettingsMenu({
 function TeacherChromeHeader({
   userEmail,
   teacherTier,
+  teacherBeta,
   isAdmin,
   realIsAdmin,
 }: {
   userEmail: string;
   teacherTier: TeacherTier;
+  teacherBeta: boolean;
   isAdmin: boolean;
   realIsAdmin: boolean;
 }) {
@@ -177,7 +180,7 @@ function TeacherChromeHeader({
     <header className="teacher-chrome-header relative z-40 w-full min-w-0 shrink-0 overflow-visible border-b px-2 py-1 sm:px-3">
       {realIsAdmin && previewAsTeacherLight ? (
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-950">
-          <span>Previewing Teacher Light</span>
+          <span>Previewing Teacher Beta</span>
           <button
             type="button"
             className="rounded border border-amber-400 bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide hover:bg-amber-100"
@@ -208,7 +211,11 @@ function TeacherChromeHeader({
               </nav>
             }
           >
-            <TeacherPrimaryTabs teacherTier={teacherTier} isAdmin={isAdmin} />
+            <TeacherPrimaryTabs
+              teacherTier={teacherTier}
+              isAdmin={isAdmin}
+              isBeta={teacherBeta}
+            />
           </Suspense>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs sm:justify-self-end sm:text-sm">
@@ -222,11 +229,13 @@ function TeacherChromeHeader({
 function TeacherChromeHeaderDrawer({
   userEmail,
   teacherTier,
+  teacherBeta,
   isAdmin,
   realIsAdmin,
 }: {
   userEmail: string;
   teacherTier: TeacherTier;
+  teacherBeta: boolean;
   isAdmin: boolean;
   realIsAdmin: boolean;
 }) {
@@ -262,7 +271,6 @@ function TeacherChromeHeaderDrawer({
     scheduleHeaderRecess();
     return () => clearHeaderRecessTimer();
     // Mount-only idle recess for LTC chrome.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -296,6 +304,7 @@ function TeacherChromeHeaderDrawer({
         <TeacherChromeHeader
           userEmail={userEmail}
           teacherTier={teacherTier}
+          teacherBeta={teacherBeta}
           isAdmin={isAdmin}
           realIsAdmin={realIsAdmin}
         />
@@ -307,6 +316,7 @@ function TeacherChromeHeaderDrawer({
 export function TeacherSecureShell({
   userEmail,
   teacherTier = "plus",
+  teacherBeta = false,
   isAdmin = false,
   children,
 }: Props) {
@@ -333,6 +343,7 @@ export function TeacherSecureShell({
   );
   const effectiveTier: TeacherTier =
     isAdmin && previewAsTeacherLight ? "light" : teacherTier;
+  const effectiveTeacherBeta = teacherBeta || (isAdmin && previewAsTeacherLight);
   const effectiveIsAdmin = isAdmin && !previewAsTeacherLight;
 
   return (
@@ -351,6 +362,7 @@ export function TeacherSecureShell({
         <TeacherChromeHeaderDrawer
           userEmail={userEmail}
           teacherTier={effectiveTier}
+          teacherBeta={effectiveTeacherBeta}
           isAdmin={effectiveIsAdmin}
           realIsAdmin={isAdmin}
         />
@@ -358,6 +370,7 @@ export function TeacherSecureShell({
         <TeacherChromeHeader
           userEmail={userEmail}
           teacherTier={effectiveTier}
+          teacherBeta={effectiveTeacherBeta}
           isAdmin={effectiveIsAdmin}
           realIsAdmin={isAdmin}
         />

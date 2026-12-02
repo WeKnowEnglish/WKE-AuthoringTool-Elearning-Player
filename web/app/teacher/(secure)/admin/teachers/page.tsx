@@ -1,6 +1,7 @@
 import { AdminSubnav } from "@/components/teacher/admin/AdminSubnav";
 import { AdminTeachersClient } from "@/components/teacher/admin/AdminTeachersClient";
 import { listAdminTeachers } from "@/lib/actions/admin-users";
+import { CreateTeacherBetaTestAccountForm } from "@/components/teacher/admin/CreateTeacherBetaTestAccountForm";
 
 export const metadata = {
   title: "Teachers — Admin",
@@ -23,7 +24,10 @@ export default async function TeacherAdminTeachersPage() {
       <AdminSubnav active="teachers" />
 
       {listed.ok ? (
-        <AdminTeachersClient teachers={listed.teachers} />
+        <>
+          <CreateTeacherBetaTestAccountForm />
+          <AdminTeachersClient teachers={listed.teachers} />
+        </>
       ) : (
         <p className="text-sm text-red-600" role="alert">
           {listed.error}

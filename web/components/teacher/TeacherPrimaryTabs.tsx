@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { TeacherTier } from "@/lib/auth/roles";
+import { TEACHER_BETA_LINKS } from "@/lib/teacher-access/beta-navigation";
 import { beginLiveGameDiagnosticJourney } from "@/lib/live-game/diagnostics/client";
 import {
   TeacherNavDropdown,
@@ -12,9 +13,14 @@ import {
 type Props = {
   teacherTier?: TeacherTier;
   isAdmin?: boolean;
+  isBeta?: boolean;
 };
 
-export function TeacherPrimaryTabs({ teacherTier = "plus", isAdmin = false }: Props) {
+export function TeacherPrimaryTabs({
+  teacherTier = "plus",
+  isAdmin = false,
+  isBeta = false,
+}: Props) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isLight = teacherTier === "light";
@@ -34,6 +40,32 @@ export function TeacherPrimaryTabs({ teacherTier = "plus", isAdmin = false }: Pr
     pathname.startsWith("/live-game");
   const onAdmin = pathname.startsWith("/teacher/admin");
   const onMessages = pathname.startsWith("/teacher/messages");
+
+  if (isBeta && !isAdmin) {
+    return (
+      <nav className="flex max-w-full flex-wrap items-center justify-center gap-1" aria-label="Teacher beta">
+        {TEACHER_BETA_LINKS.map((item) => {
+          const bank = searchParams.get("bank") === "1";
+          const active = item.label === "My activities"
+            ? pathname === "/teacher/classes" && bank
+            : item.label === "Classes"
+              ? pathname.startsWith(item.href) && !bank
+              : item.label === "Start here"
+                ? pathname === item.href
+                : item.label === "Create"
+                  ? pathname.startsWith(item.href) || (onActivityBuilder && !pathname.startsWith("/teacher/activity-builder/library"))
+                  : pathname.startsWith(item.href);
+          return <Link key={item.label} href={item.href} aria-current={active ? "page" : undefined}
+            data-active={active ? "true" : "false"}
+            className="teacher-tab rounded-full border px-2 py-1 text-xs font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm">{item.label}</Link>;
+        })}
+        <Link href="/teacher/messages" data-active={onMessages ? "true" : "false"}
+          className="teacher-tab rounded-full border px-2 py-1 text-xs font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm">
+          Help / Inbox
+        </Link>
+      </nav>
+    );
+  }
 
   return (
     <nav

@@ -5,7 +5,7 @@ import {
   requestedLoginRole,
   shouldAutoRedirectFromLogin,
 } from "@/lib/auth/login-account-switch";
-import { getAppRole, mustChangePassword } from "@/lib/auth/roles";
+import { getAppRole, isTeacherBeta, mustChangePassword } from "@/lib/auth/roles";
 import { resolveStudentDoorBand } from "@/lib/auth/student-login";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,6 +52,7 @@ export default async function LoginPage({ searchParams }: Props) {
         learningBand,
         next: firstParam(sp.next) || null,
         mustChangePassword: role === "teacher" ? mustChangePassword(user) : false,
+        teacherBeta: isTeacherBeta(user),
       }),
     );
   }

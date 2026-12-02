@@ -4,9 +4,10 @@ export type AppRole = "teacher" | "student";
  * Teacher product tier (stored in `app_metadata.teacher_tier`).
  * - light: classes, word packs, media, grammar posters, light homework + read-only mastery
  * - plus: live hosting (virtual classroom, live game, etc.)
- * Missing/unknown tier defaults to `plus` so existing teachers keep full access.
+ * Missing/unknown tier defaults to `light`. Migration 159 preserves legacy tiers.
  */
 export type TeacherTier = "light" | "plus";
+export type TeacherAccessStatus = "approved" | "pending" | "suspended";
 
 export const TEACHER_DEFAULT_PATH = "/teacher/classes";
 /** First-login password induction (outside the secure teacher shell). */
@@ -15,8 +16,8 @@ export const TEACHER_SET_PASSWORD_PATH = "/teacher/set-password";
 export const STUDENT_DEFAULT_PATH = "/primary";
 export const LOGIN_PATH = "/login";
 
-/** Legacy compromised provision passwords that must never be accepted again. */
-export const BLOCKED_TEACHER_PASSWORDS = new Set(["00000000", "000000"]);
+/** Temporary provision passwords that induction must reject as the new password. */
+export const TEACHER_TEMP_PASSWORDS = new Set(["00000000", "000000"]);
 
 /**
  * Bootstrap developer / platform-admin emails.
@@ -58,12 +59,19 @@ export function isTeacherEmailAllowlisted(email: string | null | undefined): boo
 
 export function getAppRole(user: AuthUserLike): AppRole | null {
   const raw = user?.app_metadata?.role;
-  const access = user?.app_metadata?.teacher_access_status;
-  if ((raw === "teacher" || isTeacherEmailAllowlisted(user?.email)) && access != null && access !== "approved") return null;
-  if (raw === "teacher") return "teacher";
-  if (isTeacherEmailAllowlisted(user?.email)) return "teacher";
+  if (raw === "teacher" || isTeacherEmailAllowlisted(user?.email)) {
+    return getTeacherAccessStatus(user) === "approved" ? "teacher" : null;
+  }
   if (raw === "student") return "student";
   return null;
+}
+
+/** Server-managed account state; absent state supports legacy accounts only. */
+export function getTeacherAccessStatus(user: AuthUserLike): TeacherAccessStatus {
+  const raw = user?.app_metadata?.teacher_access_status;
+  if (raw === "suspended") return "suspended";
+  if (raw === "approved" || raw == null) return "approved";
+  return "pending";
 }
 
 export function isTeacher(user: AuthUserLike): boolean {
@@ -76,13 +84,17 @@ export function isStudent(user: AuthUserLike): boolean {
 
 /**
  * Teacher product tier. Non-teachers return null.
- * Unset metadata → `plus` (legacy full teachers).
+ * Only an explicit Plus grant enables live hosting.
  */
 export function getTeacherTier(user: AuthUserLike): TeacherTier | null {
   if (!isTeacher(user)) return null;
   const raw = user?.app_metadata?.teacher_tier;
-  if (raw === "light") return "light";
-  return "plus";
+  return raw === "plus" ? "plus" : "light";
+}
+
+/** Public beta accounts retain Light permissions and a focused teaching workspace. */
+export function isTeacherBeta(user: AuthUserLike): boolean {
+  return getTeacherTier(user) === "light" && user?.app_metadata?.teacher_experience === "beta";
 }
 
 export function isTeacherLight(user: AuthUserLike): boolean {
@@ -134,4 +146,12 @@ export function isAdmin(user: AuthUserLike): boolean {
 /** @deprecated Prefer isAdmin — same gate for lexicon review. */
 export function isCurriculumReviewer(user: AuthUserLike): boolean {
   return isAdmin(user);
+}
+
+/** Legacy provision passwords remain blocked by the current invitation flow. */
+export const BLOCKED_TEACHER_PASSWORDS = TEACHER_TEMP_PASSWORDS;
+export type TeacherAccessProfile = "beta" | "light" | "plus";
+export function getTeacherAccessProfile(user: AuthUserLike): TeacherAccessProfile | null {
+  const tier = getTeacherTier(user);
+  return tier ? isTeacherBeta(user) ? "beta" : tier : null;
 }

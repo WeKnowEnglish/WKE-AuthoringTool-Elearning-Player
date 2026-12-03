@@ -8,7 +8,7 @@ export default function TeacherBetaPage() {
         <p className="text-sm font-semibold text-teal-800">We Know English · Teacher beta</p>
         <h1 className="mt-2 text-2xl font-bold text-neutral-950">Prepare your first lesson</h1>
         <p className="mt-3 max-w-2xl text-neutral-700">Pick one learning objective, try a ready-made activity, and see how your students respond. Your classes and saved activities stay in your account.</p>
-        <Link href="/teacher/getting-started" className="mt-4 inline-block rounded-lg bg-teal-800 px-4 py-3 font-semibold text-white">Open the first-lesson guide</Link>
+        <a href="#first-lesson-guide" className="mt-4 inline-block rounded-lg bg-teal-800 px-4 py-3 font-semibold text-white">Open the first-lesson guide</a>
       </header>
       <section aria-label="Teacher beta workspace" className="grid gap-4 sm:grid-cols-2">
         {TEACHER_BETA_LINKS.slice(1).map((item) => (
@@ -28,7 +28,7 @@ export default function TeacherBetaPage() {
           <p className="mt-2 text-sm">Send feedback to the WKE support inbox and follow the conversation.</p>
         </Link>
       </section>
-      <section className="rounded-xl border bg-white p-5">
+      <section id="first-lesson-guide" className="scroll-mt-6 rounded-xl border bg-white p-5">
         <h2 className="font-bold text-neutral-950">A useful first trial</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-neutral-700">
           <li>Choose an activity for your learners’ level and identify what they should learn.</li>

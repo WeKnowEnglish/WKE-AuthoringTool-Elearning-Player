@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { AppDiagnosticsInit } from "@/components/app-diagnostics/AppDiagnosticsInit";
 import { TrafficArrivalPing } from "@/components/traffic/TrafficArrivalPing";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
-const nunito = Nunito({
+// Bundle the existing typeface so hosted builds do not depend on Google's CSS API.
+const nunito = localFont({
+  src: "./fonts/Nunito-Variable.ttf",
   variable: "--font-nunito",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: "400 800",
+  style: "normal",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

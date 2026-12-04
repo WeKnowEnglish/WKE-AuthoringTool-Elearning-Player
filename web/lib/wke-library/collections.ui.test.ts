@@ -26,7 +26,8 @@ vi.mock("@/lib/actions/wke-library", () => ({
   forkWkeLibraryItemToBank: mocks.fork,
   listPublishedWkeLibraryItems: mocks.published,
   listMyWkeLibrarySubmissions: mocks.mine,
-  seedWkeLibraryCollections: mocks.seed,
+  stageWkeLibraryCollections: mocks.seed,
+  listPendingWkeLibrarySubmissions: vi.fn().mockResolvedValue([]),
   seedWkeLibraryFromFixtures: vi.fn(),
   retireWkeLibraryItem: vi.fn(),
   withdrawWkeLibrarySubmission: vi.fn(),
@@ -99,6 +100,23 @@ async function click(text: string) {
 }
 
 describe("teacher library collection journey", () => {
+  it("offers draft preview and review without assignment or private adaptation", async () => {
+    await render({
+      isAdmin: true,
+      initialCollection: "colours",
+      initialItems: items.map((item) => ({ ...item, status: "pending" })),
+    });
+    expect(
+      container.querySelectorAll('a[href="/teacher/admin/wke-library"]').length,
+    ).toBeGreaterThan(0);
+    expect(
+      Array.from(container.querySelectorAll("button")).some(
+        (node) => node.textContent?.trim() === "Assign",
+      ),
+    ).toBe(false);
+    expect(container.textContent).not.toContain("Adapt a private copy");
+    expect(mocks.fork).not.toHaveBeenCalled();
+  });
   it("shows real collection counts and filters to the four connected activities", async () => {
     await render();
     expect(container.querySelectorAll("button[aria-pressed]")).toHaveLength(8);

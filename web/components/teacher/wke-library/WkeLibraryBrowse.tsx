@@ -29,8 +29,9 @@ import {
   forkWkeLibraryItemToBank,
   listMyWkeLibrarySubmissions,
   listPublishedWkeLibraryItems,
+  listPendingWkeLibrarySubmissions,
   retireWkeLibraryItem,
-  seedWkeLibraryCollections,
+  stageWkeLibraryCollections,
   seedWkeLibraryFromFixtures,
   withdrawWkeLibrarySubmission,
 } from "@/lib/actions/wke-library";
@@ -127,7 +128,10 @@ export function WkeLibraryBrowse({
         listPublishedWkeLibraryItems({ limit: 200 }),
         listMyWkeLibrarySubmissions().catch(() => []),
       ]);
-      setItems(published);
+      const pendingItems = isAdmin
+        ? await listPendingWkeLibrarySubmissions()
+        : [];
+      setItems([...published, ...pendingItems]);
       setMine(submissions);
     } catch (err) {
       setError(
@@ -136,7 +140,7 @@ export function WkeLibraryBrowse({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
   useEffect(() => {
     if (initialItems === undefined) void refresh();
   }, [refresh, initialItems]);
@@ -291,7 +295,14 @@ export function WkeLibraryBrowse({
             >
               Preview
             </Link>
-            {assignable ? (
+            {item.status !== "published" ? (
+              <Link
+                href="/teacher/admin/wke-library"
+                className="flex min-h-10 items-center justify-center rounded-xl bg-amber-50 px-2 text-sm font-semibold text-amber-900"
+              >
+                Review draft
+              </Link>
+            ) : assignable ? (
               <button
                 type="button"
                 disabled={
@@ -313,7 +324,7 @@ export function WkeLibraryBrowse({
               </button>
             )}
           </div>
-          {assignable ? (
+          {assignable && item.status === "published" ? (
             <button
               type="button"
               disabled={Boolean(busyId)}
@@ -413,6 +424,12 @@ export function WkeLibraryBrowse({
           className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
         >
           {notice}
+        </p>
+      ) : null}
+      {isAdmin && items.some((item) => item.status !== "published") ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+          Admin curation view includes unpublished drafts. Preview them here,
+          then review their words, pictures and recordings before publication.
         </p>
       ) : null}
       {error ? (
@@ -535,7 +552,10 @@ export function WkeLibraryBrowse({
               id="activities-heading"
               className="mt-1 scroll-mt-4 text-2xl font-bold tracking-tight text-stone-900 outline-none"
             >
-              {selected?.title ?? "Ready-to-assign activities"}
+              {selected?.title ??
+                (items.some((item) => item.status !== "published")
+                  ? "Activities for curation"
+                  : "Ready-to-assign activities")}
             </h2>
             {selected ? (
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
@@ -548,7 +568,12 @@ export function WkeLibraryBrowse({
           </div>
           {!loading ? (
             <span className="text-xs text-stone-500">
-              {filtered.length} {hasFilters ? "matching" : "published"}{" "}
+              {filtered.length}{" "}
+              {hasFilters
+                ? "matching"
+                : items.some((item) => item.status !== "published")
+                  ? "listed"
+                  : "published"}{" "}
               {filtered.length === 1 ? "activity" : "activities"}
             </span>
           ) : null}
@@ -799,19 +824,19 @@ export function WkeLibraryBrowse({
               disabled={adminBusy}
               onClick={() =>
                 void administer(async () => {
-                  const result = await seedWkeLibraryCollections();
-                  return `Added ${result.added} collection activities. Existing catalog decisions were preserved.`;
+                  const result = await stageWkeLibraryCollections();
+                  return `Prepared ${result.added} activities for admin review. Open Review collections to curate them.`;
                 })
               }
               className="rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
             >
-              {adminBusy ? "Updating…" : "Add the eight starter collections"}
+              {adminBusy ? "Updating…" : "Prepare eight collections for review"}
             </button>
             <Link
               href="/teacher/admin/wke-library"
               className="text-sm font-semibold text-violet-700 underline"
             >
-              Review contributions
+              Review collections
             </Link>
             <button
               type="button"
@@ -828,8 +853,9 @@ export function WkeLibraryBrowse({
             </button>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-stone-500">
-            Adds 32 curated activities from eight source sets. Repeating this
-            action keeps existing copies, edits and retirement decisions.
+            Prepares 32 activities for administrator curation. They remain
+            unpublished while recordings are reviewed. Repeating this preserves
+            existing decisions.
           </p>
         </details>
       ) : null}

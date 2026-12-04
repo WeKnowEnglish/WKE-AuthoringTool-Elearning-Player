@@ -106,7 +106,14 @@ export function LibraryActivityPreview({
             </>
           ) : null}
         </div>
-        {isAssignableStudioHomeworkFormat(item.format) ? (
+        {item.status !== "published" ? (
+          <Link
+            href="/teacher/admin/wke-library"
+            className="text-sm font-semibold text-amber-900 underline"
+          >
+            Draft · Review words and recordings
+          </Link>
+        ) : isAssignableStudioHomeworkFormat(item.format) ? (
           <button
             type="button"
             disabled={busy || classLoadError || !classes.length}

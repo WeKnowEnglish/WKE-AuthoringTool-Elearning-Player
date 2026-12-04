@@ -1,5 +1,10 @@
 import { notFound } from "next/navigation";
-import { getPublishedWkeLibraryItem } from "@/lib/actions/wke-library";
+import {
+  getPublishedWkeLibraryItem,
+  getWkeLibraryItemForAdmin,
+} from "@/lib/actions/wke-library";
+import { isAdmin } from "@/lib/auth/roles";
+import { createClient } from "@/lib/supabase/server";
 import { LibraryActivityPreview } from "@/components/teacher/wke-library/LibraryActivityPreview";
 import { listTeacherClasses } from "@/lib/data/teacher-classes";
 import { spacePackToLessonScreens } from "@/lib/teacher-space/pack-to-screens";
@@ -18,8 +23,14 @@ export default async function LibraryPreviewPage({
     )
   )
     notFound();
-  // Reads only published templates; preview never creates a private copy or learning evidence.
-  const item = await getPublishedWkeLibraryItem(itemId);
+  // Unpublished content is available only through the independently authorized admin read.
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const item = isAdmin(user)
+    ? await getWkeLibraryItemForAdmin(itemId)
+    : await getPublishedWkeLibraryItem(itemId);
   const classResult = await listTeacherClasses().then(
     (classes) => ({ classes, failed: false }),
     () => ({ classes: [], failed: true }),

@@ -20,7 +20,10 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/service-role-client", () => ({
   createServiceRoleSupabase: mocks.service,
 }));
-import { seedWkeLibraryCollections } from "./wke-library";
+import {
+  seedWkeLibraryCollections,
+  stageWkeLibraryCollections,
+} from "./wke-library";
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.ready.mockReset();
@@ -44,6 +47,18 @@ beforeEach(() => {
   mocks.service.mockReturnValue({ from: () => ({ upsert: mocks.upsert }) });
 });
 describe("curated library publication", () => {
+  it("stages the complete batch without certifying or publishing incomplete recordings", async () => {
+    expect(await stageWkeLibraryCollections()).toEqual({ added: 32 });
+    const [rows, options] = mocks.upsert.mock.calls[0];
+    expect(
+      rows.every(
+        (row: { status: string; reviewed_by?: string }) =>
+          row.status === "pending" && !row.reviewed_by,
+      ),
+    ).toBe(true);
+    expect(options).toEqual({ onConflict: "slug", ignoreDuplicates: true });
+    expect(mocks.ready).not.toHaveBeenCalled();
+  });
   it("blocks incomplete media before any privileged publication operation", async () => {
     mocks.ready.mockImplementationOnce(() => {
       throw new Error("Starter publication blocked");
@@ -64,6 +79,9 @@ describe("curated library publication", () => {
         data: { user: { id: "other", app_metadata } },
       });
       await expect(seedWkeLibraryCollections()).rejects.toThrow(
+        "Admin authentication required",
+      );
+      await expect(stageWkeLibraryCollections()).rejects.toThrow(
         "Admin authentication required",
       );
     }

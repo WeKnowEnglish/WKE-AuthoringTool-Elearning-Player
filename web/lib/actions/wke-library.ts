@@ -274,6 +274,29 @@ export async function seedWkeLibraryFromFixtures(): Promise<{
   return { upserted: slugs.length, slugs };
 }
 
+/** Stage validated snapshots for administrator curation without publishing unfinished media. */
+export async function stageWkeLibraryCollections(): Promise<{ added: number }> {
+  const { user } = await requireAdminUser();
+  const rows = buildCollectionSeeds().map((item) => ({
+    ...item,
+    status: "pending",
+    created_by: user.id,
+    updated_by: user.id,
+    submitter_note:
+      "Starter collection for curation. Recordings require media review before publication.",
+  }));
+  const admin = createServiceRoleSupabase();
+  if (!admin) throw new Error("Service role is not configured.");
+  const { data, error } = await admin
+    .from("wke_library_items")
+    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true })
+    .select("id");
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  revalidatePath("/teacher/admin/wke-library");
+  return { added: data?.length ?? 0 };
+}
+
 /** Add reviewed starter snapshots once; preserve subsequent edits and retirement decisions. */
 export async function seedWkeLibraryCollections(): Promise<{ added: number }> {
   const { user } = await requireAdminUser();
@@ -607,6 +630,14 @@ export async function approveWkeLibrarySubmission(input: {
   const existing = await getWkeLibraryItemForAdmin(input.libraryItemId);
   if (existing.status !== "pending" && existing.status !== "draft") {
     throw new Error("Only pending or draft items can be approved.");
+  }
+  if (existing.source.via === "curated_collection") {
+    assertStarterMediaReady(
+      starterSources.filter(
+        (source) => source.collection === existing.catalog?.collectionId,
+      ),
+      audioReviewManifest as AudioReviewManifest,
+    );
   }
 
   const now = new Date().toISOString();

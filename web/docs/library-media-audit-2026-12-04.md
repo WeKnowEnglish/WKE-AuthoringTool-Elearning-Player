@@ -63,3 +63,9 @@ Add --require-ready for a nonzero exit while requirements are unmet. The command
 
 Listening review and origin verification have not been completed. No recordings were generated, replaced or falsely certified during this audit.
 
+## Preview curation workspace
+
+Administrators can prepare all 32 snapshots as pending review from Catalog management or `/teacher/admin/wke-library`. The operation is idempotent and preserves existing edits, review decisions and retirement. It does not certify or publish recordings.
+
+The administrator library includes pending items, with preview and review links instead of assignment. Ordinary teachers still receive published items only. The review queue displays all eight target pictures, definitions, example sentences and available audio players for each selected starter, identifying missing and unreviewed recordings. Preview copies can be adapted privately in the Activity Bank and submitted as edited contributions. The preview application's approval action checks starter media readiness for the selected collection before publication.
+

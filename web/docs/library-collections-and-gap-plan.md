@@ -103,3 +103,9 @@ The current catalog query loads at most 200 published items. Add server-side sea
 ## Validation record
 
 The content tests validate all 32 starter packs through the existing parsers, preview conversion and homework freezing. Interaction tests cover collection selection, private-copy assignment, cancellation/reuse, missing classes, failed preparation and editing. The publication tests require a current approved administrator, preserve existing catalog decisions and surface failed writes. Browser and build evidence should be recorded with the release that is actually tested; local fixture checks do not establish a completed real student assignment.
+
+### Local implementation checks on 4 December 2026
+
+The tested application source is commit e15075c. All 59 focused tests across ten files pass, including the collection content, assignment preparation, publication boundary, existing freezing and beta navigation checks. Lint reports no errors. The production build passes all 172 grammar tests, TypeScript and static generation. Local standalone packaging succeeds using Windows directory junctions for reused dependencies; the hosting environment will install its own dependencies.
+
+The built local server returns HTTP 200 from health and teacher login; the unauthenticated library redirects to teacher login. Browser fixtures pass at widths 320, 375, 390, 768 and 1440 pixels with no horizontal overflow or browser errors. Four student preview modes render at 390 pixels and send no learning-progress writes. These are local fixture and built-server checks; the real teacher-to-student cycle and catalog publication remain release steps.

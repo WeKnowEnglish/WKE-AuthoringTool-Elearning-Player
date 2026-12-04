@@ -173,12 +173,12 @@ export function TeacherClassHubClient({
           href="/teacher/classes"
           className="shrink-0 text-sm font-medium text-blue-700 underline underline-offset-2"
         >
-          ← Classes
+          <span className="sm:hidden" aria-hidden>←</span><span className="hidden sm:inline">← Classes</span><span className="sr-only sm:hidden">Back to classes</span>
         </Link>
         <span className="hidden h-4 w-px shrink-0 bg-neutral-200 sm:block" aria-hidden />
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-neutral-900">{title}</h1>
-          <span className="rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-neutral-700">
+          <h1 className="text-lg font-bold text-neutral-900 sm:text-2xl">{title}</h1>
+          <span className="hidden rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-neutral-700 sm:inline">
             {classKind === "trial" ? "Trial" : "Regular"}
           </span>
           <button
@@ -199,7 +199,7 @@ export function TeacherClassHubClient({
             {codeCopied ? "Copied!" : joinCode}
           </button>
         </div>
-        <p className="min-w-0 text-sm text-neutral-600">
+        <p className="hidden min-w-0 text-sm text-neutral-600 sm:block">
           <span className="hidden text-neutral-300 sm:inline" aria-hidden>
             ·{" "}
           </span>
@@ -232,7 +232,15 @@ export function TeacherClassHubClient({
             </>
           ) : null}
         </p>
-        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+        <details className="relative ml-auto shrink-0 sm:hidden">
+          <summary className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-2 py-2 text-xs font-semibold">More</summary>
+          <div className="absolute right-0 z-30 mt-1 grid min-w-44 gap-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg">
+            <p className="text-xs text-neutral-600">{classKind === "trial" ? "Trial" : "Regular"} · {studentCount} students{archived ? " · Archived" : ""}</p>
+            <button type="button" onClick={() => setHistoryOpen(true)} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Class history</button>
+            <ArchiveClassButton classId={classId} archived={archived} />
+          </div>
+        </details>
+        <div className="ml-auto hidden shrink-0 flex-wrap items-center gap-2 sm:flex">
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
@@ -255,7 +263,7 @@ export function TeacherClassHubClient({
       />
 
       {classKind === "trial" ? (
-        <TeacherTrialDiscoveryCard discovery={trialDiscovery} />
+        <TeacherTrialDiscoveryCard key={classId} discovery={trialDiscovery} />
       ) : null}
 
       {tabs.length > 1 ? (

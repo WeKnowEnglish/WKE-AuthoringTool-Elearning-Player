@@ -192,8 +192,8 @@ function TeacherChromeHeader({
           </button>
         </div>
       ) : null}
-      <div className="grid w-full min-w-0 grid-cols-1 items-center gap-x-2 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] sm:gap-x-1 sm:gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:justify-self-start">
+      <div className={`grid w-full min-w-0 items-center gap-x-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] ${teacherBeta && !isAdmin ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-1"}`}>
+        <div className={`${teacherBeta && !isAdmin ? "hidden sm:flex" : "flex"} min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:justify-self-start`}>
           <Link
             href="/teacher/classes"
             className="teacher-chrome-link shrink-0 text-sm font-bold sm:text-base"
@@ -392,7 +392,7 @@ export function TeacherSecureShell({
       >
         {children}
       </div>
-      {immersiveLiveClass ? null : <TeacherToolkitFloat />}
+      {immersiveLiveClass || (effectiveTeacherBeta && !effectiveIsAdmin) ? null : <TeacherToolkitFloat />}
     </div>
   );
 }

@@ -43,7 +43,7 @@ export function TeacherPrimaryTabs({
 
   if (isBeta && !isAdmin) {
     return (
-      <nav className="flex max-w-full flex-wrap items-center justify-center gap-1" aria-label="Teacher beta">
+      <nav className="flex max-w-full min-w-0 flex-nowrap items-center justify-center gap-0.5 sm:gap-1" aria-label="Teacher beta">
         {TEACHER_BETA_LINKS.map((item) => {
           const bank = searchParams.get("bank") === "1";
           const active = item.label === "My activities"
@@ -57,12 +57,19 @@ export function TeacherPrimaryTabs({
                   : pathname.startsWith(item.href);
           return <Link key={item.label} href={item.href} aria-current={active ? "page" : undefined}
             data-active={active ? "true" : "false"}
-            className="teacher-tab rounded-full border px-2 py-1 text-xs font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm">{item.label}</Link>;
+            className={`teacher-tab shrink-0 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm ${item.label === "Start here" ? "hidden sm:inline-flex" : ""}`}>
+              <span className="sm:hidden">{item.label === "WKE Library" ? "Library" : item.label === "My activities" ? "Activities" : item.label}</span>
+              <span className="hidden sm:inline">{item.label}</span>
+            </Link>;
         })}
         <Link href="/teacher/messages" data-active={onMessages ? "true" : "false"}
-          className="teacher-tab rounded-full border px-2 py-1 text-xs font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm">
+          className="teacher-tab hidden shrink-0 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-semibold sm:inline-flex sm:px-2.5 sm:py-1.5 sm:text-sm">
           Help / Inbox
         </Link>
+        <TeacherNavDropdown label="More" ariaLabel="More teacher navigation" align="right" className="sm:hidden" triggerClassName="teacher-tab rounded-full border px-1.5 py-2 text-[11px] font-semibold">
+          <TeacherNavMenuLink href="/teacher/beta" active={pathname === "/teacher/beta"}>Start here</TeacherNavMenuLink>
+          <TeacherNavMenuLink href="/teacher/messages" active={onMessages}>Help / Inbox</TeacherNavMenuLink>
+        </TeacherNavDropdown>
       </nav>
     );
   }

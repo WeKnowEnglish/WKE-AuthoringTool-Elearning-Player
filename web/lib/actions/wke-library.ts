@@ -12,6 +12,12 @@ import type { StudioActivityFormat } from "@/lib/studio-activities/types";
 import type { User } from "@supabase/supabase-js";
 import { WKE_LIBRARY_SEED_DEFINITIONS } from "@/lib/wke-library/seed-definitions";
 import { buildCollectionSeeds } from "@/lib/wke-library/collection-seeds";
+import starterSources from "@/content/wke-library/starter-vocabulary.json";
+import audioReviewManifest from "@/content/wke-library/audio-reviews.json";
+import {
+  assertStarterMediaReady,
+  type AudioReviewManifest,
+} from "@/lib/wke-library/media-readiness";
 import {
   mapWkeLibraryDetail,
   mapWkeLibrarySummary,
@@ -23,7 +29,10 @@ import {
   WKE_LIBRARY_MAX_PENDING_PER_TEACHER,
   WKE_LIBRARY_MAX_SNAPSHOT_BYTES,
 } from "@/lib/wke-library/limits";
-import type { WkeLibraryItemDetail, WkeLibraryItemSummary } from "@/lib/wke-library/types";
+import type {
+  WkeLibraryItemDetail,
+  WkeLibraryItemSummary,
+} from "@/lib/wke-library/types";
 import { getStudioActivityForTeacher } from "@/lib/studio-activities/load";
 import { validateStudioActivityPack } from "@/lib/studio-activities/validate";
 import { countLocalHotspotMedia } from "@/lib/hotspots/publish-media";
@@ -41,7 +50,10 @@ async function requireAdminUser() {
   return { supabase, user };
 }
 
-function editPathForFormat(format: StudioActivityFormat, activityId: string): string {
+function editPathForFormat(
+  format: StudioActivityFormat,
+  activityId: string,
+): string {
   if (format === "explore_hotspots") {
     return `/teacher/activity-builder/hotspots?activity=${encodeURIComponent(activityId)}`;
   }
@@ -169,7 +181,9 @@ export async function getPublishedWkeLibraryItem(
     .eq("id", key)
     .maybeSingle();
   if (byId.error) {
-    throw wkeLibrarySchemaError(byId.error.message) ?? new Error(byId.error.message);
+    throw (
+      wkeLibrarySchemaError(byId.error.message) ?? new Error(byId.error.message)
+    );
   }
   if (byId.data) return mapWkeLibraryDetail(byId.data as never);
 
@@ -180,7 +194,10 @@ export async function getPublishedWkeLibraryItem(
     .eq("slug", key)
     .maybeSingle();
   if (bySlug.error) {
-    throw wkeLibrarySchemaError(bySlug.error.message) ?? new Error(bySlug.error.message);
+    throw (
+      wkeLibrarySchemaError(bySlug.error.message) ??
+      new Error(bySlug.error.message)
+    );
   }
   if (!bySlug.data) throw new Error("That WKE Library item was not found.");
   return mapWkeLibraryDetail(bySlug.data as never);
@@ -260,15 +277,27 @@ export async function seedWkeLibraryFromFixtures(): Promise<{
 /** Add reviewed starter snapshots once; preserve subsequent edits and retirement decisions. */
 export async function seedWkeLibraryCollections(): Promise<{ added: number }> {
   const { user } = await requireAdminUser();
+  assertStarterMediaReady(
+    starterSources,
+    audioReviewManifest as AudioReviewManifest,
+  );
   const admin = createServiceRoleSupabase();
   if (!admin) throw new Error("Service role is not configured.");
   // Build/validate the complete batch before a single catalog write.
-  const rows = buildCollectionSeeds().map((item) => ({ ...item, status: "published",
-    created_by: user.id, updated_by: user.id, reviewed_by: user.id,
-    reviewed_at: new Date().toISOString() }));
-  const { data, error } = await admin.from("wke_library_items")
-    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true }).select("id");
-  if (error) throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  const rows = buildCollectionSeeds().map((item) => ({
+    ...item,
+    status: "published",
+    created_by: user.id,
+    updated_by: user.id,
+    reviewed_by: user.id,
+    reviewed_at: new Date().toISOString(),
+  }));
+  const { data, error } = await admin
+    .from("wke_library_items")
+    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true })
+    .select("id");
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
   revalidatePath("/teacher/activity-builder/library");
   revalidatePath("/teacher/admin/wke-library");
   return { added: data?.length ?? 0 };
@@ -286,17 +315,17 @@ export async function countWkeLibraryItems(): Promise<number> {
   return count ?? 0;
 }
 
-function normalizeOptionalText(value: string | null | undefined, max: number): string | null {
+function normalizeOptionalText(
+  value: string | null | undefined,
+  max: number,
+): string | null {
   const trimmed = value?.trim() ?? "";
   if (!trimmed) return null;
   return trimmed.slice(0, max);
 }
 
 function assertSnapshotSize(pack: unknown, authoring: unknown | null) {
-  const bytes = Buffer.byteLength(
-    JSON.stringify({ pack, authoring }),
-    "utf8",
-  );
+  const bytes = Buffer.byteLength(JSON.stringify({ pack, authoring }), "utf8");
   if (bytes > WKE_LIBRARY_MAX_SNAPSHOT_BYTES) {
     throw new Error(
       `This activity is too large to submit (${Math.round(bytes / (1024 * 1024))} MB). Keep media in the shared library and re-save, then try again.`,
@@ -364,7 +393,9 @@ export async function submitStudioActivityToWkeLibrary(input: {
   const { supabase, user } = await requireTeacher();
   const admin = createServiceRoleSupabase();
   if (!admin) {
-    throw new Error("Service role is not configured; cannot submit to WKE Library.");
+    throw new Error(
+      "Service role is not configured; cannot submit to WKE Library.",
+    );
   }
 
   const activity = await getStudioActivityForTeacher(
@@ -382,9 +413,13 @@ export async function submitStudioActivityToWkeLibrary(input: {
 
   if (activity.format === "explore_hotspots") {
     if (!authoring) {
-      throw new Error("Save this Hotspots activity to Activity Bank before submitting.");
+      throw new Error(
+        "Save this Hotspots activity to Activity Bank before submitting.",
+      );
     }
-    let document = validateExploreHotspotsDocument(authoring) as ExploreHotspotsDocument;
+    let document = validateExploreHotspotsDocument(
+      authoring,
+    ) as ExploreHotspotsDocument;
     if (countLocalHotspotMedia(document) > 0) {
       throw new Error(
         "This activity still has local images. Save to Activity Bank first, then submit.",
@@ -491,7 +526,9 @@ export async function submitStudioActivityToWkeLibrary(input: {
 }
 
 /** Teacher: list own submissions (pending / rejected / published). */
-export async function listMyWkeLibrarySubmissions(): Promise<WkeLibraryItemSummary[]> {
+export async function listMyWkeLibrarySubmissions(): Promise<
+  WkeLibraryItemSummary[]
+> {
   const { supabase, user } = await requireTeacher();
   const { data, error } = await supabase
     .from("wke_library_items")
@@ -507,7 +544,9 @@ export async function listMyWkeLibrarySubmissions(): Promise<WkeLibraryItemSumma
 }
 
 /** Admin: pending review queue. */
-export async function listPendingWkeLibrarySubmissions(): Promise<WkeLibraryItemSummary[]> {
+export async function listPendingWkeLibrarySubmissions(): Promise<
+  WkeLibraryItemSummary[]
+> {
   await requireAdminUser();
   const admin = createServiceRoleSupabase();
   if (!admin) throw new Error("Service role is not configured.");
@@ -583,7 +622,8 @@ export async function approveWkeLibrarySubmission(input: {
   if (input.description != null) {
     patch.description = normalizeOptionalText(input.description, 800) ?? "";
   }
-  if (input.cefr !== undefined) patch.cefr = normalizeOptionalText(input.cefr, 16);
+  if (input.cefr !== undefined)
+    patch.cefr = normalizeOptionalText(input.cefr, 16);
   if (input.tags) {
     patch.tags = input.tags
       .map((tag) => tag.trim().toLowerCase())
@@ -664,7 +704,10 @@ export async function withdrawWkeLibrarySubmission(input: {
     throw new Error("Only pending submissions can be withdrawn.");
   }
 
-  const { error } = await admin.from("wke_library_items").delete().eq("id", existing.id);
+  const { error } = await admin
+    .from("wke_library_items")
+    .delete()
+    .eq("id", existing.id);
   if (error) throw new Error(error.message);
 
   revalidatePath("/teacher/activity-builder/library");

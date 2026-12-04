@@ -48,8 +48,22 @@ describe("curated collection content", () => {
       expect(source.creditName).toBeTruthy();
       for (const entry of source.entries) {
         expect(entry.imageUrl).toMatch(/^https:\/\//);
+        expect(entry.definitionEn).toBeTruthy();
         expect(entry.word).not.toMatch(/new word|untitled|gorrila|pumkins/i);
         expect(entry.example.toLowerCase()).toContain(entry.word.toLowerCase());
+      }
+    }
+  });
+  it("actually includes definitions on every learning card, not just in the source file", () => {
+    for (const item of seeds.filter((seed) => seed.format === "flashcards")) {
+      const pack = item.pack as {
+        screens: {
+          cards: { faces: { definition?: string }; back_faces: string[] }[];
+        }[];
+      };
+      for (const card of pack.screens.flatMap((screen) => screen.cards)) {
+        expect(card.faces.definition).toBeTruthy();
+        expect(card.back_faces).toContain("definition");
       }
     }
   });

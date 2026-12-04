@@ -127,7 +127,7 @@ export type WkeCatalogMetadata = {
   minutes: number;
   itemCount: number;
   stage: "learn" | "recognize" | "listen" | "apply";
-  audio?: "device-voice";
+  audio?: "device-voice" | "human-recording" | "generated-recording";
   version: number;
 };
 
@@ -171,8 +171,22 @@ export function parseCatalogMetadata(
     itemCount: m.itemCount,
     stage: m.stage as WkeCatalogMetadata["stage"],
     version: m.version,
-    ...(m.audio === "device-voice" ? { audio: "device-voice" as const } : {}),
+    ...(["device-voice", "human-recording", "generated-recording"].includes(
+      String(m.audio),
+    )
+      ? { audio: m.audio as WkeCatalogMetadata["audio"] }
+      : {}),
   };
+}
+
+export function catalogAudioLabel(audio: WkeCatalogMetadata["audio"]) {
+  return audio === "human-recording"
+    ? "Human-recorded audio"
+    : audio === "generated-recording"
+      ? "Includes generated voice"
+      : audio === "device-voice"
+        ? "Device voice"
+        : null;
 }
 
 export function filterLibraryItems(

@@ -5,8 +5,15 @@ const mocks = vi.hoisted(() => ({
   select: vi.fn(),
   service: vi.fn(),
   revalidate: vi.fn(),
+  ready: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+vi.mock("@/lib/wke-library/media-readiness", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/lib/wke-library/media-readiness")
+  >()),
+  assertStarterMediaReady: mocks.ready,
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getUser: mocks.user } }),
 }));
@@ -16,6 +23,7 @@ vi.mock("@/lib/supabase/service-role-client", () => ({
 import { seedWkeLibraryCollections } from "./wke-library";
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.ready.mockReset();
   mocks.user.mockResolvedValue({
     data: {
       user: {
@@ -36,6 +44,16 @@ beforeEach(() => {
   mocks.service.mockReturnValue({ from: () => ({ upsert: mocks.upsert }) });
 });
 describe("curated library publication", () => {
+  it("blocks incomplete media before any privileged publication operation", async () => {
+    mocks.ready.mockImplementationOnce(() => {
+      throw new Error("Starter publication blocked");
+    });
+    await expect(seedWkeLibraryCollections()).rejects.toThrow(
+      "Starter publication blocked",
+    );
+    expect(mocks.service).not.toHaveBeenCalled();
+    expect(mocks.upsert).not.toHaveBeenCalled();
+  });
   it("requires a current approved administrator before accessing privileged writes", async () => {
     for (const app_metadata of [
       { role: "teacher" },

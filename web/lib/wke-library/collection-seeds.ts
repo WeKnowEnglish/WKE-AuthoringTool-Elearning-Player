@@ -1,4 +1,6 @@
 import sources from "@/content/wke-library/starter-vocabulary.json";
+import audioReviews from "@/content/wke-library/audio-reviews.json";
+import { hasReviewedAudio, type AudioReviewManifest } from "./media-readiness";
 import { compileQuizzesFromVocabList } from "@/lib/activity-builder/games/compile-from-vocab-list";
 import { exportCoreModuleToLessonPlayer } from "@/lib/activity-builder/core-modules/registry";
 import { validateVocabularyListDocument } from "@/lib/activity-builder/vocabulary-list/document";
@@ -44,7 +46,7 @@ export const COLLECTION_PRACTICE_MODES = [
   },
 ] as const;
 
-/** Reviewed copies of selected source vocabulary; never edits private banks. */
+/** Curated source copies; publication separately requires completed media review. */
 export function buildCollectionSeeds() {
   return WKE_COLLECTIONS.flatMap((collection, collectionIndex) => {
     const source = sources.find((item) => item.collection === collection.id);
@@ -58,7 +60,12 @@ export function buildCollectionSeeds() {
       entries: source.entries,
     });
     return COLLECTION_PRACTICE_MODES.map((mode, modeIndex) => {
-      // Revised sentences must use TTS, not a legacy recording of just the isolated word.
+      const reviewManifest = audioReviews as AudioReviewManifest;
+      const hasSentenceRecordings = list.entries.every((entry) =>
+        hasReviewedAudio(entry, "example", reviewManifest),
+      );
+      // A word recording must never replace a sentence recording. Until the full
+      // sentence set is reviewed, the draft preview consistently uses device voice.
       const compileList =
         mode.format === "listen_and_choose"
           ? {
@@ -66,7 +73,9 @@ export function buildCollectionSeeds() {
               entries: list.entries.map((entry) => ({
                 ...entry,
                 audioUrl: undefined,
-                exampleAudioUrl: undefined,
+                exampleAudioUrl: hasSentenceRecordings
+                  ? entry.exampleAudioUrl
+                  : undefined,
               })),
             }
           : list;
@@ -76,7 +85,7 @@ export function buildCollectionSeeds() {
         mcStableItems: true,
         mcMasterQuestion: "Which word or phrase matches the picture?",
         flashcardsFrontFaces: ["picture"],
-        flashcardsBackFaces: ["word", "example"],
+        flashcardsBackFaces: ["word", "definition", "example"],
       });
       const result = compiled.results[0];
       if (!result || compiled.skipped.length || result.itemCount !== 8)
@@ -90,12 +99,28 @@ export function buildCollectionSeeds() {
       const catalog: WkeCatalogMetadata = {
         collectionId: collection.id,
         objective: mode.objective,
-        successCriteria: mode.successCriteria,
+        successCriteria:
+          hasSentenceRecordings && mode.stage === "listen"
+            ? "Aim for at least 6 of 8 correct; replay the reviewed recordings when needed."
+            : mode.successCriteria,
         minutes: mode.minutes,
         itemCount: 8,
         stage: mode.stage,
         version: 1,
-        ...(mode.stage === "listen" ? { audio: "device-voice" } : {}),
+        ...(mode.stage === "listen"
+          ? {
+              audio: hasSentenceRecordings
+                ? list.entries.every((entry) =>
+                    hasReviewedAudio(entry, "example", {
+                      ...reviewManifest,
+                      policy: "human-recorded",
+                    }),
+                  )
+                  ? ("human-recording" as const)
+                  : ("generated-recording" as const)
+                : ("device-voice" as const),
+            }
+          : {}),
       };
       return {
         slug: `collection-${collection.id}-${mode.stage}-v1`,

@@ -11,56 +11,64 @@
         "example": "The cherries are red.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/85858a43-a710-41a6-a976-7c862f1e9a80-Untitled_design_-_2.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/ae5dff3b-83f8-457b-b34c-1a21584eb457-recorded-2026-08-05T15-32-21-479Z.webm"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/ae5dff3b-83f8-457b-b34c-1a21584eb457-recorded-2026-08-05T15-32-21-479Z.webm",
+        "definitionEn": "The colour of strawberries and stop signs."
       },
       {
         "id": "colours-2",
         "word": "blue",
         "example": "The blueberries are blue.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/f7bd475c-631f-4b11-b3f1-3b335f430037-Untitled_design_-_10.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "The colour of a clear sky during the day."
       },
       {
         "id": "colours-3",
         "word": "green",
         "example": "The trees are green.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/f5871f51-009d-4bb2-881f-3e42f49ec526-Untitled_design_-_8.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "The colour of grass and many leaves."
       },
       {
         "id": "colours-4",
         "word": "yellow",
         "example": "The bananas are yellow.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/c98edf3d-e9e7-43ee-8d05-e81358b635aa-Untitled_design_-_6.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "The colour of lemons and ripe bananas."
       },
       {
         "id": "colours-5",
         "word": "pink",
         "example": "The roses are pink.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/f2cafe4c-84d9-4c9d-bb41-beae42aa41b8-Untitled_design_-_14.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A pale colour made by mixing red and white."
       },
       {
         "id": "colours-6",
         "word": "purple",
         "example": "The flowers are purple.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/d69348c5-8466-4d66-9dba-4c262cb8a132-Untitled_design_-_12.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "The colour made by mixing red and blue."
       },
       {
         "id": "colours-7",
         "word": "brown",
         "example": "The chocolate is brown.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/44ba6e8d-28d8-490f-a5e2-d45d2e042706-Untitled_design_-_16.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "The colour of chocolate or soil."
       },
       {
         "id": "colours-8",
         "word": "orange",
         "example": "The pumpkins are orange.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/8585c58b-2704-4f6a-9e11-45948287ceaf-Untitled_design_-_4.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "The colour of pumpkins and oranges."
       }
     ]
   },
@@ -75,56 +83,64 @@
         "word": "school bag",
         "example": "My books are in my school bag.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/97cadb5b-dc0f-4fc3-b2e8-6930c6057666-Brainstorm_thing_that_is_red_-_19.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A bag used to carry books and other things to school."
       },
       {
         "id": "school-2",
         "word": "rubber",
         "example": "I use a rubber to erase pencil marks.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/54d20be5-2c86-4e33-9e22-6ea71448b5fc-Brainstorm_thing_that_is_red_-_31.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A small object used to remove pencil marks."
       },
       {
         "id": "school-3",
         "word": "pencil",
         "example": "I write with a pencil.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/8aa9bd35-738c-4990-a5e0-b16d8c92080a-Brainstorm_thing_that_is_red_-_21.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A tool for writing or drawing that can be sharpened."
       },
       {
         "id": "school-4",
         "word": "ruler",
         "example": "I draw a straight line with a ruler.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/4d95ba49-1275-4113-916e-40430ba9d354-Brainstorm_thing_that_is_red_-_22.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A straight tool for measuring or drawing lines."
       },
       {
         "id": "school-5",
         "word": "notebook",
         "example": "I write my answers in my notebook.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/997cd632-ec97-4c52-83ef-a31f915dc451-Brainstorm_thing_that_is_red_-_29.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A book with blank or lined pages for writing in."
       },
       {
         "id": "school-6",
         "word": "book",
         "example": "I read a book.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/38e46b62-e69d-4b12-9ff6-c493bca584d6-Brainstorm_thing_that_is_red_-_23.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Pages joined together that you can read."
       },
       {
         "id": "school-7",
         "word": "pencil case",
         "example": "My pens are in my pencil case.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/cc2a5fbb-dfd5-4c66-979d-9da114e76c16-Brainstorm_thing_that_is_red_-_24.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A small container for pencils, pens and other school tools."
       },
       {
         "id": "school-8",
         "word": "pen",
         "example": "I write my name with a pen.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/9f1078af-c465-4f17-b84e-e3ba2365540d-Brainstorm_thing_that_is_red_-_20.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A tool used for writing with ink."
       }
     ]
   },
@@ -139,56 +155,64 @@
         "word": "immediate family",
         "example": "My parents and sister are my immediate family.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/c81c0248-d1c6-41ba-aad2-b25bf432dcfe-Brainstorm_thing_that_is_red_-_43.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Your closest family members, such as parents, siblings and children."
       },
       {
         "id": "family-2",
         "word": "extended family",
         "example": "My cousins are part of my extended family.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/df2c8f65-912c-4930-8567-44b52b1716a0-Brainstorm_thing_that_is_red_-_44.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Family members beyond your immediate family, such as cousins, aunts and uncles."
       },
       {
         "id": "family-3",
         "word": "confident",
         "example": "I feel confident when I share my ideas with my family.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/0db7f8e3-7d38-4fc6-9f86-b4a4d834629f-Brainstorm_thing_that_is_red_-_39.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Feeling sure about your abilities or ideas."
       },
       {
         "id": "family-4",
         "word": "sensible",
         "example": "It is sensible to talk about a problem calmly.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/f5fdb659-e94e-4a2c-8934-37daea9e10a5-Brainstorm_thing_that_is_red_-_37.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Showing good judgment and making practical choices."
       },
       {
         "id": "family-5",
         "word": "permission",
         "example": "I ask for permission before sharing a family photo.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/ff44d757-4b6d-4005-9c94-7f10d1ce070e-Brainstorm_thing_that_is_red_-_45.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Being allowed to do something."
       },
       {
         "id": "family-6",
         "word": "connection",
         "example": "We keep a strong connection with our cousins.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/9fd85dbc-9fe9-4b62-b2bc-b659b785e460-Brainstorm_thing_that_is_red_-_48.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A relationship or link between people."
       },
       {
         "id": "family-7",
         "word": "face to face",
         "example": "We talk face to face at family meals.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/4c88b93e-b2b5-4d64-8a30-bea180b61d47-Brainstorm_thing_that_is_red_-_54.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "Together in the same place, looking at and talking to each other."
       },
       {
         "id": "family-8",
         "word": "spend time",
         "example": "I spend time with my grandparents on Sundays.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/1d6bbf63-6d10-4a7d-86eb-f1414fbee46a-Brainstorm_thing_that_is_red_-_52.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "To use some of your time doing something or being with someone."
       }
     ]
   },
@@ -201,50 +225,68 @@
       {
         "id": "home-1",
         "word": "armchair",
-        "example": "I sit in the armchair.",
+        "example": "My grandfather is sitting on the armchair.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/dfb58835-1edb-4df5-a68b-b1806268571a-Brainstorm_thing_that_is_red_-_33.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/0fd3918b-8fa0-46de-9d6c-aaa7aa7d4cc1-recorded-2026-08-21T15-49-03-563Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/0fd3918b-8fa0-46de-9d6c-aaa7aa7d4cc1-recorded-2026-08-21T15-49-03-563Z.m4a",
+        "definitionEn": "A comfortable chair with sides for your arms.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/fdb36cd0-a6d0-4484-973d-14be25cdcd4c-recorded-2026-08-21T15-51-09-735Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/b9d4518b-ac23-48d7-a7ac-652b03a4c32a-recorded-2026-08-21T15-50-08-374Z.m4a"
       },
       {
         "id": "home-2",
         "word": "fridge",
-        "example": "The milk is in the fridge.",
+        "example": "There is some milk in the fridge.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/05f08aa6-d14f-488c-b20e-28a38d1fd2d0-Brainstorm_thing_that_is_red_-_36.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/9b5a6524-8392-4f29-9118-e23bde2c746f-recorded-2026-08-21T15-57-51-325Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/9b5a6524-8392-4f29-9118-e23bde2c746f-recorded-2026-08-21T15-57-51-325Z.m4a",
+        "definitionEn": "A large kitchen machine that keeps food and drinks cold.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/de97391b-5d2b-41b7-bce0-67a15c9f3a7e-recorded-2026-08-21T15-59-58-749Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/47d3a0a6-7f07-417f-8c12-704eabc30c33-recorded-2026-08-21T15-58-20-231Z.m4a"
       },
       {
         "id": "home-3",
         "word": "mirror",
-        "example": "I look in the mirror.",
+        "example": "She looks at herself in the mirror before going out.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/144b23eb-2a5d-42d7-9d8a-e85b7cae475c-Brainstorm_thing_that_is_red_-_39.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/d70d2ca1-7822-4d20-8929-07b058d2eebd-recorded-2026-08-21T16-22-03-142Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/d70d2ca1-7822-4d20-8929-07b058d2eebd-recorded-2026-08-21T16-22-03-142Z.m4a",
+        "definitionEn": "A piece of glass that shows your face or your body when you look at it.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/d860d703-f6bf-4d34-923c-14f9789e4f0b-recorded-2026-08-21T16-06-53-273Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/1923a65f-195f-49bd-a2e9-74c973352188-recorded-2026-08-21T16-06-07-411Z.m4a"
       },
       {
         "id": "home-4",
         "word": "sink",
-        "example": "I wash my hands in the sink.",
+        "example": "Please wash your hands in the sink.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/e51e20f6-fd51-43dc-8dec-39f8fcbbff95-Brainstorm_thing_that_is_red_-_41.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/119b6a47-2fad-4f87-a418-87a14a0df603-recorded-2026-08-21T15-05-34-585Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/119b6a47-2fad-4f87-a418-87a14a0df603-recorded-2026-08-21T15-05-34-585Z.m4a",
+        "definitionEn": "A place with a bowl and a tap where you wash your hands or dishes.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/8c5d5dd4-d930-4e49-a96b-00610f033134-recorded-2026-08-21T16-11-52-862Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/2722133d-e170-4ecd-a5c1-0e970587ba04-recorded-2026-08-21T16-09-37-351Z.m4a"
       },
       {
         "id": "home-5",
         "word": "wardrobe",
-        "example": "My clothes are in the wardrobe.",
+        "example": "My jacket is in the wardrobe.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/152499ae-a017-4537-94c4-d159da2c0c83-Brainstorm_thing_that_is_red_-_45.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/59971dba-3a51-466a-8880-1800535d50b0-recorded-2026-08-21T15-24-42-158Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/59971dba-3a51-466a-8880-1800535d50b0-recorded-2026-08-21T15-24-42-158Z.m4a",
+        "definitionEn": "A tall piece of furniture where you keep clothes.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/ab6480f1-16ab-4339-940a-fe1e02581b06-recorded-2026-08-21T15-25-39-676Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/9cb03683-3135-429e-8fbc-9d5ea8354f6b-recorded-2026-08-21T15-26-27-443Z.m4a"
       },
       {
         "id": "home-6",
         "word": "pillow",
-        "example": "My pillow is on the bed.",
+        "example": "I need a soft pillow to sleep well.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/f485df60-34ec-432a-ac32-76828818a5c8-Brainstorm_thing_that_is_red_-_46.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/0e7bb184-5f14-471a-aa76-68a6ad9d0f08-recorded-2026-08-21T15-28-17-396Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/0e7bb184-5f14-471a-aa76-68a6ad9d0f08-recorded-2026-08-21T15-28-17-396Z.m4a",
+        "definitionEn": "A soft thing that you put your head on when you sleep.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/ca33b666-e883-4f6a-a4fa-29434c8ca9c8-recorded-2026-08-21T15-29-54-474Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/28f3b2e7-e17b-4d55-8069-06f9ba7fae8c-recorded-2026-08-21T15-29-07-755Z.m4a"
       },
       {
         "id": "home-7",
@@ -252,15 +294,20 @@
         "example": "We eat dinner at the dining table.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/cdbb6c1d-2634-4977-9c87-397bd14993f6-Brainstorm_thing_that_is_red_-_44.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/6a3fa6f9-4a2b-4fe6-a9ac-d6c250490874-recorded-2026-08-21T15-21-07-059Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/6a3fa6f9-4a2b-4fe6-a9ac-d6c250490874-recorded-2026-08-21T15-21-07-059Z.m4a",
+        "definitionEn": "A table where people sit and eat meals.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/44d524f8-66c0-466c-ad29-484293053870-recorded-2026-08-21T15-23-11-131Z.m4a"
       },
       {
         "id": "home-8",
         "word": "blanket",
-        "example": "My blanket keeps me warm.",
+        "example": "I use a warm blanket when I sleep.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/e8783365-ad7a-4d68-b910-fe4a988b024c-Brainstorm_thing_that_is_red_-_52.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/a87eeed1-1e84-43fa-aac1-67ab366b59d6-recorded-2026-08-21T15-33-40-495Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/a87eeed1-1e84-43fa-aac1-67ab366b59d6-recorded-2026-08-21T15-33-40-495Z.m4a",
+        "definitionEn": "A large soft cover that you put on your bed or over your body to keep warm.",
+        "definitionAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/1dfd7768-7e97-4b6f-8054-3892498cc488-recorded-2026-08-21T15-35-31-330Z.m4a",
+        "exampleAudioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/63050be4-52bd-4019-a632-70c98060378a-recorded-2026-08-21T15-35-08-100Z.m4a"
       }
     ]
   },
@@ -276,7 +323,8 @@
         "example": "The cat is sleeping.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/2dd607bb-1097-4644-93a9-03aba0f7807e-cat.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/94493724-2749-4bc5-8cee-3d0d06d8607f-recorded-2026-08-12T04-30-41-493Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/94493724-2749-4bc5-8cee-3d0d06d8607f-recorded-2026-08-12T04-30-41-493Z.m4a",
+        "definitionEn": "A small animal with soft fur, whiskers and a long tail."
       },
       {
         "id": "animals-2",
@@ -284,7 +332,8 @@
         "example": "The dog is playing.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ai-library/primary-pet-sprites-2026-08/90732e18-1302-4e23-8a0b-d1ff870a2526-dog.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/87c5ba28-c289-4186-8538-465d1c4791f6-recorded-2026-08-12T04-31-02-813Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/87c5ba28-c289-4186-8538-465d1c4791f6-recorded-2026-08-12T04-31-02-813Z.m4a",
+        "definitionEn": "An animal often kept as a pet that can bark."
       },
       {
         "id": "animals-3",
@@ -292,7 +341,8 @@
         "example": "The duck is swimming.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/e84ce369-3e7e-4717-ae93-d9316a8f4265-duck.png",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/032bd4b4-d6c6-4b84-8c78-ad1976764a79-recorded-2026-08-12T04-31-22-906Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/032bd4b4-d6c6-4b84-8c78-ad1976764a79-recorded-2026-08-12T04-31-22-906Z.m4a",
+        "definitionEn": "A water bird with a wide, flat beak."
       },
       {
         "id": "animals-4",
@@ -300,7 +350,8 @@
         "example": "The hamster is small.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ai-library/primary-pet-sprites-2026-08/5118dafd-d528-4a3a-b688-2327bb79c928-hamster.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/78ed5497-bfea-4297-a33a-ad64dc1c03d7-recorded-2026-08-12T04-31-37-377Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/78ed5497-bfea-4297-a33a-ad64dc1c03d7-recorded-2026-08-12T04-31-37-377Z.m4a",
+        "definitionEn": "A small animal with round ears, often kept as a pet."
       },
       {
         "id": "animals-5",
@@ -308,7 +359,8 @@
         "example": "The snake is long.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ai-library/primary-pet-sprites-2026-08/ba11c9b4-14ad-4f38-be5b-dfa8abbd5c13-snake.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/46e68043-762c-41cb-aa85-b047ef7b08fa-recorded-2026-08-12T04-33-52-137Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/46e68043-762c-41cb-aa85-b047ef7b08fa-recorded-2026-08-12T04-33-52-137Z.m4a",
+        "definitionEn": "A long animal with no legs that moves along the ground."
       },
       {
         "id": "animals-6",
@@ -316,7 +368,8 @@
         "example": "The lizard is on a rock.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ai-library/primary-pet-sprites-2026-08/47dda474-93c6-417b-a159-d4158a8a0f83-leopard-gecko.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/2a97edc0-93fb-4105-8c9f-8b8e37a518af-recorded-2026-08-12T04-34-35-726Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/2a97edc0-93fb-4105-8c9f-8b8e37a518af-recorded-2026-08-12T04-34-35-726Z.m4a",
+        "definitionEn": "An animal with scales, usually four legs and a long tail."
       },
       {
         "id": "animals-7",
@@ -324,7 +377,8 @@
         "example": "The lion is a big cat.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ai-library/primary-jungle-animal-sprites-2026-08/79551018-264b-4c17-bd37-4c346745cd97-lion.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/83a59fb4-9cff-47ca-941c-472adbdcc843-recorded-2026-08-12T04-35-04-576Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/83a59fb4-9cff-47ca-941c-472adbdcc843-recorded-2026-08-12T04-35-04-576Z.m4a",
+        "definitionEn": "A large wild cat; adult males usually have a mane."
       },
       {
         "id": "animals-8",
@@ -332,7 +386,8 @@
         "example": "The giraffe has a long neck.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ai-library/primary-jungle-animal-sprites-2026-08/9771365e-ba20-46ca-ad88-96edc755c262-giraffe.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/bd1f7eeb-015c-478b-868a-35a50fbd8fe2-recorded-2026-08-12T04-35-31-274Z.m4a"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/bd1f7eeb-015c-478b-868a-35a50fbd8fe2-recorded-2026-08-12T04-35-31-274Z.m4a",
+        "definitionEn": "A very tall animal with a long neck and spots."
       }
     ]
   },
@@ -347,56 +402,64 @@
         "word": "ball",
         "example": "I kick the ball.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/ccfc8d99-3bd4-4035-b497-6a104fa24088-Brainstorm_thing_that_is_red.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A round object used for throwing, catching or kicking."
       },
       {
         "id": "toys-2",
         "word": "doll",
         "example": "This is my doll.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/a2fa0a35-57be-43e6-b3b3-5a47acf41394-Brainstorm_thing_that_is_red_-_Toys.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A toy that looks like a person."
       },
       {
         "id": "toys-3",
         "word": "kite",
         "example": "I fly my kite.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/d1ae2c5b-d6b4-4812-965d-dc6f862ca9dc-Brainstorm_thing_that_is_red_-_Toys__2_.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A toy that flies in the wind on the end of a string."
       },
       {
         "id": "toys-4",
         "word": "robot",
         "example": "My robot is big.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/9e3d7129-6319-4dbc-8739-e511fc9b5a7f-Brainstorm_thing_that_is_red_-_Toys__3_.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A toy or machine that can do actions automatically."
       },
       {
         "id": "toys-5",
         "word": "scooter",
         "example": "I ride my scooter.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/e14f340a-ed79-455a-8d34-c7817da49b10-Brainstorm_thing_that_is_red_-_Toys__4_.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A vehicle with two wheels, a handlebar and a board to stand on."
       },
       {
         "id": "toys-6",
         "word": "teddy bear",
         "example": "My teddy bear is soft.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/d26fa07f-96ab-47f2-99de-041bdc11e53f-Brainstorm_thing_that_is_red_-_Toys__7_.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A soft toy made to look like a bear."
       },
       {
         "id": "toys-7",
         "word": "train",
         "example": "This is my toy train.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/6cd4f1e7-feb0-4b2d-8ec4-8af6d5b3c0cd-Brainstorm_thing_that_is_red_-_Toys.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A vehicle with connected carriages that runs on tracks."
       },
       {
         "id": "toys-8",
         "word": "car",
         "example": "This is my toy car.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/lesson_media/a08426a6-c79d-4ad2-be10-12372d217119/09db2a85-82d9-41f9-9ced-9b0ec178f094-Brainstorm_thing_that_is_red_-_Toys__2_.png",
-        "imageFit": "contain"
+        "imageFit": "contain",
+        "definitionEn": "A road vehicle with four wheels that carries a few people."
       }
     ]
   },
@@ -412,7 +475,8 @@
         "example": "I wake up in the morning.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ce767122-055a-4097-8369-55e9da2f107a/vocab-v2.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f90e66cc-f0aa-4458-8b35-c47690d1ced7/wake_up.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f90e66cc-f0aa-4458-8b35-c47690d1ced7/wake_up.mp3",
+        "definitionEn": "To stop sleeping."
       },
       {
         "id": "routines-2",
@@ -420,7 +484,8 @@
         "example": "I get out of bed at seven.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/25a1380e-0400-4c84-b5e2-f29149927893/vocab-v10.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/dc2a1fc2-9d66-4ea6-bf92-9e184bfdc0f9/get_out_of_bed_2.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/dc2a1fc2-9d66-4ea6-bf92-9e184bfdc0f9/get_out_of_bed_2.mp3",
+        "definitionEn": "To leave your bed after sleeping."
       },
       {
         "id": "routines-3",
@@ -428,7 +493,8 @@
         "example": "I wash my face every morning.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/4993b66f-b425-4dc2-8f9e-3e5d193f2b1d/vocab-v5.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f1a4bea4-8df9-4c89-9e90-139adbdb28bb/wash_my_face.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f1a4bea4-8df9-4c89-9e90-139adbdb28bb/wash_my_face.mp3",
+        "definitionEn": "To clean my face with water."
       },
       {
         "id": "routines-4",
@@ -436,7 +502,8 @@
         "example": "I brush my teeth after breakfast.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ca4f9e43-a234-4b2a-9003-3bacf18b27c2/vocab-v8.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/c1c1b6a0-b8f7-4fa7-b626-4748b0034acd/brush_my_teeth.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/c1c1b6a0-b8f7-4fa7-b626-4748b0034acd/brush_my_teeth.mp3",
+        "definitionEn": "To clean my teeth using a toothbrush."
       },
       {
         "id": "routines-5",
@@ -444,7 +511,8 @@
         "example": "I brush my hair before school.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/94f95677-8a39-497b-96a3-274f9ab831c6/vocab-v9.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/a50403a0-2bb2-4a6a-a9bb-eebe9a1fd911/brush_my_hair.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/a50403a0-2bb2-4a6a-a9bb-eebe9a1fd911/brush_my_hair.mp3",
+        "definitionEn": "To make my hair tidy using a brush."
       },
       {
         "id": "routines-6",
@@ -452,7 +520,8 @@
         "example": "I eat breakfast at home.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/1e4e6e32-d0cb-472f-8559-19b26a292b6f/vocab-v4.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/0698ba6e-2edc-44ee-9917-36d3ef7f0087/eat_breakfast.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/0698ba6e-2edc-44ee-9917-36d3ef7f0087/eat_breakfast.mp3",
+        "definitionEn": "To eat the first meal of the day."
       },
       {
         "id": "routines-7",
@@ -460,7 +529,8 @@
         "example": "I pack my backpack before school.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/9f64d45d-1a20-4ae6-891b-386a826a3e45/vocab-v7.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/3176121a-b03d-4fe8-a3f8-f49cef9b0184/pack_my_backpack.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/3176121a-b03d-4fe8-a3f8-f49cef9b0184/pack_my_backpack.mp3",
+        "definitionEn": "To put the things I need into my backpack."
       },
       {
         "id": "routines-8",
@@ -468,7 +538,8 @@
         "example": "I go to school in the morning.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/0d39e306-2692-48c4-9d60-bdfe5fbea0a1/vocab-v1.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/32148dd9-4bdf-4a3a-9e7f-672c8c463bb5/go_to_school.mp3"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/32148dd9-4bdf-4a3a-9e7f-672c8c463bb5/go_to_school.mp3",
+        "definitionEn": "To travel to the place where I learn."
       }
     ]
   },
@@ -484,7 +555,8 @@
         "example": "I like singing.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/5458cd33-fe92-4850-9f81-7569923d4611/vocab-v1.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/949440a7-c617-4556-bd33-1f310ae22b96/vocab-v1.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/949440a7-c617-4556-bd33-1f310ae22b96/vocab-v1.wav",
+        "definitionEn": "Making music with your voice."
       },
       {
         "id": "hobbies-2",
@@ -492,7 +564,8 @@
         "example": "I like dancing.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/96c60511-550b-463d-a747-d89893f4c06c/vocab-v2.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/a6ab89d0-0aa6-4416-b212-f5495a00d911/vocab-v2.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/a6ab89d0-0aa6-4416-b212-f5495a00d911/vocab-v2.wav",
+        "definitionEn": "Moving your body to music."
       },
       {
         "id": "hobbies-3",
@@ -500,7 +573,8 @@
         "example": "I like listening to music.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/00f9fc04-a42a-48e5-b577-4ae31a3fee60/vocab-v3.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f6a2f663-66cb-4f12-abeb-6b6253372cc8/vocab-v3.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f6a2f663-66cb-4f12-abeb-6b6253372cc8/vocab-v3.wav",
+        "definitionEn": "Paying attention to songs or other musical sounds."
       },
       {
         "id": "hobbies-4",
@@ -508,7 +582,8 @@
         "example": "I like reading comics.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/eb146029-da5c-4213-b0bb-6dce1d550804/vocab-v5.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ed2bcbd5-85f1-47d9-a6e2-05476d5ea762/vocab-v5.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ed2bcbd5-85f1-47d9-a6e2-05476d5ea762/vocab-v5.wav",
+        "definitionEn": "Reading stories told through pictures and words."
       },
       {
         "id": "hobbies-5",
@@ -516,7 +591,8 @@
         "example": "I like drawing.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/b656761a-12d0-4b8e-824e-acf0811dbfd8/vocab-v6.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/4a5a6daf-c278-450a-a3f5-c93ccf1c7acb/vocab-v6.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/4a5a6daf-c278-450a-a3f5-c93ccf1c7acb/vocab-v6.wav",
+        "definitionEn": "Making pictures with a pencil, pen or similar tool."
       },
       {
         "id": "hobbies-6",
@@ -524,7 +600,8 @@
         "example": "I like painting.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/50dd34f6-1faf-48e8-b656-c769aef6d49b/vocab-v7.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/c76745c2-5dcc-45a9-8508-90d3dd99a124/vocab-v7.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/c76745c2-5dcc-45a9-8508-90d3dd99a124/vocab-v7.wav",
+        "definitionEn": "Making pictures using paint."
       },
       {
         "id": "hobbies-7",
@@ -532,7 +609,8 @@
         "example": "I like riding a bike.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/995d63b0-f624-413f-ba87-33f7efd6aeab/vocab-v8.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ea41abe7-18b4-440c-bd92-c2fb9ec97bbb/vocab-v8.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/ea41abe7-18b4-440c-bd92-c2fb9ec97bbb/vocab-v8.wav",
+        "definitionEn": "Travelling on a bicycle by moving its pedals."
       },
       {
         "id": "hobbies-8",
@@ -540,7 +618,8 @@
         "example": "I like building models.",
         "imageUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/9fe321d2-a6ee-4c7e-baff-ce056514d17e/vocab-v9.webp",
         "imageFit": "contain",
-        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f34eef37-e8a7-4b8a-9e3c-3ee9dbf99680/vocab-v9.wav"
+        "audioUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/f34eef37-e8a7-4b8a-9e3c-3ee9dbf99680/vocab-v9.wav",
+        "definitionEn": "Making small copies of things, such as cars or buildings."
       }
     ]
   }

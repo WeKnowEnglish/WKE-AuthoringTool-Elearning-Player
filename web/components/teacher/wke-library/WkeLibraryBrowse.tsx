@@ -39,6 +39,7 @@ import {
   filterLibraryItems,
   getWkeCollection,
   orderLibraryOverview,
+  catalogAudioLabel,
 } from "@/lib/wke-library/collections";
 import type { WkeLibraryItemSummary } from "@/lib/wke-library/types";
 import {
@@ -273,7 +274,9 @@ export function WkeLibraryBrowse({
                 About {item.catalog.minutes} min
               </span>
               <span>{item.catalog.itemCount} items</span>
-              {item.catalog.audio ? <span>Device voice</span> : null}
+              {item.catalog.audio ? (
+                <span>{catalogAudioLabel(item.catalog.audio)}</span>
+              ) : null}
             </p>
           ) : null}
           {item.creditName ? (

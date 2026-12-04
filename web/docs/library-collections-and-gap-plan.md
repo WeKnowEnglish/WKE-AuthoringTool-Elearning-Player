@@ -4,7 +4,7 @@ Updated 4 December 2026. Primary stakeholder: teachers selecting practice; stude
 
 ## Starter catalog
 
-The starter catalog has eight collections and 32 activity snapshots. Each collection uses eight selected words or phrases from existing Admin or Thao Min material. The four practice modes are cards, a picture quick check, sentence listening with device voice, and sentence completion. These are four practice opportunities for the same language, not four confident lessons.
+The starter catalog has eight collections and 32 activity snapshots. Each collection uses eight selected words or phrases from existing Admin or Thao Min material. The four practice modes are cards, a picture quick check, sentence listening with device voice, and sentence completion. These are four practice opportunities for the same language, not four independent lessons.
 
 | Collection | Suggested access | Selected language | Current learning purpose | First extension |
 | --- | --- | --- | --- | --- |
@@ -19,11 +19,15 @@ The starter catalog has eight collections and 32 activity snapshots. Each collec
 
 Levels and ages are teacher selection guidance, not validated proficiency ratings. The Family collection is deliberately a teen B1 set; it should not be assigned as a beginner family vocabulary lesson.
 
+## Media readiness before publication
+
+The 4 December media audit found that the original curated copies omitted definitions and had only 33 word audio URLs for 64 targets, with no recorded definitions or example sentences attached to the curated copies. Fifteen original Home text/audio pairs have since been restored for review. The copies now include all 64 definitions and show them on the learning cards. The 33 existing clips have not been certified as human recordings or checked against their spoken text. Device voice remains a draft preview fallback. Publication now fails before any catalog write until the required recording reviews are complete. See [the media audit and recording workflow](./library-media-audit-2026-12-04.md).
+
 ## Teaching sequence
 
-A teacher can assign any activity confidently. A suggested sequence is to study the cards, complete the picture check, revisit the language through listening after a delay, and then complete sentences. A later check should use unfamiliar pictures or examples so success demonstrates transfer rather than recognition of the same artwork.
+A teacher can assign any activity independently. A suggested sequence is to study the cards, complete the picture check, revisit the language through listening after a delay, and then complete sentences. A later check should use unfamiliar pictures or examples so success demonstrates transfer rather than recognition of the same artwork.
 
-Cards provide practice, not evidence of confident recall merely because a learner turned them over. The suggested target of six out of eight on checks is a starting success criterion, not a platform mastery threshold. Listening uses device voice for revised sentences. New recordings must match the approved text before replacing it.
+Cards provide practice, not evidence of independent recall merely because a learner turned them over. The suggested target of six out of eight on checks is a starting success criterion, not a platform mastery threshold. Listening uses device voice for revised sentences. New recordings must match the approved text before replacing it.
 
 ## Prioritized production work
 
@@ -31,7 +35,7 @@ Cards provide practice, not evidence of confident recall merely because a learne
 
 Owner: teacher experience engineering and the curriculum reviewer.
 
-1. Publish the validated starter snapshots through the existing administrator catalog action in the intended environment.
+1. Complete the word, definition and sentence recording audit, then publish the starter snapshots through the existing administrator catalog action in the intended environment.
 2. Have a new beta teacher find a topic, preview, select a class and assign without entering an editor.
 3. Check a real student completion and the teacher result on desktop and phone, including a refresh during the activity.
 4. Recheck selected pictures and word recordings against their labels. Check device voice pronunciation, replay and audio availability on iOS and Android.

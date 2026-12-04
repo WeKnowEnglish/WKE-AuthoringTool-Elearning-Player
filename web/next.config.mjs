@@ -1,7 +1,10 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import path from "node:path";
 
-const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === "true" });
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+  openAnalyzer: process.env.ANALYZE_OPEN !== "false",
+});
 
 const repositoryRoot = path.resolve(process.cwd(), "..");
 const exploreHotspotsPlayEntry = path.join(

@@ -72,7 +72,7 @@ export function TeacherPrimaryTabs({
               prefetch={item.href !== "/teacher/activities"}
               aria-current={active ? "page" : undefined}
               data-active={active ? "true" : "false"}
-              className={`teacher-tab shrink-0 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm ${item.label === "Start here" ? "hidden sm:inline-flex" : ""}`}
+              className={`teacher-tab shrink-0 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm ${item.label === "Start here" || item.label === "Live teaching" ? "hidden sm:inline-flex" : ""}`}
             >
               <span className="sm:hidden">
                 {item.label === "WKE Library"
@@ -104,6 +104,9 @@ export function TeacherPrimaryTabs({
             active={pathname === "/teacher/beta"}
           >
             Start here
+          </TeacherNavMenuLink>
+          <TeacherNavMenuLink href="/teacher/beta/live" active={pathname.startsWith("/teacher/beta/live")}>
+            Live teaching
           </TeacherNavMenuLink>
           <TeacherNavMenuLink href="/teacher/messages" active={onMessages}>
             Help / Inbox

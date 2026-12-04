@@ -13,7 +13,7 @@ Public beta signup creates a new, pending Light account. Confirming ownership of
 the email automatically approves beta access. Teaching credentials are self-declared.
 Beta is stored in server-managed teacher_experience metadata, separately from the
 Light/Plus tier. Ordinary Light teachers retain their existing workspace. Beta has
-a focused workspace; Plus includes live hosting. Administrators can change profiles
+a focused workspace; Plus includes the full live classroom. Administrators can change profiles
 without resetting passwords or deleting classes and work.
 
 ## Public signup
@@ -24,6 +24,10 @@ review is required. Protected deep links and password-reset returns open sign in
 The student screen also links prominently to Teacher sign up.
 
 ## Teacher workspace
+
+The additive beta live classroom is documented in [beta-live-classroom.md](beta-live-classroom.md).
+It adds free sessions for one beta teacher and up to three authenticated students.
+Its migration and live acceptance remain required before rollout.
 - Start here: first-lesson guide, sample class, and support feedback.
 - Classes: teacher-owned classes, enrollment, assignments, and activity bank.
 - WKE Library: copy approved starters into the teacher's private bank.
@@ -130,7 +134,7 @@ The shared recovery checkout includes unrelated work and is not the deployment s
   completing work, and teacher review all function on the preview site.
 - Feedback persists once on retry, produces a receipt, reaches the support inbox,
   and allows a reply.
-- A different teacher cannot read private class/recording data. Beta cannot host live,
+- A different teacher cannot read private class/recording data. Beta cannot host the Plus classroom,
   edit shared curriculum, reach admin tools, or gain access from user metadata.
 - Suspension remains enforced after another confirmation/sign-in; restoration and
   Beta/Light/Plus changes preserve work and passwords.

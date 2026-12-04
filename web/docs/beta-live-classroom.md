@@ -1,0 +1,93 @@
+# Teacher beta live classroom
+
+Additive implementation on `codex/beta-live-classroom`, based on main `adf976d`.
+The existing account shell, standard student accounts and Plus classroom are retained.
+
+## Teaching flow
+
+The beta dashboard and navigation gain **Live teaching**. Start or resume a session,
+copy its invitation, then choose a saved activity or learning track, or share a screen.
+Students use their usual authenticated accounts. The canvas reuses the existing pack
+converter and lazy-loaded LessonPlayer. The teacher changes the current page;
+students submit short responses for feedback. These responses are ungraded and do
+not write independent-study mastery, XP or homework attempts.
+
+Controls are microphone, camera, teacher screen sharing, activity selection,
+previous/next, invitation, leave and end. This runtime has no Liveblocks, recording,
+transcription, drawing toolkit or multiplayer game runtime. Playable bank formats
+are filtered to converter-supported formats; vocabulary authoring sources must
+first become a playable activity or track.
+
+## Authority and recovery
+
+- `beta_live_sessions` holds the owner, invitation, current activity/page, monotonic
+  revision, lifecycle and four-hour room expiry. Expiry bounds abandoned room life;
+  it is not a daily allowance. Another free session can be started afterward.
+- `beta_live_seats` allows three student identities. Commands lock the parent session
+  before admission. A teacher advisory lock and partial unique index make start/resume
+  idempotent. Only the owner receives the teaching role.
+- `beta_live_responses` stores one editable response per student and presentation
+  revision. RLS allows the student and owning teacher to read it, excluding peers.
+- `beta_live_command` is the authenticated SECURITY DEFINER boundary, with a fixed
+  search path and fresh server-managed Auth metadata checks. Direct client table
+  writes are revoked. Beta hosting does not grant Plus permissions.
+- Supabase Postgres Changes uses RLS-protected session/response notifications.
+  Clients fetch authoritative snapshots after subscription, reconnect and online
+  events. A 20-second heartbeat renews the seat and recovers missed notifications.
+- Seat leases last 90 seconds. Normal reconnects renew the same identity. Cleanup
+  claims prevent competing join requests from reaping the same seat concurrently.
+  The server ejects the expired identity from Daily before deleting its claimed seat.
+  Failed ejection preserves capacity; a cleanup claim can retry after two minutes.
+- Room-bound, identity-bound join tokens expire after 60 seconds, before the seat
+  lease. This admission window does not interrupt ongoing media. Daily additionally
+  enforces four participants and unique user IDs. Neither role is a Daily owner;
+  students cannot screen share, record or administer the call.
+- Explicit leave closes local media immediately but reserves admission until the
+  lease expires, preventing replay of outstanding join tokens. Rejoining immediately
+  after explicit leave may require up to 90 seconds. Normal disconnects preserve the
+  seat. End commits SQL state first and expires the Daily room, ejecting everyone.
+  Media close failures are reported, and the teacher can retry End session.
+
+Invitations require an authenticated student, active session and available seat.
+Admitted students can share their session's invitation. There is no guest joining,
+new student account type, or change to existing student registration.
+
+## Rollout prerequisites and remaining live checks
+
+Apply `supabase/migrations/20261204010000_beta_live_classroom.sql` through the normal
+migration process before exposing the navigation. It adds three tables, three
+functions, RLS and two tables to the existing `supabase_realtime` publication.
+It changes no legacy classroom tables, Auth triggers, account tiers or profiles.
+
+Use existing Supabase URL/public key, server-only service-role key and Daily API key.
+Set `APP_ORIGIN` or `NEXT_PUBLIC_APP_ORIGIN` to the public origin when hosting forwards
+internal request URLs. This runtime needs no Liveblocks key. Preserve existing Plus
+deployment settings. The migration has not been applied to a connected project and
+this branch has not been deployed. The isolated checkout has no `.env.local` or live
+acceptance account fixtures.
+
+Before rollout, use a purpose-created beta teacher and four fictional students in
+separate browsers to verify invitation through login, fourth-student rejection,
+concurrent joins, duplicate reconnects, device denial, screen sharing, activity/page
+recovery, response privacy, stale-seat ejection, end-for-all, expiry, and retry after
+a Daily outage. Recheck the standard student dashboard and full Plus classroom.
+
+## Local verification and limits
+
+From web, run `npx vitest run lib/beta-live lib/teacher-access lib/auth/roles.test.ts`.
+Tests execute the actual migration and authenticated RLS in embedded PostgreSQL,
+check API/media boundaries with mocked Daily, exercise the browser component with
+mocked media/Realtime, and inspect transitive imports for Liveblocks. Simultaneous
+SQL requests queue through one embedded connection; these tests do not establish
+multi-connection PostgreSQL lock behavior or live Daily participant enforcement.
+
+Run TypeScript, focused ESLint and `npm run prebuild`. Bundle reports can be generated
+without opening browser windows using `ANALYZE_OPEN=false npm run analyze -- --webpack`
+(in PowerShell set the environment variable first). Turbopack is also supported.
+
+## Rollback
+
+Roll back the application to remove the beta entry and preserve session/response
+records. If necessary, revoke authenticated execute on `beta_live_command` and
+separately expire active beta Daily rooms. Do not remove legacy Liveblocks
+dependencies or change Plus permissions.

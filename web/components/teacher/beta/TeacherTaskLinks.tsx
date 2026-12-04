@@ -7,9 +7,11 @@ import {
   Route,
   Pencil,
   ChevronRight,
+  Video,
 } from "lucide-react";
 
 const icons = {
+  live: Video,
   library: BookOpen,
   classes: Users,
   activities: FolderOpen,

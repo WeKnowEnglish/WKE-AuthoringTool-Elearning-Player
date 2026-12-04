@@ -24,6 +24,7 @@ describe("simplified teacher beta navigation", () => {
     );
     for (const label of [
       "Start here",
+      "Live teaching",
       "Classes",
       "WKE Library",
       "Create",

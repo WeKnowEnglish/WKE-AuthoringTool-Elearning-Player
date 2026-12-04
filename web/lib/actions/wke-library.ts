@@ -11,6 +11,7 @@ import { publishStudioActivity } from "@/lib/studio-activities/publish";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
 import type { User } from "@supabase/supabase-js";
 import { WKE_LIBRARY_SEED_DEFINITIONS } from "@/lib/wke-library/seed-definitions";
+import { buildCollectionSeeds } from "@/lib/wke-library/collection-seeds";
 import {
   mapWkeLibraryDetail,
   mapWkeLibrarySummary,
@@ -45,7 +46,7 @@ function editPathForFormat(format: StudioActivityFormat, activityId: string): st
     return `/teacher/activity-builder/hotspots?activity=${encodeURIComponent(activityId)}`;
   }
   if (format === "vocabulary_list") {
-    return `/teacher/activity-builder/vocabulary-lists?list=${encodeURIComponent(activityId)}`;
+    return `/teacher/activity-builder/vocabulary-lists?activity=${encodeURIComponent(activityId)}`;
   }
   if (
     format === "multiple_choice" ||
@@ -256,6 +257,23 @@ export async function seedWkeLibraryFromFixtures(): Promise<{
   return { upserted: slugs.length, slugs };
 }
 
+/** Add reviewed starter snapshots once; preserve subsequent edits and retirement decisions. */
+export async function seedWkeLibraryCollections(): Promise<{ added: number }> {
+  const { user } = await requireAdminUser();
+  const admin = createServiceRoleSupabase();
+  if (!admin) throw new Error("Service role is not configured.");
+  // Build/validate the complete batch before a single catalog write.
+  const rows = buildCollectionSeeds().map((item) => ({ ...item, status: "published",
+    created_by: user.id, updated_by: user.id, reviewed_by: user.id,
+    reviewed_at: new Date().toISOString() }));
+  const { data, error } = await admin.from("wke_library_items")
+    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true }).select("id");
+  if (error) throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  revalidatePath("/teacher/activity-builder/library");
+  revalidatePath("/teacher/admin/wke-library");
+  return { added: data?.length ?? 0 };
+}
+
 /** Admin helper: how many catalog rows exist (any status). */
 export async function countWkeLibraryItems(): Promise<number> {
   await requireAdminUser();
@@ -320,6 +338,7 @@ async function forkLibraryItemIntoBank(input: {
       librarySlug: input.item.slug,
       libraryTitle: input.item.title,
       libraryStatus: input.item.status,
+      libraryVersion: input.item.catalog?.version ?? null,
     },
   });
 

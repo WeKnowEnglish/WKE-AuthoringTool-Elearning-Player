@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
+import { parseCatalogMetadata } from "./collections";
 import type {
   WkeLibraryItemDetail,
   WkeLibraryItemStatus,
@@ -49,6 +50,7 @@ export function mapWkeLibrarySummary(row: LibraryRow): WkeLibraryItemSummary {
     submittedFromStudioActivityId: row.submitted_from_studio_activity_id ?? null,
     reviewedAt: row.reviewed_at ?? null,
     createdBy: row.created_by ?? null,
+    catalog: parseCatalogMetadata(row.source),
   };
 }
 
@@ -65,9 +67,9 @@ export function mapWkeLibraryDetail(row: LibraryRow): WkeLibraryItemDetail {
 }
 
 export const WKE_LIBRARY_SUMMARY_COLUMNS =
-  "id,slug,format,title,description,cefr,tags,status,cover_image_url,sort_order,updated_at,credit_name,submitter_note,review_note,submitted_from_studio_activity_id,reviewed_at,created_by";
+  "id,slug,format,title,description,cefr,tags,status,cover_image_url,sort_order,updated_at,credit_name,submitter_note,review_note,submitted_from_studio_activity_id,reviewed_at,created_by,source";
 
-export const WKE_LIBRARY_DETAIL_COLUMNS = `${WKE_LIBRARY_SUMMARY_COLUMNS},pack,authoring,source`;
+export const WKE_LIBRARY_DETAIL_COLUMNS = `${WKE_LIBRARY_SUMMARY_COLUMNS},pack,authoring`;
 
 export function slugifyLibraryTitle(title: string): string {
   const base = title

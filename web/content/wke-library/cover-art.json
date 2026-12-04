@@ -1,0 +1,81 @@
+{
+  "generatedOn": "2026-12-04",
+  "generator": "built-in image_gen",
+  "purpose": "Replace only missing WKE Library catalog covers; existing activity content and publication status remain unchanged.",
+  "referenceRoot": "assets/grade-4-movers/characters/students",
+  "covers": [
+    {
+      "slug": "cover-and-explore",
+      "image": "/wke-library/covers/cover-and-explore-cast-v1.webp",
+      "references": [
+        "unit1-character-continuity-sheet.png",
+        "amina-standard.png",
+        "maya-standard.png"
+      ],
+      "prompt": "Create one polished landscape 3:2 activity-library cover illustration, not a poster or UI. Input images are CHARACTER IDENTITY AND ART STYLE REFERENCES, not edit targets. Match the warm, clean children's storybook illustration style, faces, ages around 9–10, hair, skin tones, clothing and proportions exactly. Render a new complete scene with a pale warm background, softly painted setting and a strong readable silhouette at thumbnail size. Main faces and activity props must sit comfortably within the central 75% of the canvas. No text, letters, numbers, labels, logos, speech bubbles or watermarks. No collage, no panel divisions. Keep hands and key props within the frame. Topic: welcoming discovery and exploring picture clues together. Characters ONLY Amina (Black girl with long braids and yellow headband, turquoise daisy top, blue trousers, teal manual wheelchair) and Maya (light-brown skin, shoulder-length dark hair with purple hair clip, orange jacket, blue trousers, purple backpack). Amina is confidently showing Maya an open illustrated picture book on a low accessible classroom table. A large friendly butterfly and a potted leafy plant are nearby as things to notice. Maya looks curious and comfortable joining in. Two children share eye contact and point toward a clear picture on the book. Preserve Amina's wheelchair with believable geometry; show both large wheels and front casters, with full wheels inside frame. Warm cream, turquoise and soft peach accents. The scene should read as 'look, discover and talk' in a small library card.",
+      "generatedSourceFile": "exec-1e09c5fb-c4da-4c21-8844-4d6d3f44fe40.png",
+      "publicUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/cover-and-explore-cast-v1.webp",
+      "storageBucket": "studio_media",
+      "storagePath": "8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/cover-and-explore-cast-v1.webp",
+      "sha256": "4468583214814469a1e87ad58c8e83d81950d8963c378f2a7111be784c317c93",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 357394
+    },
+    {
+      "slug": "vocab-board",
+      "image": "/wke-library/covers/vocab-board-cast-v1.webp",
+      "references": [
+        "unit1-character-continuity-sheet.png",
+        "linh-standard.png",
+        "arun-standard.png"
+      ],
+      "prompt": "Create one polished landscape 3:2 activity-library cover illustration, not a poster or UI. Input images are CHARACTER IDENTITY AND ART STYLE REFERENCES, not edit targets. Match the warm, clean children's storybook illustration style, faces, ages around 9–10, hair, skin tones, clothing and proportions exactly. Render a new complete scene with a pale warm background, softly painted setting and a strong readable silhouette at thumbnail size. Main faces and activity props must sit comfortably within the central 75% of the canvas. No text, letters, numbers, labels, logos, speech bubbles or watermarks. No collage, no panel divisions. Keep hands and key props within the frame. Topic: naming familiar classroom objects. Characters ONLY Linh (East Asian girl, straight dark bob, yellow cardigan, cuffed blue trousers, purple trainers) and Arun (South Asian boy, wavy dark hair, round glasses, blue overshirt, tan cargo trousers). They are beside a simple light wooden classroom table holding four large clear objects: one closed green animal-picture book without text, one yellow pencil, one red apple and one blue school bag. Linh points to the pencil while Arun notices the green book. A blank pale classroom display board sits softly behind them. Friendly engaged expressions, uncluttered composition, pale sky-blue and cream background. Objects must be individually recognizable and not covered by hands. No writing anywhere.",
+      "generatedSourceFile": "exec-84062b4f-bc23-4980-ba54-329e02d3152e.png",
+      "publicUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/vocab-board-cast-v1.webp",
+      "storageBucket": "studio_media",
+      "storagePath": "8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/vocab-board-cast-v1.webp",
+      "sha256": "36b8f36a71b7123fac6d73e5191af8ba3072bbb2702ed302acb89fbae1667a7b",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 183216
+    },
+    {
+      "slug": "hobbies-listening",
+      "image": "/wke-library/covers/hobbies-listening-cast-v1.webp",
+      "references": [
+        "unit1-character-continuity-sheet.png",
+        "mia-standard.png",
+        "linh-standard.png",
+        "sam-standard.png",
+        "arun-standard.png"
+      ],
+      "prompt": "Create one polished landscape 3:2 activity-library cover illustration, not a poster or UI. Input images are CHARACTER IDENTITY AND ART STYLE REFERENCES, not edit targets. Match the warm clean children's storybook illustration style, faces, ages around 9–10, hair, skin tones, clothing and proportions exactly. Render a new complete scene with a softly painted setting, balanced clear composition and strong readable silhouettes at thumbnail size. Main faces and activity props must fit comfortably within the central 80% of the canvas, with generous space around all edges. No text, letters, numbers, labels, logos, speech bubbles or watermarks. No collage, no panel divisions. Keep hands and key props inside the frame. Topic: four hobby phrases: drawing pictures, reading comics, riding a bike, taking photos. Exactly four fictional cast children share a sunny school courtyard hobby session. Mia (dark curly high ponytail with teal scrunchie, warm medium skin, sea-green daisy top and olive cargo trousers) sits at a low table drawing a simple animal on a plain sketchbook. Linh (East Asian girl, straight dark bob, yellow cardigan, cuffed blue trousers and purple trainers) sits next to her reading a colorful comic with pictures but NO lettering. In the background Sam (medium-brown skin, short dark hair, red sports top and charcoal shorts) is stationary beside a bicycle with both hands safely on its handlebars, wearing a plain helmet. Arun (South Asian boy, wavy dark hair, round glasses, blue overshirt, tan cargo trousers) holds a small unbranded camera and photographs a potted flower. All four faces and their distinct hobby props remain large enough to recognize at small size; use a compact group composition, not four separate panels. No football, keyboard or paint palette. Warm cream and fresh leafy green accents.",
+      "generatedSourceFile": "exec-22a83029-a971-44ae-8b56-23a5ba26174b.png",
+      "publicUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/hobbies-listening-cast-v1.webp",
+      "storageBucket": "studio_media",
+      "storagePath": "8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/hobbies-listening-cast-v1.webp",
+      "sha256": "e9ec42b6b4fa34af25c2b9cc53106bbf9ac5697ea76a8d73311be01268aba272",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 369678
+    },
+    {
+      "slug": "mias-morning",
+      "image": "/wke-library/covers/mias-morning-cast-v1.webp",
+      "references": [
+        "unit1-character-continuity-sheet.png",
+        "mia-standard.png"
+      ],
+      "prompt": "Create one polished landscape 3:2 activity-library cover illustration, not a poster or UI. Input images are CHARACTER IDENTITY AND ART STYLE REFERENCES, not edit targets. Match the warm clean children's storybook illustration style, faces, ages around 9–10, hair, skin tones, clothing and proportions exactly. Render a new complete scene with a softly painted setting, balanced clear composition and strong readable silhouettes at thumbnail size. Main faces and activity props must fit comfortably within the central 80% of the canvas, with generous space around all edges. No text, letters, numbers, labels, logos, speech bubbles or watermarks. No collage, no panel divisions. Keep hands and key props inside the frame. Topic: Mia's morning routine before school. Character ONLY Mia, matching the reference girl's face, warm medium skin, dark curly high ponytail with teal scrunchie, sea-green daisy-print top, olive cargo trousers and teal trainers. She is happily placing a green exercise book into an open purple school backpack on a low desk in her cozy softly lavender bedroom. Morning sunlight pours through a window, and a neatly made bed is softly visible in the background. Mia's curious cheerful face and the open backpack are the clear focal points. Her paintbrush is put away; she is preparing for school, not painting. Show one coherent everyday moment, no montage. Add a simple yellow sun outside the window to suggest morning, but no clock or writing. Purple, teal and warm golden sunlight, polished warm storybook illustration. No other people.",
+      "generatedSourceFile": "exec-3b3dd9ba-6a3a-452b-b7b3-2afaa5c0376d.png",
+      "publicUrl": "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/studio_media/8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/mias-morning-cast-v1.webp",
+      "storageBucket": "studio_media",
+      "storagePath": "8b0f1d53-aeb0-42e0-af1c-b1d07bffc02f/wke-library-covers/2026-12-04/mias-morning-cast-v1.webp",
+      "sha256": "d26354995a7a12305c7172bbe33b8483bb096605971067c958541928ebe885d9",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 209236
+    }
+  ]
+}

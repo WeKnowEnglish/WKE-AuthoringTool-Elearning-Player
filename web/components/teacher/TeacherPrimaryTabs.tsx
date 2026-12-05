@@ -27,7 +27,8 @@ export function TeacherPrimaryTabs({
   const onWallTab = searchParams.get("space") === "1";
 
   const onClassroom =
-    pathname.startsWith("/teacher/classes") || pathname.startsWith("/teacher/availability");
+    pathname.startsWith("/teacher/classes") ||
+    pathname.startsWith("/teacher/availability");
   const onActivityBuilder = pathname.startsWith("/teacher/activity-builder");
   const onMedia =
     pathname.startsWith("/teacher/libraries") ||
@@ -43,32 +44,70 @@ export function TeacherPrimaryTabs({
 
   if (isBeta && !isAdmin) {
     return (
-      <nav className="flex max-w-full min-w-0 flex-nowrap items-center justify-center gap-0.5 sm:gap-1" aria-label="Teacher beta">
+      <nav
+        className="flex max-w-full min-w-0 flex-nowrap items-center justify-center gap-0.5 sm:gap-1"
+        aria-label="Teacher beta"
+      >
         {TEACHER_BETA_LINKS.map((item) => {
           const bank = searchParams.get("bank") === "1";
-          const active = item.label === "My activities"
-            ? pathname === "/teacher/classes" && bank
-            : item.label === "Classes"
-              ? pathname.startsWith(item.href) && !bank
-              : item.label === "Start here"
-                ? pathname === item.href
-                : item.label === "Create"
-                  ? pathname.startsWith(item.href) || (onActivityBuilder && !pathname.startsWith("/teacher/activity-builder/library"))
-                  : pathname.startsWith(item.href);
-          return <Link key={item.label} href={item.href} aria-current={active ? "page" : undefined}
-            data-active={active ? "true" : "false"}
-            className={`teacher-tab shrink-0 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm ${item.label === "Start here" ? "hidden sm:inline-flex" : ""}`}>
-              <span className="sm:hidden">{item.label === "WKE Library" ? "Library" : item.label === "My activities" ? "Activities" : item.label}</span>
+          const active =
+            item.label === "My activities"
+              ? pathname.startsWith("/teacher/activities") ||
+                (pathname === "/teacher/classes" && bank)
+              : item.label === "Classes"
+                ? pathname.startsWith(item.href) && !bank
+                : item.label === "Start here"
+                  ? pathname === item.href
+                  : item.label === "Create"
+                    ? pathname.startsWith(item.href) ||
+                      (onActivityBuilder &&
+                        !pathname.startsWith(
+                          "/teacher/activity-builder/library",
+                        ))
+                    : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              prefetch={item.href !== "/teacher/activities"}
+              aria-current={active ? "page" : undefined}
+              data-active={active ? "true" : "false"}
+              className={`teacher-tab shrink-0 whitespace-nowrap rounded-full border px-1.5 py-2 text-[11px] font-semibold sm:px-2.5 sm:py-1.5 sm:text-sm ${item.label === "Start here" ? "hidden sm:inline-flex" : ""}`}
+            >
+              <span className="sm:hidden">
+                {item.label === "WKE Library"
+                  ? "Library"
+                  : item.label === "My activities"
+                    ? "Activities"
+                    : item.label}
+              </span>
               <span className="hidden sm:inline">{item.label}</span>
-            </Link>;
+            </Link>
+          );
         })}
-        <Link href="/teacher/messages" data-active={onMessages ? "true" : "false"}
-          className="teacher-tab hidden shrink-0 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-semibold sm:inline-flex sm:px-2.5 sm:py-1.5 sm:text-sm">
+        <Link
+          href="/teacher/messages"
+          data-active={onMessages ? "true" : "false"}
+          className="teacher-tab hidden shrink-0 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-semibold sm:inline-flex sm:px-2.5 sm:py-1.5 sm:text-sm"
+        >
           Help / Inbox
         </Link>
-        <TeacherNavDropdown label="More" ariaLabel="More teacher navigation" align="right" className="sm:hidden" triggerClassName="teacher-tab rounded-full border px-1.5 py-2 text-[11px] font-semibold">
-          <TeacherNavMenuLink href="/teacher/beta" active={pathname === "/teacher/beta"}>Start here</TeacherNavMenuLink>
-          <TeacherNavMenuLink href="/teacher/messages" active={onMessages}>Help / Inbox</TeacherNavMenuLink>
+        <TeacherNavDropdown
+          label="More"
+          ariaLabel="More teacher navigation"
+          align="right"
+          className="sm:hidden"
+          triggerClassName="teacher-tab rounded-full border px-1.5 py-2 text-[11px] font-semibold"
+        >
+          <TeacherNavMenuLink
+            href="/teacher/beta"
+            active={pathname === "/teacher/beta"}
+          >
+            Start here
+          </TeacherNavMenuLink>
+          <TeacherNavMenuLink href="/teacher/messages" active={onMessages}>
+            Help / Inbox
+          </TeacherNavMenuLink>
         </TeacherNavDropdown>
       </nav>
     );
@@ -118,7 +157,9 @@ export function TeacherPrimaryTabs({
         </TeacherNavMenuLink>
         <TeacherNavMenuLink
           href="/teacher/activity-builder/vocabulary-lists"
-          active={pathname.startsWith("/teacher/activity-builder/vocabulary-lists")}
+          active={pathname.startsWith(
+            "/teacher/activity-builder/vocabulary-lists",
+          )}
         >
           Vocabulary lists
         </TeacherNavMenuLink>
@@ -140,7 +181,9 @@ export function TeacherPrimaryTabs({
             onActivityBuilder &&
             !pathname.startsWith("/teacher/activity-builder/tracks") &&
             !pathname.startsWith("/teacher/activity-builder/learning-tracks") &&
-            !pathname.startsWith("/teacher/activity-builder/vocabulary-lists") &&
+            !pathname.startsWith(
+              "/teacher/activity-builder/vocabulary-lists",
+            ) &&
             !pathname.startsWith("/teacher/activity-builder/quizzes") &&
             !pathname.startsWith("/teacher/activity-builder/hotspots") &&
             !pathname.startsWith("/teacher/activity-builder/library")
@@ -151,7 +194,10 @@ export function TeacherPrimaryTabs({
       </TeacherNavDropdown>
 
       <TeacherNavDropdown label="Libraries" active={onMedia}>
-        <TeacherNavMenuLink href="/teacher/libraries/course-map" active={pathname.startsWith("/teacher/libraries/course-map")}>
+        <TeacherNavMenuLink
+          href="/teacher/libraries/course-map"
+          active={pathname.startsWith("/teacher/libraries/course-map")}
+        >
           Course map
         </TeacherNavMenuLink>
         <TeacherNavMenuLink
@@ -191,7 +237,9 @@ export function TeacherPrimaryTabs({
           </TeacherNavMenuLink>
           <TeacherNavMenuLink
             href="/live-game/host"
-            onClick={() => beginLiveGameDiagnosticJourney("teacher_primary_tabs")}
+            onClick={() =>
+              beginLiveGameDiagnosticJourney("teacher_primary_tabs")
+            }
             active={pathname.startsWith("/live-game")}
           >
             Live game

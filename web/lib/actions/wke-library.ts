@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { isAdmin, isTeacher } from "@/lib/auth/roles";
 import { requireTeacher } from "@/lib/actions/teacher";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
 import { validateExploreHotspotsDocument } from "@/lib/hotspots/studio";
 import { wkeActivityToExploreHotspotsPayload } from "@/lib/wke-activity/to-lesson-screen";
@@ -40,10 +40,7 @@ import { resolveExploreHotspotsMediaUrls } from "@/lib/hotspots/resolve-media-as
 import type { ExploreHotspotsDocument } from "@/lib/hotspots/types";
 
 async function requireAdminUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user) || !isAdmin(user)) {
     throw new Error("Admin authentication required.");
   }

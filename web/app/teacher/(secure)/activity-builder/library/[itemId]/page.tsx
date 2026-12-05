@@ -4,9 +4,9 @@ import {
   getWkeLibraryItemForAdmin,
 } from "@/lib/actions/wke-library";
 import { isAdmin } from "@/lib/auth/roles";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 import { LibraryActivityPreview } from "@/components/teacher/wke-library/LibraryActivityPreview";
-import { listTeacherClasses } from "@/lib/data/teacher-classes";
+import { listTeacherClassOptions } from "@/lib/data/teacher-classes";
 import { spacePackToLessonScreens } from "@/lib/teacher-space/pack-to-screens";
 
 export const dynamic = "force-dynamic";
@@ -24,17 +24,16 @@ export default async function LibraryPreviewPage({
   )
     notFound();
   // Unpublished content is available only through the independently authorized admin read.
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const item = isAdmin(user)
-    ? await getWkeLibraryItemForAdmin(itemId)
-    : await getPublishedWkeLibraryItem(itemId);
-  const classResult = await listTeacherClasses().then(
-    (classes) => ({ classes, failed: false }),
-    () => ({ classes: [], failed: true }),
-  );
+  const { user } = await getRequestAuth();
+  const [item, classResult] = await Promise.all([
+    isAdmin(user)
+      ? getWkeLibraryItemForAdmin(itemId)
+      : getPublishedWkeLibraryItem(itemId),
+    listTeacherClassOptions().then(
+      (classes) => ({ classes, failed: false }),
+      () => ({ classes: [], failed: true }),
+    ),
+  ]);
   let view: ReturnType<typeof spacePackToLessonScreens> | null = null;
   try {
     view = spacePackToLessonScreens(item.format, item.pack, item.id);
@@ -53,9 +52,7 @@ export default async function LibraryPreviewPage({
         item={summary}
         view={view}
         classLoadError={classResult.failed}
-        classes={classResult.classes
-          .filter((row) => !row.archived_at)
-          .map((row) => ({ id: row.id, title: row.title }))}
+        classes={classResult.classes}
       />
     </div>
   );

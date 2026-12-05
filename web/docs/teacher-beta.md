@@ -1,9 +1,9 @@
 # Teacher beta
-Updated 2026-12-03
+Updated 2026-12-05
 
-Status: Hostinger connected. Beta SQL applied and read back on 2026-12-02.
-Local beta tests (81), TypeScript and focused lint pass. Production build and
-live acceptance remain pending.
+Status: Beta signup and email confirmation have been accepted on preview and live.
+The latest workspace changes are being reviewed on preview before production promotion.
+Release and hosted acceptance evidence are recorded in pull request 56.
 
 ## Purpose and account types
 Teachers should be able to prepare a short activity, preview the student experience,
@@ -28,7 +28,7 @@ The student screen also links prominently to Teacher sign up.
 - Classes: teacher-owned classes, enrollment, assignments, and activity bank.
 - WKE Library: copy approved starters into the teacher's private bank.
 - Create: vocabulary tools, the short quiz editor, and existing lesson tracks.
-- My activities: preview and assign saved work.
+- My activities (`/teacher/activities`): search, preview and assign saved work.
 - Help / Inbox: existing private teacher conversations.
 
 Beta class sections are Activities, Students & Results, and Class settings.
@@ -136,6 +136,33 @@ The shared recovery checkout includes unrelated work and is not the deployment s
   Beta/Light/Plus changes preserve work and passwords.
 - Phone/tablet layouts, keyboard focus, loading/errors, and a desktop teaching flow
   are checked in the browser. Test only fictional/purpose-created learner data.
+
+## 5 December 2026 workspace revision
+
+Classes and My activities have separate route components and client state. Classes
+loads class summaries only; it no longer waits for the bank or Classroom Wall.
+Old `/teacher/classes?bank=1&activity=…` links redirect to the canonical private
+activity workspace, and new saved-activity links use that workspace directly.
+Neither page mounts the old toolkit sidebar. The beta shell continues to hide
+the floating toolkit. Classroom Wall remains a separate legacy Plus workflow.
+
+Start here and Create use compact task lists. The library puts search before
+compact collection filters, shows only collections with available entries, and
+removes promotional copy. Unpublished collections remain visible only to admins.
+Named loading states retain the workspace layout instead of the generic blank card.
+
+Verified authentication is reused only within the current React server render;
+there is no shared or persistent session cache. Library queries run concurrently,
+and assignment pickers load owned active class names without fetching enrollments.
+Read-mostly beta navigation is prefetched; My activities is fetched on navigation
+so newly saved work is not hidden by a prefetched bank snapshot. Visible cover
+images load eagerly, while later images remain lazy.
+
+117 focused tests passed. A temporary real Light/Beta login verified quiz
+save/update/reopen, trial class creation, sample results, three successive
+Activities/Classes switches, toolkit absence and private catalog boundaries.
+Its account and sample work were removed afterward. Final hosted acceptance
+is recorded in pull request 56 after the preview build.
 
 ## Local verification
 Local checks on 2026-12-02: 13 beta/auth/admin test files, 81 tests passed;

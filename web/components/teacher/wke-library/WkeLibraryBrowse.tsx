@@ -5,13 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   Backpack,
   Blocks,
   BookOpen,
   Check,
-  ChevronRight,
   Clock3,
   Headphones,
   House,
@@ -245,6 +243,12 @@ export function WkeLibraryBrowse({
               alt=""
               fill
               unoptimized
+              loading={
+                filtered.slice(0, 3).some((row) => row.id === item.id)
+                  ? "eager"
+                  : "lazy"
+              }
+              fetchPriority={filtered[0]?.id === item.id ? "high" : "auto"}
               sizes="(max-width: 640px) 90vw, 320px"
               className="object-contain p-6 transition duration-300 group-hover:scale-105"
             />
@@ -359,64 +363,22 @@ export function WkeLibraryBrowse({
     );
   }
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-9">
-      <header className="relative overflow-hidden rounded-3xl border border-violet-100 bg-[#f2edfa] p-6 sm:p-9">
-        <div
-          className="pointer-events-none absolute -right-12 -top-24 h-80 w-80 rounded-full border-[40px] border-white/40"
-          aria-hidden
-        />
-        <div className="relative grid gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
-          <div>
-            <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-violet-700">
-              <BookOpen className="h-4 w-4" />
-              The WKE activity library
-            </p>
-            <h1 className="mt-4 max-w-xl text-3xl font-bold leading-tight tracking-tight text-stone-900 sm:text-4xl">
-              Less prep.
-              <br />
-              <span className="text-violet-700">More learning.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-stone-600 sm:text-base">
-              Find the right words, a useful next step, and a little spark for
-              your next lesson. Preview an activity, choose a class, and you’re
-              ready.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                href="#activities-heading"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-700 px-4 text-sm font-semibold text-white hover:bg-violet-800"
-              >
-                Find an activity <ArrowDown className="h-4 w-4" />
-              </a>
-              <a
-                href="#library-collections"
-                className="inline-flex min-h-11 items-center text-xs font-semibold text-violet-700"
-              >
-                Explore all eight collections
-              </a>
-            </div>
-          </div>
-          <div className="hidden rounded-2xl border border-white/80 bg-white/70 p-5 lg:block">
-            <p className="text-xs font-bold text-violet-800">
-              A small teaching sequence, already connected
-            </p>
-            <ol className="mt-4 grid grid-cols-2 gap-3">
-              {Object.entries(STAGES).map(([key, stage]) => (
-                <li key={key} className="rounded-xl bg-white p-3">
-                  <stage.icon className="h-5 w-5 text-violet-600" />
-                  <p className="mt-2 text-xs font-bold text-stone-800">
-                    <span className="mr-1 text-violet-400">{stage.number}</span>
-                    {stage.title}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-3 text-xs leading-relaxed text-stone-500">
-              Assign one short activity now. Return to the same language in a
-              different way next time.
-            </p>
-          </div>
+    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-7">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+            Activity library
+          </h1>
+          <p className="mt-1 text-sm text-stone-600">
+            Find an activity, preview it, then assign it to your class.
+          </p>
         </div>
+        <Link
+          href="/teacher/activities"
+          className="inline-flex min-h-10 items-center rounded-xl border border-stone-200 bg-white px-3 text-sm font-semibold text-violet-700"
+        >
+          My activities
+        </Link>
       </header>
       {notice ? (
         <p
@@ -467,85 +429,123 @@ export function WkeLibraryBrowse({
           </Link>
         </p>
       ) : null}
-      <section
-        id="library-collections"
-        className="scroll-mt-4"
-        aria-labelledby="collections-heading"
-      >
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-700">
-              Start with their world
-            </p>
-            <h2
-              id="collections-heading"
-              className="mt-1 text-2xl font-bold tracking-tight text-stone-900"
-            >
-              Eight collections. Plenty to explore.
-            </h2>
-          </div>
-          <p className="text-xs text-stone-500">
-            Short practice · familiar topics · useful language
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {WKE_COLLECTIONS.map((item) => {
-            const members = items.filter(
-              (activity) => activity.catalog?.collectionId === item.id,
-            );
-            const Icon = ICONS[item.icon];
-            const cover = members.find(
-              (activity) => activity.coverImageUrl,
-            )?.coverImageUrl;
-            return (
-              <button
-                type="button"
-                key={item.id}
-                onClick={() => chooseCollection(item.id)}
-                aria-pressed={collection === item.id}
-                className={`group relative flex min-h-44 min-w-0 flex-col overflow-hidden rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${collection === item.id ? "border-violet-600 ring-2 ring-violet-200" : "border-stone-200 hover:border-violet-300 hover:shadow-sm"}`}
-                style={{ backgroundColor: TONES[item.tone] }}
-              >
-                <Icon className="relative z-10 h-5 w-5 text-stone-700" />
-                {cover ? (
-                  <Image
-                    src={cover}
-                    alt=""
-                    width={100}
-                    height={100}
-                    unoptimized
-                    className="pointer-events-none absolute -right-1 top-1 h-24 w-24 object-contain opacity-85 transition group-hover:scale-110 sm:h-28 sm:w-28"
-                  />
-                ) : null}
-                <div className="relative z-10 mt-auto pt-7">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">
-                    {item.cefr} · {item.audience}
-                  </p>
-                  <h3 className="mt-1 text-base font-bold leading-tight text-stone-900">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 flex items-center justify-between text-xs text-stone-600">
-                    <span>
-                      {loading
-                        ? "Loading…"
-                        : members.length
-                          ? `${members.length} activities`
-                          : "Being prepared"}
+      <div className="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-3 sm:flex-row sm:flex-wrap">
+        <label className="relative min-w-0 flex-1 sm:min-w-56">
+          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-stone-400" />
+          <span className="sr-only">Search activities</span>
+          <input
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setVisibleCount(12);
+            }}
+            placeholder="Try colours, hobbies, a word…"
+            className={`${inputClass} w-full pl-9`}
+          />
+        </label>
+        <label>
+          <span className="sr-only">Level</span>
+          <select
+            aria-label="Level"
+            value={level}
+            onChange={(event) => {
+              setLevel(event.target.value);
+              setVisibleCount(12);
+            }}
+            className={`${inputClass} w-full`}
+          >
+            <option value="">All levels</option>
+            <option>A1</option>
+            <option>A2</option>
+            <option>B1</option>
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">Practice type</span>
+          <select
+            aria-label="Practice type"
+            value={format}
+            onChange={(event) => {
+              setFormat(event.target.value);
+              setVisibleCount(12);
+            }}
+            className={`${inputClass} w-full`}
+          >
+            <option value="">All practice types</option>
+            <option value="flashcards">Learn with cards</option>
+            <option value="multiple_choice">Picture quick check</option>
+            <option value="listen_and_choose">Listening</option>
+            <option value="fill_blanks">Sentence practice</option>
+            <option value="learning_track">Learning tracks</option>
+            <option value="explore_hotspots">Explore & listen</option>
+          </select>
+        </label>
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex min-h-11 items-center justify-center gap-1 px-2 text-xs font-semibold text-stone-500"
+          >
+            <X className="h-3.5 w-3.5" />
+            Clear filters
+          </button>
+        ) : null}
+      </div>
+
+      {WKE_COLLECTIONS.some((topic) =>
+        items.some((item) => item.catalog?.collectionId === topic.id),
+      ) ? (
+        <section
+          id="library-collections"
+          aria-labelledby="collections-heading"
+          className="space-y-2"
+        >
+          <h2
+            id="collections-heading"
+            className="text-sm font-semibold text-stone-700"
+          >
+            Collections
+          </h2>
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {WKE_COLLECTIONS.filter((topic) =>
+              items.some((item) => item.catalog?.collectionId === topic.id),
+            ).map((topic) => {
+              const count = items.filter(
+                (item) => item.catalog?.collectionId === topic.id,
+              ).length;
+              const Icon = ICONS[topic.icon];
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => chooseCollection(topic.id)}
+                  aria-pressed={collection === topic.id}
+                  className={
+                    "flex min-h-20 min-w-0 items-center gap-2 rounded-xl border p-3 text-left transition " +
+                    (collection === topic.id
+                      ? "border-violet-500 ring-2 ring-violet-100"
+                      : "border-stone-200 hover:border-violet-300")
+                  }
+                  style={{ backgroundColor: TONES[topic.tone] }}
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-stone-600" />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold leading-snug text-stone-900">
+                      {topic.title}
                     </span>
-                    <ChevronRight className="h-4 w-4" />
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+                    <span className="mt-1 block text-[11px] text-stone-600">
+                      {topic.cefr} · {count} activities
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
       <section aria-labelledby="activities-heading" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-700">
-              {selected?.eyebrow ?? "Choose a small next step"}
-            </p>
             <h2
               ref={resultHeading}
               tabIndex={-1}
@@ -555,7 +555,7 @@ export function WkeLibraryBrowse({
               {selected?.title ??
                 (items.some((item) => item.status !== "published")
                   ? "Activities for curation"
-                  : "Ready-to-assign activities")}
+                  : "Available activities")}
             </h2>
             {selected ? (
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
@@ -576,68 +576,6 @@ export function WkeLibraryBrowse({
                   : "published"}{" "}
               {filtered.length === 1 ? "activity" : "activities"}
             </span>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-3 sm:flex-row sm:flex-wrap">
-          <label className="relative min-w-0 flex-1 sm:min-w-56">
-            <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-stone-400" />
-            <span className="sr-only">Search activities</span>
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setVisibleCount(12);
-              }}
-              placeholder="Try colours, hobbies, a word…"
-              className={`${inputClass} w-full pl-9`}
-            />
-          </label>
-          <label>
-            <span className="sr-only">Level</span>
-            <select
-              aria-label="Level"
-              value={level}
-              onChange={(event) => {
-                setLevel(event.target.value);
-                setVisibleCount(12);
-              }}
-              className={`${inputClass} w-full`}
-            >
-              <option value="">All levels</option>
-              <option>A1</option>
-              <option>A2</option>
-              <option>B1</option>
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">Practice type</span>
-            <select
-              aria-label="Practice type"
-              value={format}
-              onChange={(event) => {
-                setFormat(event.target.value);
-                setVisibleCount(12);
-              }}
-              className={`${inputClass} w-full`}
-            >
-              <option value="">All practice types</option>
-              <option value="flashcards">Learn with cards</option>
-              <option value="multiple_choice">Picture quick check</option>
-              <option value="listen_and_choose">Listening</option>
-              <option value="fill_blanks">Sentence practice</option>
-              <option value="learning_track">Learning tracks</option>
-              <option value="explore_hotspots">Explore & listen</option>
-            </select>
-          </label>
-          {hasFilters ? (
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex min-h-11 items-center justify-center gap-1 px-2 text-xs font-semibold text-stone-500"
-            >
-              <X className="h-3.5 w-3.5" />
-              Clear filters
-            </button>
           ) : null}
         </div>
         {loading ? (
@@ -700,13 +638,13 @@ export function WkeLibraryBrowse({
         <section aria-labelledby="longer-practice-heading">
           <div className="mb-4">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-700">
-              When you need a little more
+              Homework
             </p>
             <h2
               id="longer-practice-heading"
               className="mt-1 text-2xl font-bold text-stone-900"
             >
-              Longer practice packs
+              Practice packs
             </h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -860,13 +798,12 @@ export function WkeLibraryBrowse({
         </details>
       ) : null}
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-5 text-xs text-stone-500">
-        <span>Made by teachers. Ready for your learners.</span>
+        <span>WKE Library</span>
         <Link
           href="/teacher/beta/create"
           className="font-semibold text-violet-700 hover:underline"
         >
-          Have your own idea? Create an activity{" "}
-          <ArrowRight className="inline h-3.5 w-3.5" />
+          Create activity <ArrowRight className="inline h-3.5 w-3.5" />
         </Link>
       </footer>
       {assignment ? (

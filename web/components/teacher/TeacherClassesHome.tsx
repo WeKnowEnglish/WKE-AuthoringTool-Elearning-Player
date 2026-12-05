@@ -393,7 +393,7 @@ export function TeacherClassesHome({
               ) : null}
             </div>
 
-            <div className="border-t border-dashed border-stone-200 px-4 py-4">
+            {!betaMode && <div className="border-t border-dashed border-stone-200 px-4 py-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold text-stone-800">Teacher tools</p>
@@ -455,7 +455,7 @@ export function TeacherClassesHome({
                   <p className="text-[10px] font-semibold text-stone-700">Live game</p>
                 </Link> : null}
               </div>
-            </div>
+            </div>}
           </div>
         </aside>
 

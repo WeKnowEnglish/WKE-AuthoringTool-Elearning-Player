@@ -1,23 +1,53 @@
 import Link from "next/link";
-import { TEACHER_BETA_CREATE_LINKS } from "@/lib/teacher-access/beta-navigation";
+import { TeacherTaskLinks } from "@/components/teacher/beta/TeacherTaskLinks";
 
 export default function TeacherBetaCreatePage() {
   return (
-    <main className="mx-auto max-w-4xl space-y-5 py-6">
+    <main className="mx-auto w-full max-w-4xl space-y-5 py-5 sm:py-7">
       <header>
-        <p className="text-sm font-semibold text-teal-800">Teacher beta</p>
-        <h1 className="mt-2 text-2xl font-bold">What would you like to create?</h1>
-        <p className="mt-2 text-sm">Start with one learning objective. Keep the first activity short so you can check understanding and give feedback.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+          Create activity
+        </h1>
+        <p className="mt-1 text-sm text-stone-600">
+          Choose the type of practice your students need.
+        </p>
       </header>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {TEACHER_BETA_CREATE_LINKS.map((item) => (
-          <Link key={item.href} href={item.href} className="rounded-xl border bg-white p-5 shadow-sm hover:border-teal-700">
-            <h2 className="font-bold text-neutral-950">{item.label}</h2>
-            <p className="mt-2 text-sm text-neutral-700">{item.description}</p>
-          </Link>
-        ))}
+      <TeacherTaskLinks
+        items={[
+          {
+            href: "/teacher/activity-builder/vocabulary-lists",
+            title: "Vocabulary activity",
+            description: "Add words and pictures, then build practice.",
+            icon: "vocabulary",
+          },
+          {
+            href: "/teacher/beta/create/quiz",
+            title: "Quick quiz",
+            description: "Check understanding with up to ten questions.",
+            icon: "quiz",
+          },
+          {
+            href: "/teacher/activity-builder/tracks",
+            title: "Lesson track",
+            description: "Put existing activities into a teaching sequence.",
+            icon: "track",
+          },
+        ]}
+      />
+      <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+        <Link
+          href="/teacher/activity-builder/library"
+          className="font-semibold text-violet-700 underline"
+        >
+          Browse the library
+        </Link>
+        <Link
+          href="/teacher/activities"
+          className="font-semibold text-stone-600 underline"
+        >
+          Open my saved activities
+        </Link>
       </div>
-      <p className="text-sm">Prefer a ready-made starter? <Link href="/teacher/activity-builder/library" className="font-semibold underline">Browse the WKE Library</Link>.</p>
     </main>
   );
 }

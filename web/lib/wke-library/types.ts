@@ -1,6 +1,7 @@
 /** Curated WKE Library catalog (public templates → fork into private Activity Bank). */
 
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
+import type { WkeCatalogMetadata } from "./collections";
 
 export type WkeLibraryItemStatus =
   | "draft"
@@ -27,6 +28,7 @@ export type WkeLibraryItemSummary = {
   submittedFromStudioActivityId: string | null;
   reviewedAt: string | null;
   createdBy: string | null;
+  catalog?: WkeCatalogMetadata | null;
 };
 
 export type WkeLibraryItemDetail = WkeLibraryItemSummary & {

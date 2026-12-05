@@ -52,7 +52,9 @@ export function isDocumentHomeworkStudioFormat(
 export function isAssignableStudioHomeworkFormat(
   format: StudioActivityFormat | string,
 ): boolean {
-  return isHomeworkStudioFormat(format) || isDocumentHomeworkStudioFormat(format);
+  return (
+    isHomeworkStudioFormat(format) || isDocumentHomeworkStudioFormat(format)
+  );
 }
 
 export function assignableStudioHomeworkFormatLabel(
@@ -76,7 +78,9 @@ export function assignableStudioHomeworkFormatLabel(
   if (isDocumentHomeworkStudioFormat(format)) {
     return DOCUMENT_LABELS[format];
   }
-  return format;
+  if (format === "explore_hotspots") return "Explore and listen";
+  if (format === "vocabulary_list") return "Vocabulary activity";
+  return format.replaceAll("_", " ");
 }
 
 export const ASSIGNABLE_DOCUMENT_HOMEWORK_ERROR =

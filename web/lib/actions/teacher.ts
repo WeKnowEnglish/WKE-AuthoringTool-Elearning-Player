@@ -1,13 +1,10 @@
 ﻿"use server";
 
 import { isTeacher } from "@/lib/auth/roles";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 
 export async function requireTeacher() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getRequestAuth();
   if (!user || !isTeacher(user)) {
     throw new Error("Teacher authentication required.");
   }

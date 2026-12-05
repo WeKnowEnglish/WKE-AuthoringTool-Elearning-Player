@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import {
-  getPublishedWkeLibraryItem,
+  getAvailableWkeLibraryItem,
   getWkeLibraryItemForAdmin,
 } from "@/lib/actions/wke-library";
 import { isAdmin } from "@/lib/auth/roles";
@@ -23,12 +23,12 @@ export default async function LibraryPreviewPage({
     )
   )
     notFound();
-  // Unpublished content is available only through the independently authorized admin read.
+  // Teachers can read released pilot content under RLS; other drafts require admin access.
   const { user } = await getRequestAuth();
   const [item, classResult] = await Promise.all([
     isAdmin(user)
       ? getWkeLibraryItemForAdmin(itemId)
-      : getPublishedWkeLibraryItem(itemId),
+      : getAvailableWkeLibraryItem(itemId),
     listTeacherClassOptions().then(
       (classes) => ({ classes, failed: false }),
       () => ({ classes: [], failed: true }),

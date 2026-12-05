@@ -24,7 +24,7 @@ vi.mock("next/image", () => ({
 }));
 vi.mock("@/lib/actions/wke-library", () => ({
   forkWkeLibraryItemToBank: mocks.fork,
-  listPublishedWkeLibraryItems: mocks.published,
+  listAvailableWkeLibraryItems: mocks.published,
   listMyWkeLibrarySubmissions: mocks.mine,
   stageWkeLibraryCollections: mocks.seed,
   listPendingWkeLibrarySubmissions: vi.fn().mockResolvedValue([]),
@@ -100,6 +100,24 @@ async function click(text: string) {
 }
 
 describe("teacher library collection journey", () => {
+  it("lets a beta teacher assign released pilot sets while retaining the recording-review label", async () => {
+    await render({
+      initialCollection: "colours",
+      initialItems: items.map((item) => ({
+        ...item,
+        status: "pending",
+        betaAvailable: true,
+      })),
+    });
+    expect(container.textContent).toContain(
+      "Beta activity · recordings under review",
+    );
+    expect(
+      container.querySelector('a[href="/teacher/admin/wke-library"]'),
+    ).toBeNull();
+    await click("Assign");
+    expect(mocks.fork).toHaveBeenCalledWith({ libraryItemId: items[0].id });
+  });
   it("offers draft preview and review without assignment or private adaptation", async () => {
     await render({
       isAdmin: true,
@@ -120,7 +138,7 @@ describe("teacher library collection journey", () => {
   it("shows real collection counts and filters to the four connected activities", async () => {
     await render();
     expect(container.querySelectorAll("button[aria-pressed]")).toHaveLength(8);
-    expect(container.textContent).toContain("32 published activities");
+    expect(container.textContent).toContain("32 available activities");
     const school = Array.from(
       container.querySelectorAll("button[aria-pressed]"),
     ).find((node) => node.textContent?.includes("Ready for school"))!;

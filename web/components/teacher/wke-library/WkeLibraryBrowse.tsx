@@ -26,7 +26,7 @@ import {
 import {
   forkWkeLibraryItemToBank,
   listMyWkeLibrarySubmissions,
-  listPublishedWkeLibraryItems,
+  listAvailableWkeLibraryItems,
   listPendingWkeLibrarySubmissions,
   retireWkeLibraryItem,
   stageWkeLibraryCollections,
@@ -41,6 +41,7 @@ import {
   catalogAudioLabel,
 } from "@/lib/wke-library/collections";
 import type { WkeLibraryItemSummary } from "@/lib/wke-library/types";
+import { isWkeLibraryItemAvailable } from "@/lib/wke-library/availability";
 import {
   isAssignableStudioHomeworkFormat,
   assignableStudioHomeworkFormatLabel,
@@ -123,13 +124,17 @@ export function WkeLibraryBrowse({
     setError(null);
     try {
       const [published, submissions] = await Promise.all([
-        listPublishedWkeLibraryItems({ limit: 200 }),
+        listAvailableWkeLibraryItems({ limit: 200 }),
         listMyWkeLibrarySubmissions().catch(() => []),
       ]);
       const pendingItems = isAdmin
         ? await listPendingWkeLibrarySubmissions()
         : [];
-      setItems([...published, ...pendingItems]);
+      setItems([
+        ...new Map(
+          [...published, ...pendingItems].map((item) => [item.id, item]),
+        ).values(),
+      ]);
       setMine(submissions);
     } catch (err) {
       setError(
@@ -292,6 +297,11 @@ export function WkeLibraryBrowse({
               By {item.creditName}
             </p>
           ) : null}
+          {item.betaAvailable && item.status !== "published" ? (
+            <p className="mt-2 text-xs text-amber-800">
+              Beta activity · recordings under review
+            </p>
+          ) : null}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Link
               href={`/teacher/activity-builder/library/${item.id}`}
@@ -299,7 +309,7 @@ export function WkeLibraryBrowse({
             >
               Preview
             </Link>
-            {item.status !== "published" ? (
+            {!isWkeLibraryItemAvailable(item) ? (
               <Link
                 href="/teacher/admin/wke-library"
                 className="flex min-h-10 items-center justify-center rounded-xl bg-amber-50 px-2 text-sm font-semibold text-amber-900"
@@ -328,7 +338,7 @@ export function WkeLibraryBrowse({
               </button>
             )}
           </div>
-          {assignable && item.status === "published" ? (
+          {assignable && isWkeLibraryItemAvailable(item) ? (
             <button
               type="button"
               disabled={Boolean(busyId)}
@@ -388,7 +398,7 @@ export function WkeLibraryBrowse({
           {notice}
         </p>
       ) : null}
-      {isAdmin && items.some((item) => item.status !== "published") ? (
+      {isAdmin && items.some((item) => !isWkeLibraryItemAvailable(item)) ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
           Admin curation view includes unpublished drafts. Preview them here,
           then review their words, pictures and recordings before publication.
@@ -553,7 +563,7 @@ export function WkeLibraryBrowse({
               className="mt-1 scroll-mt-4 text-2xl font-bold tracking-tight text-stone-900 outline-none"
             >
               {selected?.title ??
-                (items.some((item) => item.status !== "published")
+                (items.some((item) => !isWkeLibraryItemAvailable(item))
                   ? "Activities for curation"
                   : "Available activities")}
             </h2>
@@ -571,9 +581,9 @@ export function WkeLibraryBrowse({
               {filtered.length}{" "}
               {hasFilters
                 ? "matching"
-                : items.some((item) => item.status !== "published")
+                : items.some((item) => !isWkeLibraryItemAvailable(item))
                   ? "listed"
-                  : "published"}{" "}
+                  : "available"}{" "}
               {filtered.length === 1 ? "activity" : "activities"}
             </span>
           ) : null}

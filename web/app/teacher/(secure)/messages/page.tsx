@@ -24,8 +24,9 @@ export default async function TeacherMessagesPage({
       <div>
         <h1 className="text-2xl font-bold">Messages</h1>
         <p className="mt-1 text-sm text-neutral-600">
-          Coordinate with other verified teachers. Student and parent messaging is intentionally
-          not included in this first release.
+          {data.adminMode
+            ? "Reply to teachers and manage their support conversations."
+            : "Contact the WKE administrators for help with teaching or your account."}
         </p>
       </div>
       <TeacherMessagesClient data={data} />

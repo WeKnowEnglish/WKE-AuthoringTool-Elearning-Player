@@ -1,5 +1,5 @@
 # Teacher beta
-Updated 2026-12-05
+Updated 2026-12-06
 
 Status: Beta signup and email confirmation have been accepted on preview and live.
 The latest workspace changes are being reviewed on preview before production promotion.
@@ -138,6 +138,45 @@ The shared recovery checkout includes unrelated work and is not the deployment s
   are checked in the browser. Test only fictional/purpose-created learner data.
 
 ## 5 December 2026 workspace revision
+
+## 6 December 2026 catalog access and support messaging
+
+The catalog contains 36 activities (32 collection activities and four published
+Hotspots starters), plus two separate practice packs. The 32 new activities are
+available to approved Beta teachers through a staff-managed `beta_available`
+flag. They remain pending final recording review and carry a visible beta/audio
+review label. Previewing, copying, adapting and assigning pilot content use the
+same teacher-owned bank and frozen homework paths as published material.
+
+Ordinary non-beta teachers retain published-only access. Private bank drafts,
+other pending contributions, rejected and retired content are not released by
+this change. Teachers cannot write catalog rows or set release flags. The final
+publication action still requires verified words, pictures, definitions and
+recordings. Pilot access does not certify audio origin or pronunciation.
+
+Teacher messaging is support-only: teachers can contact approved administrators,
+and administrators can reply to teachers. The profile directory, conversation
+creation RPC and a restrictive message-insert policy enforce this from current
+Auth records. Old peer-thread membership and stale or spoofed administrator
+claims do not permit sending. Existing conversation history is preserved; peer
+threads are omitted from the ordinary teacher support screen.
+
+Migration `20261205070000_beta_catalog_admin_support.sql` was applied and recorded
+on the existing shared Lesson Player database. The same backend message rules
+therefore protect both preview and live. The updated library UI is released
+through the preview application before production promotion.
+
+The isolated Postgres test executes the actual migration and policies:
+
+    node scripts/test-beta-catalog-support-db.mjs --runtime <installed-pglite-runtime>
+
+It covers beta/non-beta/student catalog access, release-flag protection, support
+replies, direct peer-message and conversation bypasses, legacy threads, role
+spoofing, suspension, idempotency and preservation of message history. Hosted
+checks also use temporary accounts and an empty class; no test message is sent
+to an actual administrator or teacher.
+
+## 5 December 2026 workspace revision (verification)
 
 Classes and My activities have separate route components and client state. Classes
 loads class summaries only; it no longer waits for the bank or Classroom Wall.

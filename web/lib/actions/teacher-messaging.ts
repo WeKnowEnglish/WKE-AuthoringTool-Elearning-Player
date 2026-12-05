@@ -15,19 +15,25 @@ async function teacherContext() {
   if (!user?.id || !isTeacher(user)) return null;
   return { supabase, userId: user.id };
 }
-export async function startTeacherConversation(input: { otherUserId: string }): Promise<
+export async function startTeacherConversation(input: {
+  otherUserId: string;
+}): Promise<
   { ok: true; conversationId: string } | { ok: false; error: string }
 > {
   const parsed = uuidSchema.safeParse(input.otherUserId);
-  if (!parsed.success) return { ok: false, error: "Choose a teacher." };
+  if (!parsed.success) return { ok: false, error: "Choose a support contact." };
   const ctx = await teacherContext();
   if (!ctx) return { ok: false, error: "Teacher authentication required." };
 
-  const { data, error } = await ctx.supabase.rpc("get_or_create_teacher_direct_conversation", {
-    p_other_user_id: parsed.data,
-  });
+  const { data, error } = await ctx.supabase.rpc(
+    "get_or_create_teacher_direct_conversation",
+    {
+      p_other_user_id: parsed.data,
+    },
+  );
   if (error) return { ok: false, error: error.message };
-  if (typeof data !== "string") return { ok: false, error: "Could not open the conversation." };
+  if (typeof data !== "string")
+    return { ok: false, error: "Could not open the conversation." };
   return { ok: true, conversationId: data };
 }
 
@@ -37,8 +43,10 @@ export async function sendTeacherMessage(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const conversationId = uuidSchema.safeParse(input.conversationId);
   const body = messageBodySchema.safeParse(input.body);
-  if (!conversationId.success) return { ok: false, error: "Conversation not found." };
-  if (!body.success) return { ok: false, error: "Write a message of up to 4,000 characters." };
+  if (!conversationId.success)
+    return { ok: false, error: "Conversation not found." };
+  if (!body.success)
+    return { ok: false, error: "Write a message of up to 4,000 characters." };
   const ctx = await teacherContext();
   if (!ctx) return { ok: false, error: "Teacher authentication required." };
 
@@ -47,11 +55,20 @@ export async function sendTeacherMessage(input: {
     sender_id: ctx.userId,
     body: body.data,
   });
-  if (error) return { ok: false, error: error.message };
+  if (error)
+    return {
+      ok: false,
+      error:
+        error.code === "42501"
+          ? "You can send messages to an available administrator only."
+          : error.message,
+    };
   return { ok: true };
 }
 
-export async function markTeacherConversationRead(conversationId: string): Promise<void> {
+export async function markTeacherConversationRead(
+  conversationId: string,
+): Promise<void> {
   const parsed = uuidSchema.safeParse(conversationId);
   if (!parsed.success) return;
   const ctx = await teacherContext();

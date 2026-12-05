@@ -9,6 +9,7 @@ import { getWkeCollection } from "@/lib/wke-library/collections";
 import { isAssignableStudioHomeworkFormat } from "@/lib/class-homework/assignable-studio-formats";
 import type { SpacePlayPackView } from "@/lib/teacher-space/pack-to-screens";
 import type { WkeLibraryItemSummary } from "@/lib/wke-library/types";
+import { isWkeLibraryItemAvailable } from "@/lib/wke-library/availability";
 import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/AssignStudioActivityHomeworkOverlay";
 
 const LessonPlayer = dynamic(
@@ -106,7 +107,7 @@ export function LibraryActivityPreview({
             </>
           ) : null}
         </div>
-        {item.status !== "published" ? (
+        {!isWkeLibraryItemAvailable(item) ? (
           <Link
             href="/teacher/admin/wke-library"
             className="text-sm font-semibold text-amber-900 underline"
@@ -124,6 +125,12 @@ export function LibraryActivityPreview({
           </button>
         ) : null}
       </header>
+      {item.betaAvailable && item.status !== "published" ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          Beta activity. Recordings are still being reviewed; listening practice
+          may use device voice.
+        </p>
+      ) : null}
       {classLoadError ? (
         <p role="status" className="text-sm text-amber-800">
           Classes could not be loaded. Refresh before assigning; you can still

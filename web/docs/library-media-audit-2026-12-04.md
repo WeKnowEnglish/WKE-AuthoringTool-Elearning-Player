@@ -65,6 +65,13 @@ Listening review and origin verification have not been completed. No recordings 
 
 ## Preview curation workspace
 
+Update, 6 December: the 32 curated snapshots are now explicitly available to
+approved beta teachers as pilot materials, separately from final publication.
+The staff-managed release flag does not certify recordings. Cards and previews
+show their beta/audio-review status; device voice remains labelled. Other
+pending contributions stay private, and rejected or retired rows stay unavailable.
+The strict recording-review requirement for final publication is unchanged.
+
 Administrators can prepare all 32 snapshots as pending review from Catalog management or `/teacher/admin/wke-library`. The operation is idempotent and preserves existing edits, review decisions and retirement. It does not certify or publish recordings.
 
 The administrator library includes pending items, with preview and review links instead of assignment. Ordinary teachers still receive published items only. The review queue displays all eight target pictures, definitions, example sentences and available audio players for each selected starter, identifying missing and unreviewed recordings. Preview copies can be adapted privately in the Activity Bank and submitted as edited contributions. The preview application's approval action checks starter media readiness for the selected collection before publication.

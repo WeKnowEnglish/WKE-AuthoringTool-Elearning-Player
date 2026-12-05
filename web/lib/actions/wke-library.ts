@@ -167,48 +167,67 @@ export async function listPublishedWkeLibraryItems(input?: {
 export async function getPublishedWkeLibraryItem(
   idOrSlug: string,
 ): Promise<WkeLibraryItemDetail> {
+  return getReadableLibraryItem(idOrSlug, false);
+}
+
+/** Readable pilot content is still bounded by the database's current account/tier policies. */
+export async function listAvailableWkeLibraryItems(input?: {
+  limit?: number;
+}): Promise<WkeLibraryItemSummary[]> {
+  const { supabase } = await requireTeacher();
+  const { data, error } = await supabase
+    .from("wke_library_items")
+    .select(WKE_LIBRARY_SUMMARY_COLUMNS)
+    .or("status.eq.published,and(status.eq.pending,beta_available.eq.true)")
+    .order("sort_order", { ascending: true })
+    .order("title", { ascending: true })
+    .limit(Math.min(Math.max(input?.limit ?? 100, 1), 200));
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  return (data ?? []).map((row) => mapWkeLibrarySummary(row as never));
+}
+
+export async function getAvailableWkeLibraryItem(
+  idOrSlug: string,
+): Promise<WkeLibraryItemDetail> {
+  return getReadableLibraryItem(idOrSlug, true);
+}
+
+async function getReadableLibraryItem(
+  idOrSlug: string,
+  includeBeta: boolean,
+): Promise<WkeLibraryItemDetail> {
   const { supabase } = await requireTeacher();
   const key = idOrSlug.trim();
   if (!key) throw new Error("Library item id is required.");
-
-  const byId = await supabase
+  let query = supabase
     .from("wke_library_items")
-    .select(WKE_LIBRARY_DETAIL_COLUMNS)
-    .eq("status", "published")
-    .eq("id", key)
-    .maybeSingle();
-  if (byId.error) {
-    throw (
-      wkeLibrarySchemaError(byId.error.message) ?? new Error(byId.error.message)
-    );
-  }
-  if (byId.data) return mapWkeLibraryDetail(byId.data as never);
-
-  const bySlug = await supabase
-    .from("wke_library_items")
-    .select(WKE_LIBRARY_DETAIL_COLUMNS)
-    .eq("status", "published")
-    .eq("slug", key)
-    .maybeSingle();
-  if (bySlug.error) {
-    throw (
-      wkeLibrarySchemaError(bySlug.error.message) ??
-      new Error(bySlug.error.message)
-    );
-  }
-  if (!bySlug.data) throw new Error("That WKE Library item was not found.");
-  return mapWkeLibraryDetail(bySlug.data as never);
+    .select(WKE_LIBRARY_DETAIL_COLUMNS);
+  query = includeBeta
+    ? query.or(
+        "status.eq.published,and(status.eq.pending,beta_available.eq.true)",
+      )
+    : query.eq("status", "published");
+  const column =
+    /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(key)
+      ? "id"
+      : "slug";
+  const { data, error } = await query.eq(column, key).maybeSingle();
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  if (!data) throw new Error("That WKE Library item was not found.");
+  return mapWkeLibraryDetail(data as never);
 }
 
 /**
- * Copy a published library item into the teacher's private Activity Bank.
+ * Copy a published or explicitly released beta item into the teacher's private Activity Bank.
  * Returns the new bank id + edit path.
  */
 export async function forkWkeLibraryItemToBank(input: {
   libraryItemId: string;
 }): Promise<{ activityId: string; title: string; editPath: string }> {
   const { supabase, user } = await requireTeacher();
-  const item = await getPublishedWkeLibraryItem(input.libraryItemId);
+  const item = await getAvailableWkeLibraryItem(input.libraryItemId);
 
   const result = await forkLibraryItemIntoBank({
     supabase,
@@ -277,6 +296,7 @@ export async function stageWkeLibraryCollections(): Promise<{ added: number }> {
   const rows = buildCollectionSeeds().map((item) => ({
     ...item,
     status: "pending",
+    beta_available: true,
     created_by: user.id,
     updated_by: user.id,
     submitter_note:

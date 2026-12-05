@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isTeacher } from "@/lib/auth/roles";
+import { isAdmin, isTeacher } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
 export type TeacherDirectoryProfile = {
@@ -26,6 +26,7 @@ export type TeacherConversationSummary = {
 };
 
 export type TeacherMessagingPageData = {
+  adminMode?: boolean;
   currentUserId: string;
   directory: TeacherDirectoryProfile[];
   conversations: TeacherConversationSummary[];
@@ -38,7 +39,8 @@ function fallbackDisplayName(user: {
   email?: string | null;
   user_metadata?: Record<string, unknown> | null;
 }): string {
-  const metadataName = user.user_metadata?.full_name ?? user.user_metadata?.name;
+  const metadataName =
+    user.user_metadata?.full_name ?? user.user_metadata?.name;
   if (typeof metadataName === "string" && metadataName.trim()) {
     return metadataName.trim().slice(0, 80);
   }
@@ -65,6 +67,7 @@ export async function getTeacherMessagingPageData(
   if (!user?.id || !isTeacher(user)) return null;
 
   const empty: TeacherMessagingPageData = {
+    adminMode: isAdmin(user),
     currentUserId: user.id,
     directory: [],
     conversations: [],
@@ -87,54 +90,66 @@ export async function getTeacherMessagingPageData(
     };
   }
 
-  const [{ data: profileRows, error: profilesError }, { data: membershipRows, error: membershipError }] =
-    await Promise.all([
-      supabase
-        .from("teacher_profiles")
-        .select("user_id, display_name, avatar_url")
-        .neq("user_id", user.id)
-        .eq("directory_visible", true)
-        .order("display_name"),
-      supabase
-        .from("teacher_conversation_members")
-        .select("conversation_id, last_read_at")
-        .eq("user_id", user.id)
-        .is("archived_at", null),
-    ]);
+  const [
+    { data: profileRows, error: profilesError },
+    { data: membershipRows, error: membershipError },
+  ] = await Promise.all([
+    supabase
+      .from("teacher_profiles")
+      .select("user_id, display_name, avatar_url")
+      .neq("user_id", user.id)
+      .eq("directory_visible", true)
+      .order("display_name"),
+    supabase
+      .from("teacher_conversation_members")
+      .select("conversation_id, last_read_at")
+      .eq("user_id", user.id)
+      .is("archived_at", null),
+  ]);
 
   if (profilesError || membershipError) {
     return {
       ...empty,
-      error: profilesError?.message ?? membershipError?.message ?? "Could not load teacher messages.",
+      error:
+        profilesError?.message ??
+        membershipError?.message ??
+        "Could not load teacher messages.",
     };
   }
 
-  const directory: TeacherDirectoryProfile[] = (profileRows ?? []).map((row) => ({
-    userId: String(row.user_id),
-    displayName: String(row.display_name),
-    avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
-  }));
-  const conversationIds = (membershipRows ?? []).map((row) => String(row.conversation_id));
+  const directory: TeacherDirectoryProfile[] = (profileRows ?? []).map(
+    (row) => ({
+      userId: String(row.user_id),
+      displayName: String(row.display_name),
+      avatarUrl: row.avatar_url ? String(row.avatar_url) : null,
+    }),
+  );
+  const conversationIds = (membershipRows ?? []).map((row) =>
+    String(row.conversation_id),
+  );
   if (conversationIds.length === 0) return { ...empty, directory };
 
-  const [{ data: conversationRows, error: conversationsError }, { data: memberRows, error: membersError }, { data: recentMessageRows, error: messagesError }] =
-    await Promise.all([
-      supabase
-        .from("teacher_conversations")
-        .select("id, last_message_at, updated_at")
-        .in("id", conversationIds)
-        .order("last_message_at", { ascending: false, nullsFirst: false }),
-      supabase
-        .from("teacher_conversation_members")
-        .select("conversation_id, user_id")
-        .in("conversation_id", conversationIds),
-      supabase
-        .from("teacher_messages")
-        .select("id, conversation_id, sender_id, body, created_at")
-        .in("conversation_id", conversationIds)
-        .order("created_at", { ascending: false })
-        .limit(500),
-    ]);
+  const [
+    { data: conversationRows, error: conversationsError },
+    { data: memberRows, error: membersError },
+    { data: recentMessageRows, error: messagesError },
+  ] = await Promise.all([
+    supabase
+      .from("teacher_conversations")
+      .select("id, last_message_at, updated_at")
+      .in("id", conversationIds)
+      .order("last_message_at", { ascending: false, nullsFirst: false }),
+    supabase
+      .from("teacher_conversation_members")
+      .select("conversation_id, user_id")
+      .in("conversation_id", conversationIds),
+    supabase
+      .from("teacher_messages")
+      .select("id, conversation_id, sender_id, body, created_at")
+      .in("conversation_id", conversationIds)
+      .order("created_at", { ascending: false })
+      .limit(500),
+  ]);
 
   if (conversationsError || membersError || messagesError) {
     return {
@@ -180,28 +195,37 @@ export async function getTeacherMessagingPageData(
     }
   }
 
-  const conversations: TeacherConversationSummary[] = (conversationRows ?? []).map((row) => {
-    const id = String(row.id);
-    const otherMemberId = (memberRows ?? [])
-      .filter((member) => String(member.conversation_id) === id)
-      .map((member) => String(member.user_id))
-      .find((memberId) => memberId !== user.id);
-    const lastMessage = lastMessageByConversation.get(id) ?? null;
-    const lastReadAt = lastReadByConversation.get(id);
-    return {
-      id,
-      otherTeacher: otherMemberId ? profileById.get(otherMemberId) ?? null : null,
-      lastMessage,
-      lastMessageAt: row.last_message_at ? String(row.last_message_at) : null,
-      unread:
-        lastMessage !== null &&
-        lastMessage.senderId !== user.id &&
-        (!lastReadAt || new Date(lastMessage.createdAt) > new Date(lastReadAt)),
-    };
-  });
+  const conversations: TeacherConversationSummary[] = (conversationRows ?? [])
+    .map((row) => {
+      const id = String(row.id);
+      const otherMemberId = (memberRows ?? [])
+        .filter((member) => String(member.conversation_id) === id)
+        .map((member) => String(member.user_id))
+        .find((memberId) => memberId !== user.id);
+      const lastMessage = lastMessageByConversation.get(id) ?? null;
+      const lastReadAt = lastReadByConversation.get(id);
+      return {
+        id,
+        otherTeacher: otherMemberId
+          ? (profileById.get(otherMemberId) ?? null)
+          : null,
+        lastMessage,
+        lastMessageAt: row.last_message_at ? String(row.last_message_at) : null,
+        unread:
+          lastMessage !== null &&
+          lastMessage.senderId !== user.id &&
+          (!lastReadAt ||
+            new Date(lastMessage.createdAt) > new Date(lastReadAt)),
+      };
+    })
+    .filter(
+      (conversation) => isAdmin(user) || conversation.otherTeacher !== null,
+    );
 
   const selectedConversation =
-    conversations.find((conversation) => conversation.id === requestedConversationId) ??
+    conversations.find(
+      (conversation) => conversation.id === requestedConversationId,
+    ) ??
     conversations[0] ??
     null;
   let messages: TeacherMessageView[] = [];
@@ -212,11 +236,15 @@ export async function getTeacherMessagingPageData(
       .eq("conversation_id", selectedConversation.id)
       .order("created_at", { ascending: true })
       .limit(200);
-    if (error) return { ...empty, directory, conversations, error: error.message };
-    messages = (data ?? []).map((row) => mapMessage(row as Record<string, unknown>));
+    if (error)
+      return { ...empty, directory, conversations, error: error.message };
+    messages = (data ?? []).map((row) =>
+      mapMessage(row as Record<string, unknown>),
+    );
   }
 
   return {
+    adminMode: isAdmin(user),
     currentUserId: user.id,
     directory,
     conversations,

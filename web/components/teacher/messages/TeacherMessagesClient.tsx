@@ -21,7 +21,11 @@ function messageTime(value: string): string {
   }).format(new Date(value));
 }
 
-export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData }) {
+export function TeacherMessagesClient({
+  data,
+}: {
+  data: TeacherMessagingPageData;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [otherUserId, setOtherUserId] = useState("");
@@ -29,7 +33,8 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
   const [error, setError] = useState<string | null>(data.error);
   const selectedId = data.selectedConversation?.id ?? null;
 
-  const selectedName = data.selectedConversation?.otherTeacher?.displayName ?? "Teacher";
+  const selectedName =
+    data.selectedConversation?.otherTeacher?.displayName ?? "Teacher";
   const selectedProfileById = useMemo(
     () => new Map(data.directory.map((profile) => [profile.userId, profile])),
     [data.directory],
@@ -81,7 +86,10 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
     const submittedBody = body;
     setError(null);
     startTransition(async () => {
-      const result = await sendTeacherMessage({ conversationId: selectedId, body: submittedBody });
+      const result = await sendTeacherMessage({
+        conversationId: selectedId,
+        body: submittedBody,
+      });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -94,7 +102,10 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
   return (
     <div className="space-y-3">
       {error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+        <p
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -110,9 +121,15 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
                 value={otherUserId}
                 onChange={(event) => setOtherUserId(event.target.value)}
                 className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2 py-2 text-sm"
-                aria-label="Choose a teacher"
+                aria-label={
+                  data.adminMode
+                    ? "Choose a teacher"
+                    : "Choose an administrator"
+                }
               >
-                <option value="">Choose teacher…</option>
+                <option value="">
+                  {data.adminMode ? "Choose teacher…" : "Choose administrator…"}
+                </option>
                 {data.directory.map((teacher) => (
                   <option key={teacher.userId} value={teacher.userId}>
                     {teacher.displayName}
@@ -130,9 +147,14 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
             </div>
           </div>
 
-          <nav aria-label="Conversations" className="max-h-80 overflow-y-auto md:max-h-[31rem]">
+          <nav
+            aria-label="Conversations"
+            className="max-h-80 overflow-y-auto md:max-h-[31rem]"
+          >
             {data.conversations.length === 0 ? (
-              <p className="p-4 text-sm text-neutral-500">No conversations yet.</p>
+              <p className="p-4 text-sm text-neutral-500">
+                No conversations yet.
+              </p>
             ) : (
               data.conversations.map((conversation) => (
                 <Link
@@ -147,7 +169,10 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
                       {conversation.otherTeacher?.displayName ?? "Teacher"}
                     </span>
                     {conversation.unread ? (
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-teal-600" aria-label="Unread" />
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full bg-teal-600"
+                        aria-label="Unread"
+                      />
                     ) : null}
                   </div>
                   <p className="mt-1 truncate text-xs text-neutral-500">
@@ -164,27 +189,43 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
             <>
               <header className="border-b border-neutral-200 px-4 py-3">
                 <h2 className="font-bold text-neutral-900">{selectedName}</h2>
-                <p className="text-xs text-neutral-500">Private teacher conversation</p>
+                <p className="text-xs text-neutral-500">
+                  Private support conversation
+                </p>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {data.messages.length === 0 ? (
                   <p className="text-center text-sm text-neutral-500">
-                    Send the first message. Keep it useful, professional, and focused on teaching.
+                    Send the first message. Keep it useful, professional, and
+                    focused on teaching.
                   </p>
                 ) : (
                   data.messages.map((message) => {
                     const mine = message.senderId === data.currentUserId;
-                    const sender = selectedProfileById.get(message.senderId)?.displayName;
+                    const sender = selectedProfileById.get(
+                      message.senderId,
+                    )?.displayName;
                     return (
-                      <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                      <div
+                        key={message.id}
+                        className={`flex ${mine ? "justify-end" : "justify-start"}`}
+                      >
                         <div
                           className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
-                            mine ? "bg-teal-700 text-white" : "bg-neutral-100 text-neutral-900"
+                            mine
+                              ? "bg-teal-700 text-white"
+                              : "bg-neutral-100 text-neutral-900"
                           }`}
                         >
-                          {!mine && sender ? <p className="mb-1 text-xs font-bold">{sender}</p> : null}
-                          <p className="whitespace-pre-wrap break-words">{message.body}</p>
-                          <p className={`mt-1 text-[10px] ${mine ? "text-teal-100" : "text-neutral-500"}`}>
+                          {!mine && sender ? (
+                            <p className="mb-1 text-xs font-bold">{sender}</p>
+                          ) : null}
+                          <p className="whitespace-pre-wrap break-words">
+                            {message.body}
+                          </p>
+                          <p
+                            className={`mt-1 text-[10px] ${mine ? "text-teal-100" : "text-neutral-500"}`}
+                          >
                             {messageTime(message.createdAt)}
                           </p>
                         </div>
@@ -193,30 +234,42 @@ export function TeacherMessagesClient({ data }: { data: TeacherMessagingPageData
                   })
                 )}
               </div>
-              <form onSubmit={submitMessage} className="border-t border-neutral-200 p-3">
-                <div className="flex items-end gap-2">
-                  <textarea
-                    value={body}
-                    onChange={(event) => setBody(event.target.value)}
-                    maxLength={4000}
-                    rows={2}
-                    placeholder={`Message ${selectedName}`}
-                    className="min-w-0 flex-1 resize-none rounded-xl border border-neutral-300 px-3 py-2 text-sm"
-                    aria-label={`Message ${selectedName}`}
-                  />
-                  <button
-                    type="submit"
-                    disabled={pending || !body.trim()}
-                    className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
-                  >
-                    Send
-                  </button>
-                </div>
-              </form>
+              {data.selectedConversation.otherTeacher ? (
+                <form
+                  onSubmit={submitMessage}
+                  className="border-t border-neutral-200 p-3"
+                >
+                  <div className="flex items-end gap-2">
+                    <textarea
+                      value={body}
+                      onChange={(event) => setBody(event.target.value)}
+                      maxLength={4000}
+                      rows={2}
+                      placeholder={`Message ${selectedName}`}
+                      className="min-w-0 flex-1 resize-none rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                      aria-label={`Message ${selectedName}`}
+                    />
+                    <button
+                      type="submit"
+                      disabled={pending || !body.trim()}
+                      className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+                    >
+                      Send
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <p className="border-t border-neutral-200 p-4 text-sm text-neutral-500">
+                  This contact is no longer available for messaging. Your
+                  conversation history is preserved.
+                </p>
+              )}
             </>
           ) : (
             <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-neutral-500">
-              Choose a teacher to start a private conversation.
+              {data.adminMode
+                ? "Choose a teacher to open a support conversation."
+                : "Choose an administrator to contact WKE support."}
             </div>
           )}
         </section>

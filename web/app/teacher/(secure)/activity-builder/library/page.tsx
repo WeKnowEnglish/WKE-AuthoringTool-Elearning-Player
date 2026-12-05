@@ -3,7 +3,7 @@ import { isAdmin } from "@/lib/auth/roles";
 import { getRequestAuth } from "@/lib/auth/request-auth";
 import { listTeacherClassOptions } from "@/lib/data/teacher-classes";
 import {
-  listPublishedWkeLibraryItems,
+  listAvailableWkeLibraryItems,
   listMyWkeLibrarySubmissions,
   listPendingWkeLibrarySubmissions,
 } from "@/lib/actions/wke-library";
@@ -18,7 +18,7 @@ export default async function TeacherWkeLibraryPage({
   const { collection } = await searchParams;
   const { user } = await getRequestAuth();
   const [catalog, contributions, pending, classes] = await Promise.allSettled([
-    listPublishedWkeLibraryItems({ limit: 200 }),
+    listAvailableWkeLibraryItems({ limit: 200 }),
     listMyWkeLibrarySubmissions(),
     isAdmin(user) ? listPendingWkeLibrarySubmissions() : Promise.resolve([]),
     listTeacherClassOptions(),
@@ -31,7 +31,14 @@ export default async function TeacherWkeLibraryPage({
         initialCollection={collection}
         initialItems={
           catalog.status === "fulfilled"
-            ? [...catalog.value, ...pendingItems]
+            ? [
+                ...new Map(
+                  [...catalog.value, ...pendingItems].map((item) => [
+                    item.id,
+                    item,
+                  ]),
+                ).values(),
+              ]
             : undefined
         }
         initialSubmissions={

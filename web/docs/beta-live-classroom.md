@@ -57,7 +57,7 @@ Invitations require an authenticated student, active session and available seat.
 Admitted students can share their session's invitation. There is no guest joining,
 new student account type, or change to existing student registration.
 
-## Rollout prerequisites and remaining live checks
+## Deployment and acceptance
 
 Apply `supabase/migrations/20261204010000_beta_live_classroom.sql` through the normal
 migration process before exposing the navigation. It adds three tables, three
@@ -67,15 +67,23 @@ It changes no legacy classroom tables, Auth triggers, account tiers or profiles.
 Use existing Supabase URL/public key, server-only service-role key and Daily API key.
 Set `APP_ORIGIN` or `NEXT_PUBLIC_APP_ORIGIN` to the public origin when hosting forwards
 internal request URLs. This runtime needs no Liveblocks key. Preserve existing Plus
-deployment settings. The migration has not been applied to a connected project and
-this branch has not been deployed. The isolated checkout has no `.env.local` or live
-acceptance account fixtures.
+deployment settings. Migration `20261204010000` was previously applied to the shared
+project `vmqvhzghfbwcfnxittta`; readback on 2026-12-06 confirmed all three tables.
+Do not reapply it or change existing account tiers for this application rollout.
 
-Before rollout, use a purpose-created beta teacher and four fictional students in
-separate browsers to verify invitation through login, fourth-student rejection,
-concurrent joins, duplicate reconnects, device denial, screen sharing, activity/page
-recovery, response privacy, stale-seat ejection, end-for-all, expiry, and retry after
-a Daily outage. Recheck the standard student dashboard and full Plus classroom.
+Hosted preview acceptance passed on `c965420` with a temporary beta teacher and
+four fictional students in separate browser contexts. Four concurrent student joins
+admitted exactly three; the fourth saw Classroom full. All four admitted participants
+received all four Daily camera streams. Shared activity page changes, private student
+responses, duplicate admission, student permission denial, teacher screen sharing,
+end-for-everyone and provider room expiry passed. All fixtures and media rooms were
+removed. Phone navigation also passed at 320, 390 and 430 pixels. PR 58 records the
+production promotion and final hosted readback.
+
+These tests use real Daily transport with synthetic camera, microphone and display
+streams. Real device permissions, a native screen picker, Safari and real-world
+network interruptions still need a human device check. Provider outages, stale-seat
+cleanup and suspended-account boundaries have automated unit/database coverage.
 
 ## Local verification and limits
 

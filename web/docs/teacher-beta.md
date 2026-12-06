@@ -2,8 +2,9 @@
 Updated 2026-12-06
 
 Status: Beta signup and email confirmation have been accepted on preview and live.
-The latest workspace changes are being reviewed on preview before production promotion.
-Release and hosted acceptance evidence are recorded in pull request 56.
+The workspace, curated pilot library and phone bottom navigation are live.
+Release evidence is recorded in pull requests 56–57; small-group live teaching is
+tracked in pull request 58, including hosted preview acceptance and production readback.
 
 ## Purpose and account types
 Teachers should be able to prepare a short activity, preview the student experience,
@@ -27,13 +28,14 @@ The student screen also links prominently to Teacher sign up.
 
 The additive beta live classroom is documented in [beta-live-classroom.md](beta-live-classroom.md).
 It adds free sessions for one beta teacher and up to three authenticated students.
-Its migration and live acceptance remain required before rollout.
+Its additive migration is already applied; hosted preview acceptance passed on 2026-12-06.
+- Live teaching: Start here → Teach live, or More → Live teaching on phones.
 - Start here: first-lesson guide, sample class, and support feedback.
 - Classes: teacher-owned classes, enrollment, assignments, and activity bank.
 - WKE Library: copy approved starters into the teacher's private bank.
 - Create: vocabulary tools, the short quiz editor, and existing lesson tracks.
 - My activities (`/teacher/activities`): search, preview and assign saved work.
-- Help / Inbox: existing private teacher conversations.
+- Help / Inbox: private support conversations with administrators.
 
 Beta class sections are Activities, Students & Results, and Class settings.
 The classroom wall and live-game publishing shortcuts are removed from the beta

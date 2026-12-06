@@ -177,7 +177,7 @@ function TeacherChromeHeader({
   );
 
   return (
-    <header className="teacher-chrome-header relative z-40 w-full min-w-0 shrink-0 overflow-visible border-b px-2 py-1 sm:px-3">
+    <header data-beta-navigation={teacherBeta && !isAdmin ? "true" : undefined} className="teacher-chrome-header relative z-40 w-full min-w-0 shrink-0 overflow-visible border-b px-2 py-1 sm:px-3">
       {realIsAdmin && previewAsTeacherLight ? (
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-950">
           <span>Previewing Teacher Beta</span>
@@ -326,7 +326,6 @@ export function TeacherSecureShell({
     immersiveLiveClass ||
     isWordPackEditorPath(pathname) ||
     isActivityBuilderWorkspacePath(pathname);
-  const autoHideChrome = isLearningTrackCompilerPath(pathname);
   const theme = useSyncExternalStore(
     teacherThemeStore.subscribe,
     teacherThemeStore.getSnapshot,
@@ -345,11 +344,14 @@ export function TeacherSecureShell({
     isAdmin && previewAsTeacherLight ? "light" : teacherTier;
   const effectiveTeacherBeta = teacherBeta || (isAdmin && previewAsTeacherLight);
   const effectiveIsAdmin = isAdmin && !previewAsTeacherLight;
+  const bottomNavigation = effectiveTeacherBeta && !effectiveIsAdmin && !immersiveLiveClass;
+  const autoHideChrome = isLearningTrackCompilerPath(pathname) && !bottomNavigation;
 
   return (
     <div
       data-teacher-root
       data-teacher-themed="true"
+      data-bottom-navigation={bottomNavigation ? "true" : undefined}
       data-teacher-chrome-autohide={autoHideChrome ? "true" : undefined}
       className={
         lockToViewport
@@ -376,6 +378,7 @@ export function TeacherSecureShell({
         />
       )}
       <div
+        data-teacher-content
         className={
           immersiveLiveClass
             ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-0"

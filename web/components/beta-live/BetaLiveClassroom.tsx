@@ -11,10 +11,10 @@ type Snapshot = { session: BetaLiveSession; responses?: BetaLiveResponse[] };
 type Admission = Snapshot & { token: string; roomUrl: string; host: boolean };
 type ActivityChoice = { id: string; title: string; format: string };
 
-export function BetaLiveClassroom({ sessionId, invitation, userId }: { sessionId: string; invitation: string; userId: string }) {
+export function BetaLiveClassroom({ sessionId, invitation, userId, initialSession = null }: { sessionId: string; invitation: string; userId: string; initialSession?: BetaLiveSession | null }) {
   const [admission, setAdmission] = useState<Admission | null>(null);
-  const [session, setSession] = useState<BetaLiveSession | null>(null);
-  const sessionRef = useRef<BetaLiveSession | null>(null);
+  const [session, setSession] = useState<BetaLiveSession | null>(initialSession);
+  const sessionRef = useRef<BetaLiveSession | null>(initialSession);
   const [responses, setResponses] = useState<BetaLiveResponse[]>([]);
   const [activities, setActivities] = useState<ActivityChoice[]>([]);
   const [length, setLength] = useState(0);

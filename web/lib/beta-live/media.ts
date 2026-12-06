@@ -54,7 +54,8 @@ export async function ejectBetaUsers(id: string, users: string[]) {
 export async function closeBetaRoom(id: string) {
   try {
     await betaDailyRequest(`/rooms/${betaRoomName(id)}`, { method: 'POST', body: {
-      properties: { exp: Math.floor(Date.now() / 1000), eject_at_room_exp: true },
+      // Daily requires a future expiry; allow API transit time, then eject all.
+      properties: { exp: Math.floor(Date.now() / 1000) + 5, eject_at_room_exp: true },
     } });
   } catch (error) {
     if (!(error instanceof DailyApiError) || error.status !== 404) throw error;

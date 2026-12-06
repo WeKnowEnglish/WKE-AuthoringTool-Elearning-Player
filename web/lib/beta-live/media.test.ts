@@ -42,6 +42,8 @@ describe('beta Daily isolation and failure handling', () => {
     request.mockResolvedValueOnce({});
     await closeBetaRoom('room');
     expect(request.mock.calls[0][1].body.properties).toMatchObject({eject_at_room_exp:true});
+    expect(request.mock.calls[0][1].body.properties.exp).toBeGreaterThan(Math.floor(Date.now()/1000));
+    expect(request.mock.calls[0][1].body.properties.exp).toBeLessThanOrEqual(Math.floor(Date.now()/1000)+5);
     request.mockRejectedValueOnce(new DailyApiError('gone',404));
     await expect(closeBetaRoom('room')).resolves.toBeUndefined();
   });

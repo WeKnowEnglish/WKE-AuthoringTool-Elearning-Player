@@ -19,6 +19,7 @@ vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({
   }, removeChannel: state.remove,
 }) }));
 import { BetaLiveClassroom } from '@/components/beta-live/BetaLiveClassroom';
+import type { BetaLiveSession } from '@/lib/beta-live/types';
 const sid = '30000000-0000-4000-8000-000000000001';
 const uid = '10000000-0000-4000-8000-000000000001';
 let session: Record<string,unknown>;
@@ -45,6 +46,13 @@ async function click(label:string) {
   await act(async () => button.click());
 }
 describe('beta classroom reconnect and teaching workflow', () => {
+  it('lets the owner end a restored session before joining media', async () => {
+    await act(async () => root.render(createElement(BetaLiveClassroom,{sessionId:sid,invitation:sid,userId:uid,initialSession:session as BetaLiveSession})));
+    await click('End session');
+    expect(state.request).toHaveBeenCalledWith(expect.objectContaining({action:'end'}));
+    expect(state.request).not.toHaveBeenCalledWith(expect.objectContaining({action:'join'}));
+    expect(container.textContent).toContain('Session ended for everyone.');
+  });
   it('waits for an explicit join, then shows only essential teacher controls', async () => {
     await render(); expect(state.request).not.toHaveBeenCalled();
     await click('Join / reconnect');

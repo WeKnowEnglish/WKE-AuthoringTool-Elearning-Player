@@ -1,11 +1,12 @@
 # Teacher beta live classroom
 
-Additive implementation on `codex/beta-live-classroom`, based on main `adf976d`.
+Integrated on `codex/beta-live-release`, based on production `cf40e93`.
 The existing account shell, standard student accounts and Plus classroom are retained.
 
 ## Teaching flow
 
-The beta dashboard and navigation gain **Live teaching**. Start or resume a session,
+The beta dashboard gains **Teach live**. **Live teaching** is in the mobile More
+menu and desktop navigation, preserving the five-button phone bottom bar. Start or resume a session,
 copy its invitation, then choose a saved activity or learning track, or share a screen.
 Students use their usual authenticated accounts. The canvas reuses the existing pack
 converter and lazy-loaded LessonPlayer. The teacher changes the current page;
@@ -47,6 +48,10 @@ first become a playable activity or track.
   after explicit leave may require up to 90 seconds. Normal disconnects preserve the
   seat. End commits SQL state first and expires the Daily room, ejecting everyone.
   Media close failures are reported, and the teacher can retry End session.
+  Ending sets Daily's room expiry five seconds in the future, as its API rejects
+  an expiry at or before the current time. Existing room-expiry ejection closes
+  media, and SQL rejects new admissions immediately. Owners can end a restored
+  session before joining media, including after a device or provider failure.
 
 Invitations require an authenticated student, active session and available seat.
 Admitted students can share their session's invitation. There is no guest joining,

@@ -49,6 +49,15 @@ export async function GET(request: Request) {
   }
 
   if (!code) {
+    // Admin-requested setup emails use an isolated implicit Auth client, so
+    // there is no PKCE verifier in the recipient's browser. An HTTP redirect
+    // preserves the incoming fragment; only the public bridge reads its tokens.
+    if (nextPath === "/teacher/set-password") {
+      const bridge = NextResponse.redirect(new URL("/auth/email", publicOrigin));
+      bridge.headers.set("Cache-Control", "no-store");
+      bridge.headers.set("Referrer-Policy", "no-referrer");
+      return bridge;
+    }
     loginErr.searchParams.set(
       "error",
       "invalid_or_expired_link_missing_code",

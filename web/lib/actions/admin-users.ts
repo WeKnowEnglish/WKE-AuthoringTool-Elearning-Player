@@ -203,6 +203,7 @@ export async function resendTeacherWelcomeEmail(input: {
     email,
     fullName: String(row.full_name ?? ""),
     tier,
+    requireIncompleteSetup: true,
   });
   if (!invitation.ok) return invitation;
 
@@ -215,6 +216,12 @@ export async function resendTeacherWelcomeEmail(input: {
   await patchWelcomeEmailStatus(gate.ctx.service, input.requestId, welcome.ok);
 
   if (!welcome.ok) {
+    await recordAdminAuditEvent(gate.ctx.service, {
+      actorUserId: gate.ctx.userId, action: "teacher.invitation_failed", targetType: "teacher",
+      targetId: invitation.userId, targetEmail: invitation.email,
+      metadata: { reason: "email_service_rejected" },
+    });
+    revalidateAdmin();
     return { ok: false, error: welcome.error };
   }
 
@@ -457,6 +464,12 @@ export async function resendTeacherInvitationByUserId(input: {
   }
 
   if (!welcome.ok) {
+    await recordAdminAuditEvent(gate.ctx.service, {
+      actorUserId: gate.ctx.userId, action: "teacher.invitation_failed", targetType: "teacher",
+      targetId: input.userId, targetEmail: invitation.email,
+      metadata: { reason: "email_service_rejected" },
+    });
+    revalidateAdmin();
     return { ok: false, error: welcome.error };
   }
 

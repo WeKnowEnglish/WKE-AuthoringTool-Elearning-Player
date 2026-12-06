@@ -173,6 +173,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={smallButton} style={buttonStyle} onClick={() => { setView(view === 'meeting' ? 'learn' : 'meeting'); setMobileVideoOpen(false); }}>{view === 'meeting' ? 'Learn' : 'Meeting'}</button>
+          {host && view === 'meeting' ? <button type="button" aria-label="Copy student invitation" className={smallButton} style={buttonStyle} onClick={() => void copyInvitation()}>Copy invitation</button> : null}
           {host ? <button type="button" disabled={busy} className="min-h-10 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50" onClick={() => void end()}>End session</button> : null}
           <button type="button" className={smallButton} style={buttonStyle} onClick={() => void leave()}>Leave classroom</button>
           {view === 'learn' && mobileVideoOpen ? <button type="button" className={`${smallButton} sm:hidden`} style={buttonStyle} onClick={() => setMobileVideoOpen(false)}>Hide video</button> : null}

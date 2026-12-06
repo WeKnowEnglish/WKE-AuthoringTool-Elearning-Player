@@ -13,7 +13,7 @@ export function LandingHeader() {
       <div className="mx-auto max-w-6xl px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-8">
         <div className="flex items-center justify-between gap-3">
           <p className="text-lg font-extrabold tracking-tight text-kid-ink sm:text-2xl">
-            We Know English
+            WeKnow English
           </p>
           <Link href="/login?portal=teacher" className={`${solidClass} sm:hidden`}>
             <LandingIcon name="graduation" size={16} />

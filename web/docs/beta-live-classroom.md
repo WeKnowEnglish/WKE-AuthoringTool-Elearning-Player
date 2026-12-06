@@ -13,6 +13,28 @@ converter and lazy-loaded LessonPlayer. The teacher changes the current page;
 students submit short responses for feedback. These responses are ungraded and do
 not write independent-study mastery, XP or homework attempts.
 
+## Student signup and class connection
+
+Set `NEXT_PUBLIC_STUDENT_SELF_REGISTRATION_ENABLED=true` on both hosting environments
+and rebuild (the flag is compiled into the public login interface). Students can
+choose **I'm new** from a class or live invitation, select Primary or Secondary,
+and create a username with a six-digit secret code. Existing accounts retain
+their saved learning band and can still sign in with their existing code.
+The original invitation is preserved through signup and sign-in.
+
+Class connections use the teacher's six-character class code or `/join-class?code=…`
+link. Enrollment uses the existing approved-teacher checks and does not grant
+teacher-to-teacher messaging. A live invitation admits a student to that session;
+it does not automatically enroll them in a class roster.
+
+Migration `20261207010000_student_registration_limits.sql` provides atomic shared
+signup quotas (ten attempts per network per hour and three per username per day).
+Only the server service role can consume quotas; browser roles have no access.
+Stored keys are hashes and expired buckets are removed on subsequent attempts.
+This removes the signup dependency on an additional Upstash service while retaining
+fail-closed behavior if the database limiter is unavailable. To pause new accounts,
+set the public signup flag to false and rebuild; existing sign-in remains available.
+
 Controls are microphone, camera, teacher screen sharing, activity selection,
 previous/next, invitation, leave and end. This runtime has no Liveblocks, recording,
 transcription, drawing toolkit or multiplayer game runtime. Playable bank formats

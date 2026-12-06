@@ -15,7 +15,7 @@ export function ClassroomControlButton({ label, active, badge, onClick }: {
 export function ClassroomPanel({ title, onClose, onBack, children }: {
   title: string; onClose: () => void; onBack?: () => void; children: ReactNode;
 }) {
-  return <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 sm:items-center" role="presentation" onClick={onClose}>
+  return <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/40 p-3 sm:items-center" role="presentation" onClick={onClose}>
     <div role="dialog" aria-modal="true" aria-label={title}
       className="flex max-h-[min(85dvh,40rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
       onClick={e => e.stopPropagation()}>

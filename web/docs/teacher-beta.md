@@ -1,9 +1,9 @@
 # Teacher beta
-Updated 2026-12-03
+Updated 2026-12-06
 
-Status: Hostinger connected. Beta SQL applied and read back on 2026-12-02.
-Local beta tests (81), TypeScript and focused lint pass. Production build and
-live acceptance remain pending.
+Status: Beta signup and email confirmation have been accepted on preview and live.
+The latest workspace changes are being reviewed on preview before production promotion.
+Release and hosted acceptance evidence are recorded in pull request 56.
 
 ## Purpose and account types
 Teachers should be able to prepare a short activity, preview the student experience,
@@ -28,7 +28,7 @@ The student screen also links prominently to Teacher sign up.
 - Classes: teacher-owned classes, enrollment, assignments, and activity bank.
 - WKE Library: copy approved starters into the teacher's private bank.
 - Create: vocabulary tools, the short quiz editor, and existing lesson tracks.
-- My activities: preview and assign saved work.
+- My activities (`/teacher/activities`): search, preview and assign saved work.
 - Help / Inbox: existing private teacher conversations.
 
 Beta class sections are Activities, Students & Results, and Class settings.
@@ -136,6 +136,72 @@ The shared recovery checkout includes unrelated work and is not the deployment s
   Beta/Light/Plus changes preserve work and passwords.
 - Phone/tablet layouts, keyboard focus, loading/errors, and a desktop teaching flow
   are checked in the browser. Test only fictional/purpose-created learner data.
+
+## 5 December 2026 workspace revision
+
+## 6 December 2026 catalog access and support messaging
+
+The catalog contains 36 activities (32 collection activities and four published
+Hotspots starters), plus two separate practice packs. The 32 new activities are
+available to approved Beta teachers through a staff-managed `beta_available`
+flag. They remain pending final recording review and carry a visible beta/audio
+review label. Previewing, copying, adapting and assigning pilot content use the
+same teacher-owned bank and frozen homework paths as published material.
+
+Ordinary non-beta teachers retain published-only access. Private bank drafts,
+other pending contributions, rejected and retired content are not released by
+this change. Teachers cannot write catalog rows or set release flags. The final
+publication action still requires verified words, pictures, definitions and
+recordings. Pilot access does not certify audio origin or pronunciation.
+
+Teacher messaging is support-only: teachers can contact approved administrators,
+and administrators can reply to teachers. The profile directory, conversation
+creation RPC and a restrictive message-insert policy enforce this from current
+Auth records. Old peer-thread membership and stale or spoofed administrator
+claims do not permit sending. Existing conversation history is preserved; peer
+threads are omitted from the ordinary teacher support screen.
+
+Migration `20261205070000_beta_catalog_admin_support.sql` was applied and recorded
+on the existing shared Lesson Player database. The same backend message rules
+therefore protect both preview and live. The updated library UI is released
+through the preview application before production promotion.
+
+The isolated Postgres test executes the actual migration and policies:
+
+    node scripts/test-beta-catalog-support-db.mjs --runtime <installed-pglite-runtime>
+
+It covers beta/non-beta/student catalog access, release-flag protection, support
+replies, direct peer-message and conversation bypasses, legacy threads, role
+spoofing, suspension, idempotency and preservation of message history. Hosted
+checks also use temporary accounts and an empty class; no test message is sent
+to an actual administrator or teacher.
+
+## 5 December 2026 workspace revision (verification)
+
+Classes and My activities have separate route components and client state. Classes
+loads class summaries only; it no longer waits for the bank or Classroom Wall.
+Old `/teacher/classes?bank=1&activity=…` links redirect to the canonical private
+activity workspace, and new saved-activity links use that workspace directly.
+Neither page mounts the old toolkit sidebar. The beta shell continues to hide
+the floating toolkit. Classroom Wall remains a separate legacy Plus workflow.
+
+Start here and Create use compact task lists. The library puts search before
+compact collection filters, shows only collections with available entries, and
+removes promotional copy. Unpublished collections remain visible only to admins.
+Named loading states retain the workspace layout instead of the generic blank card.
+
+Verified authentication is reused only within the current React server render;
+there is no shared or persistent session cache. Library queries run concurrently,
+and assignment pickers load owned active class names without fetching enrollments.
+Read-mostly beta navigation is prefetched; My activities is fetched on navigation
+so newly saved work is not hidden by a prefetched bank snapshot. Visible cover
+images load eagerly, while later images remain lazy.
+
+117 focused tests passed. A temporary real Light/Beta login verified quiz
+save/update/reopen, trial class creation, sample results, three successive
+Activities/Classes switches, toolkit absence and private catalog boundaries.
+Its account and sample work were removed afterward. Final hosted acceptance
+is recorded in pull request 56 after the preview build.
 
 ## Local verification
 Local checks on 2026-12-02: 13 beta/auth/admin test files, 81 tests passed;

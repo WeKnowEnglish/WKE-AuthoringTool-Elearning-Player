@@ -9,7 +9,7 @@ import {
   mustChangePassword,
   TEACHER_SET_PASSWORD_PATH,
 } from "@/lib/auth/roles";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -18,17 +18,16 @@ export default async function TeacherSecureLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getRequestAuth();
 
   if (!user) {
     redirect("/login?portal=teacher&next=/teacher/classes");
   }
   if (!isTeacher(user)) {
     const status = getTeacherAccessStatus(user);
-    redirect(`/login?portal=teacher&error=${status === "approved" ? "not_teacher" : `teacher_${status}`}`);
+    redirect(
+      `/login?portal=teacher&error=${status === "approved" ? "not_teacher" : `teacher_${status}`}`,
+    );
   }
   if (mustChangePassword(user)) {
     redirect(TEACHER_SET_PASSWORD_PATH);

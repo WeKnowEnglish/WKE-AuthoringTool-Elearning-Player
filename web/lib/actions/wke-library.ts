@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { isAdmin, isTeacher } from "@/lib/auth/roles";
 import { requireTeacher } from "@/lib/actions/teacher";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
 import { validateExploreHotspotsDocument } from "@/lib/hotspots/studio";
 import { wkeActivityToExploreHotspotsPayload } from "@/lib/wke-activity/to-lesson-screen";
@@ -11,6 +11,13 @@ import { publishStudioActivity } from "@/lib/studio-activities/publish";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
 import type { User } from "@supabase/supabase-js";
 import { WKE_LIBRARY_SEED_DEFINITIONS } from "@/lib/wke-library/seed-definitions";
+import { buildCollectionSeeds } from "@/lib/wke-library/collection-seeds";
+import starterSources from "@/content/wke-library/starter-vocabulary.json";
+import audioReviewManifest from "@/content/wke-library/audio-reviews.json";
+import {
+  assertStarterMediaReady,
+  type AudioReviewManifest,
+} from "@/lib/wke-library/media-readiness";
 import {
   mapWkeLibraryDetail,
   mapWkeLibrarySummary,
@@ -22,7 +29,10 @@ import {
   WKE_LIBRARY_MAX_PENDING_PER_TEACHER,
   WKE_LIBRARY_MAX_SNAPSHOT_BYTES,
 } from "@/lib/wke-library/limits";
-import type { WkeLibraryItemDetail, WkeLibraryItemSummary } from "@/lib/wke-library/types";
+import type {
+  WkeLibraryItemDetail,
+  WkeLibraryItemSummary,
+} from "@/lib/wke-library/types";
 import { getStudioActivityForTeacher } from "@/lib/studio-activities/load";
 import { validateStudioActivityPack } from "@/lib/studio-activities/validate";
 import { countLocalHotspotMedia } from "@/lib/hotspots/publish-media";
@@ -30,22 +40,22 @@ import { resolveExploreHotspotsMediaUrls } from "@/lib/hotspots/resolve-media-as
 import type { ExploreHotspotsDocument } from "@/lib/hotspots/types";
 
 async function requireAdminUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user) || !isAdmin(user)) {
     throw new Error("Admin authentication required.");
   }
   return { supabase, user };
 }
 
-function editPathForFormat(format: StudioActivityFormat, activityId: string): string {
+function editPathForFormat(
+  format: StudioActivityFormat,
+  activityId: string,
+): string {
   if (format === "explore_hotspots") {
     return `/teacher/activity-builder/hotspots?activity=${encodeURIComponent(activityId)}`;
   }
   if (format === "vocabulary_list") {
-    return `/teacher/activity-builder/vocabulary-lists?list=${encodeURIComponent(activityId)}`;
+    return `/teacher/activity-builder/vocabulary-lists?activity=${encodeURIComponent(activityId)}`;
   }
   if (
     format === "multiple_choice" ||
@@ -157,43 +167,67 @@ export async function listPublishedWkeLibraryItems(input?: {
 export async function getPublishedWkeLibraryItem(
   idOrSlug: string,
 ): Promise<WkeLibraryItemDetail> {
+  return getReadableLibraryItem(idOrSlug, false);
+}
+
+/** Readable pilot content is still bounded by the database's current account/tier policies. */
+export async function listAvailableWkeLibraryItems(input?: {
+  limit?: number;
+}): Promise<WkeLibraryItemSummary[]> {
+  const { supabase } = await requireTeacher();
+  const { data, error } = await supabase
+    .from("wke_library_items")
+    .select(WKE_LIBRARY_SUMMARY_COLUMNS)
+    .or("status.eq.published,and(status.eq.pending,beta_available.eq.true)")
+    .order("sort_order", { ascending: true })
+    .order("title", { ascending: true })
+    .limit(Math.min(Math.max(input?.limit ?? 100, 1), 200));
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  return (data ?? []).map((row) => mapWkeLibrarySummary(row as never));
+}
+
+export async function getAvailableWkeLibraryItem(
+  idOrSlug: string,
+): Promise<WkeLibraryItemDetail> {
+  return getReadableLibraryItem(idOrSlug, true);
+}
+
+async function getReadableLibraryItem(
+  idOrSlug: string,
+  includeBeta: boolean,
+): Promise<WkeLibraryItemDetail> {
   const { supabase } = await requireTeacher();
   const key = idOrSlug.trim();
   if (!key) throw new Error("Library item id is required.");
-
-  const byId = await supabase
+  let query = supabase
     .from("wke_library_items")
-    .select(WKE_LIBRARY_DETAIL_COLUMNS)
-    .eq("status", "published")
-    .eq("id", key)
-    .maybeSingle();
-  if (byId.error) {
-    throw wkeLibrarySchemaError(byId.error.message) ?? new Error(byId.error.message);
-  }
-  if (byId.data) return mapWkeLibraryDetail(byId.data as never);
-
-  const bySlug = await supabase
-    .from("wke_library_items")
-    .select(WKE_LIBRARY_DETAIL_COLUMNS)
-    .eq("status", "published")
-    .eq("slug", key)
-    .maybeSingle();
-  if (bySlug.error) {
-    throw wkeLibrarySchemaError(bySlug.error.message) ?? new Error(bySlug.error.message);
-  }
-  if (!bySlug.data) throw new Error("That WKE Library item was not found.");
-  return mapWkeLibraryDetail(bySlug.data as never);
+    .select(WKE_LIBRARY_DETAIL_COLUMNS);
+  query = includeBeta
+    ? query.or(
+        "status.eq.published,and(status.eq.pending,beta_available.eq.true)",
+      )
+    : query.eq("status", "published");
+  const column =
+    /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(key)
+      ? "id"
+      : "slug";
+  const { data, error } = await query.eq(column, key).maybeSingle();
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  if (!data) throw new Error("That WKE Library item was not found.");
+  return mapWkeLibraryDetail(data as never);
 }
 
 /**
- * Copy a published library item into the teacher's private Activity Bank.
+ * Copy a published or explicitly released beta item into the teacher's private Activity Bank.
  * Returns the new bank id + edit path.
  */
 export async function forkWkeLibraryItemToBank(input: {
   libraryItemId: string;
 }): Promise<{ activityId: string; title: string; editPath: string }> {
   const { supabase, user } = await requireTeacher();
-  const item = await getPublishedWkeLibraryItem(input.libraryItemId);
+  const item = await getAvailableWkeLibraryItem(input.libraryItemId);
 
   const result = await forkLibraryItemIntoBank({
     supabase,
@@ -256,6 +290,59 @@ export async function seedWkeLibraryFromFixtures(): Promise<{
   return { upserted: slugs.length, slugs };
 }
 
+/** Stage validated snapshots for administrator curation without publishing unfinished media. */
+export async function stageWkeLibraryCollections(): Promise<{ added: number }> {
+  const { user } = await requireAdminUser();
+  const rows = buildCollectionSeeds().map((item) => ({
+    ...item,
+    status: "pending",
+    beta_available: true,
+    created_by: user.id,
+    updated_by: user.id,
+    submitter_note:
+      "Starter collection for curation. Recordings require media review before publication.",
+  }));
+  const admin = createServiceRoleSupabase();
+  if (!admin) throw new Error("Service role is not configured.");
+  const { data, error } = await admin
+    .from("wke_library_items")
+    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true })
+    .select("id");
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  revalidatePath("/teacher/admin/wke-library");
+  return { added: data?.length ?? 0 };
+}
+
+/** Add reviewed starter snapshots once; preserve subsequent edits and retirement decisions. */
+export async function seedWkeLibraryCollections(): Promise<{ added: number }> {
+  const { user } = await requireAdminUser();
+  assertStarterMediaReady(
+    starterSources,
+    audioReviewManifest as AudioReviewManifest,
+  );
+  const admin = createServiceRoleSupabase();
+  if (!admin) throw new Error("Service role is not configured.");
+  // Build/validate the complete batch before a single catalog write.
+  const rows = buildCollectionSeeds().map((item) => ({
+    ...item,
+    status: "published",
+    created_by: user.id,
+    updated_by: user.id,
+    reviewed_by: user.id,
+    reviewed_at: new Date().toISOString(),
+  }));
+  const { data, error } = await admin
+    .from("wke_library_items")
+    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true })
+    .select("id");
+  if (error)
+    throw wkeLibrarySchemaError(error.message) ?? new Error(error.message);
+  revalidatePath("/teacher/activity-builder/library");
+  revalidatePath("/teacher/admin/wke-library");
+  return { added: data?.length ?? 0 };
+}
+
 /** Admin helper: how many catalog rows exist (any status). */
 export async function countWkeLibraryItems(): Promise<number> {
   await requireAdminUser();
@@ -268,17 +355,17 @@ export async function countWkeLibraryItems(): Promise<number> {
   return count ?? 0;
 }
 
-function normalizeOptionalText(value: string | null | undefined, max: number): string | null {
+function normalizeOptionalText(
+  value: string | null | undefined,
+  max: number,
+): string | null {
   const trimmed = value?.trim() ?? "";
   if (!trimmed) return null;
   return trimmed.slice(0, max);
 }
 
 function assertSnapshotSize(pack: unknown, authoring: unknown | null) {
-  const bytes = Buffer.byteLength(
-    JSON.stringify({ pack, authoring }),
-    "utf8",
-  );
+  const bytes = Buffer.byteLength(JSON.stringify({ pack, authoring }), "utf8");
   if (bytes > WKE_LIBRARY_MAX_SNAPSHOT_BYTES) {
     throw new Error(
       `This activity is too large to submit (${Math.round(bytes / (1024 * 1024))} MB). Keep media in the shared library and re-save, then try again.`,
@@ -320,6 +407,7 @@ async function forkLibraryItemIntoBank(input: {
       librarySlug: input.item.slug,
       libraryTitle: input.item.title,
       libraryStatus: input.item.status,
+      libraryVersion: input.item.catalog?.version ?? null,
     },
   });
 
@@ -345,7 +433,9 @@ export async function submitStudioActivityToWkeLibrary(input: {
   const { supabase, user } = await requireTeacher();
   const admin = createServiceRoleSupabase();
   if (!admin) {
-    throw new Error("Service role is not configured; cannot submit to WKE Library.");
+    throw new Error(
+      "Service role is not configured; cannot submit to WKE Library.",
+    );
   }
 
   const activity = await getStudioActivityForTeacher(
@@ -363,9 +453,13 @@ export async function submitStudioActivityToWkeLibrary(input: {
 
   if (activity.format === "explore_hotspots") {
     if (!authoring) {
-      throw new Error("Save this Hotspots activity to Activity Bank before submitting.");
+      throw new Error(
+        "Save this Hotspots activity to Activity Bank before submitting.",
+      );
     }
-    let document = validateExploreHotspotsDocument(authoring) as ExploreHotspotsDocument;
+    let document = validateExploreHotspotsDocument(
+      authoring,
+    ) as ExploreHotspotsDocument;
     if (countLocalHotspotMedia(document) > 0) {
       throw new Error(
         "This activity still has local images. Save to Activity Bank first, then submit.",
@@ -472,7 +566,9 @@ export async function submitStudioActivityToWkeLibrary(input: {
 }
 
 /** Teacher: list own submissions (pending / rejected / published). */
-export async function listMyWkeLibrarySubmissions(): Promise<WkeLibraryItemSummary[]> {
+export async function listMyWkeLibrarySubmissions(): Promise<
+  WkeLibraryItemSummary[]
+> {
   const { supabase, user } = await requireTeacher();
   const { data, error } = await supabase
     .from("wke_library_items")
@@ -488,7 +584,9 @@ export async function listMyWkeLibrarySubmissions(): Promise<WkeLibraryItemSumma
 }
 
 /** Admin: pending review queue. */
-export async function listPendingWkeLibrarySubmissions(): Promise<WkeLibraryItemSummary[]> {
+export async function listPendingWkeLibrarySubmissions(): Promise<
+  WkeLibraryItemSummary[]
+> {
   await requireAdminUser();
   const admin = createServiceRoleSupabase();
   if (!admin) throw new Error("Service role is not configured.");
@@ -550,6 +648,14 @@ export async function approveWkeLibrarySubmission(input: {
   if (existing.status !== "pending" && existing.status !== "draft") {
     throw new Error("Only pending or draft items can be approved.");
   }
+  if (existing.source.via === "curated_collection") {
+    assertStarterMediaReady(
+      starterSources.filter(
+        (source) => source.collection === existing.catalog?.collectionId,
+      ),
+      audioReviewManifest as AudioReviewManifest,
+    );
+  }
 
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = {
@@ -564,7 +670,8 @@ export async function approveWkeLibrarySubmission(input: {
   if (input.description != null) {
     patch.description = normalizeOptionalText(input.description, 800) ?? "";
   }
-  if (input.cefr !== undefined) patch.cefr = normalizeOptionalText(input.cefr, 16);
+  if (input.cefr !== undefined)
+    patch.cefr = normalizeOptionalText(input.cefr, 16);
   if (input.tags) {
     patch.tags = input.tags
       .map((tag) => tag.trim().toLowerCase())
@@ -645,7 +752,10 @@ export async function withdrawWkeLibrarySubmission(input: {
     throw new Error("Only pending submissions can be withdrawn.");
   }
 
-  const { error } = await admin.from("wke_library_items").delete().eq("id", existing.id);
+  const { error } = await admin
+    .from("wke_library_items")
+    .delete()
+    .eq("id", existing.id);
   if (error) throw new Error(error.message);
 
   revalidatePath("/teacher/activity-builder/library");

@@ -8,8 +8,23 @@ import {
   listPendingWkeLibrarySubmissions,
   previewWkeLibraryItemInBank,
   rejectWkeLibrarySubmission,
+  stageWkeLibraryCollections,
 } from "@/lib/actions/wke-library";
-import type { WkeLibraryItemDetail, WkeLibraryItemSummary } from "@/lib/wke-library/types";
+import type {
+  WkeLibraryItemDetail,
+  WkeLibraryItemSummary,
+} from "@/lib/wke-library/types";
+import starterSources from "@/content/wke-library/starter-vocabulary.json";
+import audioReviews from "@/content/wke-library/audio-reviews.json";
+import {
+  auditStarterMedia,
+  type AudioReviewManifest,
+} from "@/lib/wke-library/media-readiness";
+
+const mediaAudit = auditStarterMedia(
+  starterSources,
+  audioReviews as AudioReviewManifest,
+);
 
 export function WkeLibraryReviewQueue() {
   const router = useRouter();
@@ -20,6 +35,12 @@ export function WkeLibraryReviewQueue() {
   const [notice, setNotice] = useState<string | null>(null);
   const [reviewNote, setReviewNote] = useState("");
   const [pending, startTransition] = useTransition();
+  const selectedAudit =
+    selected?.source.via === "curated_collection"
+      ? mediaAudit.find(
+          (source) => source.collection === selected.catalog?.collectionId,
+        )
+      : undefined;
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -97,7 +118,9 @@ export function WkeLibraryReviewQueue() {
         const result = await previewWkeLibraryItemInBank({
           libraryItemId: selected.id,
         });
-        setNotice(`Opened preview copy “${result.title}” in your Activity Bank.`);
+        setNotice(
+          `Opened preview copy “${result.title}” in your Activity Bank.`,
+        );
         router.push(result.editPath);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Preview failed.");
@@ -107,6 +130,31 @@ export function WkeLibraryReviewQueue() {
 
   return (
     <div className="space-y-4">
+      <button
+        type="button"
+        disabled={pending}
+        className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        onClick={() =>
+          startTransition(async () => {
+            try {
+              setError(null);
+              const result = await stageWkeLibraryCollections();
+              setNotice(
+                `Prepared ${result.added} activities for review. Existing decisions were preserved.`,
+              );
+              await refresh();
+            } catch (err) {
+              setError(
+                err instanceof Error
+                  ? err.message
+                  : "Could not prepare collections.",
+              );
+            }
+          })
+        }
+      >
+        Prepare eight starter collections
+      </button>
       {notice ? (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
           {notice}
@@ -155,15 +203,21 @@ export function WkeLibraryReviewQueue() {
         <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold text-neutral-900">{selected.title}</h2>
-              <p className="mt-1 text-sm text-neutral-600">{selected.description}</p>
+              <h2 className="text-lg font-semibold text-neutral-900">
+                {selected.title}
+              </h2>
+              <p className="mt-1 text-sm text-neutral-600">
+                {selected.description}
+              </p>
               {selected.submitterNote ? (
                 <p className="mt-2 text-xs text-amber-900">
                   Submitter note: {selected.submitterNote}
                 </p>
               ) : null}
               {selected.creditName ? (
-                <p className="mt-1 text-xs text-neutral-500">Credit: {selected.creditName}</p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Credit: {selected.creditName}
+                </p>
               ) : null}
             </div>
             <button
@@ -184,6 +238,77 @@ export function WkeLibraryReviewQueue() {
               maxLength={500}
             />
           </label>
+          {selectedAudit ? (
+            <section
+              className="mt-4 space-y-3"
+              aria-label="Words and media audit"
+            >
+              <h3 className="font-semibold">Words, pictures and recordings</h3>
+              <p className="text-sm text-amber-900">
+                Recordings need review before publishing. Open a preview copy to
+                play or adapt the activity in your bank; submit your edited copy
+                for a new review.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {selectedAudit.entries.map((entry) => (
+                  <article
+                    key={entry.id}
+                    className="rounded-xl border border-neutral-200 p-3"
+                  >
+                    {/* Source pictures retain their natural proportions for meaning review. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={entry.imageUrl}
+                      alt={entry.word}
+                      loading="lazy"
+                      className="h-28 w-full object-contain"
+                    />
+                    <h4 className="mt-2 font-semibold">{entry.word}</h4>
+                    <p className="text-sm">{entry.definitionEn}</p>
+                    <p className="mt-1 text-sm text-neutral-600">
+                      {entry.example}
+                    </p>
+                    {(
+                      [
+                        ["Word", entry.audioUrl, entry.wordAudioReviewed],
+                        [
+                          "Sentence",
+                          entry.exampleAudioUrl,
+                          entry.sentenceAudioReviewed,
+                        ],
+                        [
+                          "Definition",
+                          entry.definitionAudioUrl,
+                          entry.definitionAudioReviewed,
+                        ],
+                      ] as const
+                    ).map(([label, url, reviewed]) => (
+                      <div
+                        key={label}
+                        className="mt-2 text-xs text-neutral-600"
+                      >
+                        {label}:{" "}
+                        {url
+                          ? reviewed
+                            ? "Reviewed"
+                            : "Needs listening and origin review"
+                          : "Recording missing"}
+                        {url ? (
+                          <audio
+                            controls
+                            preload="none"
+                            src={url}
+                            className="mt-1 w-full"
+                            aria-label={`${entry.word}: ${label}`}
+                          />
+                        ) : null}
+                      </div>
+                    ))}
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : null}
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -195,7 +320,9 @@ export function WkeLibraryReviewQueue() {
             </button>
             <button
               type="button"
-              disabled={pending}
+              disabled={
+                pending || Boolean(selectedAudit && !selectedAudit.ready)
+              }
               onClick={onApprove}
               className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
             >
@@ -211,8 +338,8 @@ export function WkeLibraryReviewQueue() {
             </button>
           </div>
           <p className="mt-2 text-[11px] text-neutral-500">
-            Preview copies a private “[Preview] …” activity into your bank so you can play it
-            before publishing. Catalog status is unchanged.
+            Preview copies a private “[Preview] …” activity into your bank so
+            you can play it before publishing. Catalog status is unchanged.
           </p>
         </div>
       ) : null}

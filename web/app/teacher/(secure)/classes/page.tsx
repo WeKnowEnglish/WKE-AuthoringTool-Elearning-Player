@@ -1,6 +1,8 @@
 import { isTeacherBeta } from "@/lib/auth/roles";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
+import { redirect } from "next/navigation";
 import { TeacherClassesHome } from "@/components/teacher/TeacherClassesHome";
+import { TeacherClassesWorkspace } from "@/components/teacher/TeacherClassesWorkspace";
 import { listMyStudioActivities } from "@/lib/data/studio-activities";
 import { listTeacherClasses } from "@/lib/data/teacher-classes";
 import {
@@ -26,21 +28,41 @@ function appOrigin(): string {
 
 export default async function TeacherClassesPage({ searchParams }: Props) {
   const sp = (await searchParams) ?? {};
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  if (sp.space !== "1" && (sp.bank === "1" || sp.activity?.trim())) {
+    redirect(
+      `/teacher/activities${sp.activity?.trim() ? `?activity=${encodeURIComponent(sp.activity.trim())}` : ""}`,
+    );
+  }
+  const { user } = await getRequestAuth();
   const betaMode = isTeacherBeta(user);
+  const showWall = !betaMode && sp.space === "1";
   const [classes, activities, space, spaceItems, spaceItemByActivityId] =
     await Promise.all([
       listTeacherClasses(),
-      listMyStudioActivities(),
-      getMyTeacherSpace(),
-      listMyTeacherSpaceItems(),
-      getMySpaceItemIdsByActivity(),
+      showWall ? listMyStudioActivities() : Promise.resolve([]),
+      showWall ? getMyTeacherSpace() : Promise.resolve(null),
+      showWall ? listMyTeacherSpaceItems() : Promise.resolve([]),
+      showWall ? getMySpaceItemIdsByActivity() : Promise.resolve({}),
     ]);
   const liveRequiresPlus = sp.notice === "live_requires_plus";
-  const initialTab = !betaMode && sp.space === "1" ? ("wall" as const) : ("classes" as const);
+  const initialTab =
+    !betaMode && sp.space === "1" ? ("wall" as const) : ("classes" as const);
   const initialShowBank = sp.bank === "1" || Boolean(sp.activity?.trim());
   const initialActivityId = sp.activity?.trim() || null;
+
+  if (!showWall)
+    return (
+      <TeacherClassesWorkspace
+        classes={classes}
+        notice={
+          liveRequiresPlus
+            ? "Live teaching requires Teacher Plus. You can still assign activities and review class results."
+            : sp.notice === "class_created"
+              ? "Class created. Open it to share the join code or assign work."
+              : null
+        }
+      />
+    );
 
   return (
     <TeacherClassesHome
@@ -52,7 +74,11 @@ export default async function TeacherClassesPage({ searchParams }: Props) {
       spaceItemByActivityId={spaceItemByActivityId}
       origin={appOrigin()}
       liveRequiresPlus={liveRequiresPlus}
-      initialNotice={sp.notice === "class_created" ? "Class created. Choose it below to continue setup." : null}
+      initialNotice={
+        sp.notice === "class_created"
+          ? "Class created. Choose it below to continue setup."
+          : null
+      }
       initialTab={initialTab}
       initialShowBank={initialShowBank}
       initialActivityId={initialActivityId}

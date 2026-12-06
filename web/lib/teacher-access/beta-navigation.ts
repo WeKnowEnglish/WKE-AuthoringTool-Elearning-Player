@@ -1,6 +1,11 @@
 /** Product navigation only. Server actions and database policies retain permission checks. */
 export const TEACHER_BETA_LINKS = [
   {
+    label: "Live teaching",
+    href: "/teacher/beta/live",
+    description: "Teach a live lesson with up to three students.",
+  },
+  {
     label: "Start here",
     href: "/teacher/beta",
     description: "Try your first teaching cycle with a short guide.",

@@ -23,6 +23,12 @@ export default function TeacherBetaPage() {
       <TeacherTaskLinks
         items={[
           {
+            href: "/teacher/beta/live",
+            title: "Teach live",
+            description: "Start a live lesson with up to three students.",
+            icon: "live",
+          },
+          {
             href: "/teacher/activity-builder/library",
             title: "Find teaching material",
             description: "Search the library and preview an activity.",

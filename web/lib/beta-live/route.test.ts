@@ -1,0 +1,86 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const state = vi.hoisted(() => ({
+  user: { id: '10000000-0000-4000-8000-000000000001' } as {id:string} | null,
+  rpc: vi.fn(), daily: vi.fn(), ensure: vi.fn(), close: vi.fn(), eject: vi.fn(),
+  remove: vi.fn(), from: vi.fn(),
+}));
+vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({
+  auth: { getUser: async () => ({data:{user:state.user}}) }, rpc: state.rpc,
+  from: state.from,
+}) }));
+vi.mock('@/lib/supabase/service-role-client', () => ({ createServiceRoleSupabase: () => ({from:state.from}) }));
+vi.mock('@/lib/daily/client', () => ({dailyRequest:state.daily}));
+vi.mock('@/lib/beta-live/media', () => ({
+  betaDailyRequest: state.daily, betaRoomName: (id:string) => `wke-beta-${id}`, ensureBetaRoom:state.ensure,
+  closeBetaRoom:state.close, ejectBetaUsers:state.eject,
+}));
+import { POST } from '@/app/api/beta-live/route';
+const sid = '30000000-0000-4000-8000-000000000001';
+const session = {id:sid,teacher_id:'10000000-0000-4000-8000-000000000001',status:'active',revision:0};
+const request = (body:unknown, origin = 'https://wke.test') => POST(new Request('https://wke.test/api/beta-live',{
+  method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body),
+}));
+beforeEach(() => {
+  vi.clearAllMocks();
+  state.user = {id:session.teacher_id};
+  state.rpc.mockImplementation(async (_fn:string, args: {action:string}) => ({data:args.action === 'reap' ? {users:[]} : session,error:null}));
+  state.ensure.mockResolvedValue({url:'https://example.daily.co/room'});
+  state.daily.mockResolvedValue({token:'secret-token'});
+  state.close.mockResolvedValue(undefined); state.eject.mockResolvedValue(undefined);
+  const chain = {select:vi.fn(),eq:vi.fn(),order:vi.fn(),lte:vi.fn(),in:vi.fn(),delete:vi.fn(),then:undefined};
+  chain.select.mockReturnValue(chain); chain.eq.mockReturnValue(chain); chain.lte.mockReturnValue(chain);
+  chain.order.mockResolvedValue({data:[],error:null}); chain.delete.mockReturnValue(chain);
+  chain.in.mockResolvedValue({data:[],error:null}); state.from.mockReturnValue(chain);
+});
+describe('beta classroom API', () => {
+  it('rejects cross-origin mutations before touching auth or Daily', async () => {
+    expect((await request({action:'create'},'https://other.test')).status).toBe(403);
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+  it('requires a signed-in account', async () => {
+    state.user = null;
+    expect((await request({action:'join',sessionId:sid})).status).toBe(401);
+    expect(state.daily).not.toHaveBeenCalled();
+  });
+  it('rejects malformed commands', async () => {
+    expect((await request({action:'present',sessionId:sid,screenIndex:-1})).status).toBe(400);
+  });
+  it('mints a room-bound non-owner token after admission, with a short join window', async () => {
+    const response = await request({action:'join',sessionId:sid});
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    const properties = state.daily.mock.calls[0][1].body.properties;
+    expect(properties).toMatchObject({user_id:session.teacher_id,room_name:`wke-beta-${sid}`,is_owner:false,enable_recording:false,enable_screenshare:true,permissions:{canAdmin:false}});
+    expect(properties.exp).toBeLessThanOrEqual(Math.floor(Date.now()/1000)+60);
+    expect(state.rpc.mock.calls.map(c => c[1].action)).toEqual(['reap','join','snapshot','snapshot']);
+  });
+  it('does not grant student screen sharing or owner powers', async () => {
+    state.user = {id:'20000000-0000-4000-8000-000000000001'};
+    expect((await request({action:'join',sessionId:sid})).status).toBe(200);
+    expect(state.daily.mock.calls[0][1].body.properties).toMatchObject({enable_screenshare:false,is_owner:false,permissions:{canAdmin:false,canSend:['video','audio']}});
+  });
+  it('never mints tokens for a full or unauthorized session', async () => {
+    state.rpc.mockResolvedValue({data:null,error:{code:'42501',message:'permission denied'}});
+    expect((await request({action:'join',sessionId:sid})).status).toBe(403);
+    expect(state.daily).not.toHaveBeenCalled();
+  });
+  it('blocks token delivery if the session ends during provisioning', async () => {
+    state.rpc.mockImplementation(async (_fn:string, args:{action:string}) => args.action === 'snapshot'
+      ? {error:{code:'P0001',message:'Session ended'}} : {data:args.action === 'reap' ? {users:[]} : session});
+    expect((await request({action:'join',sessionId:sid})).status).toBe(409);
+    expect(state.daily).not.toHaveBeenCalled();
+  });
+  it('does not release seats or mint tokens when Daily ejection fails', async () => {
+    state.rpc.mockResolvedValue({data:{users:['old-student']}});
+    state.eject.mockRejectedValue(new Error('Daily offline'));
+    expect((await request({action:'join',sessionId:sid})).status).toBe(503);
+    expect(state.from).not.toHaveBeenCalled();
+    expect(state.daily).not.toHaveBeenCalled();
+  });
+  it('expires the room after committing end, and reports media failure for retry', async () => {
+    state.close.mockRejectedValue(new Error('Daily offline'));
+    expect((await request({action:'end',sessionId:sid})).status).toBe(503);
+    expect(state.rpc).toHaveBeenCalledWith('beta_live_command',expect.objectContaining({action:'end'}));
+    expect(state.close).toHaveBeenCalledWith(sid);
+  });
+});

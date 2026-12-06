@@ -50,7 +50,7 @@ describe('beta classroom API', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     const properties = state.daily.mock.calls[0][1].body.properties;
-    expect(properties).toMatchObject({user_id:session.teacher_id,room_name:`wke-beta-${sid}`,is_owner:false,enable_recording:false,enable_screenshare:true,permissions:{canAdmin:false}});
+    expect(properties).toMatchObject({user_id:session.teacher_id,room_name:`wke-beta-${sid}`,is_owner:false,enable_prejoin_ui:false,enable_recording:false,enable_screenshare:true,permissions:{canAdmin:false}});
     expect(properties.exp).toBeLessThanOrEqual(Math.floor(Date.now()/1000)+60);
     expect(state.rpc.mock.calls.map(c => c[1].action)).toEqual(['reap','join','snapshot','snapshot']);
   });

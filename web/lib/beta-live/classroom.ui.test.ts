@@ -1,16 +1,19 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react';
+import { act, createElement, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ request: vi.fn(), remove: vi.fn(),
+  mount: vi.fn(), unmount: vi.fn(),
   subscribed: null as ((status:string) => void) | null,
   changed: null as (() => void) | null,
 }));
 vi.mock('@/components/beta-live/api', () => ({ betaLiveRequest: state.request }));
 vi.mock('next/link', () => ({default: ({children,...props}:Record<string,unknown>) => createElement('a',props,children as never)}));
 vi.mock('next/dynamic', () => ({ default: () => () => createElement('div',null,'Shared activity') }));
-vi.mock('@/components/beta-live/BetaLiveMedia', () => ({ BetaLiveMedia: ({onLeave}: {onLeave:()=>void}) =>
-  createElement('section',{'aria-label':'Media connected'},createElement('button',{onClick:onLeave},'Media leave')) }));
+vi.mock('@/components/beta-live/BetaLiveMedia', () => ({ BetaLiveMedia: () => {
+  useEffect(() => { state.mount(); return () => { state.unmount(); }; }, []);
+  return createElement('section',{'aria-label':'Media connected'});
+} }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({
   channel: () => {
     const channel = { on: (_type:unknown,_filter:unknown,callback:()=>void) => {state.changed=callback;return channel;},
@@ -56,9 +59,16 @@ describe('beta classroom reconnect and teaching workflow', () => {
   it('waits for an explicit join, then shows only essential teacher controls', async () => {
     await render(); expect(state.request).not.toHaveBeenCalled();
     await click('Join / reconnect');
-    expect(container.textContent).toContain('Copy student invitation');
+    expect(container.textContent).toContain('Copy invitation');
     expect(container.textContent).toContain('1/3 students');
     expect(container.textContent).not.toContain('Recording');
+  });
+  it('switches Meeting and Learn without rejoining or unmounting media', async () => {
+    await render(); await click('Join / reconnect');
+    await click('Learn'); await click('Meeting'); await click('Learn');
+    expect(state.mount).toHaveBeenCalledTimes(1);
+    expect(state.unmount).not.toHaveBeenCalled();
+    expect(state.request.mock.calls.filter(([body])=>body.action==='join')).toHaveLength(1);
   });
   it('recovers the newest session state on Realtime resubscription', async () => {
     await render(); await click('Join / reconnect');
@@ -100,13 +110,13 @@ describe('beta classroom reconnect and teaching workflow', () => {
     state.request.mockImplementation(async ({action}:{action:string}) => action==='join'
       ? {session,host:false,token:'student-token',roomUrl:'https://example.daily.co/room'}
       : {session,responses:[{user_id:'student',revision:0,answer:'Saved answer'}]});
-    await render('student'); await click('Join / reconnect');
+    await render('student'); await click('Join / reconnect'); await click('Learn'); await click('Answer');
     expect(container.textContent).toContain('Saved response: Saved answer');
-    expect(container.textContent).not.toContain('Copy student invitation');
+    expect(container.textContent).not.toContain('Copy invitation');
     expect(container.textContent).not.toContain('End session');
   });
   it('closes media locally before sending leave and tears down subscriptions', async () => {
-    await render(); await click('Join / reconnect'); await click('Media leave');
+    await render(); await click('Join / reconnect'); await click('Leave classroom');
     expect(container.querySelector('[aria-label="Media connected"]')).toBeNull();
     expect(state.request).toHaveBeenCalledWith(expect.objectContaining({action:'leave'}));
     expect(state.remove).toHaveBeenCalled();

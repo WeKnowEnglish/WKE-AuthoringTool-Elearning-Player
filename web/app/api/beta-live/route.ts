@@ -68,7 +68,9 @@ export async function POST(request: Request) {
       const { token } = await betaDailyRequest<{ token: string }>('/meeting-tokens', { method: 'POST', body: {
         properties: { room_name: betaRoomName(session.id), user_id: user.id,
           user_name: host ? 'Teacher' : `Student ${user.id.slice(-4)}`, exp, is_owner: false,
-          enable_screenshare: host, enable_recording: false,
+          // Beta already has an explicit join step. A second lobby could outlive
+          // the short-lived admission token and leave a reserved student seat.
+          enable_prejoin_ui: false, enable_screenshare: host, enable_recording: false,
           permissions: { canAdmin: false, canSend: host ? ['video','audio','screenVideo','screenAudio'] : ['video','audio'] } },
       } });
       await run('snapshot');

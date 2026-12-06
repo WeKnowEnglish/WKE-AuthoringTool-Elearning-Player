@@ -5,7 +5,10 @@ import { spacePackToLessonScreens, type SpacePlayPackView } from '@/lib/teacher-
 import type { StudioActivityFormat } from '@/lib/studio-activities/types';
 import type { BetaLiveSession } from '@/lib/beta-live/types';
 import { betaLiveRequest } from './api';
-const LessonPlayer = dynamic(() => import('@/components/lesson/LessonPlayer').then(m => m.LessonPlayer), { ssr: false });
+const LessonPlayer = dynamic(() => import('@/components/lesson/LessonPlayer').then(m => m.LessonPlayer), {
+  ssr: false,
+  loading: () => <p role="status" className="p-6 text-sm text-slate-600">Opening activity…</p>,
+});
 export function BetaLiveActivity({ session, onLength }: { session: BetaLiveSession; onLength: (n: number) => void }) {
   const [view, setView] = useState<SpacePlayPackView | null>(null);
   const [error, setError] = useState('');
@@ -25,6 +28,6 @@ export function BetaLiveActivity({ session, onLength }: { session: BetaLiveSessi
   if (!view) return <p className="p-6">Loading activity…</p>;
   const screen = view.screens[session.screen_index];
   if (!screen) return <p className="p-6">Waiting for your teacher to choose a page.</p>;
-  return <LessonPlayer key={`${view.lessonId}-${session.revision}`} lessonId={view.lessonId} lessonTitle={view.lessonTitle}
-    screens={[screen]} mode="preview" previewAudience="published" immersiveLayout />;
+  return <div className="flex min-h-0 flex-1 flex-col"><LessonPlayer key={`${view.lessonId}-${session.revision}`} lessonId={view.lessonId} lessonTitle={view.lessonTitle}
+    screens={[screen]} mode="preview" previewAudience="published" immersiveLayout /></div>;
 }

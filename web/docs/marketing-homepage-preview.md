@@ -15,17 +15,19 @@ practice and reviewing responses. Topic cards are labelled examples, not live
 student results or public interactive previews. No assignment-speed promise or
 learning-gain claim is made.
 
-## Add the original games
+## Review the original games
 
-Edit the Markdown file. Replace each bracketed activity heading and its quoted
-editorial prompt with the actual activity. There are five slots: vocabulary,
-listening/action, questions/answers, pictures/descriptions and retrieval review.
-Keep level, objective, materials, timing, rules, exact teacher prompts, student
-examples, online/offline adaptations and a check for understanding. Add classroom
-observations only after the activity has been tried.
+The Markdown now contains all 11 games supplied in Brady's notes: Classroom
+Classes, 10 Questions, Taboo, Debates, Word Chains, Name 5 / Stop the Bus,
+Alphabet Categories, Odd One Out, Question Reverse, Pinpoint, and Category
+Showdown. Brady states these have been tried in classrooms. Additional examples,
+language levels, support options, online/offline adaptations and learning checks
+are editorial suggestions for his review, not separate classroom-test claims.
+Taboo is labelled light prep; other setup requirements are explicit. Review the
+association rule for Word Chains and the five-to-one scoring example for Pinpoint.
 
-Before a later public release, remove the article's editorial notice and slot
-instructions, review the headline and claims, update the homepage/footer draft
+Before a later public release, remove the article's editorial notice,
+review the headline and claims, update the homepage/footer draft
 labels, and then explicitly change its noindex metadata and register it in the
 existing sitemap. It is intentionally absent from the sitemap in this preview.
 The article uses a separate static draft route so it can be reviewed before

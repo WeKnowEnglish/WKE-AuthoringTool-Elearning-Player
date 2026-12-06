@@ -1,120 +1,214 @@
-A good English game gives children a reason to listen, remember, and say something useful. It can also give you a quick picture of what they understand. You do not need a new worksheet or a complicated set of rules to make that happen.
+A good English game gives learners a reason to listen, remember, and say something useful. A category, a question, or a few familiar words can be enough to get a class thinking and talking.
 
-This guide is for primary English teachers and tutors working with beginner learners, roughly ages 6–12 and CEFR Pre-A1–A1. Adjust the language, pace, and support to your own class. The same simple game can often work in a classroom or an online lesson, provided every child has a clear way to take part.
+These 11 activities come from Brady Myers's collection of games used in classrooms by experienced teachers. Brady reports that they have all been tried in class. The instructions below develop his notes into versions you can adapt for online lessons, tutoring, and classroom groups. Suggested language levels are planning guidance, rather than formal assessments of the games.
 
-## What counts as no prep?
+Most use your voice and a board, paper, or shared screen. **Taboo needs light preparation**, Odd One Out needs a few selected words or pictures, and Pinpoint benefits from a short clue list. Choose language learners already know, then model a complete turn before playing.
 
-Here, **no prep means no printing, cutting, downloads, or specially made materials**. You may use your voice, a board, a blank piece of paper, familiar objects, or pictures you already have available. Online, that could mean a camera, a shared screen, or a picture already open on your device.
+## Pick a game for your learning goal
 
-You still make a few teaching decisions: which language to practise, how to model a turn, and how to help a child who gets stuck. Keep those decisions small. Choose one learning goal and a short set of familiar words or phrases.
+- **Recall vocabulary:** Classroom Classes, Name 5, Alphabet Categories, Category Showdown.
+- **Ask questions:** 10 Questions, Question Reverse.
+- **Explain connections:** Word Chains, Odd One Out, Pinpoint.
+- **Describe around a missing word:** Taboo.
+- **Develop opinions and reasons:** Debates.
 
-If an activity needs materials prepared beforehand, say so. It can still be useful; it simply belongs in a different category.
+For beginners, use familiar topics, visual support, and short sentence frames. Taboo and debates usually need more language; simplify the task or save them for learners who can explain an idea. The original debate topics below suit older or more proficient learners.
 
-## Choose the language before the game
+## 1. Classroom Classes
 
-Start with what you want learners to do. For example:
+**Focus:** Recalling category vocabulary. **Starting point:** A1 upward with familiar words. **Preparation:** None beyond a private teacher list.
 
-- Recognise and name familiar objects.
-- Understand a short spoken instruction.
-- Ask and answer a simple question.
-- Describe a picture using a sentence frame.
-- Recall words from a previous lesson.
+Let students suggest a category. Privately write three to five items in it. Invite one agreed guess from each team in turn. A correct guess earns one point; cross it off so another team cannot score for the same word. A valid category word that is not on your list earns no point this round.
 
-Then choose a game that gives every learner a chance to practise that language. The point is not how many turns the fastest child can win. Look for opportunities for the quieter learners to show what they know, too.
+**Example:** Students choose superheroes. Your list is Hulk, Superman, Flash, and Aquaman. Team 1 guesses “Batman!” It fits the category, but is not on your list: no point. Team 2 guesses “Superman!” They earn one point. Repeating Superman earns no additional points.
 
-## The activity collection
+A missed guess can still be good English. Say, “Yes, Batman is a superhero, but he isn't on my list.”
 
-**Editorial note:** The spaces below are for Brady's original activities. They are deliberately unfinished. Add the actual game, exact prompts, and a classroom example before this guide is released beyond preview. The suggested timings are planning slots, not tested activity timings.
+**Online or offline:** Keep the list on paper or in a private note. Allow brief team discussion before a nominated speaker guesses. In a small online group, each learner can be a team.
 
-### Activity 1: [Add your vocabulary game]
+**Support and challenge:** Start with familiar food, animals, or classroom objects. Add “Our guess is…” or ask learners to explain why an item belongs.
 
-**Teaching focus:** Recognising or recalling familiar words. **Planning slot:** 5–8 minutes.
+**Quick check:** After revealing the list, ask each learner for another valid item.
 
-> **Your activity goes here.**
->
-> - Give the game a distinctive name.
-> - State the learner level, group size, and learning objective.
-> - List the words you would use in the first round.
-> - Explain the rules in three or four short steps.
-> - Write exactly what the teacher says and one possible student response.
-> - Explain how to run it online and offline using materials already available.
-> - Add a simpler version, a challenge, and a quick check for understanding.
-> - Add a short note from trying it with learners, when available.
+## 2. 10 Questions
 
-### Activity 2: [Add your listening-and-action game]
+**Focus:** Forming yes/no questions and narrowing choices. **Starting point:** A1 upward with models. **Preparation:** None.
 
-**Teaching focus:** Understanding short instructions. **Planning slot:** 3–5 minutes.
+This is a shorter version of 20 Questions, with the category given. Choose a category together, then have one learner or the teacher secretly choose an item. Draw ten tally marks. Guessers ask yes/no questions; erase one mark after each question. Agree whether a direct guess also uses a question. Swap roles when the word is found or the questions run out.
 
-> **Your activity goes here.** Add the instruction sequence, how you demonstrate the first turn, and what learners do to show understanding. Give a seated or pointing option so the game does not depend on standing, moving quickly, or having a camera on. Include an online version and an offline version, plus one way to notice who needs another model.
+**Example:** The category is fruit and the word is watermelon.
 
-### Activity 3: [Add your question-and-answer game]
+- Student: “Is your fruit big?” Teacher: “Yes, it is.” Erase one tally.
+- Student: “Is it sour?” Teacher: “No, it isn't.” Erase another.
+- Continue until learners can make an informed guess.
 
-**Teaching focus:** Asking and answering a familiar question. **Planning slot:** 5–8 minutes.
+**Online or offline:** Show the tally marks on a board or shared screen. Play in pairs, small groups, or as a whole class. Give pairs thinking time before collecting questions.
 
-> **Your activity goes here.** Include the target question, a model answer, and a complete example round. Explain how a hesitant learner can choose, rehearse, or work with a partner before speaking. Show how you would organise turns in a small online group and a larger classroom without leaving most learners waiting.
+**Support and challenge:** Display “Is it…?”, “Does it…?”, and “Can it…?”, matched to your unit language. Offer beginners a small visible set of possible answers. Ask stronger learners which question eliminated the most possibilities.
 
-### Activity 4: [Add your picture or description game]
+**Quick check:** Each learner forms one new question about the category.
 
-**Teaching focus:** Connecting words to meaning and making a short description. **Planning slot:** 5–8 minutes.
+## 3. Taboo — light prep
 
-> **Your activity goes here.** Use an existing picture or familiar object rather than a specially prepared resource. Include the teacher prompts, vocabulary support, and sample sentences. Explain what changes online and offline. Add one extension that asks learners to make a language choice rather than simply copy your model.
+**Focus:** Describing and paraphrasing. **Starting point:** A2–B1 upward, depending on vocabulary. **Preparation:** A target word and three forbidden words per turn.
 
-### Activity 5: [Add your review game]
+One player describes a target without saying it or its three taboo words. Classmates guess. Prepare words beforehand or pause briefly to set up a round: this is light prep, rather than strictly no prep. Agree whether related forms of the forbidden words also count.
 
-**Teaching focus:** Bringing previously learned language back into use. **Planning slot:** 3–5 minutes.
+**Example:** Target: **architect**. Taboo words: **buildings, design, blueprints**. A possible description is: “This person draws detailed plans for places where people live or work. They use measurements and maths.” Classmates guess “architect.”
 
-> **Your activity goes here.** Give an example using words from an earlier lesson. Explain how learners recall the language before receiving clues, how you respond to mistakes, and what you would revisit next lesson. Include a final individual response so the teacher can distinguish group enthusiasm from each child's understanding.
+**Online or offline:** Show the prompt only to the describer, on paper or through a private message if your lesson platform supports it. Keep it off the shared screen. Rotate describers.
 
-## Make the first round easy to enter
+**Support and challenge:** Offer “It's a person who…”, “You use it to…”, and “You find it in…”. Start with familiar objects and fewer forbidden words if needed. Stronger learners can explain without gestures or translations.
 
-Demonstrate one complete turn before explaining every variation. Use familiar language and let learners watch what a successful response looks like.
+**Quick check:** Ask another learner for a different accurate description.
 
-For a child who needs support, offer two choices, a picture, or the beginning of a sentence. Allow a little thinking time. In a classroom, learners can rehearse with a partner; online, you can model with one learner before opening the next round to the group.
+## 4. Debates
 
-For learners who are ready for more, change the language demand. Ask for a short reason, a new example, or a question for a partner. Keep the shared task recognisable so different levels of support can sit within the same activity.
+**Focus:** Giving an opinion, supporting it, and responding. **Starting point:** A2 with simple frames; B1 upward for extended debate. **Preparation:** No special materials; learners need thinking time.
 
-## Adapt participation to online and offline teaching
+Let students vote on a topic. Set the format: one against one, group against group, or a formal sequence with speakers 1, 2, and 3. Give both sides preparation time and equal speaking opportunities. Add timed turns or a moderator when learners understand the routine.
 
-In person, use pairs, pointing, mini whiteboards, or paper responses to involve more children at once. You can then invite a few learners to explain their choices.
+Brady's examples include **“Should teachers use AI to plan learning materials?”** and **“Should humans keep animals in captivity?”** Choose these for learners with enough language and background knowledge. For younger learners, a concrete choice such as “Is drawing or singing better for our class warm-up?” is easier to enter.
 
-Online, give a clear response signal: say a word, show a choice, point to a picture on screen, or write a short answer where your lesson setup allows it. Check that every learner can see or hear the prompt. Describe important visual information aloud and offer another response method when needed.
+**Online or offline:** Use pairs or teams in class. Online, debate as one small group or use breakout rooms where available. Allow individual notes before team preparation.
 
-Avoid making the game depend on being the first person to shout. A brief pause before answers often gives you a better view of who understands the English.
+**Support and challenge:** Display “I think… because…”, “One example is…”, and “I understand your point, but…”. Ask confident speakers to respond to a specific reason. Students should challenge ideas respectfully.
 
-## Check what the game actually practised
+**Quick check:** Each learner gives an opinion and one reason after hearing both sides. Assess the explanation and language, rather than agreement with your own view.
 
-Finish with one small response from each learner. Ask them to name a different picture, follow a fresh instruction, answer the target question, or use a word in a new sentence.
+## 5. Word Chains
 
-Notice whether the child responds independently, uses a prompt, or needs another example. That is useful information for your next teaching decision. A lively game is a good start; knowing what to practise next makes it more valuable.
+**Focus:** Connecting vocabulary and explaining associations. **Starting point:** A1 upward. **Preparation:** None.
 
-## Keep the practice going after the game
+Say a word. The next learner adds a connected word, and the chain continues around the group. Brady uses a three-second challenge: can the class get all the way around? Allow longer thinking time or pair rehearsal when needed.
 
-Choose a short follow-up that practises the same language. Familiar words in a slightly different task can help you see whether learners can use them beyond the original game.
+Agree what counts as a connection. A meaning-based chain might be **cherry → tree → leaves → green → grass**. You can allow sound connections in another version, provided everyone knows that rule. Invite an explanation if a link is unclear.
 
-With **WeKnow English Teacher Beta**, you can explore the WKE Library, save a suitable ready-made activity, and assign practice to your class. Students join through your class invitation or code, and you can review their responses before choosing what comes next.
+**Online or offline:** Establish a speaking order. In larger classes, run several small circles so learners get more turns.
 
-The games in this draft are spaces for teacher-contributed ideas. Digital library activities are separate resources; use a matching activity where one is available rather than assuming every classroom game has an online version.
+**Support and challenge:** Restrict the chain to a unit topic, require a word type, or ask for a sentence explaining each connection. Offer a clue after a missed turn so learners stay involved.
+
+**Quick check:** Ask learners to recall two linked words and explain their connection.
+
+## 6. Name 5 / Stop the Bus
+
+**Focus:** Retrieving category vocabulary. **Starting point:** A1 upward; the letter version needs familiar spelling. **Preparation:** None beyond naming categories.
+
+Choose one of two versions:
+
+1. **Name 5:** Give a category. Individuals, pairs, or teams race to name five different items.
+2. **Stop the Bus:** Give five categories and a starting letter. Learners find one word for each category beginning with that letter. The first team to finish calls “Stop the bus!” Check answers together.
+
+**Example:** With **B**, categories could be animal, food, job, place, and everyday object: **bear, banana, baker, beach, bag**. Accept other answers that fit. Choose categories with realistic answers for the letter.
+
+**Online or offline:** Answer aloud in tutoring, write on paper in class, or collect team answers using your existing lesson tools. Agree the scoring and stopping rule first.
+
+**Support and challenge:** Show category labels and examples, or remove the race and set a shared target. Require a sentence with each word for extra practice.
+
+**Quick check:** Each learner uses one team word independently.
+
+## 7. Alphabet Categories
+
+**Focus:** Topic vocabulary and initial letters. **Starting point:** A1 upward with alphabet familiarity. **Preparation:** None.
+
+Choose a category and work through the alphabet, finding a word for each letter. Learners can call out ideas, take turns, or collaborate in groups. Agree that difficult letters can be skipped and revisited.
+
+**Example:** Animals: **ant, bee, cat, dog…**. Continue as far as the class can with words they know; a perfect A–Z list is optional.
+
+**Online or offline:** Record accepted words on a board or shared screen. Let pairs think before collecting an answer for each letter.
+
+**Support and challenge:** Offer a sound or picture clue. To practise target language, ask for “A cat can climb” or “There is a dog” instead of a single word.
+
+**Quick check:** Hide a few entries and invite individual recall.
+
+## 8. Odd One Out
+
+**Focus:** Categorising and justifying a choice. **Starting point:** A1 with simple reasons; higher levels for open reasoning. **Preparation:** Select three or four familiar words or existing pictures.
+
+Show or say the items. Learners choose one to remove, explaining why it is different and how the others are alike. Make one answer obvious or allow several defensible answers.
+
+**Example:** **Cat, dog, rabbit, car.** “Car is different because the others are animals.” For **apple, banana, carrot, strawberry**, learners might explain a choice using food groups, colour, or another accurate feature.
+
+**Online or offline:** Write words, say them aloud, or display existing pictures. Ask learners to choose independently before discussing, so you see more than the quickest response.
+
+**Support and challenge:** Offer “I would remove… because…” and “The others are…”. Ask stronger learners to defend a second choice.
+
+**Quick check:** Change one item and ask whether the explanation still works.
+
+## 9. Question Reverse
+
+**Focus:** Forming questions that fit an answer. **Starting point:** A1 upward with a known question form. **Preparation:** None.
+
+Give an answer and ask for questions that could produce it. Accept more than one sensible question. Start with a clear answer, then try shorter or more ambiguous ones.
+
+**Example:** **“At seven o'clock.”** Possible questions: “What time do you get up?” or “When does your lesson start?” Try **“Because I like animals”** for “Why…?” questions.
+
+**Online or offline:** Say or display the answer. Let pairs rehearse, or have everyone write a question before sharing a few.
+
+**Support and challenge:** Offer a question starter or scrambled model. Ask stronger learners for two different questions or a short follow-up conversation.
+
+**Quick check:** Give a fresh answer and have each learner form a question independently.
+
+## 10. Pinpoint — guess the category
+
+**Focus:** Inferring a category and explaining connections. **Starting point:** A1–A2 upward with familiar clues. **Preparation:** Think of a category and ordered clues; a short private note helps.
+
+Brady's version is inspired by Pinpoint on LinkedIn. Give clues from less obvious to more obvious, allowing one team guess after each clue.
+
+Agree the scoring first. For five clues, award **five points after clue 1, four after clue 2**, and so on down to one after the final clue. This counts the unrevealed clues plus the current clue, so the last correct guess still earns a point. Reveal all clues afterwards and discuss the connection.
+
+**Example:** **Kiwi → ostrich → penguin → eagle → sparrow.** Category: **birds**. For learners who know these words, the first three invite thinking beyond animals that fly. If vocabulary is unfamiliar, choose easier clues or known pictures.
+
+**Online or offline:** Read or reveal one clue at a time on a board or shared screen. Keep later clues hidden and allow brief team discussion.
+
+**Support and challenge:** Offer two possible categories for beginners. Ask stronger learners to create and explain their own clue sequence.
+
+**Quick check:** Each learner adds another item that fits and explains why.
+
+## 11. Category Showdown
+
+**Focus:** Sustaining vocabulary recall within a category. **Starting point:** A1 upward with a known topic. **Preparation:** None.
+
+Choose two players or teams to face off. Give a category, then alternate turns: each side names a new word that belongs. A repeat, a word outside the category, or an inability to answer ends the round. Agree thinking time in advance.
+
+**Example:** Fruit: **apple → mango → pear → banana**, until one side cannot supply another valid item.
+
+**Online or offline:** Alternate speakers aloud. Allow brief team consultation and rotate spokespersons. Keep rounds short; other learners can check repeats and prepare the next category.
+
+**Support and challenge:** Begin with a visible word bank, then hide it. Narrow the category or require a phrase. Give learners who lose a round another turn soon afterwards.
+
+**Quick check:** Everyone supplies a valid word neither side used.
+
+## Keep the game useful for every learner
+
+Choose one language goal, model a turn, and allow thinking time. Competition can add energy, but fast guessing alone does not show what every learner knows. Mix team turns with individual responses. Offer pointing, writing, or a rehearsed spoken answer when needed.
+
+Notice whether a learner responds independently, uses a clue, or needs another model. Revisit difficult words and give another chance. In a later lesson, bring back some of the same language in a different game.
+
+## Take the next step with ready-made practice
+
+Choose a short follow-up using the same language. With **WeKnow English Teacher Beta**, you can explore the WKE Library, save a suitable ready-made activity, and assign practice to your class. Students join through your class invitation or code, and you can review their responses before deciding what comes next.
+
+These teacher-led games are separate from the digital library. Choose a matching activity where one is available; not every game has a digital equivalent.
 
 [Explore teacher Beta](/teacher/signup) · [Already have an account? Teacher sign in](/login?portal=teacher)
 
+For existing downloads, visit the [ESL mini-series lesson-plan collection](/teach-english-online#teacher-lesson-plans). For a broader workflow, read [teaching English online to children](/teach-english-online).
+
 ## Questions teachers often ask
 
-### Can these games work with absolute beginners?
+### Which games work with absolute beginners?
 
-Use language learners have already met, model the response, and begin with recognising or choosing before expecting a full sentence. The appropriate starting point depends on the game and your learners; each completed activity should state its level and support options.
+Start with familiar vocabulary in Classroom Classes, Name 5, or Alphabet Categories, using pictures and models where available. Teach the question forms before 10 Questions and Question Reverse. Extended debate and paraphrasing need more language support.
 
-### Can I use them without an interactive whiteboard?
+### Are all the activities completely no prep?
 
-The completed offline versions should use ordinary classroom materials or no materials at all. A board can help, but an activity described as no prep should not depend on specialist equipment.
+Most use ordinary lesson tools and familiar vocabulary. Taboo needs target and forbidden words, Odd One Out needs selected items, and Pinpoint benefits from ordered clues. They can be quick to set up, but those choices should be clear to teachers.
 
-### How many games should I use in a lesson?
+### Do I need points or a timer?
 
-Choose the number that serves the learning objective and leaves time for feedback and another attempt. One well-chosen activity can be enough. You do not need to work through the whole collection.
+No. Turn a race into a shared target, allow more thinking time, or use pairs before whole-class answers. Keep competition when it suits your learners and learning goal.
 
-### Can I use them as homework?
+### Can I use these as homework?
 
-Some games depend on teacher modelling, partners, or group turns. Use them together first. For independent practice afterwards, choose a task with clear instructions and a response the learner can complete without someone teaching the lesson again.
-
-## More ideas for your next lesson
-
-For a broader teaching workflow and downloadable lesson plans, explore [teaching English online to children](/teach-english-online). For more classroom starting points, see [English activities for kids](/esl-activities-for-kids).
+Most depend on teacher modelling, partners, or group turns. Play together first. For independent follow-up, choose a clearly explained task learners can complete without someone teaching the lesson again.

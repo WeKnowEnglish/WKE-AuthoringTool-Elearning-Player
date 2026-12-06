@@ -72,6 +72,7 @@ export function PortalLoginPanel({
   const studentSelfRegistrationEnabled = isStudentSelfRegistrationEnabled();
   const [portal, setPortal] = useState<PortalKind>(studentOnly ? "student" : defaultPortal);
   const [studentMode, setStudentMode] = useState<"sign_in" | "sign_up">("sign_in");
+  const [signupBand, setSignupBand] = useState<LearningBand | null>(learningBand ?? null);
 
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
@@ -133,6 +134,10 @@ export function PortalLoginPanel({
       setMessage("Secret code must be 4–6 numbers.");
       return;
     }
+    if (studentMode === "sign_up" && pin.trim().length !== 6) {
+      setMessage("Choose a secret code with 6 numbers.");
+      return;
+    }
 
     setLoading(true);
     recordAppDiagnostic("student", "authentication", "login_submitted", {
@@ -144,11 +149,11 @@ export function PortalLoginPanel({
       const normalized = normalizeUsername(username);
       const email = usernameToStudentEmail(normalized);
       const pinValue = pin.trim();
-      const doorBand = learningBand ?? null;
+      const doorBand = learningBand ?? signupBand;
 
       if (studentMode === "sign_up") {
         if (!doorBand) {
-          setMessage("Pick Primary or Secondary on the home screen first.");
+          setMessage("Choose Primary or Secondary for your new account.");
           return;
         }
         const registered = await registerStudentAccount({
@@ -428,6 +433,18 @@ export function PortalLoginPanel({
             data-login-ready={hydrated ? "true" : "false"}
             noValidate
           >
+            {studentMode === "sign_up" && !learningBand ? (
+              <div>
+                <label className="block text-sm font-bold" htmlFor="signup-learning-space">Learning space</label>
+                <select id="signup-learning-space" value={signupBand ?? ""} disabled={!hydrated || loading}
+                  onChange={(event) => setSignupBand(event.target.value === "a1" || event.target.value === "a2" ? event.target.value : null)}
+                  className={inputClass}>
+                  <option value="">Choose Primary or Secondary</option>
+                  <option value="a1">Primary</option>
+                  <option value="a2">Secondary</option>
+                </select>
+              </div>
+            ) : null}
             <div>
               <label className="block text-sm font-bold" htmlFor="portal-username">
                 Username
@@ -455,12 +472,12 @@ export function PortalLoginPanel({
                 inputMode="numeric"
                 autoComplete={studentMode === "sign_up" ? "new-password" : "current-password"}
                 disabled={!hydrated || loading}
-                pattern="\d{4,6}"
+                pattern={studentMode === "sign_up" ? "\\d{6}" : "\\d{4,6}"}
                 maxLength={6}
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 className={inputClass}
-                placeholder="4–6 numbers"
+                placeholder={studentMode === "sign_up" ? "6 numbers" : "4–6 numbers"}
               />
             </div>
             {message ?

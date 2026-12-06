@@ -30,6 +30,10 @@ export default async function TeacherAdminHubPage() {
       <AdminSubnav active="hub" />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Link href="/teacher/admin/history" className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm hover:border-neutral-400">
+          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">History</p>
+          <p className="mt-2 text-lg font-bold text-neutral-900">Signups &amp; account events</p>
+        </Link>
         <Link
           href="/teacher/admin/requests"
           className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm hover:border-neutral-400"

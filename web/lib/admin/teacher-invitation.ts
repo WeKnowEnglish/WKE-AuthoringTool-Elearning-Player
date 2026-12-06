@@ -1,7 +1,7 @@
 import "server-only";
 
 import { findAuthUserByEmail } from "@/lib/admin/admin-context";
-import type { TeacherTier } from "@/lib/auth/roles";
+import { mustChangePassword, type TeacherTier } from "@/lib/auth/roles";
 import { resolveAppOrigin } from "@/lib/email/resend";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -63,7 +63,7 @@ function teacherMetadata(
  */
 export async function prepareTeacherInvitation(
   service: SupabaseClient,
-  input: { email: string; fullName: string; tier: TeacherTier },
+  input: { email: string; fullName: string; tier: TeacherTier; requireIncompleteSetup?: boolean },
 ): Promise<TeacherInvitationResult> {
   const email = input.email.trim().toLowerCase();
   if (!email || !email.includes("@")) return { ok: false, error: "A valid email is required." };
@@ -86,9 +86,23 @@ export async function prepareTeacherInvitation(
       error: "That email belongs to a student account. Use a different email for the teacher.",
     };
   }
+  if (existing && input.requireIncompleteSetup && !mustChangePassword(existing)) {
+    return { ok: false, error: "This teacher already completed account setup. Use the normal password-recovery flow." };
+  }
 
   const type = existing ? "recovery" : "invite";
-  const generated = existing
+  const authDelivery = !process.env.RESEND_API_KEY?.trim();
+  // Auth's recovery endpoint generates and emails its own token. Generating a
+  // second token here could invalidate it or consume its resend cooldown.
+  const generated = authDelivery
+    ? existing
+      ? { data: { user: existing, properties: null }, error: null }
+      : await service.auth.admin.createUser({
+          email, email_confirm: false,
+          app_metadata: teacherMetadata(undefined, input.tier),
+          user_metadata: { full_name: input.fullName.trim() || undefined },
+        }).then(result => ({ ...result, data: { ...result.data, properties: null } }))
+    : existing
     ? await service.auth.admin.generateLink({ type: "recovery", email })
     : await service.auth.admin.generateLink({
         type: "invite",
@@ -99,7 +113,7 @@ export async function prepareTeacherInvitation(
       });
   const user = generated.data.user ?? existing;
   const tokenHash = generated.data.properties?.hashed_token;
-  if (generated.error || !user?.id || !tokenHash) {
+  if (generated.error || !user?.id || (!authDelivery && !tokenHash)) {
     return {
       ok: false,
       error: generated.error?.message ?? "Could not create a secure teacher invitation.",
@@ -137,9 +151,10 @@ export async function prepareTeacherInvitation(
     userId: user.id,
     email: user.email ?? email,
     tier: input.tier,
-    invitationUrl: buildTeacherConfirmationUrl({
+    // An Auth-delivered invitation has no application-generated URL.
+    invitationUrl: authDelivery ? "" : buildTeacherConfirmationUrl({
       origin: resolveAppOrigin(),
-      tokenHash,
+      tokenHash: tokenHash!,
       type,
     }),
     created: !existing,

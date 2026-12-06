@@ -5,6 +5,7 @@ export function AdminSubnav({
 }: {
   active:
     | "hub"
+    | "history"
     | "requests"
     | "traffic"
     | "teachers"
@@ -17,6 +18,7 @@ export function AdminSubnav({
 }) {
   const items = [
     { id: "hub" as const, href: "/teacher/admin", label: "Overview" },
+    { id: "history" as const, href: "/teacher/admin/history", label: "History" },
     { id: "requests" as const, href: "/teacher/admin/requests", label: "Requests" },
     { id: "traffic" as const, href: "/teacher/admin/traffic", label: "Traffic" },
     { id: "teachers" as const, href: "/teacher/admin/teachers", label: "Teachers" },

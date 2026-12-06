@@ -2,6 +2,9 @@ import "server-only";
 
 import type { TeacherTier } from "@/lib/auth/roles";
 import { sendResendEmail, type SendEmailResult } from "@/lib/email/resend";
+import { createClient } from "@supabase/supabase-js";
+import { getSupabaseServerEnv } from "@/lib/env/supabase-server";
+import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
 
 export type TeacherWelcomeEmailInput = {
   fullName: string;
@@ -70,6 +73,23 @@ export function buildTeacherWelcomeEmail(input: TeacherWelcomeEmailInput): {
 export async function sendTeacherWelcomeEmail(
   input: TeacherWelcomeEmailInput,
 ): Promise<SendEmailResult> {
+  // Legacy invitations must work with the same configured Auth email service as
+  // Beta signup. An isolated implicit client avoids binding the teacher's link
+  // to the administrator's browser through a PKCE verifier.
+  if (!process.env.RESEND_API_KEY?.trim()) {
+    const { url, anonKey } = getSupabaseServerEnv();
+    if (!url || !anonKey) return { ok: false, error: "Account email is temporarily unavailable." };
+    const auth = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: "implicit" },
+    });
+    try {
+      const { error } = await auth.auth.resetPasswordForEmail(input.email, { redirectTo: authCallbackRedirectUrl("/teacher/set-password") });
+      return error ? { ok: false, error: error.message } : { ok: true, providerMessageId: null };
+    } catch {
+      return { ok: false, error: "Account email could not be sent. Please try again." };
+    }
+  }
+  if (!input.invitationUrl) return { ok: false, error: "A secure invitation link could not be prepared." };
   const { subject, text } = buildTeacherWelcomeEmail(input);
   const replyTo = process.env.TEACHER_ACCESS_NOTIFICATION_EMAIL?.trim();
   return sendResendEmail({

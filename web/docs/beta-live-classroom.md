@@ -19,6 +19,21 @@ transcription, drawing toolkit or multiplayer game runtime. Playable bank format
 are filtered to converter-supported formats; vocabulary authoring sources must
 first become a playable activity or track.
 
+## Classroom presentation
+
+Beta uses the full classroom's Daily Prebuilt video surface and teacher theme.
+Meeting fills the viewport; Learn uses the shared video-dock sizing beside a large
+lesson stage. The shared layout and control-panel components are also used by the
+full classroom, keeping their presentation consistent without changing admission.
+Meeting/Learn and phone Video toggles keep the same media frame and token mounted.
+These are personal view controls; presenting a different activity opens Learn for
+each participant. Responses remain private in the existing response/answer panels.
+
+The beta join token disables a second Prebuilt lobby because beta already has an
+explicit join step and a 60-second admission window. Microphone, camera and screen
+sharing use the established Prebuilt controls. Phone Learn gives materials the
+full width with the full classroom's video overlay pattern and floating controls.
+
 ## Authority and recovery
 
 - `beta_live_sessions` holds the owner, invitation, current activity/page, monotonic

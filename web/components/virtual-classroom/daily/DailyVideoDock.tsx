@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties 
 import { useDailyCall } from "@/components/virtual-classroom/daily/useDailyCall";
 import { dailyResumeKey, parseDailyResume } from "@/lib/daily/recovery";
 import { dailyThemeFromTeacherTheme } from "@/lib/daily/theme-from-teacher";
+import { classroomVideoShellClass } from "@/components/virtual-classroom/classroom-layout";
 import {
   resolveTeacherThemeCssVars,
   teacherThemeStore,
@@ -422,14 +423,7 @@ export function DailyVideoDock({
   );
 
   // Single shell + containerRef — Learn = in-flow full-height left rail; Meeting = fixed stage.
-  const shellClass = isStage
-    ? "pointer-events-auto fixed inset-0 z-40 flex flex-col overflow-hidden"
-    : "pointer-events-auto relative z-20 flex h-dvh w-[min(42vw,400px)] min-w-[240px] max-w-[420px] shrink-0 flex-col overflow-hidden border-r" +
-      (mobileDocumentMode
-        ? mobileVideoOpen
-          ? " max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:z-40 max-sm:h-[65dvh] max-sm:w-auto max-sm:min-w-0 max-sm:max-w-none max-sm:rounded-xl max-sm:border max-sm:shadow-xl"
-          : " max-sm:hidden"
-        : "");
+  const shellClass = classroomVideoShellClass(layout, mobileDocumentMode, mobileVideoOpen);
 
   const frameHeightClass = "relative min-h-0 w-full flex-1 overflow-hidden";
 

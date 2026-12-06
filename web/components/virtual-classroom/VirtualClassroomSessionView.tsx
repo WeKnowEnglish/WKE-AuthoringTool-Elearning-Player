@@ -10,6 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DailyVideoDock } from "@/components/virtual-classroom/daily/DailyVideoDock";
+import { classroomWorkspaceClass } from "@/components/virtual-classroom/classroom-layout";
 import { GlobalTimerBanner } from "@/components/virtual-classroom/GlobalTimerPanel";
 import { StudentSessionChrome } from "@/components/virtual-classroom/StudentSessionChrome";
 import { useLobbyPresence } from "@/components/virtual-classroom/useLobbyPresence";
@@ -538,7 +539,7 @@ export function VirtualClassroomSessionView({
   return (
     <div
       data-classroom-shell="liveblocks-compat"
-      className="flex h-dvh min-h-0 flex-row overflow-hidden bg-gradient-to-b from-slate-50 to-teal-50"
+      className={classroomWorkspaceClass}
     >
       <ClassroomConnectionStatus sessionId={sessionId} role={role} />
       {busy === "tools" ? <p role="status" className="pointer-events-none fixed left-1/2 top-3 z-50 -translate-x-1/2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700 shadow">Updating classroom…</p> : null}

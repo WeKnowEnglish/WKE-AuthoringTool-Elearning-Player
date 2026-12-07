@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActivityTrackDocument } from "@/lib/activity-tracks";
 
@@ -83,7 +84,7 @@ export function LiveActivityTrackPreview({
       >
         <iframe
           ref={frameRef}
-          src={"/activity-track-preview/" + encodeURIComponent(document.id)}
+          src={mediaUrl("/activity-track-preview/" + encodeURIComponent(document.id))}
           title={
             device === "mobile"
               ? "Mobile student preview"

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { clsx } from "clsx";
@@ -1547,7 +1548,7 @@ export function LessonPlayer({
               title={canvasEdit ? "Edit image URL in the panel →" : undefined}
             >
               <Image
-                src={parsed.image_url}
+                src={mediaUrl(parsed.image_url)}
                 alt=""
                 fill
                 className={interactionImageFitClass(parsed.image_fit)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import NextImage from "next/image";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronRight, Lock } from "lucide-react";
@@ -228,7 +229,7 @@ function TopicCard({
     >
       <div className="relative aspect-[16/10] w-full bg-[var(--pl-purple-soft)]">
         <NextImage
-          src={imageSrc}
+          src={mediaUrl(imageSrc)}
           alt=""
           fill
           className={`object-cover ${disabled ? "grayscale" : ""}`}

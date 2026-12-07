@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -254,7 +255,7 @@ export function ComicAdminWorkspace({ initialChapter }: Props) {
               >
                 <div className="relative aspect-[3/4] cursor-grab bg-stone-200 active:cursor-grabbing">
                   <Image
-                    src={page.publicUrl}
+                    src={mediaUrl(page.publicUrl)}
                     alt={`Page ${page.pageIndex}`}
                     fill
                     unoptimized

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
@@ -37,7 +38,7 @@ export function TeacherHomepage() {
           <p className="mt-5 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-950"><strong>Teacher Beta signup is open.</strong> Confirm your email to get started. No application review is needed.</p>
         </div>
         <figure className="overflow-hidden rounded-3xl border border-violet-200 bg-white shadow-lg">
-          <div className="relative aspect-[4/3]"><Image src="/wke-library/covers/mias-morning-cast-v1.webp" alt="Illustrated learners exploring a morning-routine activity" fill priority sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" /></div>
+          <div className="relative aspect-[4/3]"><Image src={mediaUrl("/wke-library/covers/mias-morning-cast-v1.webp")} alt="Illustrated learners exploring a morning-routine activity" fill priority sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" /></div>
           <figcaption className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-violet-700">A starting point for your next lesson</p><p className="mt-2 text-xl font-bold text-slate-950">Familiar topics. Useful English. A clear next step.</p><p className="mt-2 text-sm leading-relaxed text-slate-600">Use pictures and short practice to help learners recognise words, try a sentence, and show what they understand.</p></figcaption>
         </figure>
       </div>
@@ -48,7 +49,7 @@ export function TeacherHomepage() {
       <h2 id="starters-heading" className="mt-2 text-3xl font-extrabold tracking-tight">One useful activity is enough to begin.</h2>
       <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">Explore eight themed collections in the WKE Library. These examples show how a familiar topic can become a small, purposeful piece of English practice.</p>
       <div className="mt-7 grid gap-5 md:grid-cols-3">{starters.map(item => <article key={item.title} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="relative aspect-[16/10]"><Image src={`/wke-library/covers/${item.image}`} alt={`${item.title} activity illustration`} fill sizes="(max-width: 768px) 100vw, 360px" className="object-cover" /></div>
+        <div className="relative aspect-[16/10]"><Image src={mediaUrl(`/wke-library/covers/${item.image}`)} alt={`${item.title} activity illustration`} fill sizes="(max-width: 768px) 100vw, 360px" className="object-cover" /></div>
         <div className="p-5"><p className="text-xs font-bold uppercase tracking-wide text-teal-800">Library topic example</p><h3 className="mt-2 text-xl font-bold">{item.title}</h3><p className="mt-3 leading-relaxed text-slate-700">{item.objective}</p><p className="mt-3 border-l-2 border-violet-300 pl-3 text-sm leading-relaxed text-slate-600">{item.example}</p></div>
       </article>)}</div>
       <p className="mt-6 text-sm text-slate-600">Sign in to preview the full activities and choose a suitable starter for your class.</p>

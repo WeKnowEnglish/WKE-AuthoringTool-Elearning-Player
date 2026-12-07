@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import {
   useEffect,
   useRef,
@@ -122,7 +123,7 @@ function StageSurface({
       {imageSrc ? (
         // eslint-disable-next-line @next/next/no-img-element -- authoring preview; URLs are teacher-controlled
         <img
-          src={imageSrc}
+          src={mediaUrl(imageSrc)}
           alt={imageAlt || "Scene"}
           className="pointer-events-none absolute inset-0 h-full w-full object-contain"
           draggable={false}

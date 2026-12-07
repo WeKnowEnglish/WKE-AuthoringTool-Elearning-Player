@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import {
@@ -93,7 +94,7 @@ export function PetScrabbleBoard({
                 }
               >
                 <Image
-                  src={isCenter && !placed ? SCRABBLE_BOARD_CENTER_URL : SCRABBLE_BOARD_CELL_URL}
+                  src={mediaUrl(isCenter && !placed ? SCRABBLE_BOARD_CENTER_URL : SCRABBLE_BOARD_CELL_URL)}
                   alt=""
                   fill
                   className="object-cover"
@@ -107,7 +108,7 @@ export function PetScrabbleBoard({
                     )}
                   >
                     <Image
-                      src={SCRABBLE_TILE_FACE_URL}
+                      src={mediaUrl(SCRABBLE_TILE_FACE_URL)}
                       alt=""
                       fill
                       className="object-contain p-px"

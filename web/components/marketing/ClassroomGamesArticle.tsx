@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { BookOpen, Lightbulb, MessageCircle, Target } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -43,7 +44,7 @@ export function ClassroomGamesArticle({ markdown }: { markdown: string }) {
     </header>
 
     <figure className={styles.figure}>
-      <Image src="/articles/no-prep-games/classroom-categories-v1.webp" width={1536} height={1024} sizes="(max-width: 768px) calc(100vw - 32px), 704px" preload alt="Illustration of a teacher and three children sharing guesses during a classroom category game." />
+      <Image src={mediaUrl("/articles/no-prep-games/classroom-categories-v1.webp")} width={1536} height={1024} sizes="(max-width: 768px) calc(100vw - 32px), 704px" preload alt="Illustration of a teacher and three children sharing guesses during a classroom category game." />
       <figcaption><MessageCircle size={16} aria-hidden="true" /> One category. A few familiar words. Everyone has a turn.<span>Classroom illustration</span></figcaption>
     </figure>
 
@@ -57,7 +58,7 @@ export function ClassroomGamesArticle({ markdown }: { markdown: string }) {
 
     {sections.map((section) => <div key={section.title}>
       {section.number === 6 && <figure className={styles.figure}>
-        <Image src="/articles/no-prep-games/classroom-questions-v1.webp" width={1536} height={1024} sizes="(max-width: 768px) calc(100vw - 32px), 704px" alt="Illustration of children listening, thinking, and asking questions together at a classroom table." />
+        <Image src={mediaUrl("/articles/no-prep-games/classroom-questions-v1.webp")} width={1536} height={1024} sizes="(max-width: 768px) calc(100vw - 32px), 704px" alt="Illustration of children listening, thinking, and asking questions together at a classroom table." />
         <figcaption><Lightbulb size={17} aria-hidden="true" /> Give thinking time before the next answer.<span>Classroom illustration</span></figcaption>
       </figure>}
       {section.number ? <section id={`game-${section.number}`} className={`${styles.game} ${section.number % 3 === 0 ? styles.peach : section.number % 3 === 1 ? styles.purple : styles.teal}`} aria-labelledby={`game-title-${section.number}`}>

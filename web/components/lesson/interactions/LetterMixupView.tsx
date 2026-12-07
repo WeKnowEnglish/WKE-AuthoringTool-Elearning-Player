@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import {
@@ -753,7 +754,7 @@ export function LetterMixupView({
                 }
               >
                 <Image
-                  src={parsed.image_url}
+                  src={mediaUrl(parsed.image_url)}
                   alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
@@ -831,7 +832,7 @@ export function LetterMixupView({
               }
             >
               <Image
-                src={parsed.image_url}
+                src={mediaUrl(parsed.image_url)}
                 alt=""
                 fill
                 sizes="(max-width: 640px) 100vw, 33vw"

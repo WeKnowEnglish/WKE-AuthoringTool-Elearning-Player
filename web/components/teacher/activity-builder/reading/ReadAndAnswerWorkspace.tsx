@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -150,7 +151,7 @@ function ReadAndAnswerPreview({ document }: { document: ReadAndAnswerDocument })
       <div className="bg-[#2878b5] px-5 py-4 text-white"><p className="text-xs font-black uppercase tracking-wide opacity-80">Reading · {document.cefrLevel.replace("_", "-").toUpperCase()}</p><h2 className="mt-1 text-xl font-black">{document.title || "Read and Answer"}</h2><p className="mt-1 text-sm font-bold text-sky-100">{document.instructions}</p></div>
       <div className="space-y-4 p-4 sm:p-5">
         <article className="rounded-2xl border-2 border-sky-100 bg-white p-4 shadow-sm">
-          {document.content.passage.imageUrl ? <Image unoptimized src={document.content.passage.imageUrl} alt={document.content.passage.imageAlt || "Passage illustration"} width={640} height={360} className="mb-4 max-h-52 w-full rounded-xl object-contain" /> : null}
+          {document.content.passage.imageUrl ? <Image unoptimized src={mediaUrl(document.content.passage.imageUrl)} alt={document.content.passage.imageAlt || "Passage illustration"} width={640} height={360} className="mb-4 max-h-52 w-full rounded-xl object-contain" /> : null}
           <h3 className="text-lg font-black text-[#17375e]">{document.content.passage.title}</h3><p className="mt-2 whitespace-pre-wrap text-base font-semibold leading-7 text-slate-700">{document.content.passage.text || "Add a passage in the editor."}</p>
         </article>
         <div className="space-y-3">{document.content.questions.map((question, index) => { const isCorrect = answers[question.id] === question.correctOptionId; return <section key={question.id} className="rounded-2xl border-2 border-sky-100 bg-white p-4"><p className="text-[10px] font-black uppercase tracking-wide text-sky-700">{SKILL_LABELS[question.skill]}</p><h4 className="mt-1 font-black text-[#17375e]">{index + 1}. {question.prompt}</h4><div className="mt-3 grid gap-2">{question.options.map((option) => <button key={option.id} type="button" disabled={checked} onClick={() => setAnswers((current) => ({ ...current, [question.id]: option.id }))} className={`rounded-xl border-2 px-3 py-2 text-left text-sm font-bold ${answers[question.id] === option.id ? "border-[#17375e] bg-sky-100" : "border-slate-200 bg-white"}`}>{option.text || "Empty choice"}</button>)}</div>{checked ? <div className={`mt-3 rounded-xl px-3 py-2 text-sm font-bold ${isCorrect ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-950"}`}><p>{isCorrect ? "Correct!" : "Look back at the passage."}</p>{question.evidence ? <p className="mt-1 font-semibold">Clue: {question.evidence}</p> : null}{question.explanation ? <p className="mt-1 font-semibold">{question.explanation}</p> : null}</div> : null}</section>; })}</div>

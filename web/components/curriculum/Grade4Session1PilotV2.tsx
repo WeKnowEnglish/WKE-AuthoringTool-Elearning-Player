@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -127,11 +128,11 @@ const PICTURE_CHECKS: PictureCheck[] = [
 ];
 
 const KEELAN_POSE_SRC: Record<KeelanPose, string> = {
-  hello: "/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp",
-  listening: "/curriculum/grade-4-movers/characters/poses/keelan-listening.webp",
-  explaining: "/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp",
-  pointing: "/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp",
-  encouraging: "/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp",
+  hello: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp"),
+  listening: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-listening.webp"),
+  explaining: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp"),
+  pointing: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp"),
+  encouraging: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp"),
 };
 
 const ANCHOR_CLASS: Record<Anchor, string> = {
@@ -261,7 +262,7 @@ function Mascot({ step, talking = false }: { step: StageStep; talking?: boolean 
   return (
     <div className={`pointer-events-none absolute z-30 transition-all duration-700 ease-out motion-reduce:duration-150 ${ANCHOR_CLASS[step.anchor]}`} style={{ transform: faceTransform }} aria-hidden>
       <div className={`relative h-full w-full ${talking ? styles.keelanTalk : styles.keelanIdle}`} style={{ transform: `scale(${step.characterScale / 125})`, transformOrigin: "bottom center" }}>
-        <Image src={KEELAN_POSE_SRC[step.pose]} alt="" fill priority className="object-contain object-bottom drop-shadow-[0_18px_18px_rgba(15,10,35,0.42)]" unoptimized />
+        <Image src={mediaUrl(KEELAN_POSE_SRC[step.pose])} alt="" fill priority className="object-contain object-bottom drop-shadow-[0_18px_18px_rgba(15,10,35,0.42)]" unoptimized />
       </div>
     </div>
   );
@@ -344,7 +345,7 @@ function IntroGate({ opening, returning, onStart }: { opening: boolean; returnin
       <div className={`absolute inset-y-0 right-0 w-1/2 ${styles.curtainRight} ${opening ? styles.curtainRightOpen : ""}`} />
       <div className={`absolute inset-0 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300 ${opening ? "opacity-0" : "opacity-100"}`}>
         <div className="relative h-[48vh] min-h-64 w-[min(82vw,32rem)]">
-          <Image src={KEELAN_POSE_SRC.hello} alt="Keelan waves hello" fill priority className={`object-contain object-bottom drop-shadow-[0_22px_25px_rgba(15,10,35,.55)] ${styles.keelanIdle}`} unoptimized />
+          <Image src={mediaUrl(KEELAN_POSE_SRC.hello)} alt="Keelan waves hello" fill priority className={`object-contain object-bottom drop-shadow-[0_22px_25px_rgba(15,10,35,.55)] ${styles.keelanIdle}`} unoptimized />
           <Sparkles className={`absolute right-[10%] top-[12%] h-12 w-12 text-yellow-300 ${styles.sparkle}`} />
         </div>
         <p className="-mt-3 text-sm font-black uppercase tracking-[.22em] text-yellow-200">Welcome Fair adventure</p>
@@ -494,7 +495,7 @@ function VoiceControls({
           {recorder.recording ? `Listening · ${recorder.durationSeconds}s` : recorder.microphoneReady ? "Microphone ready" : "Tap once to allow microphone"}
         </span>
       </div>
-      {recorder.audioUrl ? <div className="mt-3 flex flex-wrap items-center gap-3"><audio controls src={recorder.audioUrl} className="h-11 max-w-full" aria-label="Play your recorded answer" /><span className="inline-flex items-center gap-1 text-xs font-black text-emerald-700"><Check className="h-4 w-4" /> Answer ready · {recorder.durationSeconds}s</span></div> : null}
+      {recorder.audioUrl ? <div className="mt-3 flex flex-wrap items-center gap-3"><audio controls src={mediaUrl(recorder.audioUrl)} className="h-11 max-w-full" aria-label="Play your recorded answer" /><span className="inline-flex items-center gap-1 text-xs font-black text-emerald-700"><Check className="h-4 w-4" /> Answer ready · {recorder.durationSeconds}s</span></div> : null}
       {recorder.audioFile && !feedback ? (
         <div className="mt-4 rounded-2xl border-2 border-fuchsia-200 bg-white p-3">
           <button type="button" onClick={() => void checkSpeaking()} disabled={checking} className={"inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-violet-700 to-fuchsia-600 px-6 text-lg font-black text-white shadow-lg transition hover:scale-[1.01] active:scale-95 disabled:opacity-70 " + styles.playPulse}>
@@ -548,7 +549,7 @@ function WearableBadge({ preview }: { preview: string | null }) {
   return (
     <div className={`absolute right-3 top-3 z-50 w-28 -rotate-2 rounded-xl border-4 border-violet-700 bg-amber-50 p-1 shadow-2xl sm:right-5 sm:top-5 sm:w-36 ${styles.rewardPop}`} aria-label="Your explorer badge">
       <div className="rounded-lg bg-violet-700 py-1 text-center text-[9px] font-black uppercase tracking-[.16em] text-white">Hello!</div>
-      <Image src={preview} alt="Your handwritten name badge" width={720} height={208} unoptimized className="mt-1 h-8 w-full rounded-md bg-white object-cover sm:h-10" />
+      <Image src={mediaUrl(preview)} alt="Your handwritten name badge" width={720} height={208} unoptimized className="mt-1 h-8 w-full rounded-md bg-white object-cover sm:h-10" />
       <div className="absolute -bottom-3 left-1/2 h-4 w-12 -translate-x-1/2 rounded-b-full bg-violet-800/80" />
     </div>
   );
@@ -848,7 +849,7 @@ export function Grade4Session1PilotV2({ pilotMode = false, initialRun = null }: 
 
         <section className={`relative flex-1 overflow-hidden rounded-[1.5rem] border-4 border-white/80 bg-slate-900 shadow-2xl lg:min-h-0 ${entryState === "ready" ? styles.stageEnter : ""}`}>
           <div className="relative h-full min-h-[38rem] w-full overflow-hidden lg:min-h-0">
-            <Image src="/curriculum/grade-4-movers/unit-1/welcome-fair.png" alt="A busy school Welcome Fair with sports, art, books, pets, music, and badge-making stations" fill priority className="object-cover" unoptimized />
+            <Image src={mediaUrl("/curriculum/grade-4-movers/unit-1/welcome-fair.png")} alt="A busy school Welcome Fair with sports, art, books, pets, music, and badge-making stations" fill priority className="object-cover" unoptimized />
 
             {focusRegion ? (
               <div className="pointer-events-none absolute z-10 rounded-2xl border-4 border-yellow-300 transition-all duration-300 motion-reduce:duration-0" style={{ left: `${focusRegion.left}%`, top: `${focusRegion.top}%`, width: `${focusRegion.width}%`, height: `${focusRegion.height}%`, boxShadow: `0 0 0 9999px rgba(12,9,28,${step.dim})` }}>

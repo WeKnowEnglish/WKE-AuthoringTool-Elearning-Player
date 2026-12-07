@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ImagePlus, Pencil, RotateCcw, Save, Undo2, X } from "lucide-react";
 import { saveHomeworkCollectionMedia } from "@/lib/actions/homework-collection-media";
@@ -180,7 +181,7 @@ export function CreativePresentationMediaField({
     <div className={`overflow-hidden rounded-xl border-2 border-dashed border-teal-200 bg-teal-50 ${compact ? "p-2" : "p-3"}`}>
       {value ? (
         // eslint-disable-next-line @next/next/no-img-element -- authenticated homework media route or local preview data
-        <img src={value} alt="Student VLOG visual" className={`${compact ? "h-32" : "h-52"} w-full rounded-lg bg-white object-contain`} />
+        <img src={mediaUrl(value)} alt="Student VLOG visual" className={`${compact ? "h-32" : "h-52"} w-full rounded-lg bg-white object-contain`} />
       ) : (
         <div className={`${compact ? "h-24" : "h-36"} grid place-items-center text-center`}>
           <div><ImagePlus className="mx-auto h-7 w-7 text-teal-700" /><p className="mt-1 text-xs font-bold text-teal-900">Add or draw</p></div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { BoardGameTerrainPreview } from "@/components/pilots/topdown-sprites/BoardGameTerrainPreview";
 import { BoundsOverrideProvider } from "@/components/pilots/topdown-sprites/BoundsOverrideContext";
@@ -18,7 +19,7 @@ export function BoardGameTerrainTab() {
             View path source sheet
           </summary>
           <Image
-            src={WKE_PATH_SPRITE_ATLAS.imageSrc}
+            src={mediaUrl(WKE_PATH_SPRITE_ATLAS.imageSrc)}
             alt="WKE dirt-on-grass path sprite sheet"
             width={WKE_PATH_SPRITE_ATLAS.width}
             height={WKE_PATH_SPRITE_ATLAS.height}
@@ -37,7 +38,7 @@ export function BoardGameTerrainTab() {
             View terrain source sheet
           </summary>
           <Image
-            src={WKE_TERRAIN_SPRITE_ATLAS.imageSrc}
+            src={mediaUrl(WKE_TERRAIN_SPRITE_ATLAS.imageSrc)}
             alt="WKE example terrain sprite sheet"
             width={WKE_TERRAIN_SPRITE_ATLAS.width}
             height={WKE_TERRAIN_SPRITE_ATLAS.height}

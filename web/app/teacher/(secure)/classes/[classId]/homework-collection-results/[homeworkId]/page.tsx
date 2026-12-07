@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeworkCollectionReviewForm } from "@/components/teacher/homework/HomeworkCollectionReviewForm";
@@ -138,7 +139,7 @@ export default async function HomeworkCollectionResultsPage({
                                   <audio
                                     controls
                                     preload="metadata"
-                                    src={recording.url}
+                                    src={mediaUrl(recording.url)}
                                     className="mt-1 w-full"
                                   />
                                 ) : (

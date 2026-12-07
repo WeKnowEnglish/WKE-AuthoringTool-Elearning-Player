@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useState, useTransition } from "react";
 import { ConfirmSubmitButton } from "@/components/teacher/ConfirmSubmitButton";
 import type { MediaAssetRow } from "@/lib/actions/media";
@@ -169,7 +170,7 @@ export function MediaAssetGrid({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={asset.public_url}
+                    src={mediaUrl(asset.public_url)}
                     alt={asset.meta_item_name || asset.original_filename}
                     className="h-full w-full object-contain"
                     loading="lazy"
@@ -177,7 +178,7 @@ export function MediaAssetGrid({
                   />
                 </div>
               ) : (
-                <audio className="mt-3 w-full" controls preload="none" src={asset.public_url} />
+                <audio className="mt-3 w-full" controls preload="none" src={mediaUrl(asset.public_url)} />
               )}
 
               <details className="mt-3 rounded border border-neutral-200">

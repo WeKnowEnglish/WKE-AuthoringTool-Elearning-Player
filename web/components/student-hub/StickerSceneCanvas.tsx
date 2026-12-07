@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STICKER_LIBRARY } from "@/lib/progress/sticker-library";
@@ -178,7 +179,7 @@ export function StickerSceneCanvas({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imgRef}
-        src={backgroundUrl}
+        src={mediaUrl(backgroundUrl)}
         alt=""
         draggable={false}
         className="max-h-full max-w-full object-contain select-none"

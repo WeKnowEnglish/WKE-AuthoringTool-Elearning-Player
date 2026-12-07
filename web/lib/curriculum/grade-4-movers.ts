@@ -1,10 +1,11 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 export const GRADE_4_MOVERS_COURSE = {
   id: "grade-4-wke-learning-paths",
   title: "Grade 4 WKE Learning Paths",
   subtitle: "Active English for Cambridge Movers",
   description:
     "A speaking-first Grade 4 pathway built around stories, exploration, listening, and real communication.",
-  coverImage: "/curriculum/grade-4-movers/unit-1/welcome-fair.png",
+  coverImage: mediaUrl("/curriculum/grade-4-movers/unit-1/welcome-fair.png"),
   units: [
     {
       id: "unit-1-meet-me",

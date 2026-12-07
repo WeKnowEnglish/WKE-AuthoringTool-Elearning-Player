@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -1823,7 +1824,7 @@ export function VocabularyListWorkspace({
                         <div className="space-y-1">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={selectedEntry.imageUrl}
+                            src={mediaUrl(selectedEntry.imageUrl)}
                             alt=""
                             className="h-24 w-24 rounded-lg border border-stone-300 bg-white object-contain"
                           />

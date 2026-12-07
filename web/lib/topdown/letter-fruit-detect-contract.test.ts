@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Jimp } from "jimp";
 import {
@@ -23,6 +24,7 @@ import type { SpriteRect } from "@/lib/topdown/types";
 
 const LETTER_A_SHEET = "public/assets/Letter Fruit Stages/Letter A Stages.png";
 const LETTER_E_SHEET = "public/assets/Letter Fruit Stages/Letter E Stages.png";
+const localSheets = existsSync(LETTER_A_SHEET) && existsSync(LETTER_E_SHEET);
 
 // These image scans are intentionally CPU-heavy and share the machine with the
 // rest of the suite. Keep the assertion timeout above parallel-run contention.
@@ -133,7 +135,7 @@ async function assertSheetStagesMeetContract(
   }
 }
 
-describe("letter-fruit-detect — bounds contract (D3)", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect — bounds contract (D3)", () => {
   it("every Letter E stage satisfies the detection contract", async () => {
     await assertSheetStagesMeetContract(LETTER_E_SHEET, LETTER_E_CLICKS);
   }, 60_000);

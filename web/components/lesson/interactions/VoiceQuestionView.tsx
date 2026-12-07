@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -72,7 +73,7 @@ export function VoiceQuestionView({
       {parsed.image_url ? (
         <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-lg border-4 border-kid-ink">
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             className={interactionImageFitClass(parsed.image_fit)}
@@ -83,7 +84,7 @@ export function VoiceQuestionView({
       <KidPanel>
         <p className="text-xl font-semibold">{parsed.prompt}</p>
         {parsed.prompt_audio_url ? (
-          <audio className="mt-3 w-full" controls src={parsed.prompt_audio_url} />
+          <audio className="mt-3 w-full" controls src={mediaUrl(parsed.prompt_audio_url)} />
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           <KidButton
@@ -105,7 +106,7 @@ export function VoiceQuestionView({
         </div>
         {recorder.audioUrl ? (
           <div className="mt-3 space-y-2">
-            <audio controls src={recorder.audioUrl} onPlay={() => setPlayedBack(true)} className="w-full" />
+            <audio controls src={mediaUrl(recorder.audioUrl)} onPlay={() => setPlayedBack(true)} className="w-full" />
             <KidButton type="button" onClick={() => void submit()} disabled={uploading || passed || (parsed.require_playback_before_submit && !playedBack)}>
               {uploading ? "Uploading..." : "Submit recording"}
             </KidButton>

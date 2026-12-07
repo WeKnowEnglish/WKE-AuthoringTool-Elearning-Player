@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -147,7 +148,7 @@ export function TeacherRecordingReviewClient({ sessionId }: { sessionId: string 
                 key={data.signedUrl}
                 controls
                 className="mt-3 w-full rounded-lg bg-slate-900"
-                src={data.signedUrl}
+                src={mediaUrl(data.signedUrl)}
               >
                 <track kind="captions" />
               </video>

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import { computeStackedSpritePlacement } from "@/lib/topdown/stacked-individual-layout";
 import {
@@ -9,7 +10,7 @@ import {
 } from "@/lib/topdown/sprite-utils";
 
 const ATLAS = {
-  imageSrc: "/assets/wke/example-terrain-sheet.png",
+  imageSrc: mediaUrl("/assets/wke/example-terrain-sheet.png"),
   width: 1536,
   height: 1024,
 } as const;

@@ -22,20 +22,43 @@ const exploreHotspotsAuthorEntry = path.join(
 // functions; each endpoint returns 403 before touching the filesystem in prod.
 const devSourceWriterTraceExcludes = ["./public/**/*", "./docs/**/*", "./tmp/**/*"];
 
-function supabaseStoragePattern() {
-  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  if (!raw) return undefined;
+function remotePatternFromUrl(raw) {
+  if (!raw?.trim()) return undefined;
   try {
-    const host = new URL(raw).hostname;
-    if (!host) return undefined;
+    const url = new URL(raw.trim());
+    if (url.protocol !== "https:" || !url.hostname) return undefined;
     return {
       protocol: "https",
-      hostname: host,
-      pathname: "/storage/v1/object/public/**",
+      hostname: url.hostname,
+      pathname: `${url.pathname.replace(/\/$/, "")}/**`,
     };
   } catch {
     return undefined;
   }
+}
+
+function supabaseStoragePattern() {
+  const patterns = [];
+  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (supabase) {
+    try {
+      const host = new URL(supabase).hostname;
+      if (host) {
+        patterns.push({
+          protocol: "https",
+          hostname: host,
+          pathname: "/storage/v1/object/public/**",
+        });
+      }
+    } catch {
+      /* ignore invalid URL */
+    }
+  }
+  const media = remotePatternFromUrl(process.env.NEXT_PUBLIC_MEDIA_BASE_URL);
+  if (media && !patterns.some((pattern) => pattern.hostname === media.hostname && pattern.pathname === media.pathname)) {
+    patterns.push(media);
+  }
+  return patterns;
 }
 
 /** @type {import("next").NextConfig} */
@@ -136,10 +159,7 @@ const nextConfig = {
         protocol: "https",
         hostname: "placehold.co",
       },
-      ...(() => {
-        const p = supabaseStoragePattern();
-        return p ? [p] : [];
-      })(),
+      ...supabaseStoragePattern(),
     ],
   },
 };

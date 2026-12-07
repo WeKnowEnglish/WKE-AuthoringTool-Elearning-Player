@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import NextImage from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -541,7 +542,7 @@ export function WordBucketCatchCore({
                   }}
                 >
                   <NextImage
-                    src={it.image_url}
+                    src={mediaUrl(it.image_url)}
                     alt=""
                     width={Math.round(it.w - 2)}
                     height={Math.round(it.h - 2)}
@@ -586,7 +587,7 @@ export function WordBucketCatchCore({
                       onClick={() => resolveMcqPick(id)}
                     >
                       <NextImage
-                        src={c.image_url}
+                        src={mediaUrl(c.image_url)}
                         alt=""
                         width={120}
                         height={120}

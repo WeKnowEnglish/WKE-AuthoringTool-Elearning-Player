@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { memo } from "react";
 import Image from "next/image";
 import { clsx } from "clsx";
@@ -73,7 +74,7 @@ function MapSprite({ map, x, y, displayWidthPx, stackRow, src, alt, className }:
       }}
     >
       <Image
-        src={src}
+        src={mediaUrl(src)}
         alt={alt}
         fill
         className="object-contain object-bottom"
@@ -144,7 +145,7 @@ function EnglishCraftObjectsLayerInner({
             y={structure.y}
             displayWidthPx={structure.displayWidthPx}
             stackRow={structure.row}
-            src={src}
+            src={mediaUrl(src)}
             alt={structure.label}
           />
         );
@@ -158,7 +159,7 @@ function EnglishCraftObjectsLayerInner({
           y={ENGLISH_CRAFT_DOCK_V1.y}
           displayWidthPx={ENGLISH_CRAFT_DOCK_V1.displayWidthPx}
           stackRow={ENGLISH_CRAFT_DOCK_V1.row}
-          src={ENGLISH_CRAFT_ART.boat}
+          src={mediaUrl(ENGLISH_CRAFT_ART.boat)}
           alt="Escape boat"
         />
       : null}
@@ -177,7 +178,7 @@ function EnglishCraftObjectsLayerInner({
             y={node.y}
             displayWidthPx={displayWidthPx}
             stackRow={node.row}
-            src={resolveResourceNodeArt(node.resourceType, onCooldown)}
+            src={mediaUrl(resolveResourceNodeArt(node.resourceType, onCooldown))}
             alt={onCooldown ? `${node.label} (resting)` : node.label}
             className={onCooldown ? "opacity-90" : undefined}
           />

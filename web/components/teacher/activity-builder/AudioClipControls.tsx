@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MEDIA_PICKER_PAGE_SIZE } from "@/components/teacher/media/mediaPickerConstants";
@@ -390,7 +391,7 @@ export function AudioClipControls({
 
       {clip ? (
         // eslint-disable-next-line jsx-a11y/media-has-caption
-        <audio className="mt-1 w-full max-w-md" controls preload="metadata" src={clip} />
+        <audio className="mt-1 w-full max-w-md" controls preload="metadata" src={mediaUrl(clip)} />
       ) : null}
 
       {libraryOpen && !hideLibrary && !onOpenLibrary && typeof document !== "undefined"
@@ -461,7 +462,7 @@ export function AudioClipControls({
                               className="mt-2 w-full"
                               controls
                               preload="none"
-                              src={asset.public_url}
+                              src={mediaUrl(asset.public_url)}
                             />
                           </li>
                         ))}

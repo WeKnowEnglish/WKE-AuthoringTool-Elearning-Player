@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -179,7 +180,7 @@ export function EasyReaderPlayer({
         <section className="mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-6xl items-center gap-7 overflow-hidden rounded-[2rem] border-4 border-[#173b8f] bg-white/95 p-4 shadow-[9px_9px_0_#173b8f] md:grid-cols-[minmax(260px,0.76fr)_1.24fr] md:p-9">
           <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-[1.6rem] border-4 border-[#173b8f] shadow-[0_20px_50px_rgba(23,59,143,0.24)]">
             <Image
-              src={book.cover}
+              src={mediaUrl(book.cover)}
               alt={`Cover of ${book.title}`}
               width={1086}
               height={1448}
@@ -367,7 +368,7 @@ export function EasyReaderPlayer({
             <figure className="relative aspect-[16/9] overflow-hidden rounded-[2rem] border-4 border-[#173b8f] bg-[#bfdff7] shadow-[7px_7px_0_#173b8f]">
               <Image
                 key={chapter.illustration}
-                src={chapter.illustration}
+                src={mediaUrl(chapter.illustration)}
                 alt={chapter.illustrationAlt}
                 fill
                 priority={chapterIndex === 0}

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import { StickerBookScrollCard } from "@/components/student-hub/StickerBookScrollCard";
 import type { StickerBookBackground } from "@/lib/student-hub/sticker-book-types";
@@ -48,7 +49,7 @@ export function StickerBackgroundRail({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={bg.url}
+                    src={mediaUrl(bg.url)}
                     alt={bg.label}
                     className="aspect-[4/3] w-full object-cover"
                     draggable={false}

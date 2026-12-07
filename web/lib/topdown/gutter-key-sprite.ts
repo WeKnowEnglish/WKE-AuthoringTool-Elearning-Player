@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import {
   estimateBackgroundColor,
   isBackgroundPixel,
@@ -20,7 +21,7 @@ export const LETTER_FRUIT_GUTTER_KEY_OPTIONS: GutterKeyOptions = {
   isBackground: isLetterFruitSheetBackground,
 };
 
-const LETTER_FRUIT_IMAGE_PATH = "/assets/Letter%20Fruit%20Stages/";
+const LETTER_FRUIT_IMAGE_PATH = mediaUrl("/assets/Letter%20Fruit%20Stages/");
 
 export function isLetterFruitAtlasImageSrc(imageSrc: string): boolean {
   return imageSrc.includes(LETTER_FRUIT_IMAGE_PATH);

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import hobbiesListening from "@/content/pilots/explore-hotspots/hobbies-listening-hotspots.wkeactivity.json";
 import type { ExploreHotspotsDocument } from "@/lib/hotspots/types";
 import { validateExploreHotspotsDocument } from "@/lib/hotspots/studio";
@@ -69,7 +70,7 @@ export async function loadExploreHotspotsLibraryExample(
       return validateExploreHotspotsDocument(hobbiesListening);
     case "mias-morning": {
       const response = await fetch(
-        "/wke-library/explore-hotspots/mias-morning.wkeactivity.json",
+        mediaUrl("/wke-library/explore-hotspots/mias-morning.wkeactivity.json"),
       );
       if (!response.ok) {
         throw new Error("Could not load Mia's Morning from the WKE Library.");

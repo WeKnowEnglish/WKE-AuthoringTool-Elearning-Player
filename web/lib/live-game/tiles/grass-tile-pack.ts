@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 /** Grass tile pack — assets in /public/assets/tiles/Grass_Tile_Pack/ */
 
 export const GRASS_TILE_SIZE_PX = 80;
@@ -93,7 +94,7 @@ export type GrassTileId =
   | "sprite_35"
   | "sprite_36";
 
-const PACK_BASE = "/assets/tiles/Grass_Tile_Pack";
+const PACK_BASE = mediaUrl("/assets/tiles/Grass_Tile_Pack");
 
 export const GRASS_TILE_SRC: Record<GrassTileId, string> = {
   green_grass: `${PACK_BASE}/green_grass.png`,

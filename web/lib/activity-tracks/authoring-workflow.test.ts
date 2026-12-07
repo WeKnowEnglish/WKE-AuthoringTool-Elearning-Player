@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_ACTIVITY_TRACK_DESIGN,
@@ -46,7 +47,7 @@ describe("Learning Track authoring workflow", () => {
     });
     draft.topic = "Grammar";
     draft.description = "A short independent review.";
-    draft.coverImageUrl = "/media/track-cover.webp";
+    draft.coverImageUrl = mediaUrl("/media/track-cover.webp");
     draft.support = {
       learnerMessage: "Try each activity before asking for help.",
       vocabularySupport: "yesterday — the day before today",
@@ -63,7 +64,7 @@ describe("Learning Track authoring workflow", () => {
     expect(frozen).toMatchObject({
       topic: "Grammar",
       description: "A short independent review.",
-      coverImageUrl: "/media/track-cover.webp",
+      coverImageUrl: mediaUrl("/media/track-cover.webp"),
       support: draft.support,
       design: draft.design,
     });
@@ -98,12 +99,12 @@ describe("Learning Track authoring workflow", () => {
     part.source.part.items[0]!.audioUrl = "";
     part.source.part.items[0]!.speakText = "";
     draft.parts = [part];
-    draft.coverImageUrl = "/media/listening-cover.png";
+    draft.coverImageUrl = mediaUrl("/media/listening-cover.png");
 
     expect(trackMediaIssues(draft)).toHaveLength(1);
     expect(collectTrackMediaUsages(draft)).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ kind: "image", url: "/media/listening-cover.png" }),
+        expect.objectContaining({ kind: "image", url: mediaUrl("/media/listening-cover.png") }),
       ]),
     );
 

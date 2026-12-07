@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { StoryItemLayerContent } from "@/components/story/StoryItemLayerContent";
@@ -2737,11 +2738,11 @@ export function StoryBookView({
         <video
           controls
           className="absolute inset-0 h-full w-full object-cover"
-          src={page.video_url}
+          src={mediaUrl(page.video_url)}
         />
       ) : page.background_image_url ? (
         <Image
-          src={page.background_image_url}
+          src={mediaUrl(page.background_image_url)}
           alt=""
           fill
           className={(page.image_fit ?? "contain") === "contain" ? "object-contain" : "object-cover"}
@@ -3057,7 +3058,7 @@ export function StoryBookView({
             if (!src || vocabLearnImgPhase[it.id]) return null;
             return (
               // eslint-disable-next-line @next/next/no-img-element -- decode warm-up only
-              <img key={`preload-${it.id}`} src={src} alt="" width={1} height={1} decoding="async" />
+              <img key={`preload-${it.id}`} src={mediaUrl(src)} alt="" width={1} height={1} decoding="async" />
             );
           })}
         </div>
@@ -3197,7 +3198,7 @@ export function StoryBookView({
               {infoPopup.image_url ?
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={infoPopup.image_url}
+                  src={mediaUrl(infoPopup.image_url)}
                   alt=""
                   className="mt-3 max-h-52 w-full rounded object-contain"
                 />
@@ -3206,7 +3207,7 @@ export function StoryBookView({
                 <video
                   controls
                   className="mt-3 w-full rounded"
-                  src={infoPopup.video_url}
+                  src={mediaUrl(infoPopup.video_url)}
                 />
               : null}
               <div className="mt-4 flex justify-end">

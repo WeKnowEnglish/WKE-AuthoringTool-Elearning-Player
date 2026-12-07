@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -382,7 +383,7 @@ export function TeacherSpacePanel({ space, items: initialItems, origin }: Props)
             {heroImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={heroImageUrl}
+                src={mediaUrl(heroImageUrl)}
                 alt=""
                 className="h-36 w-full object-cover"
               />
@@ -443,7 +444,7 @@ export function TeacherSpacePanel({ space, items: initialItems, origin }: Props)
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-neutral-100 shadow">
                 {profileImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profileImageUrl} alt="" className="h-full w-full object-cover" />
+                  <img src={mediaUrl(profileImageUrl)} alt="" className="h-full w-full object-cover" />
                 ) : <span className="text-2xl font-bold text-neutral-400">{title.trim().charAt(0) || "T"}</span>}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -540,7 +541,7 @@ export function TeacherSpacePanel({ space, items: initialItems, origin }: Props)
                     {item.cover_image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={item.cover_image_url}
+                        src={mediaUrl(item.cover_image_url)}
                         alt=""
                         className="h-full w-full object-cover"
                       />

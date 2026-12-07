@@ -1,0 +1,27 @@
+{
+  "name": "wke-deploy-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/run-managed-build.mjs && node scripts/prepare-standalone.mjs",
+    "start": "node scripts/start-standalone.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test lib/*.test.mjs",
+    "control:bootstrap": "node scripts/bootstrap-control-plane.mjs"
+  },
+  "dependencies": {
+    "next": "16.3.8",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

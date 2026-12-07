@@ -1,0 +1,54 @@
+.article { position: relative; isolation: isolate; }
+.hero { position: relative; overflow: hidden; border: 1px solid #ded7fb; border-radius: 26px; background: #f3efff; padding: 30px 26px; }
+.heroRing { position: absolute; z-index: -0; pointer-events: none; width: 240px; height: 240px; border: 40px solid #e8dffb; border-radius: 50%; right: -105px; top: -100px; opacity: .65; }
+.hero > :not(.heroRing) { position: relative; }
+.article .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; color: #6b21a8; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.article .hero h1 { margin: 0; font-size: clamp(1.85rem, 5vw, 2.7rem); line-height: 1.16; letter-spacing: -.035em; }
+.article .subtitle { margin: 18px 0 0; color: #493966; font-size: 18px; line-height: 1.6; }
+.article .byline { margin: 16px 0 0; color: #5e5374; font-size: 13px; }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+.tags span { border: 1px solid #ded5f2; border-radius: 999px; background: #fff9; padding: 5px 10px; color: #4f386b; font-size: 12px; font-weight: 700; }
+.figure { overflow: hidden; margin: 28px 0; border: 1px solid #dbe5e7; border-radius: 22px; background: white; }
+.figure img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.figure figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px; color: #365766; font-size: 13px; line-height: 1.55; }
+.figure figcaption svg { flex-shrink: 0; }
+.figure figcaption span { flex-basis: 100%; color: #64748b; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+.article .body p { margin: 16px 0; line-height: 1.85; }
+.article .body p:first-child { margin-top: 0; }
+.article .body p:last-child { margin-bottom: 0; }
+.article .body .example { padding: 17px 19px; border-left: 3px solid #b59ddf; border-radius: 0 12px 12px 0; background: #f7f4fc; color: #3c3151; }
+.article .body .check { padding: 16px 19px; border: 1px solid #c4e7dd; border-radius: 13px; background: #eefaf5; color: #175746; }
+.article .body .check strong { color: #175746; }
+.contents { margin: 30px 0; padding: 24px; border: 1px solid #cce5e5; border-radius: 22px; background: #f0fafa; }
+.article .contents h2, .article .guide h2 { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 23px; line-height: 1.35; }
+.contents h2 svg, .guide h2 svg { flex-shrink: 0; margin-top: 4px; color: #527f80; }
+.article .contents > p { margin: 8px 0 18px; font-size: 14px; color: #476768; }
+.article .contents ol { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; padding: 0; margin: 0; list-style: none; }
+.article .contents li { margin: 0; }
+.article .contents a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 10px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 650; line-height: 1.4; color: #214e54; }
+.contents a:hover { background: #dfeeee; }
+.contents a:focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }
+.contents a span { display: grid; flex-shrink: 0; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fff; color: #527f80; font-size: 11px; }
+.game { --tint: #f3effd; --accent: #6d38ad; --line: #e3d9f1; overflow: hidden; margin: 30px 0; border: 1px solid var(--line); border-radius: 22px; background: white; scroll-margin-top: 24px; box-shadow: 0 4px 14px #23304805; }
+.teal { --tint: #edf8f5; --accent: #21675a; --line: #cee6df; }
+.peach { --tint: #fff4e8; --accent: #8c4b1e; --line: #eedcc7; }
+.gameHeader { display: flex; align-items: center; gap: 15px; position: relative; overflow: hidden; padding: 23px 24px; background: var(--tint); border-bottom: 1px solid var(--line); }
+.gameHeader::after { content: ''; pointer-events: none; position: absolute; right: -17px; top: -29px; width: 100px; height: 100px; border: 15px solid var(--line); border-radius: 50%; opacity: .4; }
+.number { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 15px; background: white; color: var(--accent); font-size: 21px; font-weight: 850; }
+.article .gameLabel { position: relative; z-index: 1; margin: 0 0 4px; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.article .gameTitle { position: relative; z-index: 1; margin: 0; font-size: 23px; line-height: 1.3; letter-spacing: -.02em; }
+.game > .body { padding: 24px; }
+.guide { position: relative; overflow: hidden; margin: 30px 0; padding: 25px; border: 1px solid #e4e8ef; border-radius: 20px; background: linear-gradient(135deg,#f7fafc,white 75%); }
+.guide h2 { margin-bottom: 20px !important; }
+@media (max-width: 480px) {
+  .hero { padding: 25px 20px; border-radius: 20px; }
+  .article .subtitle { font-size: 16px; }
+  .contents { padding: 20px 14px; }
+  .article .contents ol { grid-template-columns: 1fr; }
+  .gameHeader { padding: 20px 17px; gap: 12px; }
+  .article .gameTitle { font-size: 21px; }
+  .number { width: 42px; height: 42px; font-size: 19px; }
+  .game > .body { padding: 21px 17px; }
+  .guide { padding: 22px 18px; }
+  .article .body .example, .article .body .check { padding: 14px; }
+}

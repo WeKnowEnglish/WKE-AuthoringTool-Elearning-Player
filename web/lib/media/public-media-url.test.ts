@@ -1,4 +1,3 @@
-import { mediaUrl } from "@/lib/media/public-media-url";
 import { afterEach, describe, expect, it } from "vitest";
 import { isPublicMediaPath, mediaBaseUrl, mediaUrl, SITE_MEDIA_BUCKET } from "./public-media-url";
 
@@ -19,7 +18,7 @@ describe("public media URLs", () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     expect(mediaBaseUrl({})).toBe("");
     expect(mediaUrl("/comics/chapter-1/art/page-01-art-v2.png")).toBe(
-      mediaUrl("/comics/chapter-1/art/page-01-art-v2.png"),
+      "/comics/chapter-1/art/page-01-art-v2.png",
     );
   });
 

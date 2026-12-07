@@ -64,7 +64,7 @@ const MIME = {
 };
 
 function git(args) {
-  const result = spawnSync("git", args, { encoding: "buffer" });
+  const result = spawnSync("git", args, { encoding: "buffer", maxBuffer: 64 * 1024 * 1024 });
   if (result.status !== 0) {
     throw new Error(result.stderr.toString() || `git ${args[0]} failed`);
   }
@@ -135,14 +135,21 @@ async function main() {
   await ensureBucket(supabaseUrl, serviceKey);
   let uploaded = 0;
   let exists = 0;
-  for (const repoPath of files) {
-    const objectPath = repoPath.slice("web/public/".length);
-    const bytes = readBlob(repoPath);
-    const result = await uploadOne(supabaseUrl, serviceKey, objectPath, bytes);
-    if (result === "uploaded") uploaded += 1;
-    else exists += 1;
-    if ((uploaded + exists) % 50 === 0) console.log(`  ${uploaded + exists}/${files.length}`);
+  // Bound network concurrency so a large media migration does not take one
+  // round trip per object, while retaining additive, non-overwriting writes.
+  let nextFile = 0;
+  async function worker() {
+    while (nextFile < files.length) {
+      const repoPath = files[nextFile++];
+      const objectPath = repoPath.slice("web/public/".length);
+      const bytes = readBlob(repoPath);
+      const result = await uploadOne(supabaseUrl, serviceKey, objectPath, bytes);
+      if (result === "uploaded") uploaded += 1;
+      else exists += 1;
+      if ((uploaded + exists) % 50 === 0) console.log(`  ${uploaded + exists}/${files.length}`);
+    }
   }
+  await Promise.all(Array.from({ length: 4 }, () => worker()));
   console.log(`Done. uploaded=${uploaded} already_present=${exists}`);
   const sample = files.find((file) => file.endsWith("easy-readers/book-1/cover.png"))
     || files.find((file) => file.endsWith(".png"));

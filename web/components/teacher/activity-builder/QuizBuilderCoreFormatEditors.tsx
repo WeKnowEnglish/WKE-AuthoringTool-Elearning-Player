@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { MediaUrlControls } from "@/components/teacher/media/MediaUrlControls";
 import { VocabEntryAudioControls } from "@/components/teacher/activity-builder/VocabEntryAudioControls";
 import type { GamesListenAndChooseAuthoringDocument } from "@/lib/activity-builder/games/types-listen-and-choose";
@@ -757,7 +758,7 @@ export function WordGameEditor({
                   {item.imageUrl?.trim() ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={item.imageUrl}
+                      src={mediaUrl(item.imageUrl)}
                       alt={`Memory match for ${item.word || "this word"}`}
                       className="max-h-28 w-full object-contain"
                     />

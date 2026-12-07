@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Jimp } from "jimp";
 import { detectBoundsForAtlas, edgeDetectOptionsForAtlas } from "@/lib/topdown/atlas-bounds-snap";
@@ -24,6 +25,7 @@ import { bboxOfContentInRect, isLetterFruitSheetBackground } from "@/lib/topdown
 
 const LETTER_A_SHEET = "public/assets/Letter Fruit Stages/Letter A Stages.png";
 const LETTER_E_SHEET = "public/assets/Letter Fruit Stages/Letter E Stages.png";
+const localSheets = existsSync(LETTER_A_SHEET) && existsSync(LETTER_E_SHEET);
 
 // These image scans are intentionally CPU-heavy and share the machine with the
 // rest of the suite. Keep the assertion timeout above parallel-run contention.
@@ -52,7 +54,7 @@ function expectContains(saved: SpriteRect, detected: SpriteRect, tol = 12) {
   expect(detected.sy + detected.sh).toBeGreaterThanOrEqual(saved.sy + saved.sh - tol);
 }
 
-describe("letter-fruit-detect iteration 1 — gutter columns", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect iteration 1 — gutter columns", () => {
   it("wires letter-fruit atlas detect options", () => {
     expect(edgeDetectOptionsForAtlas("letter-fruit-a")?.maxCellSize).toBe(560);
   });
@@ -144,7 +146,7 @@ describe("letter-fruit-detect iteration 1 — gutter columns", () => {
   });
 });
 
-describe("letter-fruit-detect iteration 2 — flood-fill bbox", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect iteration 2 — flood-fill bbox", () => {
   it("detects all five Letter A stages near saved bounds", async () => {
     const img = await Jimp.read(LETTER_A_SHEET);
     const { data, width, height } = img.bitmap;
@@ -225,7 +227,7 @@ describe("letter-fruit-detect iteration 2 — flood-fill bbox", () => {
   });
 });
 
-describe("letter-fruit-detect iteration 3 — label band exclusion", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect iteration 3 — label band exclusion", () => {
   it("finds the label strip ceiling near y734 on Letter A", async () => {
     const img = await Jimp.read(LETTER_A_SHEET);
     const { data, width, height } = img.bitmap;
@@ -316,7 +318,7 @@ describe("letter-fruit-detect iteration 3 — label band exclusion", () => {
   });
 });
 
-describe("letter-fruit-detect — Letter E soil ceiling", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect — Letter E soil ceiling", () => {
   it("ignores the soil baseline and uses a scan ceiling below the text labels", async () => {
     const img = await Jimp.read(LETTER_E_SHEET);
     const { data, width, height } = img.bitmap;
@@ -347,7 +349,7 @@ describe("letter-fruit-detect — Letter E soil ceiling", () => {
   });
 });
 
-describe("letter-fruit-detect — dark shadow preservation (step A)", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect — dark shadow preservation (step A)", () => {
   it("occupancy bbox on Letter E growing is taller than default gutter distance rule", async () => {
     const img = await Jimp.read(LETTER_E_SHEET);
     const { data, width, height } = img.bitmap;
@@ -387,7 +389,7 @@ describe("letter-fruit-detect — dark shadow preservation (step A)", () => {
   });
 });
 
-describe("letter-fruit-detect — occupancy fallback (B3)", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect — occupancy fallback (B3)", () => {
   it("falls back to occupancy when flood crop is too narrow", async () => {
     const img = await Jimp.read(LETTER_A_SHEET);
     const { data, width, height } = img.bitmap;
@@ -414,7 +416,7 @@ describe("letter-fruit-detect — occupancy fallback (B3)", () => {
   });
 });
 
-describe("letter-fruit-detect — quality gates (D1)", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect — quality gates (D1)", () => {
   it("Letter E sprout includes the bulb, not just the soil strip", async () => {
     const img = await Jimp.read(LETTER_E_SHEET);
     const { data, width, height } = img.bitmap;
@@ -495,7 +497,7 @@ describe("letter-fruit-detect — quality gates (D1)", () => {
   });
 });
 
-describe("letter-fruit-detect — classifier consistency (D2)", () => {
+describe.skipIf(!localSheets)("letter-fruit-detect — classifier consistency (D2)", () => {
   it("Letter E label ceiling stays below text labels, not at the soil baseline", async () => {
     const img = await Jimp.read(LETTER_E_SHEET);
     const { data, width, height } = img.bitmap;

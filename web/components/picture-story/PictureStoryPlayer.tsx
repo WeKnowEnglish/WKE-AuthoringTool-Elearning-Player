@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useMemo, useState } from "react";
 import { BookOpenCheck, Images } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -113,7 +114,7 @@ export function PictureStoryPlayer({
 
         <KidPanel className="bg-white">
           <PictureStoryFrameImage
-            src={frame.imageUrl}
+            src={mediaUrl(frame.imageUrl)}
             alt={frame.imageAlt}
             className="max-h-80 w-full object-cover object-top"
           />
@@ -260,7 +261,7 @@ export function PictureStoryPlayer({
           </p>
           <div className="mt-3">
             <PictureStoryFrameImage
-              src={reviewFrame.imageUrl}
+              src={mediaUrl(reviewFrame.imageUrl)}
               alt={reviewFrame.imageAlt}
               className="max-h-56 w-full object-cover object-top"
             />

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import type { VocabCompileFormat } from "@/lib/activity-builder/games/compile-from-vocab-list";
 import {
@@ -339,7 +340,7 @@ export function QuizBuilderSetupCards({
                                     {entry.imageUrl ? (
                                       // eslint-disable-next-line @next/next/no-img-element
                                       <img
-                                        src={entry.imageUrl}
+                                        src={mediaUrl(entry.imageUrl)}
                                         alt=""
                                         className="h-6 w-6 rounded object-cover"
                                       />

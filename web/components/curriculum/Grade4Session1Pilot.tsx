@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -230,11 +231,11 @@ const ANCHOR_CLASS: Record<Anchor, string> = {
 };
 
 const KEELAN_POSE_SRC: Record<KeelanPose, string> = {
-  hello: "/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp",
-  listening: "/curriculum/grade-4-movers/characters/poses/keelan-listening.webp",
-  explaining: "/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp",
-  pointing: "/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp",
-  encouraging: "/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp",
+  hello: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp"),
+  listening: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-listening.webp"),
+  explaining: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp"),
+  pointing: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp"),
+  encouraging: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp"),
 };
 
 function useLocalVoiceRecorder(maxSeconds = 20) {
@@ -312,7 +313,7 @@ function Mascot({ step }: { step: StageStep }) {
       <div className="relative h-full w-full" style={{ transform: `scale(${step.characterScale / 125})`, transformOrigin: "bottom center" }}>
         <Image
           key={step.pose}
-          src={KEELAN_POSE_SRC[step.pose]}
+          src={mediaUrl(KEELAN_POSE_SRC[step.pose])}
           alt=""
           fill
           priority
@@ -596,7 +597,7 @@ export function Grade4Session1Pilot({
         <section className="relative overflow-hidden rounded-[1.75rem] border-4 border-white/80 bg-slate-900 shadow-2xl">
           <div className="relative isolate aspect-[16/9] min-h-[31rem] w-full overflow-hidden sm:min-h-0">
             <Image
-              src="/curriculum/grade-4-movers/unit-1/welcome-fair.png"
+              src={mediaUrl("/curriculum/grade-4-movers/unit-1/welcome-fair.png")}
               alt="A busy school Welcome Fair with sports, art, books, pets, music, and badge-making stations"
               fill
               priority
@@ -708,7 +709,7 @@ export function Grade4Session1Pilot({
                           </div>
                           {choiceVoice.audioUrl ? (
                             <div className="mt-3 flex flex-wrap items-center gap-3">
-                              <audio controls src={choiceVoice.audioUrl} className="h-10 max-w-full" aria-label="Play your station answer" />
+                              <audio controls src={mediaUrl(choiceVoice.audioUrl)} className="h-10 max-w-full" aria-label="Play your station answer" />
                               <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-700">
                                 <Check className="h-4 w-4" /> Answer ready
                               </span>
@@ -762,7 +763,7 @@ export function Grade4Session1Pilot({
                       </div>
                       {voice.audioUrl ? (
                         <div className="mt-3 flex flex-wrap items-center gap-3">
-                          <audio controls src={voice.audioUrl} className="h-10 max-w-full" aria-label="Play your speaking sample" />
+                          <audio controls src={mediaUrl(voice.audioUrl)} className="h-10 max-w-full" aria-label="Play your speaking sample" />
                           <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-700"><Check className="h-4 w-4" /> Sample ready</span>
                         </div>
                       ) : null}

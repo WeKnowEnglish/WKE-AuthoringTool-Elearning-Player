@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useRef, useState } from "react";
 import { CircleStop, Mic, RotateCcw, Save } from "lucide-react";
 import { saveAssessmentSpeakingRecording } from "@/lib/actions/assessment-speaking";
@@ -132,7 +133,7 @@ export function AssessmentSpeakingRecorder({ homeworkId, partId, responseId, max
 
   return <section className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[0.15em] text-violet-800">Your spoken answer</p><p className="mt-1 text-sm font-bold text-slate-600">Record one clear response. Maximum {formatTime(maxDurationSeconds * 1000)}.</p></div><span className={`rounded-full px-3 py-1 text-xs font-black ${saved ? "bg-emerald-100 text-emerald-800" : "bg-white text-slate-600"}`}>{saved ? "Saved" : recording ? `Recording ${formatTime(elapsedMs)}` : "Not saved"}</span></div>
-    {previewUrl ? <audio controls preload="metadata" src={previewUrl} className="mt-4 w-full" aria-label="Play your recorded answer" /> : null}
+    {previewUrl ? <audio controls preload="metadata" src={mediaUrl(previewUrl)} className="mt-4 w-full" aria-label="Play your recorded answer" /> : null}
     <div className="mt-4 flex flex-wrap gap-2">
       {recording ? <button type="button" onClick={stop} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-red-600 px-4 font-black text-white"><CircleStop className="h-5 w-5" />Stop</button> : <button type="button" onClick={() => void start()} disabled={saving} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#17375e] px-4 font-black text-white disabled:opacity-50">{previewUrl ? <RotateCcw className="h-5 w-5" /> : <Mic className="h-5 w-5" />}{previewUrl ? "Record again" : "Start recording"}</button>}
       {blob && !recording ? <button type="button" onClick={() => void save()} disabled={saving || saved} className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#17375e] bg-[#ffd34f] px-4 font-black text-[#17375e] disabled:opacity-50"><Save className="h-5 w-5" />{saving ? "Saving…" : saved ? "Saved" : homeworkId ? "Save answer" : "Keep pilot recording"}</button> : null}

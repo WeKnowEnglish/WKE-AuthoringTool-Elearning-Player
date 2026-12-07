@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import {
   PICTURE_CLOZE_KIND,
   type PictureClozeDocument,
@@ -24,7 +25,7 @@ export function createSamplePictureClozeDocument(): PictureClozeDocument {
     items: [
       {
         id: "cloze-1",
-        imageUrl: "/pilots/homework-template-one/part-1-q1.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q1.jpg"),
         imageAlt: "A boy building with wood and thinking about a hammer",
         prompt: "Which tool does he need?",
         sentenceBefore: "He needs a ",
@@ -33,7 +34,7 @@ export function createSamplePictureClozeDocument(): PictureClozeDocument {
       },
       {
         id: "cloze-2",
-        imageUrl: "/pilots/homework-template-one/part-1-q2.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q2.jpg"),
         imageAlt: "Three girls measuring fabric and thinking about a tape measure",
         prompt: "Which tool do they need?",
         sentenceBefore: "They need a ",
@@ -42,7 +43,7 @@ export function createSamplePictureClozeDocument(): PictureClozeDocument {
       },
       {
         id: "cloze-3",
-        imageUrl: "/pilots/homework-template-one/part-1-q3.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q3.jpg"),
         imageAlt: "A woman holding paint and thinking about a paint roller",
         prompt: "Which tool does she need?",
         sentenceBefore: "She needs a ",
@@ -51,7 +52,7 @@ export function createSamplePictureClozeDocument(): PictureClozeDocument {
       },
       {
         id: "cloze-4",
-        imageUrl: "/pilots/homework-template-one/part-1-q4.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q4.jpg"),
         imageAlt: "A boy working with wood and thinking about a saw",
         prompt: "Which tool does he need?",
         sentenceBefore: "He needs a ",

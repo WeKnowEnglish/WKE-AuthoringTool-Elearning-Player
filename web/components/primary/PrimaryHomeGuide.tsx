@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -290,7 +291,7 @@ export function PrimaryHomeGuide({
             style={mascotStyle}
           >
             <Image
-              src="/assets/primary/tutorial-mascot.png"
+              src={mediaUrl("/assets/primary/tutorial-mascot.png")}
               alt="Friendly learning guide"
               width={160}
               height={160}
@@ -348,7 +349,7 @@ export function PrimaryHomeGuide({
           aria-label={tipOpen ? "Close learning tip" : "Get a learning tip"}
           aria-expanded={tipOpen}
         >
-          <Image src="/assets/primary/tutorial-mascot.png" alt="" width={96} height={96} className="h-auto w-20" />
+          <Image src={mediaUrl("/assets/primary/tutorial-mascot.png")} alt="" width={96} height={96} className="h-auto w-20" />
           <span className="absolute -left-1 top-0 flex h-7 w-7 items-center justify-center rounded-full bg-amber-300 text-sm font-black text-purple-950 shadow">?</span>
         </button>
       </div>

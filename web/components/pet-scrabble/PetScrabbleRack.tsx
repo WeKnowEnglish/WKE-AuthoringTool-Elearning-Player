@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import { SCRABBLE_TILE_FACE_URL } from "@/lib/scrabble/scrabble-assets";
@@ -38,7 +39,7 @@ export function PetScrabbleRack({
             aria-label={`Letter ${letter}`}
           >
             <Image
-              src={SCRABBLE_TILE_FACE_URL}
+              src={mediaUrl(SCRABBLE_TILE_FACE_URL)}
               alt=""
               fill
               className="object-contain"

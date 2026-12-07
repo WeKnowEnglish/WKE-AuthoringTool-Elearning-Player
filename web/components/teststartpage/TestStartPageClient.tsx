@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import NextImage from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -707,7 +708,7 @@ export function TestStartPageClient() {
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                     <NextImage
-                      src={topicMenuImageSrc(t.id)}
+                      src={mediaUrl(topicMenuImageSrc(t.id))}
                       alt=""
                       fill
                       className="object-cover"
@@ -756,7 +757,7 @@ export function TestStartPageClient() {
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                     <NextImage
-                      src={topicMenuImageSrc(t.id)}
+                      src={mediaUrl(topicMenuImageSrc(t.id))}
                       alt=""
                       fill
                       className="object-cover"
@@ -819,7 +820,7 @@ export function TestStartPageClient() {
                     >
                       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                         <NextImage
-                          src={entry.coverImageUrl}
+                          src={mediaUrl(entry.coverImageUrl)}
                           alt=""
                           fill
                           className="object-cover"
@@ -852,7 +853,7 @@ export function TestStartPageClient() {
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                     <NextImage
-                      src={vocabSetCoverImageSrc(entry.id)}
+                      src={mediaUrl(vocabSetCoverImageSrc(entry.id))}
                       alt=""
                       fill
                       className="object-cover"
@@ -913,7 +914,7 @@ export function TestStartPageClient() {
                   >
                     <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                       <NextImage
-                        src={vocabSetCoverImageSrc(entry.id)}
+                        src={mediaUrl(vocabSetCoverImageSrc(entry.id))}
                         alt=""
                         fill
                         className="object-cover"
@@ -950,7 +951,7 @@ export function TestStartPageClient() {
             <div className="w-full space-y-3">
               <div className="relative mx-auto aspect-[16/9] w-full max-w-md overflow-hidden rounded-xl border-4 border-kid-ink bg-white">
                 <NextImage
-                  src={topicMenuImageSrc(selectedTopicId)}
+                  src={mediaUrl(topicMenuImageSrc(selectedTopicId))}
                   alt={`${
                     TOPICS.find((t) => t.id === selectedTopicId)?.label ?? selectedTopicId
                   } topic cover`}

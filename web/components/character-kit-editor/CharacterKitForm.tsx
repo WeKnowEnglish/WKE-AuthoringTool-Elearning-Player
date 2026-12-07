@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import type { ReactNode } from "react";
 import { ColorSwatches } from "@/components/character-editor/ColorSwatches";
@@ -290,7 +291,7 @@ export function CharacterKitForm({
             Reference image URL
             <input
               className="mt-1 w-full rounded-lg border-2 border-[var(--pl-border)] px-2 py-1 font-medium"
-              placeholder="/characters/reference/kid-front.png"
+              placeholder={mediaUrl("/characters/reference/kid-front.png")}
               value={kit.plateSrc ?? ""}
               onChange={(event) => patch({ plateSrc: event.target.value.trim() || undefined })}
             />

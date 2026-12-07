@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import type { LiveGameCarrySlot, LiveGamePlayerCarry } from "@/lib/live-game/liveblocks/config";
@@ -58,7 +59,7 @@ export function LiveGameCarrySlotBar({
         {backpackOwned ?
           <span className="relative inline-block h-6 w-6 shrink-0" aria-hidden>
             <Image
-              src={ENGLISH_CRAFT_ART.backpack}
+              src={mediaUrl(ENGLISH_CRAFT_ART.backpack)}
               alt=""
               fill
               className="object-contain"
@@ -105,7 +106,7 @@ export function LiveGameCarrySlotBar({
                     }}
                   >
                     <Image
-                      src={slotArt(slot)}
+                      src={mediaUrl(slotArt(slot))}
                       alt=""
                       fill
                       className="object-contain"

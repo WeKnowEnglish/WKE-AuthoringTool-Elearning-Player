@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 describe("Next deployment output mode", () => {
   it("packages every deployment as a standalone Node.js server", () => {
-    const config = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
+    const config = readFileSync(resolve(process.cwd(), "next.config.mjs"), "utf8");
     expect(config).toContain('output: "standalone"');
     expect(config).toContain('outputFileTracingRoot: repositoryRoot');
   });

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import coverOverlayJson from "@/content/comics/chapter-1/overlays/cover.overlay.json";
 import page01OverlayJson from "@/content/comics/chapter-1/overlays/page-01.overlay.json";
 import page02OverlayJson from "@/content/comics/chapter-1/overlays/page-02.overlay.json";
@@ -17,37 +18,37 @@ type BundledPageInput = {
 const bundledPages: BundledPageInput[] = [
   {
     slug: "cover",
-    publicUrl: "/comics/chapter-1/art/cover-art-v1.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/cover-art-v1.png"),
     overlayJson: coverOverlayJson,
   },
   {
     slug: "page-01",
-    publicUrl: "/comics/chapter-1/art/page-01-art-v2.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/page-01-art-v2.png"),
     overlayJson: page01OverlayJson,
   },
   {
     slug: "page-02",
-    publicUrl: "/comics/chapter-1/art/page-02-art-v1.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/page-02-art-v1.png"),
     overlayJson: page02OverlayJson,
   },
   {
     slug: "page-03",
-    publicUrl: "/comics/chapter-1/art/page-03-art-v1.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/page-03-art-v1.png"),
     overlayJson: page03OverlayJson,
   },
   {
     slug: "page-04",
-    publicUrl: "/comics/chapter-1/art/page-04-art-v2.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/page-04-art-v2.png"),
     overlayJson: page04OverlayJson,
   },
   {
     slug: "page-05",
-    publicUrl: "/comics/chapter-1/art/page-05-art-v1.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/page-05-art-v1.png"),
     overlayJson: page05OverlayJson,
   },
   {
     slug: "page-06",
-    publicUrl: "/comics/chapter-1/art/page-06-art-v1.png",
+    publicUrl: mediaUrl("/comics/chapter-1/art/page-06-art-v1.png"),
     overlayJson: page06OverlayJson,
   },
 ];

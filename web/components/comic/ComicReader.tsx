@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -316,7 +317,7 @@ export function ComicReader({ chapter }: Props) {
                     }`}
                     aria-label={`Go to ${pageLabel}`}
                   >
-                    <Image src={page.publicUrl} alt="" fill unoptimized className="object-cover" />
+                    <Image src={mediaUrl(page.publicUrl)} alt="" fill unoptimized className="object-cover" />
                     <span className="absolute inset-x-0 bottom-0 bg-black/75 py-0.5 text-center text-[10px] font-black">
                       {isCover ? "Cover" : visiblePageNumber}
                     </span>
@@ -330,7 +331,7 @@ export function ComicReader({ chapter }: Props) {
 
       <div className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden>
         {prefetchUrls.map((url) => (
-          <Image key={url} src={url} alt="" width={1400} height={1900} unoptimized />
+          <Image key={url} src={mediaUrl(url)} alt="" width={1400} height={1900} unoptimized />
         ))}
       </div>
     </div>

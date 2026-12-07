@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { SKIN_SWATCHES } from "@/lib/character/character-assets";
 import type { CharacterKitDocument, HeadProfileRing, HeadSculptStroke } from "./kit-types";
 import {
@@ -53,7 +54,7 @@ export const CHIBI_BUST_SCULPTS: HeadSculptStroke[] = [
   },
 ];
 
-export const CHIBI_BUST_REF_PLATE = "/characters/heroes/chibi_bust_v1_ref.png";
+export const CHIBI_BUST_REF_PLATE = mediaUrl("/characters/heroes/chibi_bust_v1_ref.png");
 
 /** Seed kit for the Hero dropdown alternate. Blank face + bust neck. */
 export const CHIBI_BUST_KIT: CharacterKitDocument = {

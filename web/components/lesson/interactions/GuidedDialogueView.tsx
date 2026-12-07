@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -81,7 +82,7 @@ export function GuidedDialogueView({
         <div className="mb-4 flex items-center gap-3">
           <div className="relative h-20 w-20 overflow-hidden rounded-lg border-2 border-kid-ink">
             <Image
-              src={parsed.character_image_url}
+              src={mediaUrl(parsed.character_image_url)}
               alt={parsed.character_name}
               fill
               className={interactionImageFitClass(parsed.character_image_fit)}
@@ -97,7 +98,7 @@ export function GuidedDialogueView({
         <p className="text-lg font-semibold">{turn.prompt_text}</p>
         {turn.prompt_audio_url ? (
           <div className="mt-3">
-            <audio ref={promptAudioRef} controls src={turn.prompt_audio_url} onPlay={() => setPlayedPrompt(true)} className="w-full" />
+            <audio ref={promptAudioRef} controls src={mediaUrl(turn.prompt_audio_url)} onPlay={() => setPlayedPrompt(true)} className="w-full" />
           </div>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -115,7 +116,7 @@ export function GuidedDialogueView({
         </div>
         {recorder.audioUrl ? (
           <div className="mt-3 space-y-2">
-            <audio controls src={recorder.audioUrl} className="w-full" />
+            <audio controls src={mediaUrl(recorder.audioUrl)} className="w-full" />
             <KidButton type="button" onClick={() => void submitTurn()} disabled={uploading || passed}>
               {uploading ? "Uploading..." : turnIndex >= parsed.turns.length - 1 ? "Submit final turn" : "Submit and continue"}
             </KidButton>

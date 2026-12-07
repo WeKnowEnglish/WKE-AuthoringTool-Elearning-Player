@@ -3,6 +3,7 @@
   "generator": "built-in image_gen",
   "purpose": "Replace only missing WKE Library catalog covers; existing activity content and publication status remain unchanged.",
   "referenceRoot": "assets/grade-4-movers/characters/students",
+  "referenceNote": "Those source PNGs were removed from the working tree. Recover one with git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:assets/grade-4-movers/<path>. Published covers are the publicUrl values.",
   "covers": [
     {
       "slug": "cover-and-explore",

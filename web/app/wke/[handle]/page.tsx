@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -68,7 +69,7 @@ export default async function PublicTeacherSpacePage({ params }: Props) {
           {page.space.hero_image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={page.space.hero_image_url}
+              src={mediaUrl(page.space.hero_image_url)}
               alt=""
               className="h-full w-full object-cover"
             />
@@ -92,7 +93,7 @@ export default async function PublicTeacherSpacePage({ params }: Props) {
           {page.space.profile_image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={page.space.profile_image_url}
+              src={mediaUrl(page.space.profile_image_url)}
               alt=""
               className="mb-5 h-28 w-28 rounded-full border-4 border-white object-cover shadow-xl sm:h-32 sm:w-32"
             />

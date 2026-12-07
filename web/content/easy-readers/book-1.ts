@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 export type EasyReaderVocabulary = {
   word: string;
   meaning: string;
@@ -43,7 +44,7 @@ export const bookOne: EasyReaderBook = {
   title: "The New Student",
   level: "A1",
   bookNumber: 1,
-  cover: "/easy-readers/book-1/cover.png",
+  cover: mediaUrl("/easy-readers/book-1/cover.png"),
   description:
     "Sam starts at a new school. Can he learn new names and make new friends?",
   learningGoals: [
@@ -57,7 +58,7 @@ export const bookOne: EasyReaderBook = {
       number: 1,
       title: "A New School",
       focus: "Sam arrives and feels nervous.",
-      illustration: "/easy-readers/book-1/chapter-1-a-new-school.png",
+      illustration: mediaUrl("/easy-readers/book-1/chapter-1-a-new-school.png"),
       illustrationAlt:
         "Sam arrives at Green Hill School and Ms Green welcomes him at the gate.",
       paragraphs: [
@@ -96,7 +97,7 @@ export const bookOne: EasyReaderBook = {
       number: 2,
       title: "Hello, I’m Sam",
       focus: "Sam tells the class about himself.",
-      illustration: "/easy-readers/book-1/chapter-2-hello-sam.png",
+      illustration: mediaUrl("/easy-readers/book-1/chapter-2-hello-sam.png"),
       illustrationAlt:
         "Sam stands beside Ms Green and introduces himself to his new class.",
       paragraphs: [
@@ -135,7 +136,7 @@ export const bookOne: EasyReaderBook = {
       number: 3,
       title: "My New Class",
       focus: "Mia and Leo help Sam in the classroom.",
-      illustration: "/easy-readers/book-1/chapter-3-my-new-class.png",
+      illustration: mediaUrl("/easy-readers/book-1/chapter-3-my-new-class.png"),
       illustrationAlt:
         "Mia and Leo show Sam his desk and the different places in their classroom.",
       paragraphs: [
@@ -174,7 +175,7 @@ export const bookOne: EasyReaderBook = {
       number: 4,
       title: "What Do You Like?",
       focus: "The new friends talk about their hobbies.",
-      illustration: "/easy-readers/book-1/chapter-4-what-do-you-like.png",
+      illustration: mediaUrl("/easy-readers/book-1/chapter-4-what-do-you-like.png"),
       illustrationAlt:
         "Sam, Mia, and Leo talk about football, drawing, dancing, and books in the playground.",
       paragraphs: [
@@ -213,7 +214,7 @@ export const bookOne: EasyReaderBook = {
       number: 5,
       title: "Lunchtime",
       focus: "Sam shares lunchtime with his new friends.",
-      illustration: "/easy-readers/book-1/chapter-5-lunchtime.png",
+      illustration: mediaUrl("/easy-readers/book-1/chapter-5-lunchtime.png"),
       illustrationAlt:
         "Mia and Leo invite Sam to sit with them for lunch at school.",
       paragraphs: [
@@ -252,7 +253,7 @@ export const bookOne: EasyReaderBook = {
       number: 6,
       title: "A Good First Day",
       focus: "Sam feels welcome and goes home happy.",
-      illustration: "/easy-readers/book-1/chapter-6-a-good-first-day.png",
+      illustration: mediaUrl("/easy-readers/book-1/chapter-6-a-good-first-day.png"),
       illustrationAlt:
         "Sam happily waves goodbye to Mia, Leo, and Ms Green after his first school day.",
       paragraphs: [

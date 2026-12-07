@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -1608,7 +1609,7 @@ export function LanguageInFocusView({
               }}
             >
               <Image
-                src={parsed.scene.image_url}
+                src={mediaUrl(parsed.scene.image_url)}
                 alt={parsed.scene.image_alt ?? ""}
                 fill
                 className={

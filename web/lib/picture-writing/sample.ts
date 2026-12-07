@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import {
   DEFAULT_PICTURE_WRITING_INSTRUCTIONS,
   PICTURE_WRITING_KIND,
@@ -16,7 +17,7 @@ export function createSamplePictureWritingDocument(): PictureWritingDocument {
     prompts: [
       {
         id: "write-mountain",
-        imageUrl: "/pilots/homework-template-one/part-5-q1.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q1.jpg"),
         imageAlt: "Two visitors looking at a snowy mountain and a village",
         question: "What did the visitors see?",
         promptWords: ["visitors", "saw", "snowy", "mountain"],
@@ -26,7 +27,7 @@ export function createSamplePictureWritingDocument(): PictureWritingDocument {
       },
       {
         id: "write-garage",
-        imageUrl: "/pilots/homework-template-one/part-5-q2.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q2.jpg"),
         imageAlt: "A man looking at a very messy garage",
         question: "What did the man find?",
         promptWords: ["man", "garage", "messy", "found"],
@@ -36,7 +37,7 @@ export function createSamplePictureWritingDocument(): PictureWritingDocument {
       },
       {
         id: "write-television",
-        imageUrl: "/pilots/homework-template-one/part-5-q3.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q3.jpg"),
         imageAlt: "A child and an older man watching television together",
         question: "What did they do together?",
         promptWords: ["child", "grandfather", "watched", "television"],
@@ -46,7 +47,7 @@ export function createSamplePictureWritingDocument(): PictureWritingDocument {
       },
       {
         id: "write-craft",
-        imageUrl: "/pilots/homework-template-one/part-5-q5.jpg",
+        imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q5.jpg"),
         imageAlt: "Three girls making models and crafts at a table",
         question: "What did the girls make?",
         promptWords: ["girls", "made", "models", "together"],

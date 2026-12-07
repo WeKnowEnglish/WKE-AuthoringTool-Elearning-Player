@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -61,11 +62,11 @@ const STAGES: Stage[] = [
 ];
 
 const KEELAN_POSES: Record<KeelanPose, string> = {
-  hello: "/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp",
-  listening: "/curriculum/grade-4-movers/characters/poses/keelan-listening.webp",
-  explaining: "/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp",
-  pointing: "/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp",
-  encouraging: "/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp",
+  hello: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp"),
+  listening: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-listening.webp"),
+  explaining: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp"),
+  pointing: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp"),
+  encouraging: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp"),
 };
 
 const PROFILE_TOKEN_AUDIO: Record<string, Session2DialogueId> = {
@@ -351,12 +352,12 @@ export function Grade4Session2Pilot({ pilotMode = false, initialRun = null }: { 
   if (!started) {
     return (
       <main className="relative min-h-dvh overflow-hidden bg-violet-950 text-white">
-        <Image src="/curriculum/grade-4-movers/unit-1/welcome-fair.png" alt="The Welcome Fair" fill priority className="object-cover" unoptimized />
+        <Image src={mediaUrl("/curriculum/grade-4-movers/unit-1/welcome-fair.png")} alt="The Welcome Fair" fill priority className="object-cover" unoptimized />
         <div className="absolute inset-0 bg-violet-950/70" />
         <div className={`absolute -left-[18vmax] -top-[18vmax] h-[55vmax] w-[55vmax] rounded-full opacity-50 ${styles.spiral}`} />
         <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-5 text-center">
           <div className="relative h-56 w-52 sm:h-72 sm:w-64">
-            <Image src={KEELAN_POSES.hello} alt="Keelan waving hello" fill priority className={`object-contain ${styles.keelanIdle}`} unoptimized />
+            <Image src={mediaUrl(KEELAN_POSES.hello)} alt="Keelan waving hello" fill priority className={`object-contain ${styles.keelanIdle}`} unoptimized />
           </div>
           <p className="mt-2 text-sm font-black uppercase tracking-[.22em] text-amber-300">Unit 1 · Session 2</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">Find a Fair Friend</h1>
@@ -382,7 +383,7 @@ export function Grade4Session2Pilot({ pilotMode = false, initialRun = null }: { 
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-slate-950 text-slate-950">
-      <Image src="/curriculum/grade-4-movers/unit-1/welcome-fair.png" alt="Children sharing hobbies at the Welcome Fair" fill priority className="object-cover" unoptimized />
+      <Image src={mediaUrl("/curriculum/grade-4-movers/unit-1/welcome-fair.png")} alt="Children sharing hobbies at the Welcome Fair" fill priority className="object-cover" unoptimized />
       <div className="absolute inset-0 bg-[#180d35]/65" />
 
       <header className="absolute inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -398,14 +399,14 @@ export function Grade4Session2Pilot({ pilotMode = false, initialRun = null }: { 
       </header>
 
       <div className="pointer-events-none absolute bottom-0 left-[-5rem] z-10 hidden h-[72vh] w-[44vw] min-w-[28rem] lg:block">
-        <Image src={KEELAN_POSES[stage.pose]} alt="Keelan, your learning guide" fill className={`object-contain object-bottom opacity-100 ${talking ? styles.keelanTalk : styles.keelanIdle}`} unoptimized />
+        <Image src={mediaUrl(KEELAN_POSES[stage.pose])} alt="Keelan, your learning guide" fill className={`object-contain object-bottom opacity-100 ${talking ? styles.keelanTalk : styles.keelanIdle}`} unoptimized />
       </div>
 
       <section className="relative z-20 flex min-h-dvh items-end px-2 pb-2 pt-24 sm:px-4 sm:pb-4 lg:items-center lg:justify-end lg:px-8">
         <div className="w-full overflow-hidden rounded-[1.7rem] border-4 border-white/80 bg-white/97 shadow-2xl lg:w-[68%] lg:max-w-5xl">
           <div className="flex items-start gap-3 border-b border-violet-100 bg-gradient-to-r from-violet-50 to-fuchsia-50 p-4 sm:p-5">
             <div className="relative h-20 w-16 shrink-0 lg:hidden">
-              <Image src={KEELAN_POSES[stage.pose]} alt="Keelan" fill className={`object-contain ${talking ? styles.keelanTalk : styles.keelanIdle}`} unoptimized />
+              <Image src={mediaUrl(KEELAN_POSES[stage.pose])} alt="Keelan" fill className={`object-contain ${talking ? styles.keelanTalk : styles.keelanIdle}`} unoptimized />
             </div>
             <button type="button" onClick={() => playDialogue(stage.audioId)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-700 text-white shadow-md" aria-label="Hear Keelan"><Volume2 className="h-6 w-6" /></button>
             <div className="min-w-0 flex-1">
@@ -461,7 +462,7 @@ export function Grade4Session2Pilot({ pilotMode = false, initialRun = null }: { 
                           {!recorder.recording ? <button type="button" onClick={() => { if (!window.localStorage.getItem("wke-microphone-ready")) playDialogue("s2-microphone-first-use"); void recorder.start(); }} className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-rose-600 px-6 font-black text-white"><Mic className="h-6 w-6" /> {recorder.audioUrl ? "Record again" : "Say the question"}</button> : <button type="button" onClick={recorder.stop} className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-rose-600 px-6 font-black text-white"><Square className="h-5 w-5" /> Stop · {recorder.duration}s</button>}
                           <button type="button" onClick={() => playDialogue("s2-question-model")} className="inline-flex min-h-14 items-center gap-2 rounded-2xl border-3 border-violet-300 bg-white px-5 font-black text-violet-900"><Volume2 className="h-5 w-5" /> Model</button>
                         </div>
-                        {recorder.audioUrl ? <div className="mt-4 rounded-2xl bg-white p-3"><audio controls src={recorder.audioUrl} className="mx-auto h-11 max-w-full" /><div className="mt-3 flex justify-center"><BigButton onClick={useQuestion}>Ask {activeFriend.name} <ChevronRight className="h-6 w-6" /></BigButton></div></div> : null}
+                        {recorder.audioUrl ? <div className="mt-4 rounded-2xl bg-white p-3"><audio controls src={mediaUrl(recorder.audioUrl)} className="mx-auto h-11 max-w-full" /><div className="mt-3 flex justify-center"><BigButton onClick={useQuestion}>Ask {activeFriend.name} <ChevronRight className="h-6 w-6" /></BigButton></div></div> : null}
                         {recorder.error ? <p className="mt-3 rounded-xl bg-amber-100 p-3 text-center font-bold text-amber-900">{recorder.error}</p> : null}
                         <button type="button" onClick={useQuestion} className="mx-auto mt-3 block min-h-11 px-4 text-sm font-black text-violet-700 underline">Use the model and keep going</button>
                       </div>

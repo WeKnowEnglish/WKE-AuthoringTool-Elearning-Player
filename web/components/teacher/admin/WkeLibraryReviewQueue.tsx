@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import {
@@ -258,7 +259,7 @@ export function WkeLibraryReviewQueue() {
                     {/* Source pictures retain their natural proportions for meaning review. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={entry.imageUrl}
+                      src={mediaUrl(entry.imageUrl)}
                       alt={entry.word}
                       loading="lazy"
                       className="h-28 w-full object-contain"
@@ -297,7 +298,7 @@ export function WkeLibraryReviewQueue() {
                           <audio
                             controls
                             preload="none"
-                            src={url}
+                            src={mediaUrl(url)}
                             className="mt-1 w-full"
                             aria-label={`${entry.word}: ${label}`}
                           />

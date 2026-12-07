@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { MediaUrlControls } from "@/components/teacher/media/MediaUrlControls";
 
 export function TrackCoverImageEditor(props: {
@@ -12,7 +13,7 @@ export function TrackCoverImageEditor(props: {
       <div className="aspect-[16/9] w-full overflow-hidden rounded-lg border border-stone-200 bg-stone-50">
         {props.value ? (
           // eslint-disable-next-line @next/next/no-img-element -- teacher-selected media URL
-          <img src={props.value} alt="Track cover preview" className="h-full w-full object-cover" />
+          <img src={mediaUrl(props.value)} alt="Track cover preview" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center px-3 text-center text-[11px] font-semibold text-stone-500">
             No custom cover

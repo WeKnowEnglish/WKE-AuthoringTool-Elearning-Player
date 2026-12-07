@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import { HelpCircle, X } from "lucide-react";
@@ -101,7 +102,7 @@ export function HomeworkHelpMascot({ className = "" }: MascotProps) {
       aria-hidden
     >
       <Image
-        src="/assets/primary/tutorial-mascot.png"
+        src={mediaUrl("/assets/primary/tutorial-mascot.png")}
         alt=""
         width={280}
         height={280}

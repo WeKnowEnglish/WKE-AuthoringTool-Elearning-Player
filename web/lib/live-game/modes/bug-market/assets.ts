@@ -1,6 +1,7 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { BugMarketRarity } from "@/lib/live-game/modes/bug-market/state";
 
-const BASE = "/assets/live-game/bug-market";
+const BASE = mediaUrl("/assets/live-game/bug-market");
 
 export type BugMarketSpeciesDefinition = {
   id: string;

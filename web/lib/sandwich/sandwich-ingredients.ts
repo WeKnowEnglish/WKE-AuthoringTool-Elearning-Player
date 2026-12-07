@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 export const SANDWICH_INGREDIENT_IDS = [
   "lettuce",
   "tomato",
@@ -20,7 +21,7 @@ export type SandwichIngredient = {
   cueEmoji: string;
 };
 
-const SANDWICH_BASE = "/pet/sandwich";
+const SANDWICH_BASE = mediaUrl("/pet/sandwich");
 
 export const SANDWICH_INGREDIENTS: SandwichIngredient[] = [
   {

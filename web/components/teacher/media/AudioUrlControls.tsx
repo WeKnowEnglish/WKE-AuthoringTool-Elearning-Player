@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MEDIA_PICKER_PAGE_SIZE } from "@/components/teacher/media/mediaPickerConstants";
@@ -362,7 +363,7 @@ export function AudioUrlControls({
         onChange={(e) => onChange(e.target.value)}
       />
       {value ? (
-        <audio className="mt-2 w-full max-w-md" controls preload="metadata" src={value}>
+        <audio className="mt-2 w-full max-w-md" controls preload="metadata" src={mediaUrl(value)}>
           Your browser does not support audio playback.
         </audio>
       ) : null}
@@ -456,7 +457,7 @@ export function AudioUrlControls({
                           >
                             {a.original_filename}
                           </button>
-                          <audio className="mt-2 w-full" controls preload="none" src={a.public_url}>
+                          <audio className="mt-2 w-full" controls preload="none" src={mediaUrl(a.public_url)}>
                             Your browser does not support audio playback.
                           </audio>
                         </li>

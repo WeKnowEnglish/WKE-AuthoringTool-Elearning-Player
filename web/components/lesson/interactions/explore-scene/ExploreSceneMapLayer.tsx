@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import type { ExploreSceneDefinition } from "@/lib/explore/scenes/types";
@@ -49,7 +50,7 @@ export function ExploreSceneMapLayer({ scene, state, className }: Props) {
       style={{ aspectRatio: `${widthPx} / ${heightPx}` }}
     >
       <Image
-        src={backgroundUrl}
+        src={mediaUrl(backgroundUrl)}
         alt=""
         fill
         className="object-cover"

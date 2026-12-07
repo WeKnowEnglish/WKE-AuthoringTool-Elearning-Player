@@ -1,6 +1,6 @@
 # Grammar Module — Source of Truth UI Guide
 
-Use this specification to build interactive, data-driven grammar displays for elementary-aged ESL students (A1–A2). The UI must replicate the clean, bold, cartoon-infographic aesthetic of the reference JPGs in `Project Plans/Grammar Module AI Example References/`.
+Use this specification to build interactive, data-driven grammar displays for elementary-aged ESL students (A1–A2). The UI must replicate the clean, bold, cartoon-infographic aesthetic of the reference JPGs that used to live in `Project Plans/Grammar Module AI Example References/`. Recover a file with `git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:"Project Plans/Grammar Module AI Example References/<file>"`.
 
 **Audience modes:** Student-facing pages use `displayMode: "poster"` — one topic, max 3 cards, kid typography, no dev chrome. Author/QA layout demos use `displayMode: "showcase"` (see [Section 8](#8-kid-content-limits)). All student poster rules in [Section 1D](#1d-kid-readability-minimums) and [Section 8](#8-kid-content-limits) are mandatory for A1 content.
 
@@ -327,7 +327,7 @@ Content spec for the A1 student poster refactor (reference: `z8010050130190`):
 
 ## 7. How to Prompt Cursor
 
-1. Attach a reference JPG from `Project Plans/Grammar Module AI Example References/`.
+1. Attach a reference JPG recovered from git history at `04ce085b:Project Plans/Grammar Module AI Example References/`.
 2. Attach or @-mention this guide and `grammar-module.schema.json`.
 3. Use a recipe from [`AI_PROMPT_RECIPES.md`](AI_PROMPT_RECIPES.md).
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { ReactNode } from "react";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -190,16 +191,16 @@ export function MediaUrlControls({
           className={`relative mt-2 w-full max-w-md overflow-hidden rounded border border-neutral-300 bg-neutral-100 ${previewH}`}
         >
           {mediaKind === "video" ? (
-            <video src={value} className="h-full w-full object-contain" controls muted playsInline />
+            <video src={mediaUrl(value)} className="h-full w-full object-contain" controls muted playsInline />
           ) : mediaKind === "audio" ? (
-            <audio src={value} className="w-full" controls />
+            <audio src={mediaUrl(value)} className="w-full" controls />
           ) : mediaKind === "document" ? (
             <div className="flex h-full items-center justify-center bg-red-50 text-sm font-bold text-red-800">
               PDF selected
             </div>
           ) : (
             /* eslint-disable-next-line @next/next/no-img-element -- arbitrary teacher URLs may not be optimizable */
-            <img src={value} alt="" className="h-full w-full object-contain" />
+            <img src={mediaUrl(value)} alt="" className="h-full w-full object-contain" />
           )}
         </div>
       ) : null}

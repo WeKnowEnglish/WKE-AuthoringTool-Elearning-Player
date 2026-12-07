@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import {
@@ -169,7 +170,7 @@ export function SandwichIngredientTray({
               aria-label={`${item.ariaLabel}, drag to sandwich`}
             >
               <Image
-                src={item.imageUrl}
+                src={mediaUrl(item.imageUrl)}
                 alt=""
                 width={80}
                 height={80}
@@ -193,7 +194,7 @@ export function SandwichIngredientTray({
           }}
         >
           <Image
-            src={ghost.imageUrl}
+            src={mediaUrl(ghost.imageUrl)}
             alt=""
             width={80}
             height={80}

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
@@ -66,7 +67,7 @@ export function PuppetFoodChoicePanel({
               <span className="relative aspect-square w-full max-w-[5.5rem] overflow-hidden rounded-lg bg-[#dbeafe]">
                 {opt.imageUrl.trim() ?
                   <Image
-                    src={opt.imageUrl}
+                    src={mediaUrl(opt.imageUrl)}
                     alt={opt.label}
                     fill
                     unoptimized={unopt(opt.imageUrl)}

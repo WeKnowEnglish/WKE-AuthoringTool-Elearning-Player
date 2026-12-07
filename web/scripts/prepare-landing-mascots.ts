@@ -1,6 +1,8 @@
 /**
  * One-time prep: key out studio white backgrounds from landing mascots and write
- * transparent PNGs to public/landing/.
+ * transparent PNGs. The committed copies now live in the site_media bucket
+ * (see web/docs/site-media.md). Recover the previous public/landing files with
+ * git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:web/public/landing/<file>.
  *
  * Usage: npm run prepare:landing-mascots
  */

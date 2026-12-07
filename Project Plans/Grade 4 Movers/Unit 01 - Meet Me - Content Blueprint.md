@@ -5,7 +5,7 @@
 **Length:** 3 weeks  
 **Core sessions:** 9 × 45–60 minutes  
 **Self-study:** 6 short missions, approximately 10–15 minutes each  
-**Big picture:** `assets/grade-4-movers/big-picture-scenes/01-meet-me.png`  
+**Big picture:** removed from the working tree. Recover with `git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:assets/grade-4-movers/big-picture-scenes/01-meet-me.png`.  
 **Unit narrative:** The school Welcome Fair is beginning, but the mascot has forgotten the details needed for its new friend badge. Learners explore the fair, meet children, collect useful language, help the mascot introduce itself, and finally create their own spoken introduction.
 
 The narrative is deliberately low-stakes. Its purpose is to make repeated language practice feel connected while preserving space for learners to talk about their real identities.

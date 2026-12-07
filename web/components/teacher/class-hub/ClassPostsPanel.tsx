@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -515,7 +516,7 @@ export function ClassPostsPanel({
                 {photoPreviewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={photoPreviewUrl}
+                    src={mediaUrl(photoPreviewUrl)}
                     alt=""
                     className="max-h-36 w-full rounded-xl object-cover"
                   />

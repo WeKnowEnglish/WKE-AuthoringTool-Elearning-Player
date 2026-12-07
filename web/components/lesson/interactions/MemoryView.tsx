@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
@@ -217,7 +218,7 @@ export function MemoryView({
                       </span>
                     ) : card.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- activity media can be remote or a data URL
-                      <img src={card.imageUrl} alt={card.word} className={clsx("h-full w-full rounded-lg", card.imageFit === "cover" ? "object-cover" : "object-contain")} />
+                      <img src={mediaUrl(card.imageUrl)} alt={card.word} className={clsx("h-full w-full rounded-lg", card.imageFit === "cover" ? "object-cover" : "object-contain")} />
                     ) : (
                       <span className="flex h-full items-center justify-center break-words text-center text-[clamp(0.875rem,11cqw,1.1rem)] font-extrabold leading-tight">{card.clue || card.word}</span>
                     )

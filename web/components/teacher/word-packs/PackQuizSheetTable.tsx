@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import {
   PACK_QUIZ_MC_MODES,
   packQuizMcModeLabel,
@@ -34,7 +35,7 @@ function PromptImageThumb({ url, alt }: { url: string; alt: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- teacher-pasted / library URLs
     <img
-      src={src}
+      src={mediaUrl(src)}
       alt={alt}
       className="h-12 w-12 shrink-0 rounded border border-neutral-200 object-contain bg-white"
     />

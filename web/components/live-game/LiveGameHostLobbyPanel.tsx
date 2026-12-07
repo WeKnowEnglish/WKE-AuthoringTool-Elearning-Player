@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useCallback, useState, memo } from "react";
 import Image from "next/image";
 import { clsx } from "clsx";
@@ -129,7 +130,7 @@ function LiveGameHostLobbyPanelInner({
               >
                 <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md bg-white/10">
                   <Image
-                    src={resolveLiveGameCharacter(player.avatarId).src}
+                    src={mediaUrl(resolveLiveGameCharacter(player.avatarId).src)}
                     alt=""
                     fill
                     className="object-contain object-bottom"

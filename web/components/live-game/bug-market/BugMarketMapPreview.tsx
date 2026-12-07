@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExploreSceneDpad } from "@/components/lesson/interactions/explore-scene/ExploreSceneDpad";
@@ -164,7 +165,7 @@ export function BugMarketMapPreview({ onReturnToLobby }: Props) {
                   style={{ left: `${(bug.x / MAP.widthPx) * 100}%`, top: `${(bug.y / MAP.heightPx) * 100}%` }}
                   title={`${species.name} · ${species.rarity}`}
                 >
-                  <Image src={species.assetUrl} alt={species.name} fill className="object-contain drop-shadow-lg" sizes="80px" unoptimized />
+                  <Image src={mediaUrl(species.assetUrl)} alt={species.name} fill className="object-contain drop-shadow-lg" sizes="80px" unoptimized />
                 </div>
               );
             })}
@@ -177,7 +178,7 @@ export function BugMarketMapPreview({ onReturnToLobby }: Props) {
             <div className="absolute inset-x-3 bottom-1 grid grid-cols-4 gap-2">
               {[1, 2, 3, 4].map((slot) => (
                 <div key={slot} className="relative h-20 sm:h-28">
-                  <Image src={BUG_MARKET_ASSETS.counterEmpty} alt={`Empty bug counter ${slot}`} fill className="object-contain object-bottom drop-shadow-xl" sizes="240px" unoptimized />
+                  <Image src={mediaUrl(BUG_MARKET_ASSETS.counterEmpty)} alt={`Empty bug counter ${slot}`} fill className="object-contain object-bottom drop-shadow-xl" sizes="240px" unoptimized />
                   <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full bg-amber-950/85 px-2 py-0.5 text-[9px] font-black text-white">
                     Counter {slot}
                   </span>
@@ -198,11 +199,11 @@ export function BugMarketMapPreview({ onReturnToLobby }: Props) {
               filter: isMoving ? "drop-shadow(0 8px 5px rgba(0,0,0,.28))" : "drop-shadow(0 5px 3px rgba(0,0,0,.22))",
             }}
           >
-            <Image src={PLAYER.src} alt="Teacher preview character" fill className="object-contain object-bottom" sizes="100px" unoptimized priority />
+            <Image src={mediaUrl(PLAYER.src)} alt="Teacher preview character" fill className="object-contain object-bottom" sizes="100px" unoptimized priority />
             <div
               className={`absolute -right-[48%] top-[20%] h-[65%] w-[85%] origin-bottom-left overflow-hidden transition-transform duration-300 ${swinging ? "rotate-[75deg] scale-110" : "-rotate-[18deg]"}`}
             >
-              <Image src={BUG_MARKET_ASSETS.nets} alt="Equipped starter net" width={210} height={140} className="absolute left-0 top-0 h-auto w-[210px] max-w-none -translate-y-3" unoptimized />
+              <Image src={mediaUrl(BUG_MARKET_ASSETS.nets)} alt="Equipped starter net" width={210} height={140} className="absolute left-0 top-0 h-auto w-[210px] max-w-none -translate-y-3" unoptimized />
             </div>
             <span className="absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full border border-white/50 bg-emerald-950/85 px-2 py-0.5 text-[10px] font-black">
               Ms. Brady
@@ -233,7 +234,7 @@ export function BugMarketMapPreview({ onReturnToLobby }: Props) {
       <div className="pointer-events-none absolute right-3 top-14 z-30 flex items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/65 p-2 pr-4 shadow-xl backdrop-blur sm:right-5 sm:top-16">
         <div className="relative h-14 w-20 overflow-hidden rounded-xl bg-amber-100/15">
           <Image
-            src={BUG_MARKET_ASSETS.nets}
+            src={mediaUrl(BUG_MARKET_ASSETS.nets)}
             alt="Starter net"
             width={240}
             height={160}
@@ -258,7 +259,7 @@ export function BugMarketMapPreview({ onReturnToLobby }: Props) {
             const species = BUG_MARKET_SPECIES.find((item) => item.id === speciesId);
             return (
               <div key={index} className="relative aspect-square rounded-lg border border-white/25 bg-white/10">
-                {species ? <Image src={species.assetUrl} alt={species.name} fill className="object-contain p-0.5" sizes="36px" unoptimized /> : null}
+                {species ? <Image src={mediaUrl(species.assetUrl)} alt={species.name} fill className="object-contain p-0.5" sizes="36px" unoptimized /> : null}
               </div>
             );
           })}

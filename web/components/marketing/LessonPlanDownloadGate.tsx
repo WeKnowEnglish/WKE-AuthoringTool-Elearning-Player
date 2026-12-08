@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import { trackMarketingEvent } from "@/lib/seo/marketing-events";
 import { MINI_SERIES_LIBRARY, MINI_SERIES_PACKS } from "@/lib/lesson-plans/mini-series-manifest";
 
@@ -8,6 +9,7 @@ const STORAGE_KEY = "wke:mini-series-download-access:v2";
 type Access = { token: string; expiresAt: number };
 
 export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.sourcePage }: { sourcePage?: string }) {
+  const hydrated = useClientHydrated();
   const [email, setEmail] = useState("");
   const [access, setAccess] = useState<Access | null>(null);
   const [loading, setLoading] = useState(false);
@@ -45,7 +47,7 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
     <p className="mt-3 text-sm leading-relaxed text-slate-600">Six topic packs, each with two mini-series. Each mini-series contains three 50-minute lessons. Browse the topics below; enter your email to unlock the free files. No account is required.</p>
     {!access ? <form onSubmit={unlock} className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-5">
       <label htmlFor="mini-series-email" className="block text-sm font-extrabold">Email address</label>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id="mini-series-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base" /><button disabled={loading} type="submit" className="min-h-11 rounded-lg bg-teal-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{loading ? "Unlocking…" : "Unlock free downloads"}</button></div>
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id="mini-series-email" type="email" autoComplete="email" disabled={!hydrated || loading} required value={email} onChange={event => setEmail(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base" /><button disabled={!hydrated || loading} type="submit" className="min-h-11 rounded-lg bg-teal-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{loading ? "Unlocking…" : "Unlock free downloads"}</button></div>
       {error && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{error}</p>}
       <p className="mt-3 text-xs text-slate-600">Your email is used to unlock these resources. <a href="/privacy" className="underline">Privacy policy</a>.</p>
     </form> : <div role="status" className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-bold text-teal-950">Downloads unlocked. Choose an individual Word file, a topic pack, or the full collection.</div>}

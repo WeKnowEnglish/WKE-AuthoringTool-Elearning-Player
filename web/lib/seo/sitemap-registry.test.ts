@@ -49,8 +49,11 @@ describe("sitemap registry", () => {
     expect(paths).toContain("/teach-english-online");
     expect(paths).toContain("/english-learning-for-kids-at-home");
     expect(paths).toContain("/resources");
-    expect(paths).toContain("/resources/what-is-edtech");
-    expect(paths).toContain("/resources/how-is-technology-changing-education");
+    expect(paths).toContain("/articles");
+    expect(paths).toContain("/articles/no-prep-english-games");
+    expect(paths).not.toContain("/resources/no-prep-english-games");
+    expect(paths).toContain("/articles/what-is-edtech");
+    expect(paths).toContain("/articles/how-is-technology-changing-education");
     expect(paths).toContain("/grammar");
     expect(paths.some((path) => path.startsWith("/grammar/"))).toBe(true);
     expect(paths).not.toContain("/login");

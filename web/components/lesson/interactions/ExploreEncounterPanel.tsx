@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clsx } from "clsx";
@@ -96,7 +97,7 @@ export function ExploreEncounterPanel({
       {encounter.image_url ?
         <div className="relative mx-auto aspect-[5/3] w-full max-w-md overflow-hidden rounded-xl border-4 border-kid-ink">
           <Image
-            src={encounter.image_url}
+            src={mediaUrl(encounter.image_url)}
             alt=""
             fill
             className="object-cover"

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 
 type Props = {
@@ -54,7 +55,7 @@ export function ScaledStoryItemImage({
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- precise static scaling for authoring/player parity */}
       <img
-        src={imageUrl}
+        src={mediaUrl(imageUrl)}
         alt=""
         draggable={false}
         className={clsx(

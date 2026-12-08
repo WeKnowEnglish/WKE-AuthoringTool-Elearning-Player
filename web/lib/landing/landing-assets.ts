@@ -1,12 +1,13 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { LandingPathVariant } from "@/lib/landing/landing-path-config";
 
 /** Processed mascot paths (see scripts/prepare-landing-mascots.ts). */
 export const LANDING_CHARACTERS: Record<LandingPathVariant, string> = {
-  primary: "/landing/primary-mascot.png",
-  secondary: "/landing/secondary-mascot.png",
+  primary: mediaUrl("/landing/primary-mascot.png"),
+  secondary: mediaUrl("/landing/secondary-mascot.png"),
 };
 
-export const LANDING_TEACHER_MASCOT = "/landing/teacher-mascot.png";
+export const LANDING_TEACHER_MASCOT = mediaUrl("/landing/teacher-mascot.png");
 
 export type LandingCharacterSide = "left" | "right";
 

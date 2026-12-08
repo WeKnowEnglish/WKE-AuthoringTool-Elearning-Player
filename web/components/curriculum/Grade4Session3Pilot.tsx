@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -30,11 +31,11 @@ const STAGES: Array<{ id: StageId; eyebrow: string; helper: string; pose: Keelan
 ];
 
 const POSES: Record<KeelanPose, string> = {
-  hello: "/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp",
-  listening: "/curriculum/grade-4-movers/characters/poses/keelan-listening.webp",
-  explaining: "/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp",
-  pointing: "/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp",
-  encouraging: "/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp",
+  hello: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-hello-wave.webp"),
+  listening: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-listening.webp"),
+  explaining: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-explaining.webp"),
+  pointing: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-pointing.webp"),
+  encouraging: mediaUrl("/curriculum/grade-4-movers/characters/poses/keelan-encouraging.webp"),
 };
 const BADGE_AUDIO: Record<Session3ActivityId, Session3DialogueId> = { painting: "s3-badge-painting", football: "s3-badge-football", reading: "s3-badge-reading" };
 const QUESTION_AUDIO: Record<Session3ActivityId, Session3DialogueId> = { painting: "s3-question-painting", football: "s3-question-football", reading: "s3-question-reading" };
@@ -44,10 +45,10 @@ const CHECK_AUDIO: Session3DialogueId[] = ["s3-check-football", "s3-check-negati
 function FriendshipCircleScene() {
   return (
     <picture className="absolute inset-0">
-      <source media="(max-width: 639px)" srcSet="/curriculum/grade-4-movers/unit-1/session-3-friendship-circle-mobile.webp" />
+      <source media="(max-width: 639px)" srcSet={mediaUrl("/curriculum/grade-4-movers/unit-1/session-3-friendship-circle-mobile.webp")} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/curriculum/grade-4-movers/unit-1/session-3-friendship-circle.webp"
+        src={mediaUrl("/curriculum/grade-4-movers/unit-1/session-3-friendship-circle.webp")}
         alt=""
         aria-hidden="true"
         className="h-full w-full object-cover"
@@ -65,7 +66,7 @@ function FriendCard({ friend, visited, selected, onClick }: { friend: Session3Fr
 }
 
 function RecordPanel({ recorder, onStart, onKeep, model }: { recorder: ReturnType<typeof useLocalAudioRecorder>; onStart: () => void; onKeep: () => void; model: () => void }) {
-  return <div className="mt-5 rounded-3xl border-3 border-rose-200 bg-rose-50 p-4"><button type="button" onClick={model} className="mx-auto flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 font-black"><Volume2 className="h-5 w-5" />Hear the model</button><div className="mt-4 flex flex-wrap items-center justify-center gap-3">{!recorder.recording ? <button type="button" onClick={onStart} className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-rose-600 px-6 font-black text-white"><Mic className="h-6 w-6" />{recorder.audioUrl ? "Record again" : "Start recording"}</button> : <button type="button" onClick={recorder.stop} className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-rose-600 px-6 font-black text-white"><Square className="h-5 w-5" />Stop · {recorder.duration}s</button>}{recorder.audioUrl ? <><audio controls src={recorder.audioUrl} className="max-w-full" /><button type="button" onClick={onKeep} className="min-h-14 rounded-2xl bg-emerald-600 px-5 font-black text-white">Keep it</button></> : null}</div>{recorder.error ? <p className="mt-3 text-center font-bold text-rose-800">{recorder.error}</p> : null}</div>;
+  return <div className="mt-5 rounded-3xl border-3 border-rose-200 bg-rose-50 p-4"><button type="button" onClick={model} className="mx-auto flex min-h-12 items-center gap-2 rounded-xl bg-white px-4 font-black"><Volume2 className="h-5 w-5" />Hear the model</button><div className="mt-4 flex flex-wrap items-center justify-center gap-3">{!recorder.recording ? <button type="button" onClick={onStart} className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-rose-600 px-6 font-black text-white"><Mic className="h-6 w-6" />{recorder.audioUrl ? "Record again" : "Start recording"}</button> : <button type="button" onClick={recorder.stop} className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-rose-600 px-6 font-black text-white"><Square className="h-5 w-5" />Stop · {recorder.duration}s</button>}{recorder.audioUrl ? <><audio controls src={mediaUrl(recorder.audioUrl)} className="max-w-full" /><button type="button" onClick={onKeep} className="min-h-14 rounded-2xl bg-emerald-600 px-5 font-black text-white">Keep it</button></> : null}</div>{recorder.error ? <p className="mt-3 text-center font-bold text-rose-800">{recorder.error}</p> : null}</div>;
 }
 
 export function Grade4Session3Pilot({ pilotMode = false, initialRun = null }: { pilotMode?: boolean; initialRun?: Session3CourseRunRecord | null }) {
@@ -164,7 +165,7 @@ export function Grade4Session3Pilot({ pilotMode = false, initialRun = null }: { 
         <div className="absolute inset-0 bg-violet-950/75" />
         <div className={`absolute -left-[18vmax] -top-[18vmax] h-[55vmax] w-[55vmax] rounded-full opacity-50 ${styles.spiral}`} />
         <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-5 text-center">
-          <div className="relative h-56 w-52 sm:h-72 sm:w-64"><Image src={POSES.hello} alt="Keelan waving" fill priority className={`object-contain ${styles.keelanIdle}`} unoptimized /></div>
+          <div className="relative h-56 w-52 sm:h-72 sm:w-64"><Image src={mediaUrl(POSES.hello)} alt="Keelan waving" fill priority className={`object-contain ${styles.keelanIdle}`} unoptimized /></div>
           <p className="mt-2 text-sm font-black uppercase tracking-[.22em] text-amber-300">Unit 1 · Session 3</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">Find Something in Common</h1>
           <p className="mt-3 text-lg font-bold text-violet-100">Ask. Listen. Connect.</p>
@@ -201,7 +202,7 @@ export function Grade4Session3Pilot({ pilotMode = false, initialRun = null }: { 
       </header>
 
       <div className="relative z-10 mx-auto grid min-h-dvh max-w-7xl items-end gap-3 px-3 pb-3 pt-24 sm:px-5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-center lg:gap-6 lg:pb-6">
-        <aside className="pointer-events-none flex items-end justify-center lg:h-[72vh]"><div className="relative h-44 w-40 sm:h-56 sm:w-52 lg:h-full lg:w-full"><Image src={POSES[stage.pose]} alt="Keelan guiding the lesson" fill className={`object-contain object-bottom ${talking ? styles.keelanTalking : styles.keelanIdle}`} unoptimized /></div></aside>
+        <aside className="pointer-events-none flex items-end justify-center lg:h-[72vh]"><div className="relative h-44 w-40 sm:h-56 sm:w-52 lg:h-full lg:w-full"><Image src={mediaUrl(POSES[stage.pose])} alt="Keelan guiding the lesson" fill className={`object-contain object-bottom ${talking ? styles.keelanTalking : styles.keelanIdle}`} unoptimized /></div></aside>
         <section className="max-h-[76vh] overflow-y-auto rounded-[2rem] border-4 border-white/80 bg-white/95 p-4 shadow-2xl backdrop-blur sm:p-6">
           <div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-black uppercase tracking-[.16em] text-violet-600">{stage.eyebrow}</p><p className="mt-1 text-xl font-black sm:text-3xl">{stage.helper}</p></div>{stage.audioId ? <button type="button" onClick={() => playDialogue(stage.audioId as Session3DialogueId)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-700 text-white" aria-label="Hear Keelan"><Volume2 className="h-6 w-6" /></button> : null}</div>
 

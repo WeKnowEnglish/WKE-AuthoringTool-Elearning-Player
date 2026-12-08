@@ -1,18 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ signup: vi.fn(), rpc: vi.fn(), allow: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signup: vi.fn(), rpc: vi.fn(), allow: vi.fn(), attribution: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ origin: "http://localhost:3000" }) }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { signUp: mocks.signup }, rpc: mocks.rpc }) }));
 vi.mock("@/lib/rate-limit/memory", () => ({ rateLimitAllow: mocks.allow }));
+vi.mock("@/lib/traffic/read-attribution", () => ({ readTrafficAttribution: mocks.attribution }));
 import { signUpTeacherBeta } from "./teacher-beta";
 
 const input = { fullName: "Test Teacher", email: "TEACHER@example.test", school: "Test School", reason: "Try vocabulary practice in my class", password: "a-strong-password" };
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.allow.mockReturnValue(true);
+  mocks.attribution.mockResolvedValue(null);
   mocks.rpc.mockResolvedValue({ data: true, error: null });
   mocks.signup.mockResolvedValue({ data: { session: null }, error: null });
 });
 describe("teacher beta signup", () => {
+  it("keeps campaign attribution as analytics context without granting roles", async () => {
+    const attribution = { visitorId: "qa-visitor", landingPath: "/articles/no-prep-english-games", utmSource: "teacher_article", utmCampaign: "beta_launch" };
+    mocks.attribution.mockResolvedValue(attribution);
+    expect(await signUpTeacherBeta(input)).toEqual({ ok: true, signedIn: false });
+    const metadata = mocks.signup.mock.calls[0]?.[0]?.options?.data;
+    expect(metadata.signup_attribution).toEqual(attribution);
+    expect(metadata).not.toHaveProperty("role");
+    expect(metadata).not.toHaveProperty("teacher_tier");
+  });
   it("requests email confirmation without sending trusted roles from the client", async () => {
     expect(await signUpTeacherBeta(input)).toEqual({ ok: true, signedIn: false });
     expect(mocks.signup).toHaveBeenCalledWith({

@@ -14,7 +14,7 @@ describe("parseGamesListenAndChooseLessonPlayerPack", () => {
     expect(pack.screens[0]?.subtype).toBe("listen_and_choose");
     expect(pack.screens[0]?.choices).toHaveLength(3);
     expect(pack.screens[0]?.choices[0]?.image_url).toMatch(
-      /^\/pilots\/games-listen-choose\/hobbies\/.+\.webp$/,
+      /\/pilots\/games-listen-choose\/hobbies\/.+\.webp$/,
     );
     expect(pack.screens[0]?.correct_choice_id).toBe("b");
   });

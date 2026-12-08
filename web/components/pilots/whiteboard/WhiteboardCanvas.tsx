@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import {
   useCanRedo,
   useCanUndo,
@@ -1167,7 +1168,7 @@ export function WhiteboardCanvas({
       return (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={board.previewDataUrl}
+          src={mediaUrl(board.previewDataUrl)}
           alt=""
           className="h-full w-full object-contain"
         />

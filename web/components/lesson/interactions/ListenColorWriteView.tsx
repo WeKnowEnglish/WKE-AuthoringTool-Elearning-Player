@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -109,7 +110,7 @@ export function ListenColorWriteView({
   return (
     <div className={interactionNavReservePaddingClass}>
       {parsed.prompt_audio_url ? (
-        <audio ref={audioRef} src={parsed.prompt_audio_url} preload="auto" className="hidden" />
+        <audio ref={audioRef} src={mediaUrl(parsed.prompt_audio_url)} preload="auto" className="hidden" />
       ) : null}
       <KidPanel>
         {parsed.body_text ? (
@@ -175,7 +176,7 @@ export function ListenColorWriteView({
 
           <div className="relative aspect-video w-full overflow-hidden rounded-lg border-4 border-kid-ink">
             <Image
-              src={parsed.image_url}
+              src={mediaUrl(parsed.image_url)}
               alt="Scene"
               fill
               className={interactionImageFitClass(parsed.image_fit)}

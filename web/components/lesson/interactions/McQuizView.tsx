@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -245,7 +246,7 @@ export function McQuizView({
   return (
     <div className={shellClass}>
       {audioUrl ? (
-        <audio ref={audioRef} src={audioUrl} preload="auto" className="hidden" />
+        <audio ref={audioRef} src={mediaUrl(audioUrl)} preload="auto" className="hidden" />
       ) : null}
       <KidPanel className={panelClass}>
         {parsed.body_text?.trim() ? (
@@ -288,7 +289,7 @@ export function McQuizView({
               )}
             >
               <Image
-                src={imageUrl}
+                src={mediaUrl(imageUrl)}
                 alt=""
                 fill
                 className={interactionImageFitClass("contain")}

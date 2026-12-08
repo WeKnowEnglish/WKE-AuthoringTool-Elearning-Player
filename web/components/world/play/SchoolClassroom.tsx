@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import { Box } from "../campus/campus-primitives";
 import { PlayGltf } from "./PlayGltf";
@@ -8,12 +9,12 @@ const WALL = "#e8d5b5";
 const TRIM = "#fff7ed";
 
 export const CLASSROOM_SRC = {
-  blackboard: "/world/props/classroom/blackboardbig.glb",
-  desk: "/world/props/classroom/desk.glb",
-  chairTable: "/world/props/classroom/chairtable.glb",
-  chair: "/world/props/classroom/chair.glb",
-  shelf: "/world/props/classroom/shelf.glb",
-  locker: "/world/props/classroom/locker.glb",
+  blackboard: mediaUrl("/world/props/classroom/blackboardbig.glb"),
+  desk: mediaUrl("/world/props/classroom/desk.glb"),
+  chairTable: mediaUrl("/world/props/classroom/chairtable.glb"),
+  chair: mediaUrl("/world/props/classroom/chair.glb"),
+  shelf: mediaUrl("/world/props/classroom/shelf.glb"),
+  locker: mediaUrl("/world/props/classroom/locker.glb"),
 } as const;
 
 export function SchoolClassroom() {
@@ -33,24 +34,24 @@ export function SchoolClassroom() {
       <Box args={[6.8, 3.2, 0.28]} position={[4.9, 1.55, 6.15]} tone={{ color: WALL, roughness: 0.88 }} />
       <Box args={[3.0, 0.28, 0.28]} position={[0, 3.02, 6.15]} tone={{ color: TRIM }} />
       <PlayGltf
-        src={CLASSROOM_SRC.blackboard}
+        src={mediaUrl(CLASSROOM_SRC.blackboard)}
         position={[0, 1.55, -5.72]}
         fitHeight={1.45}
         ground={false}
       />
-      <PlayGltf src={CLASSROOM_SRC.desk} position={[0, 0, -3.4]} fitHeight={0.86} />
-      <PlayGltf src={CLASSROOM_SRC.chair} position={[0, 0, -2.55]} rotation={[0, Math.PI, 0]} fitHeight={0.9} />
+      <PlayGltf src={mediaUrl(CLASSROOM_SRC.desk)} position={[0, 0, -3.4]} fitHeight={0.86} />
+      <PlayGltf src={mediaUrl(CLASSROOM_SRC.chair)} position={[0, 0, -2.55]} rotation={[0, Math.PI, 0]} fitHeight={0.9} />
       {desks.map(([x, z]) => (
         <PlayGltf
           key={`${x}-${z}`}
-          src={CLASSROOM_SRC.chairTable}
+          src={mediaUrl(CLASSROOM_SRC.chairTable)}
           position={[x, 0, z]}
           rotation={[0, Math.PI, 0]}
           fitHeight={0.78}
         />
       ))}
-      <PlayGltf src={CLASSROOM_SRC.locker} position={[-6.8, 0, -2.2]} rotation={[0, Math.PI / 2, 0]} fitHeight={1.8} />
-      <PlayGltf src={CLASSROOM_SRC.shelf} position={[6.8, 0, -1.6]} rotation={[0, -Math.PI / 2, 0]} fitHeight={1.7} />
+      <PlayGltf src={mediaUrl(CLASSROOM_SRC.locker)} position={[-6.8, 0, -2.2]} rotation={[0, Math.PI / 2, 0]} fitHeight={1.8} />
+      <PlayGltf src={mediaUrl(CLASSROOM_SRC.shelf)} position={[6.8, 0, -1.6]} rotation={[0, -Math.PI / 2, 0]} fitHeight={1.7} />
     </group>
   );
 }

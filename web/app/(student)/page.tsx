@@ -1,16 +1,10 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { HomepageAnalytics } from "@/components/landing/HomepageAnalytics";
-import { ConnectedClassroomHeroPilot } from "@/components/pilots/ConnectedClassroomHeroPilot";
-import { LandingAudiencePathways } from "@/components/landing/LandingAudiencePathways";
-import { LandingExpertiseSection } from "@/components/landing/LandingExpertiseSection";
-import { LandingFreeActivitiesSection } from "@/components/landing/LandingFreeActivitiesSection";
+import { TeacherHomepage } from "@/components/landing/TeacherHomepage";
 import { LandingHeader } from "@/components/landing/LandingHeader";
-import { LandingHero } from "@/components/landing/LandingHero";
-import { LandingPathPicker } from "@/components/landing/LandingPathPicker";
-import { LandingTeachersSection } from "@/components/landing/LandingTeachersSection";
-import { LandingWorkflowSection } from "@/components/landing/LandingWorkflowSection";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import {
   resolveLandingRedirectPath,
@@ -21,17 +15,17 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import { createClient } from "@/lib/supabase/server";
 
 const description =
-  "An all-in-one ESL platform for teachers, students and parents. Create lessons, teach online, assign practice, play learning games, and track progress.";
+  "Assign ready-made English activities with WeKnow English Teacher Beta. Explore the WKE Library, bring your class, and review student responses.";
 
 const organizationDescription =
-  "We Know English is a connected ESL teaching and learning platform for creating lessons, running online classes, assigning practice, supporting independent learning, and tracking student progress.";
+  "WeKnow English helps teachers choose ready-made English activities, assign practice to their classes, and review student responses.";
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: "All-in-One ESL Teaching Platform",
+  title: "Ready-Made English Activities for Your Class",
   description,
   pathname: "/",
-  openGraphTitle: "We Know English — Connected ESL Teaching and Learning",
-  openGraphImage: "/landing/primary-mascot.png",
+  openGraphTitle: "WeKnow English — Assign Ready-Made English Activities",
+  openGraphImage: mediaUrl("/landing/primary-mascot.png"),
 });
 
 const structuredData = {
@@ -41,7 +35,7 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
-      alternateName: "We Know English Online",
+      alternateName: "WeKnow English",
       url: SITE_URL,
       description: organizationDescription,
     },
@@ -50,7 +44,7 @@ const structuredData = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: "We Know English Online",
+      alternateName: "WeKnow English",
       description,
       inLanguage: "en",
       publisher: {
@@ -60,14 +54,16 @@ const structuredData = {
   ],
 };
 
-export default async function LevelLandingPage() {
+export default async function LevelLandingPage({ searchParams }: { searchParams?: Promise<{ view?: string }> }) {
+  // Public copy can be reviewed without signing out of a teacher account.
+  const reviewHomepage = (await searchParams)?.view === "homepage";
   const supabase = await createClient();
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (shouldSkipLevelLanding({ isAuthenticated: Boolean(user) })) {
+  if (!reviewHomepage && shouldSkipLevelLanding({ isAuthenticated: Boolean(user) })) {
     const path = resolveLandingRedirectPath(user);
 
     if (path) {
@@ -89,14 +85,7 @@ export default async function LevelLandingPage() {
       <div className="min-h-dvh bg-[var(--landing-page-bg)] text-kid-ink">
         <LandingHeader />
         <main>
-          <LandingHero />
-          <ConnectedClassroomHeroPilot embedded />
-          <LandingPathPicker />
-          <LandingWorkflowSection />
-          <LandingTeachersSection />
-          <LandingFreeActivitiesSection />
-          <LandingAudiencePathways />
-          <LandingExpertiseSection />
+          <TeacherHomepage />
         </main>
         <SiteFooter />
       </div>

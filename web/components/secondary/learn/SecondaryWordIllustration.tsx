@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import clsx from "clsx";
 import { isSecondaryWebIconUrl } from "@/lib/secondary/secondary-topic-icons";
 
@@ -36,7 +37,7 @@ export function SecondaryWordIllustration({ imageUrl, word, size, className }: P
 
   return (
     <img
-      src={src}
+      src={mediaUrl(src)}
       alt=""
       aria-hidden
       loading="lazy"

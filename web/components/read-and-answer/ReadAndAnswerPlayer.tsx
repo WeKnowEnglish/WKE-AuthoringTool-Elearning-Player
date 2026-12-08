@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useMemo, useState } from "react";
 import { BookOpenCheck } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -184,7 +185,7 @@ export function ReadAndAnswerPlayer({
         {activity.passage.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={activity.passage.imageUrl}
+            src={mediaUrl(activity.passage.imageUrl)}
             alt={activity.passage.imageAlt || activity.passage.title || "Passage image"}
             className="mb-4 max-h-64 w-full rounded-2xl object-cover"
           />

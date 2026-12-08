@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import {
@@ -89,7 +90,7 @@ export function LiveGameMapCharacter({
       >
         <div className={clsx("relative h-full w-full", isMoving && "live-game-character-walk")}>
           <Image
-            src={character.src}
+            src={mediaUrl(character.src)}
             alt={label ?? "Player"}
             fill
             className="object-contain object-bottom"

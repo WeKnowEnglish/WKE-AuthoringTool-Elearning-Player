@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { McQuizView } from "@/components/lesson/interactions/McQuizView";
@@ -22,7 +23,7 @@ import {
 } from "@/lib/teststartpage/load-chase-refuel-mcqs";
 import { bumpDailyQuestProgress } from "@/lib/teststartpage/daily-quests";
 
-const PLAYER_SPRITE = "/media/teststart-chase/player.svg";
+const PLAYER_SPRITE = mediaUrl("/media/teststart-chase/player.svg");
 const CHASE_ENERGY_MAX = 100;
 const PLAYER_W = 44;
 const PLAYER_H = 52;

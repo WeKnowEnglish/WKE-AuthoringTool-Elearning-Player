@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import type { MemoryCard } from "@/lib/memory/memory-cards";
@@ -24,7 +25,7 @@ export function MemoryCardFace({ card, animate }: Props) {
         animate && "pet-memory-card-flip",
       )}
     >
-      <Image src={bg} alt="" fill className="object-cover" sizes="64px" />
+      <Image src={mediaUrl(bg)} alt="" fill className="object-cover" sizes="64px" />
       {isWord ?
         <span className="absolute inset-0 flex items-center justify-center px-0.5 text-center text-[0.6rem] font-black leading-tight text-kid-ink sm:text-xs">
           {card.word}

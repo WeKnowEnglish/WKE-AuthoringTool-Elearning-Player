@@ -33,6 +33,8 @@ export function StudentLayoutClient({
     pathname === "/english-learning-for-kids-at-home" ||
     pathname === "/resources" ||
     pathname.startsWith("/resources/") ||
+    pathname === "/articles" ||
+    pathname.startsWith("/articles/") ||
     pathname === "/parents" ||
     pathname.startsWith("/parents/");
   const onSecondaryPortal =

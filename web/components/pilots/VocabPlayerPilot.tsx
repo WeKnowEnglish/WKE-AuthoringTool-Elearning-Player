@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useCallback, useMemo, useState } from "react";
 import { clsx } from "clsx";
@@ -55,7 +56,7 @@ function ThemeCard({
       {theme.coverImageUrl ? (
         <div className="relative aspect-[16/9] w-full bg-stone-100">
           <Image
-            src={theme.coverImageUrl}
+            src={mediaUrl(theme.coverImageUrl)}
             alt=""
             fill
             className="object-cover"

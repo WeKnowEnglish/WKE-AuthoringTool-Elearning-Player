@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import {
   PRIMARY_CHROME_CLASS,
@@ -41,7 +42,7 @@ function PackRow({ pack }: { pack: SelfStudyPackSummary }) {
         <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-[var(--pl-purple-soft)] sm:aspect-square sm:h-24 sm:w-24">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={pack.coverImageUrl}
+            src={mediaUrl(pack.coverImageUrl)}
             alt=""
             className="h-full w-full object-cover"
           />

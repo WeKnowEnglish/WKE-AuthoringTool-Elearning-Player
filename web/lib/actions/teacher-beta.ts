@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimitAllow } from "@/lib/rate-limit/memory";
 import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
+import { readTrafficAttribution } from "@/lib/traffic/read-attribution";
 
 const signupSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(120),
@@ -33,6 +34,7 @@ export async function signUpTeacherBeta(
     if (readiness.error || readiness.data !== true) {
       return { ok: false, error: "Teacher beta signup is temporarily unavailable. Please try again later." };
     }
+    const signupAttribution = await readTrafficAttribution();
     const { data, error } = await supabase.auth.signUp({
       email: value.email,
       password: value.password,
@@ -42,6 +44,9 @@ export async function signUpTeacherBeta(
           full_name: value.fullName,
           school: value.school || "",
           teacher_beta_signup: true,
+          // First-touch campaign data follows this teacher into Auth. It is
+          // analytics context only; permissions continue to use app metadata.
+          ...(signupAttribution ? { signup_attribution: signupAttribution } : {}),
         },
       },
     });

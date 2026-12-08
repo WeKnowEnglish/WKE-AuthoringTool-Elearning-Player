@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
@@ -423,7 +424,7 @@ export function VocabActivityRewardScreen({
                       )}
                     >
                       <Image
-                        src={w.imageUrl}
+                        src={mediaUrl(w.imageUrl)}
                         alt=""
                         fill
                         className="object-contain p-0.5"

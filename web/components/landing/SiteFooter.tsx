@@ -11,10 +11,12 @@ const FOOTER_LINKS = [
 ] as const;
 
 const GUIDE_LINKS = [
+  { href: "/articles/no-prep-english-games", label: "No-prep English games" },
   { href: "/esl-activities-for-kids", label: "ESL activities for kids" },
   { href: "/teach-english-online", label: "Teach English online" },
   { href: "/english-learning-for-kids-at-home", label: "English learning at home" },
-  { href: "/resources", label: "Resources" },
+  { href: "/articles", label: "Teaching articles" },
+  { href: "/resources", label: "Free lesson plans" },
 ] as const;
 
 const ACCESS_LINKS = [
@@ -30,8 +32,8 @@ export function SiteFooter() {
         <div className="col-span-2 lg:col-span-1">
           <p className="text-lg font-extrabold">{SITE_NAME}</p>
           <p className="mt-2 max-w-sm text-sm font-semibold leading-relaxed text-white/70">
-            Interactive ESL activities and teaching tools for creating lessons, teaching
-            live, assigning practice, and reviewing progress.
+            Ready-made English activities and practical teaching ideas. Choose a
+            starting point, bring your class, and see what your learners can do.
           </p>
         </div>
         <div>

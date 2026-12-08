@@ -43,6 +43,8 @@ type Props = {
   initialSetId?: string | null;
   /** Banner from redirects, e.g. `secondary_for_a2`. */
   initialMessage?: string | null;
+  /** Primary Map / 3D world. Off unless the server flag is enabled. */
+  showWorldMap?: boolean;
 };
 
 export function PrimaryDashboardClient({
@@ -54,6 +56,7 @@ export function PrimaryDashboardClient({
   initialNav,
   initialSetId,
   initialMessage,
+  showWorldMap = false,
 }: Props) {
   const hydrated = useClientHydrated();
   const { muted } = useAudioMuted();
@@ -164,6 +167,7 @@ export function PrimaryDashboardClient({
         reviewModel={reviewModel}
         assignedHomework={assignedHomework}
         liveSessions={liveSessions}
+        showWorldMap={showWorldMap}
         enrolledInClass={classMemberships.length > 0}
         classMemberships={classMemberships}
         onOpenClassSelector={() => setClassSelectorOpen(true)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Volume2 } from "lucide-react";
@@ -279,7 +280,7 @@ export function HomeworkCollectionPlayer({
                   <p className="text-sm font-extrabold text-stone-900">{index + 1}. {item.prompt}</p>
                   {item.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.imageUrl} alt="Word clue" className="mt-3 h-36 w-full rounded-xl object-contain" />
+                    <img src={mediaUrl(item.imageUrl)} alt="Word clue" className="mt-3 h-36 w-full rounded-xl object-contain" />
                   ) : null}
                   <p className="mt-3 rounded-xl bg-amber-50 px-3 py-3 text-center text-xl font-black tracking-[0.3em] text-amber-950">{scrambledLetters(item.targetWord)}</p>
                   <input value={currentAnswers[item.id] ?? ""} onChange={(event) => setAnswer(item.id, event.target.value)} placeholder="Type the word" className="mt-3 w-full rounded-xl border-2 border-stone-200 px-3 py-3 text-base font-bold outline-none focus:border-teal-600" />
@@ -296,7 +297,7 @@ export function HomeworkCollectionPlayer({
                       <button key={option.id} type="button" onClick={() => setAnswer(pair.id, option.id)} className={`min-h-20 rounded-xl border-2 p-2 text-left ${currentAnswers[pair.id] === option.id ? "border-teal-600 bg-teal-50" : "border-stone-200 bg-white"}`}>
                         {option.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={option.imageUrl} alt={option.right || "Picture match"} className="h-24 w-full rounded-lg object-contain" />
+                          <img src={mediaUrl(option.imageUrl)} alt={option.right || "Picture match"} className="h-24 w-full rounded-lg object-contain" />
                         ) : null}
                         <span className="mt-1 block text-center text-xs font-bold text-stone-800">{option.right || "Choose this picture"}</span>
                       </button>
@@ -311,7 +312,7 @@ export function HomeworkCollectionPlayer({
                 <div key={item.id} className="rounded-xl border border-stone-200 p-4">
                   <p className="text-sm font-extrabold text-stone-900">{index + 1}. {item.prompt}</p>
                   {item.audioUrl ? (
-                    <audio controls preload="metadata" src={item.audioUrl} className="mt-3 w-full" />
+                    <audio controls preload="metadata" src={mediaUrl(item.audioUrl)} className="mt-3 w-full" />
                   ) : item.speakText ? (
                     <button type="button" onClick={() => { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(item.speakText)); }} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-extrabold text-white"><Volume2 className="h-4 w-4" /> Play audio</button>
                   ) : (
@@ -322,7 +323,7 @@ export function HomeworkCollectionPlayer({
                       <label key={choice.id} className={`cursor-pointer rounded-xl border-2 p-3 ${currentAnswers[item.id] === choice.id ? "border-teal-600 bg-teal-50" : "border-stone-200"}`}>
                         {choice.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={choice.imageUrl} alt={choice.label || "Answer choice"} className="h-28 w-full rounded-lg object-contain" />
+                          <img src={mediaUrl(choice.imageUrl)} alt={choice.label || "Answer choice"} className="h-28 w-full rounded-lg object-contain" />
                         ) : null}
                         <span className="mt-1 flex items-center gap-2 text-sm font-bold text-stone-900"><input type="radio" name={`${part.id}-${item.id}`} checked={currentAnswers[item.id] === choice.id} onChange={() => setAnswer(item.id, choice.id)} />{choice.label}</span>
                       </label>
@@ -342,7 +343,7 @@ export function HomeworkCollectionPlayer({
                       <audio
                         controls
                         preload="metadata"
-                        src={activity.audioUrl}
+                        src={mediaUrl(activity.audioUrl)}
                         className="w-full"
                       />
                     ) : activity.audioText ? (
@@ -479,7 +480,7 @@ export function HomeworkCollectionPlayer({
               {part.imageUrl ? (
                 <figure className="overflow-hidden rounded-xl border border-stone-200 bg-white p-3">
                   <Image
-                    src={part.imageUrl}
+                    src={mediaUrl(part.imageUrl)}
                     alt=""
                     width={960}
                     height={540}

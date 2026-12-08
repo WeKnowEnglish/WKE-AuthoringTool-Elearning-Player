@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import {
   clampTileRect,
@@ -42,7 +43,7 @@ describe("stacked-individual-layout", () => {
       id: "grass_1",
       label: "Grass 1",
       category: "grass",
-      imageSrc: "/assets/tiles/grass-1.png",
+      imageSrc: mediaUrl("/assets/tiles/grass-1.png"),
       width: 1024,
       height: 1024,
       content: { x: 1, y: 2, w: 3, h: 4 },

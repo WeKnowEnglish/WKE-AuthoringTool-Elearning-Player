@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -162,7 +163,7 @@ export function ClassroomPostCard({ post, tone = "primary" }: Props) {
       {isPhoto && post.imageUrl ? (
         <div className="relative mt-1 aspect-[16/10] w-full overflow-hidden bg-neutral-100 sm:aspect-[2/1]">
           <Image
-            src={post.imageUrl}
+            src={mediaUrl(post.imageUrl)}
             alt={post.body?.trim() || "Class photo"}
             fill
             className="object-cover"

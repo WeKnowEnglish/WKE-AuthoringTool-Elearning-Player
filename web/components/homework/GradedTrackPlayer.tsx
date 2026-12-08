@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useMemo, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Check, Volume2 } from "lucide-react";
 import { HomeworkCollectionPlayer } from "@/components/homework/HomeworkCollectionPlayer";
@@ -343,7 +344,7 @@ export function GradedTrackPlayer({
           {freeze.coverImageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- frozen teacher-selected asset URL
             <img
-              src={freeze.coverImageUrl}
+              src={mediaUrl(freeze.coverImageUrl)}
               alt=""
               className="max-h-56 w-full object-cover"
             />

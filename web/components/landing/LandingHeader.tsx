@@ -13,7 +13,7 @@ export function LandingHeader() {
       <div className="mx-auto max-w-6xl px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-8">
         <div className="flex items-center justify-between gap-3">
           <p className="text-lg font-extrabold tracking-tight text-kid-ink sm:text-2xl">
-            We Know English
+            WeKnow English
           </p>
           <Link href="/login?portal=teacher" className={`${solidClass} sm:hidden`}>
             <LandingIcon name="graduation" size={16} />
@@ -21,9 +21,11 @@ export function LandingHeader() {
           </Link>
         </div>
         <nav
-          aria-label="Account access"
+          aria-label="Main navigation"
           className="mt-3 grid grid-cols-2 gap-2 sm:mt-0 sm:flex sm:flex-wrap sm:items-center sm:justify-end"
         >
+          <Link href="/articles" className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold">Articles</Link>
+          <Link href="/resources" className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold">Free resources</Link>
           <Link href="/parents" className={`${solidClass} justify-center sm:border-0 sm:bg-transparent sm:px-2.5`}>
             Parents
           </Link>

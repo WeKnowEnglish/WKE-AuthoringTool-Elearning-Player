@@ -1,203 +1,64 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import { trackMarketingEvent } from "@/lib/seo/marketing-events";
-import {
-  MINI_SERIES_LIBRARY,
-  MINI_SERIES_PACKS,
-} from "@/lib/lesson-plans/mini-series-manifest";
+import { MINI_SERIES_LIBRARY, MINI_SERIES_PACKS } from "@/lib/lesson-plans/mini-series-manifest";
 
-const TOKEN_STORAGE_KEY = "wke:mini-series-download-token:v1";
+const STORAGE_KEY = "wke:mini-series-download-access:v2";
+type Access = { token: string; expiresAt: number };
 
-type RequestState = "idle" | "loading" | "ready" | "error";
-
-function buildDownloadUrl(resource: string, token: string): string {
-  const params = new URLSearchParams({ token, resource });
-  return `/api/resources/mini-series/download?${params.toString()}`;
-}
-
-export function LessonPlanDownloadGate() {
+export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.sourcePage }: { sourcePage?: string }) {
+  const hydrated = useClientHydrated();
   const [email, setEmail] = useState("");
-  const [token, setToken] = useState<string | null>(null);
-  const [state, setState] = useState<RequestState>("idle");
-  const [error, setError] = useState<string | null>(null);
-
+  const [access, setAccess] = useState<Access | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   useEffect(() => {
     try {
-      const saved = window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
-      if (saved) setToken(saved);
-    } catch {
-      // ignore
-    }
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      const saved = raw ? JSON.parse(raw) : null;
+      if (typeof saved?.token === "string" && typeof saved.expiresAt === "number" && saved.expiresAt > Date.now()) setAccess(saved);
+    } catch { /* Storage is optional. */ }
   }, []);
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    setState("loading");
-    setError(null);
-
+  async function unlock(event: React.FormEvent) {
+    event.preventDefault(); setLoading(true); setError("");
     try {
-      const response = await fetch("/api/resources/mini-series/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          sourcePage: MINI_SERIES_LIBRARY.sourcePage,
-        }),
-      });
-
-      const data = (await response.json()) as { token?: string; error?: string };
-      if (!response.ok || !data.token) {
-        setState("error");
-        setError(data.error ?? "Could not unlock downloads. Try again.");
-        return;
-      }
-
-      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
-      setToken(data.token);
-      setState("ready");
-      trackMarketingEvent("resource_download_unlock", {
-        cta: "mini_series_library",
-        landingPage: MINI_SERIES_LIBRARY.sourcePage,
-        userRole: "teacher",
-      });
-    } catch {
-      setState("error");
-      setError("Network error. Check your connection and try again.");
-    }
+      const response = await fetch("/api/resources/mini-series/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, sourcePage }) });
+      const data = await response.json() as { token?: string; expiresAt?: number; error?: string };
+      if (!response.ok || !data.token || !data.expiresAt) { setError(data.error ?? "Could not unlock downloads. Please try again."); return; }
+      const next = { token: data.token, expiresAt: data.expiresAt };
+      setAccess(next);
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Downloads still work without storage. */ }
+      trackMarketingEvent("resource_download_unlock", { cta: "mini_series_library", landingPage: sourcePage, userRole: "teacher" });
+    } catch { setError("Network error. Please try again."); } finally { setLoading(false); }
   }
 
-  const unlocked = Boolean(token);
+  function href(resource: string) {
+    return access ? `/api/resources/mini-series/download?${new URLSearchParams({ resource, token: access.token })}` : "#mini-series-email";
+  }
+  function track(resource: string) {
+    if (access) trackMarketingEvent("resource_download_start", { cta: resource, landingPage: sourcePage });
+  }
 
-  return (
-    <section
-      id="teacher-lesson-plans"
-      aria-labelledby="teacher-lesson-plans-heading"
-      className="not-prose mt-10 rounded-2xl border-4 border-kid-ink bg-[#fff8eb] p-6 shadow-[6px_6px_0_0_var(--kid-shadow)] sm:p-8"
-    >
-      <p className="text-sm font-extrabold uppercase tracking-wide text-[var(--landing-primary-title)]">
-        Free teacher resource
-      </p>
-      <h2 id="teacher-lesson-plans-heading" className="mt-2 text-2xl font-extrabold text-kid-ink sm:text-3xl">
-        ESL Mini-Series lesson plans
-      </h2>
-      <p className="mt-3 max-w-3xl text-base font-semibold leading-relaxed text-kid-ink/80">
-        {MINI_SERIES_LIBRARY.description} Enter your work email to download Word
-        lesson plans you can teach online this week.
-      </p>
-
-      {!unlocked ? (
-        <form onSubmit={handleSubmit} className="mt-6 max-w-xl">
-          <label htmlFor="mini-series-email" className="block text-sm font-extrabold text-kid-ink">
-            Work email
-          </label>
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-            <input
-              id="mini-series-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@school.edu"
-              className="min-w-0 flex-1 rounded-xl border-2 border-kid-ink/25 bg-white px-4 py-3 text-sm font-semibold text-kid-ink focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-kid-ink"
-            />
-            <button
-              type="submit"
-              disabled={state === "loading"}
-              className="inline-flex items-center justify-center rounded-xl border-2 border-kid-ink bg-kid-ink px-5 py-3 text-sm font-extrabold text-white shadow-[4px_4px_0_0_var(--kid-shadow)] disabled:opacity-60"
-            >
-              {state === "loading" ? "Unlocking…" : "Email to download"}
-            </button>
-          </div>
-          {error ? (
-            <p className="mt-3 text-sm font-bold text-red-700" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <p className="mt-3 text-xs font-semibold leading-relaxed text-kid-ink/60">
-            We use your email only to send teaching resources and occasional product
-            updates. See our{" "}
-            <a href="/privacy" className="font-extrabold text-kid-ink underline underline-offset-2">
-              privacy policy
-            </a>
-            .
-          </p>
-        </form>
-      ) : (
-        <div className="mt-6 space-y-6">
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={buildDownloadUrl("library", token!)}
-              className="inline-flex items-center justify-center rounded-xl border-2 border-kid-ink bg-kid-ink px-5 py-3 text-sm font-extrabold text-white shadow-[4px_4px_0_0_var(--kid-shadow)]"
-              onClick={() =>
-                trackMarketingEvent("resource_download_start", {
-                  cta: "full_library_zip",
-                  landingPage: MINI_SERIES_LIBRARY.sourcePage,
-                })
-              }
-            >
-              Download full library (12 lessons)
-            </a>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            {MINI_SERIES_PACKS.map((pack) => (
-              <article
-                key={pack.slug}
-                className="rounded-xl border-2 border-kid-ink/15 bg-white p-4"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-extrabold text-kid-ink">{pack.title}</h3>
-                    <p className="mt-1 text-xs font-bold uppercase tracking-wide text-kid-ink/55">
-                      {pack.cefr} · {pack.gradeBand}
-                    </p>
-                  </div>
-                  <a
-                    href={buildDownloadUrl(`pack:${pack.slug}`, token!)}
-                    className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-kid-ink/25 bg-[#eff6ff] px-3 py-2 text-xs font-extrabold text-kid-ink"
-                    onClick={() =>
-                      trackMarketingEvent("resource_download_start", {
-                        cta: `pack_${pack.slug}`,
-                        cefr: pack.cefr,
-                        landingPage: MINI_SERIES_LIBRARY.sourcePage,
-                      })
-                    }
-                  >
-                    Pack ZIP
-                  </a>
-                </div>
-                <ul className="mt-3 space-y-2">
-                  {pack.lessons.map((lesson) => (
-                    <li key={lesson.slug} className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-semibold text-kid-ink/80">{lesson.title}</span>
-                      <a
-                        href={buildDownloadUrl(`lesson:${lesson.slug}`, token!)}
-                        className="text-xs font-extrabold text-kid-ink underline underline-offset-2"
-                        onClick={() =>
-                          trackMarketingEvent("resource_download_start", {
-                            cta: `lesson_${lesson.slug}`,
-                            cefr: pack.cefr,
-                            landingPage: MINI_SERIES_LIBRARY.sourcePage,
-                          })
-                        }
-                      >
-                        .docx
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-
-          <p className="text-xs font-semibold text-kid-ink/60">
-            Downloads stay unlocked in this browser for seven days. Use the same email if
-            you return on another device.
-          </p>
-        </div>
-      )}
-    </section>
-  );
+  return <section id="teacher-lesson-plans" aria-labelledby="teacher-lesson-plans-heading" className="not-prose mt-10">
+    <h2 id="teacher-lesson-plans-heading" className="text-2xl font-extrabold">ESL Mini-Series lesson plans</h2>
+    <p className="mt-3 text-sm leading-relaxed text-slate-600">Six topic packs, each with two mini-series. Each mini-series contains three 50-minute lessons. Browse the topics below; enter your email to unlock the free files. No account is required.</p>
+    {!access ? <form onSubmit={unlock} className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-5">
+      <label htmlFor="mini-series-email" className="block text-sm font-extrabold">Email address</label>
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id="mini-series-email" type="email" autoComplete="email" disabled={!hydrated || loading} required value={email} onChange={event => setEmail(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base" /><button disabled={!hydrated || loading} type="submit" className="min-h-11 rounded-lg bg-teal-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{loading ? "Unlocking…" : "Unlock free downloads"}</button></div>
+      {error && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{error}</p>}
+      <p className="mt-3 text-xs text-slate-600">Your email is used to unlock these resources. <a href="/privacy" className="underline">Privacy policy</a>.</p>
+    </form> : <div role="status" className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-bold text-teal-950">Downloads unlocked. Choose an individual Word file, a topic pack, or the full collection.</div>}
+    <a href={href("library")} onClick={() => track("library")} className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-violet-700 px-4 py-3 text-sm font-extrabold !text-white !no-underline">{access ? "Download full collection (12 mini-series)" : "Unlock full collection (12 mini-series)"}</a>
+    <div className="mt-6 grid gap-5 sm:grid-cols-2">{MINI_SERIES_PACKS.map(pack => <article key={pack.slug} className="rounded-2xl border border-slate-200 bg-white p-5">
+      <p className="text-xs font-extrabold uppercase tracking-wide text-teal-800">{pack.cefr} · {pack.gradeBand}</p>
+      <h3 className="mt-2 text-xl font-extrabold">{pack.title}</h3>
+      <p className="mt-2 text-xs text-slate-600">2 editable mini-series · 6 lessons · Word + ZIP</p>
+      <ul className="mt-4 space-y-4">{pack.lessons.map(lesson => <li key={lesson.slug} className="border-t border-slate-100 pt-3"><p className="text-sm font-bold">{lesson.title}</p><a href={href(`lesson:${lesson.slug}`)} aria-label={`${access ? "Download" : "Unlock"} ${lesson.title} Word file`} onClick={() => track(`lesson:${lesson.slug}`)} className="mt-1 inline-flex min-h-11 items-center text-sm font-extrabold text-violet-800 underline underline-offset-4">{access ? "Download Word file" : "Unlock Word file"}</a></li>)}</ul>
+      <a href={href(`pack:${pack.slug}`)} onClick={() => track(`pack:${pack.slug}`)} className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-extrabold !no-underline">{access ? "Download topic pack (ZIP)" : "Unlock topic pack (ZIP)"}</a>
+    </article>)}</div>
+    {access && <p className="mt-4 text-xs text-slate-500">Access is retained in this tab for up to seven days. <button type="button" onClick={() => { setAccess(null); try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* Optional storage. */ } }} className="underline">Unlock again with your email</button> if a download link expires.</p>}
+  </section>;
 }

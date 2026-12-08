@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -244,7 +245,7 @@ export function WkeLibraryBrowse({
         >
           {item.coverImageUrl ? (
             <Image
-              src={item.coverImageUrl}
+              src={mediaUrl(item.coverImageUrl)}
               alt=""
               fill
               unoptimized

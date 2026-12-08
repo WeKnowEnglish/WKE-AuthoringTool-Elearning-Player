@@ -69,7 +69,7 @@ function parseArticleFile(filePath: string): ResourceArticle {
     title: typeof data.title === "string" ? data.title : slug,
     description: typeof data.description === "string" ? data.description : "",
     pathname:
-      typeof data.pathname === "string" ? data.pathname : `/resources/${slug}`,
+      typeof data.pathname === "string" ? data.pathname : `/articles/${slug}`,
     published: data.published === true,
     reviewStatus: isContentReviewStatus(data.reviewStatus)
       ? data.reviewStatus
@@ -154,5 +154,5 @@ export function getResourceSitemapSources(): SitemapEntrySource[] {
     indexable: true,
     lastModified: article.dateModified,
   }));
-  return [hub, ...articles];
+  return [hub, { path: "/articles", published: true, indexable: true }, { path: "/articles/no-prep-english-games", published: true, indexable: true, lastModified: "2026-12-08" }, ...articles];
 }

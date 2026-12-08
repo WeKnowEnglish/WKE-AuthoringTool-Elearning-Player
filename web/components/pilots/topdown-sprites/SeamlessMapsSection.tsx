@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import { clsx } from "clsx";
@@ -29,7 +30,7 @@ function MapBlock({ id, showSource = true }: MapBlockProps) {
             View source sheet
           </summary>
           <Image
-            src={map.atlas.imageSrc}
+            src={mediaUrl(map.atlas.imageSrc)}
             alt={`${map.title} sprite sheet`}
             width={map.atlas.width}
             height={map.atlas.height}
@@ -84,7 +85,7 @@ export function SeamlessMapsSection({ variant = "all" }: { variant?: "all" | "wk
                 View WKE vector sheet
               </summary>
               <Image
-                src="/assets/wke/wke-tile-set-v2.svg"
+                src={mediaUrl("/assets/wke/wke-tile-set-v2.svg")}
                 alt="WKE Tile Set V2 vector source"
                 width={800}
                 height={600}
@@ -97,7 +98,7 @@ export function SeamlessMapsSection({ variant = "all" }: { variant?: "all" | "wk
                 View path raster sheet
               </summary>
               <Image
-                src={wkePathMap.atlas.imageSrc}
+                src={mediaUrl(wkePathMap.atlas.imageSrc)}
                 alt="WKE dirt on grass path autotile sheet"
                 width={wkePathMap.atlas.width}
                 height={wkePathMap.atlas.height}
@@ -112,7 +113,7 @@ export function SeamlessMapsSection({ variant = "all" }: { variant?: "all" | "wk
                     View terrain raster sheet
                   </summary>
                   <Image
-                    src={wkeTerrainMap.atlas.imageSrc}
+                    src={mediaUrl(wkeTerrainMap.atlas.imageSrc)}
                     alt="WKE example terrain sprite sheet"
                     width={wkeTerrainMap.atlas.width}
                     height={wkeTerrainMap.atlas.height}

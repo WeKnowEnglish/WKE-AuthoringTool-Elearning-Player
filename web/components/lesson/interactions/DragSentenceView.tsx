@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -320,7 +321,7 @@ export function DragSentenceView({
       {parsed.image_url ? (
         <div className={gamesHeroImageFrameClass} style={interactionHeroImageHeightStyle}>
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             className={interactionImageFitClass(parsed.image_fit)}

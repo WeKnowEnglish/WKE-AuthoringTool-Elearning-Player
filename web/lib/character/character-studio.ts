@@ -1,7 +1,8 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { CharacterCategory, CharacterStudioSource } from "./character-types";
 
 /** Public folder for Shape Builder GLB part exports. */
-export const STUDIO_PART_PUBLIC_ROOT = "/characters/parts";
+export const STUDIO_PART_PUBLIC_ROOT = mediaUrl("/characters/parts");
 
 /**
  * Shape Builder → student editor contract:

@@ -21,9 +21,11 @@ export function LandingHeader() {
           </Link>
         </div>
         <nav
-          aria-label="Account access"
+          aria-label="Main navigation"
           className="mt-3 grid grid-cols-2 gap-2 sm:mt-0 sm:flex sm:flex-wrap sm:items-center sm:justify-end"
         >
+          <Link href="/articles" className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold">Articles</Link>
+          <Link href="/resources" className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold">Free resources</Link>
           <Link href="/parents" className={`${solidClass} justify-center sm:border-0 sm:bg-transparent sm:px-2.5`}>
             Parents
           </Link>

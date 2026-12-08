@@ -4,7 +4,7 @@ title: How Is Technology Changing Education?
 description: >-
   How digital tools and AI are reshaping teaching and learning — what is real
   for English classrooms, what is hype, and how teachers can adapt with purpose.
-pathname: /resources/how-is-technology-changing-education
+pathname: /articles/how-is-technology-changing-education
 published: true
 reviewStatus: editor-reviewed
 author: Brady Myers
@@ -14,7 +14,7 @@ dateModified: "2026-07-28"
 datePublished: "2026-07-28"
 primaryIntent: How technology is changing education / EdTech impact
 relatedInternal:
-  - /resources/what-is-edtech
+  - /articles/what-is-edtech
   - /teach-english-online
   - /esl-activities-for-kids
   - /english-learning-for-kids-at-home
@@ -25,7 +25,7 @@ relatedInternal:
 
 Technology is changing education in uneven, practical ways — not as a single revolution that arrives overnight. Some shifts are structural (who can access learning, how materials are distributed). Others are pedagogical (how feedback works, how practice happens between lessons). A few are noisy trends that will fade.
 
-This article is for teachers, school leaders, and parents who want a clear reading of the change — especially as it affects English language learning — without pretending every classroom already looks like a demo video. For definitions and tool categories, start with [What is EdTech?](/resources/what-is-edtech).
+This article is for teachers, school leaders, and parents who want a clear reading of the change — especially as it affects English language learning — without pretending every classroom already looks like a demo video. For definitions and tool categories, start with [What is EdTech?](/articles/what-is-edtech).
 
 The best public synthesis of the global debate remains UNESCO’s [2023 Global Education Monitoring Report — *Technology in education: A tool on whose terms?*](https://www.unesco.org/gem-report/en/publication/technology). Its core argument still holds as AI accelerates: technology should support teacher-led learning, equity, and evidence — not replace them.
 
@@ -202,7 +202,7 @@ Buying tools before defining the teaching problem, then training everyone on fea
 
 ## Next steps
 
-- Map the tool landscape: [What is EdTech?](/resources/what-is-edtech)  
+- Map the tool landscape: [What is EdTech?](/articles/what-is-edtech)
 - Put change into a teaching workflow: [How to teach English online](/teach-english-online)  
 - Support home practice: [English learning for kids at home](/english-learning-for-kids-at-home)
 

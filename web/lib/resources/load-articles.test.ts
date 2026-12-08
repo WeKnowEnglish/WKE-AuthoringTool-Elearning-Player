@@ -18,7 +18,7 @@ describe("resource articles", () => {
     const article = getResourceArticle("what-is-edtech");
     expect(article).not.toBeNull();
     expect(article?.published).toBe(true);
-    expect(article?.pathname).toBe("/resources/what-is-edtech");
+    expect(article?.pathname).toBe("/articles/what-is-edtech");
     expect(article?.datePublished).toBe("2026-07-28");
     expect(article?.dateModified).toBe("2026-07-28");
     expect(article?.body).toContain("What is EdTech?");
@@ -33,8 +33,8 @@ describe("resource articles", () => {
   it("registers hub and articles for the sitemap", () => {
     const paths = getResourceSitemapSources().map((entry) => entry.path);
     expect(paths).toContain("/resources");
-    expect(paths).toContain("/resources/what-is-edtech");
-    expect(paths).toContain("/resources/how-is-technology-changing-education");
+    expect(paths).toContain("/articles/what-is-edtech");
+    expect(paths).toContain("/articles/how-is-technology-changing-education");
   });
 
   it("sorts published articles newest first", () => {

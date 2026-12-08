@@ -193,7 +193,7 @@ These teacher-led games are separate from the digital library. Choose a matching
 
 [Explore teacher Beta](/teacher/signup) · [Already have an account? Teacher sign in](/login?portal=teacher)
 
-For existing downloads, visit the [ESL mini-series lesson-plan collection](/teach-english-online#teacher-lesson-plans). For a broader workflow, read [teaching English online to children](/teach-english-online).
+For existing downloads, visit the [ESL mini-series lesson-plan collection](/resources#teacher-lesson-plans). For a broader workflow, read [teaching English online to children](/teach-english-online).
 
 ## Questions teachers often ask
 

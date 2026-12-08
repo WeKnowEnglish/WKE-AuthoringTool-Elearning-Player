@@ -10,7 +10,9 @@ export function MarketingHeader() {
         <Link href="/" className="text-xl font-extrabold tracking-tight text-kid-ink">
           WeKnow English
         </Link>
-        <nav aria-label="Account access" className="flex flex-wrap items-center gap-3 sm:gap-4">
+        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <Link href="/articles" className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold">Articles</Link>
+          <Link href="/resources" className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold">Free resources</Link>
           <Link href="/parents" className={linkClass}>
             Parents
           </Link>

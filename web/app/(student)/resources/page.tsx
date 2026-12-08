@@ -1,121 +1,22 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { MarketingHeader } from "@/components/marketing/MarketingHeader";
-import { SiteFooter } from "@/components/landing/SiteFooter";
-import { PillarCtaRow } from "@/components/marketing/PillarCtaRow";
-import {
-  formatResourceDisplayDate,
-  listResourceArticles,
-} from "@/lib/resources/load-articles";
+import { Download, FileText, PencilLine } from "lucide-react";
+import { MarketingPageShell } from "@/components/marketing/MarketingPageShell";
+import { LessonPlanDownloadGate } from "@/components/marketing/LessonPlanDownloadGate";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
-import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { SITE_NAME } from "@/lib/seo/site";
 
-const pathname = "/resources";
-const title = "Resources for English Teachers";
-const description =
-  "Practical EdTech guides for English teachers — what education technology is, how it is changing classrooms, and how to teach with purpose.";
+export const metadata = buildPublicMetadata({ title: "Free English Teaching Resources and Lesson Plans", description: "Download 12 editable A1–A2 English lesson-plan mini-series across six topic packs. Each series includes three 50-minute lessons, objectives, exit tickets, and a final student product.", pathname: "/resources" });
 
-export const metadata: Metadata = buildPublicMetadata({
-  title,
-  description,
-  pathname,
-});
-
-const breadcrumbs = [
-  { name: "Home", path: "/" },
-  { name: "Resources", path: pathname },
-];
-
-export default function ResourcesHubPage() {
-  const articles = listResourceArticles({ publishedOnly: true });
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd(breadcrumbs);
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-      <div className="min-h-dvh bg-[var(--landing-page-bg)] text-kid-ink">
-        <MarketingHeader />
-        <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8">
-          <p className="text-sm font-extrabold uppercase tracking-wide text-[var(--landing-primary-title)]">
-            Resources
-          </p>
-          <h1 className="mt-2 text-3xl font-extrabold text-kid-ink sm:text-4xl">
-            Guides for teaching English with technology
-          </h1>
-          <p className="mt-4 text-base font-semibold leading-relaxed text-[var(--landing-body-muted)] sm:text-lg">
-            Clear, teacher-first reading from {SITE_NAME}: definitions, classroom
-            implications, and a connected workflow — not another feed of tool launches.
-          </p>
-
-          <ul className="mt-10 space-y-4">
-            {articles.map((article) => (
-              <li key={article.slug}>
-                <Link
-                  href={article.pathname}
-                  className="block rounded-xl border-2 border-kid-ink/20 bg-white p-5 shadow-[4px_4px_0_0_rgba(15,23,42,0.06)] transition hover:border-kid-ink/40"
-                >
-                  <h2 className="text-lg font-extrabold text-kid-ink">{article.title}</h2>
-                  <p className="mt-2 text-sm font-semibold leading-relaxed text-kid-ink/75">
-                    {article.description}
-                  </p>
-                  {article.datePublished ? (
-                    <p className="mt-3 text-xs font-bold uppercase tracking-wide text-kid-ink/50">
-                      {formatResourceDisplayDate(article.datePublished)}
-                    </p>
-                  ) : null}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10 rounded-xl border-2 border-kid-ink/15 bg-[#fff8eb] p-5">
-            <h2 className="text-lg font-extrabold text-kid-ink">Also useful</h2>
-            <ul className="mt-3 space-y-2 text-sm font-semibold text-kid-ink/80">
-              <li>
-                <Link
-                  href="/teach-english-online"
-                  className="font-extrabold text-kid-ink underline underline-offset-2"
-                >
-                  How to teach English online
-                </Link>{" "}
-                — the product workflow pillar (create → teach → assign → practise → review).
-              </li>
-              <li>
-                <Link
-                  href="/esl-activities-for-kids"
-                  className="font-extrabold text-kid-ink underline underline-offset-2"
-                >
-                  ESL activities for kids
-                </Link>{" "}
-                — browse interactive practice ideas.
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="font-extrabold text-kid-ink underline underline-offset-2"
-                >
-                  About
-                </Link>{" "}
-                — who builds We Know English and how we review content claims.
-              </li>
-            </ul>
-          </div>
-
-          <PillarCtaRow
-            primaryHref="/esl-activities-for-kids"
-            primaryLabel="Explore free activities"
-            secondaryHref="/teach-english-online"
-            secondaryLabel="Teach online guide"
-          />
-        </main>
-        <SiteFooter />
-      </div>
-    </>
-  );
+export default function ResourcesPage() {
+  return <MarketingPageShell breadcrumbs={[{name:"Home",path:"/"},{name:"Resources",path:"/resources"}]}>
+    <div className="rounded-3xl border border-teal-200 bg-teal-50 p-6 sm:p-8">
+      <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-teal-800"><Download size={18} aria-hidden="true" /> Ready for your next lesson</p>
+      <h1 className="mt-4">Free English teaching resources</h1>
+      <p>Start with a complete lesson sequence you can adapt to your class. Download editable Word plans individually, by topic pack, or as one collection.</p>
+      <div className="mt-5 flex flex-wrap gap-2 text-xs font-extrabold"><span className="rounded-full bg-white px-3 py-2">12 mini-series · 36 lessons</span><span className="rounded-full bg-white px-3 py-2">A1–A2 · Grades 3–6</span><span className="rounded-full bg-white px-3 py-2">Word documents + ZIP packs</span></div>
+    </div>
+    <div className="mt-7 grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-slate-200 p-5"><FileText className="text-violet-700" aria-hidden="true" /><h2 className="!mt-3 !text-lg">Clear teaching steps</h2><p className="!text-sm">Each mini-series has three 50-minute online lessons with learning objectives, exit tickets, and a final student product.</p></div><div className="rounded-2xl border border-slate-200 p-5"><PencilLine className="text-teal-700" aria-hidden="true" /><h2 className="!mt-3 !text-lg">Make the plans yours</h2><p className="!text-sm">Edit the Word files to adjust the language, pace, and activities for your learners. Review materials before printing.</p></div></div>
+    <LessonPlanDownloadGate sourcePage="/resources" />
+    <aside className="mt-8 rounded-2xl border border-violet-200 bg-violet-50 p-6"><h2 className="!mt-0">Need a quick classroom idea?</h2><p>Try a game from our no-prep and low-prep collection, or explore more teaching articles.</p><Link href="/articles/no-prep-english-games">Find a classroom game →</Link><span className="mx-3">·</span><Link href="/articles">Browse articles</Link></aside>
+    <div className="mt-8"><h2>Bring the practice into your class</h2><p>Choose a related activity in the WKE Library, invite students, and assign practice through Teacher Beta.</p><Link href="/teacher/signup">Explore teacher Beta →</Link></div>
+  </MarketingPageShell>;
 }

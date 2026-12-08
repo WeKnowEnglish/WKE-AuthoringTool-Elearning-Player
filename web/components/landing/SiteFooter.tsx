@@ -11,11 +11,12 @@ const FOOTER_LINKS = [
 ] as const;
 
 const GUIDE_LINKS = [
-  { href: "/resources/no-prep-english-games", label: "No-prep games · draft" },
+  { href: "/articles/no-prep-english-games", label: "No-prep English games" },
   { href: "/esl-activities-for-kids", label: "ESL activities for kids" },
   { href: "/teach-english-online", label: "Teach English online" },
   { href: "/english-learning-for-kids-at-home", label: "English learning at home" },
-  { href: "/resources", label: "Resources" },
+  { href: "/articles", label: "Teaching articles" },
+  { href: "/resources", label: "Free lesson plans" },
 ] as const;
 
 const ACCESS_LINKS = [

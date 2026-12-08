@@ -1,6 +1,6 @@
 # Marketing launch preparation
 
-Status: prepared and verified on preview; production has not been changed.
+Status: deployed and verified on production on 8 December 2026.
 
 ## Reviewable release
 
@@ -39,10 +39,22 @@ The test campaign is deliberately labelled marketing_qa / marketing_launch_20261
 2. Read current production deployment and environment keys before changes. Baseline: main commit 84f4660aaea3b32f47aaa9ce2801208667bc7066, build 01a24cd3-7d83-7112-9b03-4327c3c4a4cc. Keep this deployed version available for rollback.
 3. Preserve production APP_ORIGIN / NEXT_PUBLIC_APP_ORIGIN and existing secrets. Do not set WKE_DEPLOYMENT_ENV=preview on production. Media must resolve to the already populated site_media bucket.
 4. Grok's source also introduced WKE_STUDENT_WORLD_ENABLED, defaulting off. To preserve the current production world access during this marketing release, set WKE_STUDENT_WORLD_ENABLED=true at the live push unless an intentional shutdown is separately requested. Preview can retain its existing off state.
-5. After live-push authorization, point production Git auto-deployment at the frozen candidate first (saving Node.js Git settings does not itself start a build). Then apply any required runtime setting in hPanel; applying settings starts deployment using that candidate. Do not update production settings while it still tracks the old large-history branch. Deploy to weknowenglish.online only. Do not merge the deployment snapshot into main; source changes remain reviewable on the audited branch.
+5. Apply additive runtime settings through hPanel to preserve masked production secrets. Saving settings triggers a rebuild from the previous successful source. After explicit authorization for that rebuild, save the setting and queue the frozen candidate with hosting_deploy. Do not use Change repository onboarding: it starts with empty environment settings. Deploy to weknowenglish.online only. Do not merge the deployment snapshot into main; source changes remain reviewable on the audited branch.
 6. Verify the deployed commit via /api/health; homepage, articles, resources, a real Word/ZIP download, signup destination, legacy redirects and media. On production, confirm no preview X-Robots-Tag and the correct production canonicals/sitemap.
 7. If validation fails, restore the previous completed production deployment. Leave uploaded media intact; it is additive and does not break the previous version.
 
 ## Follow-up content
 
 The next resource additions are matching flashcards, worksheets and teacher instructions for Daily Routines, Fruits and Vegetables, and Pets. Publish each only after its actual files and classroom directions are ready. Further articles can link to these downloads and relevant Beta library activities.
+
+## Production deployment — 8 December 2026
+
+- Live: https://weknowenglish.online, /articles, /resources and /articles/no-prep-english-games.
+- Hostinger build 01a254a2-f0ea-7326-b8f7-40a07477338e completed. The live health endpoint confirms commit 6525eb6af1206c416dcc1b01610e69c0b37949c8 and production mode.
+- Production auto-deployment now tracks marketing-live-candidate-20261208. This is a thin deployment snapshot; future changes must continue through reviewed source and verified snapshots.
+- Added WKE_STUDENT_WORLD_ENABLED=true; all 19 existing production environment keys remain. The existing production download secret was preserved.
+- Live checks passed at 320, 390 and 1440 pixels: article catalogue, resources catalogue, all 11 games, legacy article redirects, canonicals and sitemap.
+- Production homepage returns HTTP 200 without preview noindex headers. Metadata and illustration loading were also checked directly.
+- Real individual Word download and full collection ZIP passed. The ZIP contains 12 valid editable Word documents.
+- Normal teacher sign-in opens the confirmed QA teacher at /teacher/beta. The explicit signup route still opens the ready teacher signup form. No additional accounts, classes, or assignments were created during live checks.
+- No runtime ERROR log entries after publication. Preview was left unchanged.

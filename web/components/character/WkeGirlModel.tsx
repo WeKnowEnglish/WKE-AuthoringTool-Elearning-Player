@@ -232,4 +232,5 @@ export function WkeGirlModel({ config, scale = 1, walkingRef }: Props) {
   );
 }
 
-useGLTF.preload(WKE_GIRL_BASE.src);
+// Remote media URLs are fetchable in Node, but Three's loader needs browser APIs.
+if (typeof window !== "undefined") useGLTF.preload(WKE_GIRL_BASE.src);

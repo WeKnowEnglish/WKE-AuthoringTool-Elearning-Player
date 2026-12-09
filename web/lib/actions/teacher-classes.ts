@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isTeacher } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
+import { classCreatedDestination, libraryJourneyItem } from "@/lib/teacher-access/library-class-journey";
 
 export type TeacherClassActionResult =
   | { ok: true }
@@ -22,16 +23,18 @@ async function requireTeacherUserId(): Promise<string> {
 
 export async function createTeacherClass(formData: FormData): Promise<void> {
   const teacherId = await requireTeacherUserId();
+  const libraryItem = libraryJourneyItem(formData.get("library_item"));
+  const newClassPath = (error: string) => `/teacher/classes/new?${new URLSearchParams({ error, ...(libraryItem ? { libraryItem } : {}) })}`;
   const title = String(formData.get("title") ?? "").trim();
   if (!title) {
-    redirect("/teacher/classes/new?error=missing_title");
+    redirect(newClassPath("missing_title"));
   }
 
   const classKindRaw = String(formData.get("class_kind") ?? "regular").trim();
   const class_kind = classKindRaw === "trial" ? "trial" : "regular";
   const creationKey = String(formData.get("creation_key") ?? "").trim();
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(creationKey)) {
-    redirect("/teacher/classes/new?error=create_failed");
+    redirect(newClassPath("create_failed"));
   }
 
   const supabase = await createClient();
@@ -57,16 +60,18 @@ export async function createTeacherClass(formData: FormData): Promise<void> {
       .maybeSingle();
     if (existing?.id) {
       revalidatePath("/teacher/classes");
-      redirect("/teacher/classes?notice=class_created");
+      revalidatePath("/teacher/beta");
+      redirect(classCreatedDestination(libraryItem, existing.id));
     }
   }
 
   if (error || !data?.id) {
-    redirect("/teacher/classes/new?error=create_failed");
+    redirect(newClassPath("create_failed"));
   }
 
   revalidatePath("/teacher/classes");
-  redirect("/teacher/classes?notice=class_created");
+  revalidatePath("/teacher/beta");
+  redirect(classCreatedDestination(libraryItem, data.id));
 }
 
 export async function regenerateClassJoinCode(classId: string): Promise<TeacherClassActionResult> {

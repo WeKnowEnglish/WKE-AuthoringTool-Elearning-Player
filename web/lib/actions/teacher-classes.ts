@@ -24,7 +24,8 @@ async function requireTeacherUserId(): Promise<string> {
 export async function createTeacherClass(formData: FormData): Promise<void> {
   const teacherId = await requireTeacherUserId();
   const libraryItem = libraryJourneyItem(formData.get("library_item"));
-  const newClassPath = (error: string) => `/teacher/classes/new?${new URLSearchParams({ error, ...(libraryItem ? { libraryItem } : {}) })}`;
+  const source = libraryItem && formData.get("library_source") === "first-lesson" ? "first-lesson" : undefined;
+  const newClassPath = (error: string) => `/teacher/classes/new?${new URLSearchParams({ error, ...(libraryItem ? { libraryItem } : {}), ...(source ? { from: source } : {}) })}`;
   const title = String(formData.get("title") ?? "").trim();
   if (!title) {
     redirect(newClassPath("missing_title"));
@@ -61,7 +62,7 @@ export async function createTeacherClass(formData: FormData): Promise<void> {
     if (existing?.id) {
       revalidatePath("/teacher/classes");
       revalidatePath("/teacher/beta");
-      redirect(classCreatedDestination(libraryItem, existing.id));
+      redirect(classCreatedDestination(libraryItem, existing.id, source));
     }
   }
 
@@ -71,7 +72,7 @@ export async function createTeacherClass(formData: FormData): Promise<void> {
 
   revalidatePath("/teacher/classes");
   revalidatePath("/teacher/beta");
-  redirect(classCreatedDestination(libraryItem, data.id));
+  redirect(classCreatedDestination(libraryItem, data.id, source));
 }
 
 export async function regenerateClassJoinCode(classId: string): Promise<TeacherClassActionResult> {

@@ -5,14 +5,23 @@ export function libraryJourneyItem(value: unknown): string | null {
   return typeof value === "string" && UUID.test(value) ? value : null;
 }
 
-export function newClassForLibraryHref(itemId: string): string {
+export function newClassForLibraryHref(
+  itemId: string,
+  source?: unknown,
+): string {
   const item = libraryJourneyItem(itemId);
-  return item ? `/teacher/classes/new?libraryItem=${item}` : "/teacher/classes/new";
+  return item
+    ? `/teacher/classes/new?libraryItem=${item}${source === "first-lesson" ? "&from=first-lesson" : ""}`
+    : "/teacher/classes/new";
 }
 
-export function classCreatedDestination(itemId: unknown, classId: string): string {
+export function classCreatedDestination(
+  itemId: unknown,
+  classId: string,
+  source?: unknown,
+): string {
   const item = libraryJourneyItem(itemId);
   return item && UUID.test(classId)
-    ? `/teacher/activity-builder/library/${item}?class=${classId}`
+    ? `/teacher/activity-builder/library/${item}?class=${classId}${source === "first-lesson" ? "&from=first-lesson" : ""}`
     : "/teacher/classes?notice=class_created";
 }

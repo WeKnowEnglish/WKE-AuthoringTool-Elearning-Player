@@ -7,13 +7,42 @@ import { loadBetaTeachingWork } from "@/lib/data/teacher-beta-home";
 
 async function TeachingDeskData() {
   const classResult = await listTeacherClasses().then(
-    classes => ({ classes, failed: false }),
+    (classes) => ({ classes, failed: false }),
     () => ({ classes: [], failed: true }),
   );
-  const work = classResult.failed ? { items: [], hasAssignedWork: null, failed: true } : await loadBetaTeachingWork(
-    classResult.classes.filter(row => !row.archived_at).map(row => row.id),
-  ).then(work => ({ ...work, failed: false }), () => ({ items: [], hasAssignedWork: null, failed: true }));
-  return classResult.failed ? <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Your classes could not be loaded. <Link href="/teacher/beta" className="font-semibold underline">Try again</Link> or <Link href="/teacher/classes" className="font-semibold underline">open Classes</Link>.</p> : <BetaTeachingDesk classes={classResult.classes} homework={work.items} hasAssignedWork={work.hasAssignedWork} workFailed={work.failed} />;
+  const work = classResult.failed
+    ? { items: [], hasAssignedWork: null, failed: true }
+    : await loadBetaTeachingWork(
+        classResult.classes
+          .filter((row) => !row.archived_at)
+          .map((row) => row.id),
+      ).then(
+        (work) => ({ ...work, failed: false }),
+        () => ({ items: [], hasAssignedWork: null, failed: true }),
+      );
+  return classResult.failed ? (
+    <p
+      role="status"
+      className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900"
+    >
+      Your classes could not be loaded.{" "}
+      <Link href="/teacher/beta" className="font-semibold underline">
+        Try again
+      </Link>{" "}
+      or{" "}
+      <Link href="/teacher/classes" className="font-semibold underline">
+        open Classes
+      </Link>
+      .
+    </p>
+  ) : (
+    <BetaTeachingDesk
+      classes={classResult.classes}
+      homework={work.items}
+      hasAssignedWork={work.hasAssignedWork}
+      workFailed={work.failed}
+    />
+  );
 }
 
 export default function TeacherBetaPage() {
@@ -35,7 +64,35 @@ export default function TeacherBetaPage() {
           Find an activity
         </Link>
       </header>
-      <Suspense fallback={<section aria-busy="true" className="min-h-40 rounded-2xl border border-stone-200 bg-white p-5"><p role="status" className="text-sm text-stone-600">Loading your classes and recent work…</p></section>}>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+        <div>
+          <h2 className="text-base font-bold text-stone-900">
+            Need a ready-made lesson?
+          </h2>
+          <p className="mt-1 text-sm text-stone-600">
+            Morning routines · A1 · Pictures, a classroom game and an editable
+            plan.
+          </p>
+        </div>
+        <Link
+          href="/teacher/beta/first-lesson"
+          className="inline-flex min-h-11 items-center rounded-xl border border-violet-200 px-4 text-sm font-semibold text-violet-700"
+        >
+          Prepare this lesson
+        </Link>
+      </section>
+      <Suspense
+        fallback={
+          <section
+            aria-busy="true"
+            className="min-h-40 rounded-2xl border border-stone-200 bg-white p-5"
+          >
+            <p role="status" className="text-sm text-stone-600">
+              Loading your classes and recent work…
+            </p>
+          </section>
+        }
+      >
         <TeachingDeskData />
       </Suspense>
       <h2 className="text-lg font-bold text-stone-900">Teaching tools</h2>
@@ -69,9 +126,27 @@ export default function TeacherBetaPage() {
         ]}
       />
       <section className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
-        <h2 className="text-sm font-semibold text-stone-900">Away from the screen?</h2>
-        <p className="mt-1 text-sm text-stone-600">Use the free editable lesson plans or try a classroom game alongside your online activities.</p>
-        <div className="mt-2 flex flex-wrap gap-x-5"><Link href="/resources#teacher-lesson-plans" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-700 underline">Download lesson plans</Link><Link href="/articles/no-prep-english-games" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-700 underline">11 classroom games</Link></div>
+        <h2 className="text-sm font-semibold text-stone-900">
+          Away from the screen?
+        </h2>
+        <p className="mt-1 text-sm text-stone-600">
+          Use the free editable lesson plans or try a classroom game alongside
+          your online activities.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          <Link
+            href="/resources#teacher-lesson-plans"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-700 underline"
+          >
+            Download lesson plans
+          </Link>
+          <Link
+            href="/articles/no-prep-english-games"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-700 underline"
+          >
+            11 classroom games
+          </Link>
+        </div>
       </section>
       <section className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-stone-900">First time?</h2>

@@ -50,6 +50,7 @@ import {
 import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/AssignStudioActivityHomeworkOverlay";
 import { AssignHomeworkTemplateOverlay } from "./AssignHomeworkTemplateOverlay";
 import type { HomeworkTemplateId } from "@/lib/homework-templates/registry";
+import { newClassForLibraryHref } from "@/lib/teacher-access/library-class-journey";
 
 const ICONS: Record<string, LucideIcon> = {
   Palette,
@@ -317,6 +318,8 @@ export function WkeLibraryBrowse({
               >
                 Review draft
               </Link>
+            ) : assignable && !classLoadError && classes.length === 0 ? (
+              <Link href={newClassForLibraryHref(item.id)} className="flex min-h-11 items-center justify-center rounded-xl bg-violet-700 px-2 text-center text-sm font-semibold text-white">Create class & assign</Link>
             ) : assignable ? (
               <button
                 type="button"

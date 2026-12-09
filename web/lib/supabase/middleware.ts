@@ -1,11 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerEnv } from "@/lib/env/supabase-server";
+import { teacherForwardedHeaders } from "@/lib/auth/teacher-return-path";
+
+function sessionResponse(request: NextRequest) {
+  return NextResponse.next({ request: { headers: teacherForwardedHeaders(
+    request.headers, request.nextUrl.pathname + request.nextUrl.search,
+  ) } });
+}
 
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  let supabaseResponse = sessionResponse(request);
 
   const { url, anonKey } = getSupabaseServerEnv();
   if (!url || !anonKey) {
@@ -24,9 +29,9 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          // Re-read headers after refreshing cookies so the downstream render
+          // receives both its original destination and the fresh session.
+          supabaseResponse = sessionResponse(request);
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           );

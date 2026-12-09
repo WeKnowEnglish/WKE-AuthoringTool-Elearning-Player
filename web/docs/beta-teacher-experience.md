@@ -1,6 +1,6 @@
 # Beta teacher experience
 
-Updated: 9 December 2026. Status: in progress; first preview implementation and student completion verified; lesson-starter acceptance in progress.
+Updated: 9 December 2026. Status: first preview implementation verified and ready for a teacher trial. The wider experience goal remains active.
 
 ## Outcome
 
@@ -32,10 +32,14 @@ Use the materials and teaching systems already built to help a teacher prepare a
 
 ## Remaining acceptance work
 
-1. Publish and verify the lesson starter and precise completion wording on the existing preview domain, retaining all settings and public marketing pages. Use a thin snapshot to avoid historical binary download failures.
-2. Verify the starter's actual Word and ZIP downloads, preview/back navigation, contextual class setup and phone layout.
-3. Verify sign-in continuation on the final hosted preview and read back the expected release. Preserve administrator-only teacher support. The empty-state browser fixture and focused recovery/focus checks pass.
-4. Continue recording QA before describing pilot audio as verified or promoting listening activities as the polished starting point.
-5. Prepare the complete reviewable preview result before production promotion.
+Final hosted acceptance passed on preview snapshot `954ec5f629eca6d5f1aabcecd5ddcf4495aefc68`, build `01a25ba5-b1d3-7316-86fc-f5265a853f2d`: runtime readback, signed-out lesson entry through normal teacher login with a forged-header check, direct Word and two-file ZIP downloads, 320/390/1440px layouts, lesson/preview/class-setup navigation, and teacher completion/roster readback. The production runtime remains `6525eb6af1206c416dcc1b01610e69c0b37949c8`.
+
+Review the teaching desk at https://preview.weknowenglish.online/teacher/beta and the starter at https://preview.weknowenglish.online/teacher/beta/first-lesson using a Beta teacher account. Source review is https://github.com/WeKnowEnglish/WKE-AuthoringTool-Elearning-Player/pull/66. The draft PR and thin preview deployment are separate; do not merge deployment snapshots into main.
+
+Next work:
+
+1. Use a real teacher trial to check preparation effort, student joining and the usefulness of the next teaching action.
+2. Continue recording QA before describing pilot audio as verified or promoting listening activities as the polished starting point. The first starter intentionally uses picture practice and teacher-observed speaking.
+3. Prepare production promotion from the verified preview after review; retain existing production settings, account boundaries and public marketing content.
 
 The wider teacher-experience goal remains active until the relevant full journey and prepared teaching materials are verified. This first change is not a claim that the whole experience is finished.

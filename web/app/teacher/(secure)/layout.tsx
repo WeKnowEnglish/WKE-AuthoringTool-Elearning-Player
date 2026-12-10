@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { TeacherSecureShell } from "@/components/teacher/TeacherSecureShell";
 import {
   getTeacherTier,
@@ -10,6 +11,7 @@ import {
   TEACHER_SET_PASSWORD_PATH,
 } from "@/lib/auth/roles";
 import { getRequestAuth } from "@/lib/auth/request-auth";
+import { TEACHER_RETURN_PATH_HEADER, teacherSignInHref } from "@/lib/auth/teacher-return-path";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,7 @@ export default async function TeacherSecureLayout({
   const { user } = await getRequestAuth();
 
   if (!user) {
-    redirect("/login?portal=teacher&next=/teacher/classes");
+    redirect(teacherSignInHref((await headers()).get(TEACHER_RETURN_PATH_HEADER)));
   }
   if (!isTeacher(user)) {
     const status = getTeacherAccessStatus(user);

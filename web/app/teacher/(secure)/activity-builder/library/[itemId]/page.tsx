@@ -13,10 +13,13 @@ export const dynamic = "force-dynamic";
 
 export default async function LibraryPreviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ itemId: string }>;
+  searchParams: Promise<{ class?: string; from?: string }>;
 }) {
   const { itemId } = await params;
+  const { class: requestedClass, from } = await searchParams;
   if (
     !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
       itemId,
@@ -53,6 +56,8 @@ export default async function LibraryPreviewPage({
         view={view}
         classLoadError={classResult.failed}
         classes={classResult.classes}
+        initialClassId={classResult.classes.some(row => row.id === requestedClass) ? requestedClass : undefined}
+        returnToStarter={from === "first-lesson"}
       />
     </div>
   );

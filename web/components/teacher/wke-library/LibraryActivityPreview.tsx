@@ -11,6 +11,8 @@ import type { SpacePlayPackView } from "@/lib/teacher-space/pack-to-screens";
 import type { WkeLibraryItemSummary } from "@/lib/wke-library/types";
 import { isWkeLibraryItemAvailable } from "@/lib/wke-library/availability";
 import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/AssignStudioActivityHomeworkOverlay";
+import { newClassForLibraryHref } from "@/lib/teacher-access/library-class-journey";
+import { FIRST_LESSON_PATH } from "@/lib/teacher-access/first-lesson";
 
 const LessonPlayer = dynamic(
   () =>
@@ -32,11 +34,15 @@ export function LibraryActivityPreview({
   view,
   classes,
   classLoadError,
+  initialClassId,
+  returnToStarter = false,
 }: {
   item: WkeLibraryItemSummary;
   view: SpacePlayPackView | null;
   classes: readonly { id: string; title: string }[];
   classLoadError: boolean;
+  initialClassId?: string;
+  returnToStarter?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +52,7 @@ export function LibraryActivityPreview({
   const collection = item.catalog
     ? getWkeCollection(item.catalog.collectionId)
     : null;
-  const backHref = collection
+  const backHref = returnToStarter ? FIRST_LESSON_PATH : collection
     ? `/teacher/activity-builder/library?collection=${collection.id}`
     : "/teacher/activity-builder/library";
 
@@ -75,7 +81,7 @@ export function LibraryActivityPreview({
         className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-violet-700"
       >
         <ArrowLeft className="h-4 w-4" />
-        {collection
+        {returnToStarter ? "Back to your lesson plan" : collection
           ? `Back to ${collection.shortTitle}`
           : "Back to the library"}
       </Link>
@@ -114,6 +120,8 @@ export function LibraryActivityPreview({
           >
             Draft · Review words and recordings
           </Link>
+        ) : isAssignableStudioHomeworkFormat(item.format) && !classLoadError && !classes.length ? (
+          <Link href={newClassForLibraryHref(item.id, returnToStarter ? "first-lesson" : undefined)} className="inline-flex min-h-11 items-center rounded-xl bg-violet-700 px-5 text-sm font-semibold text-white">Create class & assign</Link>
         ) : isAssignableStudioHomeworkFormat(item.format) ? (
           <button
             type="button"
@@ -125,6 +133,7 @@ export function LibraryActivityPreview({
           </button>
         ) : null}
       </header>
+      {initialClassId ? <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Your class is ready. Preview this activity, then choose Assign to class. Your new class will be selected.</p> : null}
       {item.betaAvailable && item.status !== "published" ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           Beta activity. Recordings are still being reviewed; listening practice
@@ -138,7 +147,7 @@ export function LibraryActivityPreview({
         </p>
       ) : !classes.length ? (
         <Link
-          href="/teacher/classes/new"
+          href={newClassForLibraryHref(item.id, returnToStarter ? "first-lesson" : undefined)}
           className="block text-sm font-semibold text-violet-700 underline"
         >
           Create a class to assign this activity
@@ -164,7 +173,7 @@ export function LibraryActivityPreview({
           mode="preview"
           previewAudience="published"
           previewFinishHref={backHref}
-          previewFinishLabel="Back to library"
+          previewFinishLabel={returnToStarter ? "Back to lesson plan" : "Back to library"}
         />
       ) : (
         <p className="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600">
@@ -181,6 +190,7 @@ export function LibraryActivityPreview({
           activityTitle={item.title}
           format={item.format}
           classes={classes}
+          initialClassId={initialClassId}
         />
       ) : null}
     </main>

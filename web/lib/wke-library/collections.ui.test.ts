@@ -171,9 +171,10 @@ describe("teacher library collection journey", () => {
     );
     expect(container.textContent).toContain("Assigned practice");
   });
-  it("explains missing classes without disabling preview or exposing admin tools", async () => {
+  it("keeps the chosen activity through first-class setup without forking or exposing admin tools", async () => {
     await render({ classes: [] });
-    expect(button("Assign").disabled).toBe(true);
+    expect(container.querySelector(`a[href="/teacher/classes/new?libraryItem=${items[0].id}"]`)?.textContent).toContain("Create class & assign");
+    expect(mocks.fork).not.toHaveBeenCalled();
     expect(
       container.querySelector('a[href="/teacher/classes/new"]'),
     ).not.toBeNull();

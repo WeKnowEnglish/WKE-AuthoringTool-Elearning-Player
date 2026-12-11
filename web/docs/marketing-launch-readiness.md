@@ -1,6 +1,19 @@
 # Marketing launch preparation
 
-Status: deployed and verified on production on 8 December 2026.
+Status: public marketing pages deployed on 8 December 2026; approved Beta teaching improvements and light-bulb icons promoted and verified on production on 11 December 2026.
+
+## Immediate marketing steps after the Beta release
+
+The teaching desk, routines starter and sign-in continuation are now live. The new six-page printable companion and both existing plans are prepared in the local review pack. The companion still needs Brady's final editorial adjustments and is not yet in the public download catalogue.
+
+1. **Finish the offer:** Brady reviews the editable companion's wording, picture cards, worksheet and timings. Keep the existing lesson plans available while the new companion is reviewed.
+2. **Publish one complete resource journey:** after those adjustments, prepare the real files, sample-page previews and a focused Daily Routines entry within the resources hub. Connect the download confirmation to the matching Beta lesson and activity. Verify the final public files and signup continuation before sharing the new pack.
+3. **Make the campaign measurable:** preserve original acquisition attribution and add the separate current-campaign/action measurement specified below. Prepare aggregate reporting for confirmed teachers, first assignment, student participation and a later-day second assignment. Until reactivation measurement exists, report first-touch acquisition and overall returning use separately.
+4. **Run a small teacher trial:** observe three teachers using the resource-to-assignment journey, record help required and preparation effort, and repair the main obstacles. Their results supplement the fictional QA checks; they are not assumed successes.
+5. **Share the demonstrated resource:** prepare real product footage and sample-page images, then use the existing community-post drafts for two suitable teacher communities and owned channels. Brady chooses the actual placements. Returning-teacher messages stay as drafts until their audience and sending are authorized.
+6. **Review the first cohort:** compare visits/first arrivals, downloads, confirmed accounts, teachers assigning, student participation and seven-day repeat use by the measurement available. Improve the largest observed drop-off before expanding the resource campaign to another topic or adding paid distribution. Targets in the earlier plan remain learning targets, not traffic forecasts.
+
+This checklist plans the next campaign. The 11 December release publishes the approved Beta experience and icons; it does not send marketing messages or publish the unapproved printable companion.
 
 ## Reviewable release
 

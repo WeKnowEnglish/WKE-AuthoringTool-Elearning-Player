@@ -264,3 +264,15 @@ This draft does not replace account-specific activation instructions. Keep any n
 **Placement register to fill before sharing**
 
 Use the existing `/resources` destination until a dedicated pack view is actually available. Suggested initial link: `https://weknowenglish.online/resources?utm_source=owned_social&utm_medium=organic_social&utm_campaign=daily_routines_beta&utm_content=routines_demo`. Give the community game post its own source and content values, for example `teacher_community_1`, `community` and `classroom_classes`. Record the actual placement name privately alongside the tag, publication date, permission/rules check and the posted URL. Do not put the register's private contact information in public links. These tags identify first-touch acquisition with current tracking; campaign-specific returning visits require the measurement work described above.
+
+### Warm-up article and companion packs — preview verified 11 December 2026
+
+Preview release `f8e05f82b45176f62d7ff3e3773b927a8d9e2e5c` serves source implementation `9d470bb4da28e9513f2690e2094f4279d1916aaf` through the existing thin-snapshot branch. Production remains `919dbb5e535dc5d53ce0311b919975df4add4079`.
+
+Review destinations:
+- `/articles/warm-up-activities-for-any-classroom`: eight complete 2–5 minute recipes with examples, online/offline adaptations, support, challenge and quick checks; links to both packs.
+- `/resources/school-things` and `/resources/animals`: six-page editable Word companions, printable PDFs and ZIP bundles, eight picture cards per pack, worksheet previews and matching digital-practice links.
+
+Hosted browser checks passed at 320, 390 and 1440 pixels, with no horizontal overflow. One email unlock carried across both packs. All six actual hosted downloads returned valid Word/PDF/ZIP files; the original twelve-plan download and eleven-game article remained intact. Download shortcuts, unsigned-download protection, article discovery, preview noindex headers and each new page's explicit noindex metadata passed. Mobile article and resource screenshots were visually inspected. TypeScript and 21 targeted unit tests passed before deployment.
+
+These are editorial review copies, excluded from the sitemap and indexing. Before a later live publication, review the text and editable files, remove the review labels and decide the indexing/sitemap treatment. The pack pages explain the current difference between teacher-assessed speaking tasks and matching digital picture practice; this release does not resolve the library's outstanding audio and sentence-picture review gaps. No production deployment or campaign distribution occurred.

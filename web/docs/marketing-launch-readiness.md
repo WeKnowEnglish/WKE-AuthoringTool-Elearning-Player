@@ -2,6 +2,16 @@
 
 Status: public marketing pages deployed on 8 December 2026; approved Beta teaching improvements and light-bulb icons promoted and verified on production on 11 December 2026.
 
+## School Things, Animals and warm-up article review — 11 December 2026
+
+Prepared local editable review files in `output/school-animals-review/` and the complete `output/WeKnow-English-School-Animals-and-Marketing-Review.zip` bundle. School Things and Animals each have a six-page Word companion and matching printable PDF: 25-minute teaching guide, eight reused vocabulary pictures, eight-item picture matching, supported speaking/writing, answer key and three matching digital activity links. Original source credits are retained. The existing A1 Pets and A2 Animals mini-series are included unchanged as optional extensions with their level/objective differences explained.
+
+The six-page editable Resource Alignment and Warmups Plan maps the eight curated collections and twelve public mini-series, distinguishes public downloads from local review files, and prioritizes gaps. Its article section outlines *Warm-up activities for any classroom*, with an opening, editorial structure, eight short recipes, adaptations, learning checks, resource links and space for Brady's examples. It is an outline, not a published article.
+
+Fresh QA-account readback confirmed 36 available library activities: 32 pilot activities in the eight collections and four published starters. Each new pack's eight words match the exact acceptable targets in its digital sentence practice. All sixteen reused pictures were visually checked. Source media coverage remains 33 word clips, seven example clips and eight definition clips across 64 entries, with zero human-recording approvals; curated listening uses device voice. School lacks stored word audio. Four Animals example sentences describe scenes/actions absent from the current pictures; the new printable uses names and neutral features, and the digital mismatch is recorded as a review gap.
+
+All three new Word files were opened in Word and exported to six-page PDFs; all eighteen rendered pages were inspected. Embedded images, editable text, hyperlink relationships, answer keys and archive integrity were checked. Six linked digital activities opened on live with an explicit assignment entry using the dedicated QA account, without assigning work. Receipts and build scripts remain in ignored `.codex-build` files. No application, library or public download content was changed or deployed by this preparation task. Brady's editorial adjustments remain before publication.
+
 ## Immediate marketing steps after the Beta release
 
 The teaching desk, routines starter and sign-in continuation are now live. The new six-page printable companion and both existing plans are prepared in the local review pack. The companion still needs Brady's final editorial adjustments and is not yet in the public download catalogue.

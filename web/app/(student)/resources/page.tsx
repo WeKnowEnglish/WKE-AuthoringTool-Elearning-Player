@@ -11,11 +11,11 @@ export default function ResourcesPage() {
     <div className="rounded-3xl border border-teal-200 bg-teal-50 p-6 sm:p-8">
       <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-teal-800"><Download size={18} aria-hidden="true" /> Ready for your next lesson</p>
       <h1 className="mt-4">Free English teaching resources</h1>
-      <p>Start with a complete lesson sequence you can adapt to your class. Download editable Word plans individually, by topic pack, or as one collection.</p>
-      <div className="mt-5 flex flex-wrap gap-2 text-xs font-extrabold"><span className="rounded-full bg-white px-3 py-2">12 mini-series · 36 lessons</span><span className="rounded-full bg-white px-3 py-2">A1–A2 · Grades 3–6</span><span className="rounded-full bg-white px-3 py-2">Word documents + ZIP packs</span></div>
+      <p>Choose a short classroom pack with cards and worksheets, or a longer lesson sequence you can adapt. Download editable Word files, printable PDFs and topic ZIP packs. The new School Things and Animals companions are review copies.</p>
+      <div className="mt-5 flex flex-wrap gap-2 text-xs font-extrabold"><span className="rounded-full bg-white px-3 py-2">2 classroom review packs</span><span className="rounded-full bg-white px-3 py-2">12 mini-series · 36 lessons</span><span className="rounded-full bg-white px-3 py-2">A1–A2 · Word, PDF + ZIP</span></div>
     </div>
     <div className="mt-7 grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-slate-200 p-5"><FileText className="text-violet-700" aria-hidden="true" /><h2 className="!mt-3 !text-lg">Clear teaching steps</h2><p className="!text-sm">Each mini-series has three 50-minute online lessons with learning objectives, exit tickets, and a final student product.</p></div><div className="rounded-2xl border border-slate-200 p-5"><PencilLine className="text-teal-700" aria-hidden="true" /><h2 className="!mt-3 !text-lg">Make the plans yours</h2><p className="!text-sm">Edit the Word files to adjust the language, pace, and activities for your learners. Review materials before printing.</p></div></div>
-    <LessonPlanDownloadGate sourcePage="/resources" />
+    <LessonPlanDownloadGate sourcePage="/resources" catalog="all" />
     <aside className="mt-8 rounded-2xl border border-violet-200 bg-violet-50 p-6"><h2 className="!mt-0">Need a quick classroom idea?</h2><p>Try a game from our no-prep and low-prep collection, or explore more teaching articles.</p><Link href="/articles/no-prep-english-games">Find a classroom game →</Link><span className="mx-3">·</span><Link href="/articles">Browse articles</Link></aside>
     <div className="mt-8"><h2>Bring the practice into your class</h2><p>Choose a related activity in the WKE Library, invite students, and assign practice through Teacher Beta.</p><Link href="/teacher/signup">Explore teacher Beta →</Link></div>
   </MarketingPageShell>;

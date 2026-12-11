@@ -79,6 +79,9 @@ const nextConfig = {
   // files that Next discovers outside web/.
   outputFileTracingRoot: repositoryRoot,
   serverExternalPackages: ["stripe"],
+  outputFileTracingIncludes: {
+    "/api/resources/mini-series/download": ["./content/teacher-packs/**/*", "./content/lesson-plans/mini-series/packs/**/*"],
+  },
   outputFileTracingExcludes: {
     "/api/dev/apply-letter-fruit-picks": devSourceWriterTraceExcludes,
     "/api/dev/apply-letter-fruit-plot-picks": devSourceWriterTraceExcludes,

@@ -187,7 +187,7 @@ export function MediaAssetGrid({
                     href={asset.public_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded border border-neutral-300 px-2 py-1 text-xs font-semibold"
+                    className="inline-flex min-h-[36px] items-center rounded border border-neutral-300 px-3 py-1.5 text-sm font-medium"
                   >
                     Open
                   </a>
@@ -196,13 +196,13 @@ export function MediaAssetGrid({
                       type="button"
                       onClick={() => setConfirming({ kind: "single", id: asset.id, label })}
                       disabled={pending}
-                      className="rounded border border-red-300 px-2 py-1 text-xs font-semibold text-red-800 hover:bg-red-50 active:bg-red-100 disabled:opacity-60"
+                      className="inline-flex min-h-[36px] items-center rounded border border-red-300 px-3 py-1.5 text-sm font-medium text-red-800 hover:bg-red-50 active:bg-red-100 disabled:opacity-60"
                     >
                       Delete
                     </button>
                   ) : (
                     <span
-                      className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900"
+                      className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-900"
                       title="Shared school library asset — only the uploader can delete it."
                     >
                       Shared

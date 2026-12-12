@@ -259,7 +259,7 @@ export function ClassHomeworkPanel({
           <p className="mt-1 max-w-xl text-sm text-neutral-600">
             {isLight
               ? `Assign a ${ACTIVITY_LABEL.toLowerCase()}, ${FLASHCARDS_LABEL.toLowerCase()}, or word-pack practice.`
-              : `Assign a catalog activity (${ACTIVITY_LABEL.toLowerCase()} or ${FLASHCARDS_LABEL.toLowerCase()}), word-pack practice, or a short note. Assigned items appear on Primary Learn.`}
+              : `Assign a catalog activity (${ACTIVITY_LABEL.toLowerCase()} or ${FLASHCARDS_LABEL.toLowerCase()}), word-pack practice, or a short note. Students see assigned items on their Learn page.`}
           </p>
         </div>
         {!archived ? (
@@ -287,7 +287,7 @@ export function ClassHomeworkPanel({
 
       {items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-3 py-4 text-sm text-neutral-600">
-          No homework yet. Assign an activity when students should see it on Primary Learn.
+          No homework yet. Assign an activity and students will see it on their Learn page.
         </p>
       ) : (
         <ul className="space-y-2">

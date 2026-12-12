@@ -15,6 +15,12 @@ export default function ArticlesPage() {
       <p>Practical games, teaching ideas, and thoughtful ways to use technology. Choose an idea that fits your learners, then make it your own.</p>
     </div>
     <section className="mt-8" aria-label="Teaching articles">
+      <Link href="/articles/warm-up-activities-for-any-classroom" className="mb-5 block rounded-2xl border border-violet-200 bg-violet-50 p-6 !no-underline">
+        <span className="text-xs font-extrabold uppercase tracking-wider text-violet-800">New review copy · 2–5 minute activities</span>
+        <h2 className="!mt-3">Warm-up activities for any classroom</h2>
+        <p>Eight short openings with instructions, examples and matching School Things and Animals packs.</p>
+        <span className="mt-4 inline-flex min-h-11 items-center font-extrabold">Read the article →</span>
+      </Link>
       <Link href="/articles/no-prep-english-games" className="block rounded-2xl border border-teal-200 bg-teal-50 p-6 !no-underline">
         <span className="text-xs font-extrabold uppercase tracking-wider text-teal-800">Classroom games · online and offline</span>
         <h2 className="!mt-3">11 no-prep and low-prep English games for kids</h2>

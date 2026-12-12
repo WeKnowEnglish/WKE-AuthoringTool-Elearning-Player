@@ -1,3 +1,5 @@
+import { parseCompanionResourceId } from "./teacher-companions";
+
 export type MiniSeriesLesson = {
   slug: string;
   title: string;
@@ -193,6 +195,8 @@ export function findLessonBySlug(lessonSlug: string): { pack: MiniSeriesPack; le
 }
 
 export function miniSeriesDownloadLabel(resourceId: string): string {
+  const companion = parseCompanionResourceId(resourceId);
+  if (companion) return `${companion.pack.title} companion (${companion.format === "word" ? "Word" : companion.format.toUpperCase()})`;
   const ref = parseMiniSeriesResourceId(resourceId);
   if (!ref) return resourceId;
   if (ref.kind === "library") return "Full library";

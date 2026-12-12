@@ -127,7 +127,8 @@ describe("AuthoringFlowStepper", () => {
       "/teacher/activity-builder/quizzes",
       "/teacher/activity-builder/tracks/new",
     ]);
-    expect(links.map((a) => a.getAttribute("data-state"))).toEqual(["complete", "current", "upcoming"]);
+    expect(links.map((a) => a.getAttribute("data-state"))).toEqual(["upcoming", "current", "upcoming"]);
+    expect(container.querySelectorAll("svg").length).toBe(0);
     expect(links[1].getAttribute("aria-current")).toBe("step");
     expect(container.textContent).toContain("Step 2 of 3");
   });

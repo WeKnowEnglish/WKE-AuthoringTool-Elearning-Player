@@ -19,11 +19,10 @@ export type AuthoringFlowStepperProps = ResolveAuthoringFlowOptions & {
  */
 export function AuthoringFlowStepper({
   current,
-  completed,
-  incomplete,
+  completedSteps,
   className = "",
 }: AuthoringFlowStepperProps) {
-  const steps = resolveAuthoringFlowSteps(current, { completed, incomplete });
+  const steps = resolveAuthoringFlowSteps(current, { completedSteps });
   return (
     <nav
       aria-label="Authoring steps"

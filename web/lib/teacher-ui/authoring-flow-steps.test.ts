@@ -17,19 +17,28 @@ describe("authoring flow steps", () => {
     expect(AUTHORING_FLOW_STEPS.every((s) => s.href.startsWith("/teacher/activity-builder/"))).toBe(true);
   });
 
-  it("marks earlier steps done, the active step current and later steps upcoming", () => {
+  it("highlights the active step and leaves the others as plain numbered steps", () => {
     const steps = resolveAuthoringFlowSteps("pick_activities");
-    expect(steps.map((s) => s.state)).toEqual(["complete", "current", "upcoming"]);
+    expect(steps.map((s) => s.state)).toEqual(["upcoming", "current", "upcoming"]);
     expect(steps[1].ariaLabel).toBe("Step 2 of 3: Pick activities (current step)");
-    expect(steps[0].ariaLabel).toBe("Step 1 of 3: Word list (done)");
+    expect(steps[0].ariaLabel).toBe("Step 1 of 3: Word list");
   });
 
-  it("respects explicit completed / incomplete overrides", () => {
+  // Regression: /teacher/activity-builder/tracks/new showed green ✓ on steps 1 and 2
+  // even though no word list or activities had been picked.
+  it("never fakes completion checkmarks just because a later step is open", () => {
+    const steps = resolveAuthoringFlowSteps("preview_track");
+    expect(steps.map((s) => s.state)).toEqual(["upcoming", "upcoming", "current"]);
+    expect(steps.some((s) => s.state === "complete")).toBe(false);
+    expect(steps.map((s) => s.ariaLabel).join(" ")).not.toMatch(/\(done\)/);
+  });
+
+  it("shows a ✓ only for steps explicitly passed in completedSteps", () => {
+    const steps = resolveAuthoringFlowSteps("preview_track", { completedSteps: ["word_list"] });
+    expect(steps.map((s) => s.state)).toEqual(["complete", "upcoming", "current"]);
+    expect(steps[0].ariaLabel).toBe("Step 1 of 3: Word list (done)");
     expect(
-      resolveAuthoringFlowSteps("preview_track", { incomplete: ["word_list"] }).map((s) => s.state),
-    ).toEqual(["upcoming", "complete", "current"]);
-    expect(
-      resolveAuthoringFlowSteps("word_list", { completed: ["pick_activities"] }).map((s) => s.state),
+      resolveAuthoringFlowSteps("word_list", { completedSteps: ["pick_activities"] }).map((s) => s.state),
     ).toEqual(["current", "complete", "upcoming"]);
   });
 

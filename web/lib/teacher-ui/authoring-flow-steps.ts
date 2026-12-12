@@ -46,10 +46,12 @@ export type ResolvedAuthoringFlowStep = AuthoringFlowStepDefinition & {
 };
 
 export type ResolveAuthoringFlowOptions = {
-  /** Steps known to be finished. Steps before the current one count as done unless listed in incomplete. */
-  completed?: readonly AuthoringFlowStepId[];
-  /** Earlier steps that should NOT show as done (e.g. the list has no words yet). */
-  incomplete?: readonly AuthoringFlowStepId[];
+  /**
+   * Steps the teacher has actually finished (e.g. a saved word list with words).
+   * Only these show a ✓. Visiting a later step never implies earlier steps are done:
+   * opening "Preview & build track" directly must not fake checkmarks on steps 1 and 2.
+   */
+  completedSteps?: readonly AuthoringFlowStepId[];
 };
 
 export function authoringFlowStepIndex(id: AuthoringFlowStepId): number {
@@ -61,15 +63,13 @@ export function resolveAuthoringFlowSteps(
   options: ResolveAuthoringFlowOptions = {},
 ): ResolvedAuthoringFlowStep[] {
   const currentIndex = current ? authoringFlowStepIndex(current) : -1;
-  const completed = new Set(options.completed ?? []);
-  const incomplete = new Set(options.incomplete ?? []);
+  const completed = new Set(options.completedSteps ?? []);
   const total = AUTHORING_FLOW_STEPS.length;
 
   return AUTHORING_FLOW_STEPS.map((step, index) => {
     let state: AuthoringFlowStepState;
     if (index === currentIndex) state = "current";
     else if (completed.has(step.id)) state = "complete";
-    else if (index < currentIndex && !incomplete.has(step.id)) state = "complete";
     else state = "upcoming";
 
     const suffix =

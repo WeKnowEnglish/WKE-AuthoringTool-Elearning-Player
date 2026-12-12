@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  ACTIVITY_TRACK_MODE_COPY,
   createEmptyActivityTrack,
   persistActivityTrackDraft,
   seedAssessmentFromTemplate,
@@ -16,6 +15,12 @@ import {
   getHomeworkTemplateDefinition,
   HOMEWORK_TEMPLATE_IDS,
 } from "@/lib/homework-templates/registry";
+import {
+  ASSESSMENT_START_NOTE,
+  NEW_TRACK_INTRO,
+  PICK_TRACK_TYPE_ERROR,
+  trackTypeCard,
+} from "@/lib/teacher-ui/track-type-cards";
 
 const MODES: ActivityTrackMode[] = ["practice", "graded", "assessment"];
 
@@ -41,16 +46,12 @@ export function ActivityTrackCreateForm() {
           Track builder
         </p>
         <h1 className="mt-1 text-2xl font-extrabold text-stone-900">New track</h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Practice uses the Learning Track compiler. Graded builds reusable homework collections.
-          Assessment clones the Primary A2 Reading & Writing paper (Flyers-shaped;
-          Listening/Speaking skipped for now).
-        </p>
+        <p className="mt-1 text-sm text-stone-600">{NEW_TRACK_INTRO}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         {MODES.map((option) => {
-          const copy = ACTIVITY_TRACK_MODE_COPY[option];
+          const copy = trackTypeCard(option);
           const selected = mode === option;
           return (
             <button
@@ -66,6 +67,7 @@ export function ActivityTrackCreateForm() {
                   setTitle("Primary A2 Reading & Writing");
                 }
               }}
+              aria-pressed={selected}
               className={`rounded-2xl border-2 p-4 text-left transition ${
                 selected
                   ? modeSelectedClass(option)
@@ -74,8 +76,9 @@ export function ActivityTrackCreateForm() {
             >
               <p className="text-sm font-extrabold text-stone-900">{copy.title}</p>
               <p className="mt-1 text-xs font-semibold leading-5 text-stone-600">
-                {copy.blurb}
+                {copy.studentExperience}
               </p>
+              <p className="mt-2 text-[11px] font-bold text-stone-500">{copy.bestFor}</p>
             </button>
           );
         })}
@@ -152,10 +155,7 @@ export function ActivityTrackCreateForm() {
 
       {mode === "assessment" ? (
         <p className="rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold leading-5 text-violet-950">
-          Starts from Reading & Writing only (7 Flyers-shaped parts, ~45 min). Edit
-          content in the compiler, preview live, then Assign to freeze for a class.
-          Prefer this over the Class Hub “Primary A2 assessment” shortcut, which still
-          points at the full Listening + Speaking fixture.
+          {ASSESSMENT_START_NOTE}
         </p>
       ) : null}
 
@@ -181,7 +181,7 @@ export function ActivityTrackCreateForm() {
           disabled={creating}
           onClick={() => {
             if (!mode) {
-              setError("Pick Practice, Graded, or Assessment first.");
+              setError(PICK_TRACK_TYPE_ERROR);
               return;
             }
             if (!title.trim()) {

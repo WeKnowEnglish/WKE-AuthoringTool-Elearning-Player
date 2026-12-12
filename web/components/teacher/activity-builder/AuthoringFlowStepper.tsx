@@ -29,7 +29,7 @@ export function AuthoringFlowStepper({
       className={"rounded-2xl border border-stone-200 bg-white/90 px-3 py-2 shadow-sm " + className}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-stone-500">
+        <p className="shrink-0 text-xs font-bold uppercase tracking-wide text-stone-500">
           {authoringFlowProgressLabel(current)}
         </p>
         <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -63,7 +63,7 @@ export function AuthoringFlowStepper({
                     <span className="block truncate text-xs font-bold leading-tight">
                       {step.title}
                     </span>
-                    <span className="hidden truncate text-[10px] leading-tight text-stone-500 sm:block">
+                    <span className="hidden truncate text-xs leading-tight text-stone-500 sm:block">
                       {step.hint}
                     </span>
                   </span>

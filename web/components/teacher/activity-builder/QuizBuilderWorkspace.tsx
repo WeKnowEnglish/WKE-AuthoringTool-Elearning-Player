@@ -1,5 +1,6 @@
 "use client";
 
+import { quizCreateButtonLabels } from "@/lib/teacher-ui/quiz-type-picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -173,6 +174,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
     [setupCards],
   );
   const canRunOneQuiz = readyCards.length >= 2;
+  const createLabels = quizCreateButtonLabels(readyCards.length);
   const canMergeOneQuiz = useMemo(() => {
     if (!canRunOneQuiz) return false;
     const formats = new Set(readyCards.map((card) => card.format));
@@ -553,7 +555,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
           : `Generated ${sessionItemCount(first!.session)} ${formatLabel(first!.session.format).toLowerCase()} item(s).${skipNote}`,
       );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not generate quiz.");
+      setNotice(error instanceof Error ? error.message : "Could not create the quiz.");
     } finally {
       setBusy(false);
     }
@@ -586,7 +588,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
 
       setSkipped([]);
       openEditor(next, payload.id, payload.source ?? { via: "quiz_builder" });
-      setNotice(`Opened “${sessionName(next)}” from Activity Bank.`);
+      setNotice(`Opened “${sessionName(next)}” from My Activities.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not open quiz.");
     } finally {
@@ -632,7 +634,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
         throw new Error(payload?.error || "Could not save quiz.");
       }
       setBankId(payload.id);
-      setNotice("Saved to Activity Bank.");
+      setNotice("Saved to My Activities.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not save quiz.");
     } finally {
@@ -687,24 +689,16 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
                 void refreshBankQuizzes();
               }}
             >
-              Open from bank
+              Open a saved quiz
             </button>
             <button
               type="button"
               className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-stone-50 disabled:opacity-40"
               disabled={busy || readyCards.length === 0}
-              title={
-                readyCards.length <= 1
-                  ? "Generate one quiz from the ready card"
-                  : "Create a separate Activity Bank quiz for each card"
-              }
+              title={createLabels.separateTitle}
               onClick={() => void generateBatch("separate")}
             >
-              {busy
-                ? "Generating…"
-                : readyCards.length <= 1
-                  ? "Generate quiz"
-                  : `Separate · ${readyCards.length}`}
+              {busy ? "Creating…" : createLabels.separate}
             </button>
             <button
               type="button"
@@ -712,14 +706,14 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
               disabled={busy || !canRunOneQuiz}
               title={
                 canMergeOneQuiz
-                  ? "Merge every card into one quiz activity"
+                  ? createLabels.combinedTitle
                   : canBuildPracticeTrack
-                    ? "Create a practice track with one beat per format"
-                    : "Add 2+ ready cards to merge or build a practice track"
+                    ? "Put every ready card, in order, into one practice track"
+                    : "Get 2 or more cards ready to combine them"
               }
               onClick={() => void generateBatch("combined")}
             >
-              One quiz
+              {createLabels.combined}
             </button>
           </div>
         </header>
@@ -753,7 +747,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
                 ← Back
               </button>
               <h2 className="mt-3 text-xl font-semibold text-stone-900">
-                Quizzes in Activity Bank
+                Quizzes in My Activities
               </h2>
               <ul className="mt-4 max-h-96 space-y-2 overflow-y-auto">
                 {bankBusy ? (
@@ -797,9 +791,9 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
                 <p className="mt-6 max-w-lg text-center text-xs text-stone-500">
                   {readyCards.length} ready
                   {canMergeOneQuiz
-                    ? " · Separate = one activity each · One quiz = merge into a single activity"
+                    ? " · “Create separate quizzes” saves one activity per card · “Combine into one quiz” makes a single activity"
                     : canBuildPracticeTrack
-                      ? " · mixed formats → One quiz opens a practice track (one beat per card)"
+                      ? " · different quiz types → “Combine into one quiz” builds a practice track with one part per card"
                       : " · each card keeps its own list and settings"}
                 </p>
               ) : null}
@@ -873,7 +867,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
               onChange={(event) => renameQuiz(event.target.value)}
             />
             <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-stone-500">
-              {bankId ? "In Activity Bank" : "Unsaved"}
+              {bankId ? "Saved in My Activities" : "Not saved yet"}
             </span>
           </div>
           <p className="mt-0.5 px-1.5 text-xs text-stone-500">

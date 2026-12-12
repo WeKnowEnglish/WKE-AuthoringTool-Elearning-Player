@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { inboxPackEndpoints } from "@/lib/dev/pack-preview-source";
 
 export type StudioPackLoadState = {
   /** True while inbox or activity pack is loading. */
@@ -76,16 +77,27 @@ export function useStudioPackQuerySource(): StudioPackLoadState {
           return;
         }
 
-        const response = await fetch(
-          `/api/dev/studio-pack-inbox/${encodeURIComponent(inboxId!)}`,
-        );
-        const payload = (await response.json()) as {
+        type InboxPayload = {
           error?: string;
           pack?: unknown;
           filename?: string | null;
         };
-        if (!response.ok) {
-          throw new Error(payload.error || "Could not load Studio inbox pack.");
+        let payload: InboxPayload | null = null;
+        let firstError: string | null = null;
+        for (const endpoint of inboxPackEndpoints(
+          inboxId!,
+          process.env.NODE_ENV === "production",
+        )) {
+          const response = await fetch(endpoint, { credentials: "include" });
+          const body = (await response.json().catch(() => null)) as InboxPayload | null;
+          if (response.ok && body && body.pack != null) {
+            payload = body;
+            break;
+          }
+          firstError ??= body?.error || `Preview could not be loaded (${response.status}).`;
+        }
+        if (!payload) {
+          throw new Error(firstError || "Could not load this preview.");
         }
         setRawPack(payload.pack);
         setSourceName(payload.filename?.trim() || "Studio inbox");

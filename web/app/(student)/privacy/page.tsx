@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
         <h1 className="text-3xl font-extrabold text-kid-ink">Privacy</h1>
         <p className="mt-4 text-sm font-semibold text-[var(--landing-body-muted)]">
-          Last updated: 27 July 2026
+          Last updated: 12 December 2026
         </p>
         <div className="mt-8 space-y-4 text-base font-semibold leading-relaxed text-kid-ink/80">
           <p>
@@ -32,6 +32,26 @@ export default function PrivacyPage() {
             (for example activity type or CEFR band) — not student names, emails, join codes,
             answers, chat, or audio.
           </p>
+          <h2 id="website-analytics" className="pt-2 text-xl font-extrabold text-kid-ink">Optional website analytics</h2>
+          <p>
+            If you choose “Allow analytics”, Google Analytics collects visits and selected
+            resource and teacher-signup clicks on our public teacher marketing pages.
+            It uses analytics cookies and processes technical visit information, such as
+            browser and device information and approximate location. We disable advertising
+            personalization, Google signals and automatic form measurement. We do not send
+            account details, form entries, full query strings, student answers or classroom
+            activity to Google Analytics. Private teacher, student and parent account routes
+            and preview sites are excluded from this integration.
+          </p>
+          <p>
+            Choose “No thanks” to continue without Google Analytics. Your choice is stored
+            in this browser for up to 180 days. Use “Analytics preferences” in the footer
+            to change it; declining disables collection and clears this site's Google
+            Analytics cookies. Separately, our own service records first-touch referral
+            and campaign information and resource-download events to understand acquisition
+            and operate downloads. These records are separate from Google Analytics consent.
+          </p>
+          <p>Learn about <a href="https://policies.google.com/technologies/partner-sites" className="font-extrabold underline">Google's use of information from partner sites</a>.</p>
           <h2 className="pt-2 text-xl font-extrabold text-kid-ink">Children</h2>
           <p>
             Student experiences are designed for classroom and home learning under teacher

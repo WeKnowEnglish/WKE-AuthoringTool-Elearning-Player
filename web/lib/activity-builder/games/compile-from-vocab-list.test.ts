@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createBakeryVocabularyListDocument } from "@/lib/activity-builder/vocabulary-list/document";
-import { compileQuizzesFromVocabList } from "@/lib/activity-builder/games/compile-from-vocab-list";
+import {
+  compileQuizzesFromVocabList,
+  picturelessMcQuestion,
+} from "@/lib/activity-builder/games/compile-from-vocab-list";
 import { exportGamesMcQuizForLessonPlayer } from "@/lib/activity-builder/games/mc-quiz";
 import { exportGamesLetterMixupForLessonPlayer } from "@/lib/activity-builder/games/letter-mixup";
 import { exportGamesFlashcardsForLessonPlayer } from "@/lib/activity-builder/games/flashcards";
@@ -105,5 +108,62 @@ describe("compileQuizzesFromVocabList", () => {
       row.dialogText?.includes("bread"),
     );
     expect(item?.promptAudioUrl).toBe("https://cdn.example/bread-example.m4a");
+  });
+});
+
+describe("pictureless multiple-choice items", () => {
+  const list = {
+    version: 1 as const,
+    kind: "vocabulary-list" as const,
+    id: "pictureless-test",
+    name: "Shopping",
+    entries: [
+      { id: "e1", word: "bread", definitionEn: "a food made from flour and baked." },
+      { id: "e2", word: "basket", example: "Put the eggs in the basket." },
+      { id: "e3", word: "coin" },
+      { id: "e4", word: "money", imageUrl: "https://example.com/money.png" },
+    ],
+  };
+
+  it("never emits a picture prompt without a picture when text is available", () => {
+    const output = compileQuizzesFromVocabList({ list, formats: ["multiple_choice"] });
+    const doc = output.results[0]!.document as GamesAuthoringDocument;
+    const byWord = new Map(
+      doc.interaction.items.map((item) => {
+        const correct = item.options.find((option) => option.id === item.correctOptionId)!;
+        return [correct.label, item];
+      }),
+    );
+    expect(byWord.get("bread")?.question).toBe('Which word means "a food made from flour and baked"?');
+    expect(byWord.get("bread")?.imageUrl).toBeUndefined();
+    expect(byWord.get("basket")?.question).toBe(
+      'Which word completes the sentence? "Put the eggs in the _____."',
+    );
+    // No definition or example: keep the prompt; the player swaps in a listening prompt.
+    expect(byWord.get("coin")?.question).toBe("What is this?");
+    // Pictured items keep the picture prompt and image.
+    expect(byWord.get("money")?.question).toBe("What is this?");
+    expect(byWord.get("money")?.imageUrl).toBe("https://example.com/money.png");
+
+    const pack = exportGamesMcQuizForLessonPlayer(doc);
+    const breadScreen = pack.screens.find((screen) => screen.question.includes("flour"));
+    expect(breadScreen?.image_url).toBeUndefined();
+  });
+
+  it("keeps custom non-picture prompts", () => {
+    const output = compileQuizzesFromVocabList({
+      list,
+      formats: ["multiple_choice"],
+      mcMasterQuestion: "Choose the shopping word.",
+    });
+    const doc = output.results[0]!.document as GamesAuthoringDocument;
+    expect(doc.interaction.items.every((item) => item.question === "Choose the shopping word.")).toBe(true);
+  });
+
+  it("builds definition and sentence prompts", () => {
+    expect(picturelessMcQuestion({ id: "x", word: "sofa", definitionEn: "a soft seat." })).toBe(
+      'Which word means "a soft seat"?',
+    );
+    expect(picturelessMcQuestion({ id: "y", word: "lamp" })).toBeNull();
   });
 });

@@ -49,6 +49,7 @@ import {
   tokenizeSentenceForScramble,
 } from "@/lib/vocabulary/pack-quiz/compile-pack-sentence-scramble-quiz";
 import { randomWithSeed, shuffleWithSeed } from "@/lib/vocabulary-templates/shuffle";
+import { isPictureDependentPrompt } from "@/lib/games-mc-quiz/mc-quiz-feedback";
 
 /** @deprecated Prefer `CoreModuleId` from core-modules — same string union. */
 export type VocabCompileFormat = CoreModuleId;
@@ -174,6 +175,27 @@ export function resolveVocabCompileEntries(
   return list.entries.filter((entry) => wanted.has(entry.id));
 }
 
+/**
+ * Text prompt for an MCQ item whose picture prompt ("What is this?") has no picture.
+ * Prefers the definition, then a gapped example sentence. Returns null when neither
+ * exists (the player then falls back to a listen-and-choose prompt).
+ */
+export function picturelessMcQuestion(entry: VocabListEntry): string | null {
+  const word = entry.word.trim();
+  const definition = entry.definitionEn?.trim().replace(/\.$/, "");
+  if (definition) {
+    return `Which word means "${definition}"?`;
+  }
+  const example = entry.example?.trim();
+  if (example && word) {
+    const gapped = blankWordInSentence(example, word);
+    if (gapped) {
+      return `Which word completes the sentence? "${gapped.replace("__1__", "_____")}"`;
+    }
+  }
+  return null;
+}
+
 function clampOptionCount(value: number | undefined): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return 4;
   return Math.min(6, Math.max(2, Math.round(value)));
@@ -237,14 +259,19 @@ export function compileMultipleChoiceModule(
     if (!correct) {
       throw new Error(`Could not place correct option for "${word}".`);
     }
+    const hasPicture = Boolean(entry.imageUrl?.trim());
+    const itemQuestion =
+      !hasPicture && isPictureDependentPrompt(question)
+        ? (picturelessMcQuestion(entry) ?? question)
+        : question;
     const item: GamesMcItem = {
       id: stable ? `mc-${entry.id}` : `q${index + 1}`,
-      question,
+      question: itemQuestion,
       options: made,
       correctOptionId: correct.id,
     };
-    if (entry.imageUrl) {
-      item.imageUrl = entry.imageUrl;
+    if (hasPicture) {
+      item.imageUrl = entry.imageUrl!.trim();
       item.imageFit = "contain";
     }
     if (entry.audioUrl) {

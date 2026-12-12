@@ -53,7 +53,11 @@ describe("teacher beta interactive workflows", () => {
     await act(async () => root.render(createElement(BetaQuickQuizEditor)));
     await click("Start with the food-word example"); await click("Preview as a student");
     expect(container.textContent).toContain("question 1 of 5");
-    await click("banana"); await click("Next");
+    await click("banana");
+    // The answer shows explicit feedback and a labelled advance button (not a tiny icon).
+    expect(container.querySelector('[data-testid="mc-quiz-feedback"]')?.textContent).toContain("Correct!");
+    expect(container.querySelector('[data-answer-state="correct"]')?.textContent).toContain("banana");
+    await click("Next question →");
     expect(container.textContent).toContain("question 2 of 5");
     expect(fetchMock).not.toHaveBeenCalled();
     await click("Save to my activities");

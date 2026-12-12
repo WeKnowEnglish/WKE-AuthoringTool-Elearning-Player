@@ -74,6 +74,12 @@ describe("Track Builder copy and legibility", () => {
   it("uses no sub-12px text classes", () => {
     expect(source).not.toMatch(/text-\[(9|10|11)px\]/);
   });
+  it("says My Activities in the More menu, never \"activity bank\"", () => {
+    expect(source).toMatch(/Keep a reusable copy in My Activities\./);
+    const menu = source.match(/<TrackBuilderMoreMenu[\s\S]*?\/>/)?.[0] ?? "";
+    expect(menu).toMatch(/My Activities/);
+    expect(menu).not.toMatch(/activity bank/i);
+  });
   it("keeps Export / Publish / Open in tab inside the More menu and Assign as the only primary", () => {
     expect(source).toMatch(/<TrackBuilderMoreMenu/);
     expect(source).toMatch(/Assign to class|assignAction\.label/);

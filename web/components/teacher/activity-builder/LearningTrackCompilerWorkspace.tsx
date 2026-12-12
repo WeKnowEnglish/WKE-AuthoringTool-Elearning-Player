@@ -1456,7 +1456,7 @@ export function LearningTrackCompilerWorkspace({
               {
                 id: "publish",
                 label: bankActivityId ? "Update in My Activities" : "Save to My Activities",
-                description: "Keep a reusable copy in your activity bank.",
+                description: "Keep a reusable copy in My Activities.",
                 disabled: busy || !trackAssignable,
                 title: !trackAssignable
                   ? "Finish building the track (fix any errors and wait for the preview) first"

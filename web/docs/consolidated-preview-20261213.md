@@ -26,7 +26,17 @@ Preview retains its existing noindex policy. The public analytics allowlist incl
 - Pack download checks inspect actual Office/PDF/ZIP bytes, including supplementary files; metadata and public browser acceptance are checked separately.
 - All twelve page canonicals, sitemap entries, lesson models and phone layouts passed browser acceptance. All nine imported checks passed retry/correct-answer/completion checks at 320 pixels. The homepage sample passed on phone and desktop, including its missing-picture fallback, and the no-prep guide's quick links passed.
 - TypeScript passed. The managed build's grammar gate passed 172 tests and eight content modules. The committed source ZIP is approximately 47 MiB, below the 50 MB upload limit.
-- Final build and hosted preview verification must be completed and recorded before reporting the release as deployed.
+- The full managed build passed, including compilation, TypeScript, static generation and the packaged `web/dist` runtime.
+
+## Hosted release
+
+Preview release `ea33aceccd4996c2e703020ddc36aef7d037825f` was pushed as a fast-forward snapshot on `preview-slim-release-20261208`. Hostinger build `01a26c21-4ace-7f5c-a4eb-68b91825ac38` displayed Completed. The public health endpoint reported this exact release in two consecutive checks.
+
+All twelve hosted teaching pages passed canonical, sitemap and noindex checks, and the nine imported quizzes passed their retry, correct-answer and completion interactions. Hostinger subsequently challenged automated browser requests; the homepage sample was therefore verified directly in regular Chrome, where its feedback and Next question button worked. No security settings were changed to accommodate automation.
+
+The real public email-unlock endpoint and all twelve hosted ZIP downloads passed. Every included Office/PDF file matched its reviewed local source bytes. Supplementary teacher keys, the routines extension, offline checks and the supplied image-credit note were present in the relevant ZIPs. Acceptance receipts and screenshots are retained under ignored `.codex-build/hosted-preview`.
+
+Production was read back separately and remained healthy on `d1953d2909590045c07d065f2b1e2bf6b068521e`. This release record is a source-branch documentation update and does not trigger another preview deployment.
 
 ## Human review
 

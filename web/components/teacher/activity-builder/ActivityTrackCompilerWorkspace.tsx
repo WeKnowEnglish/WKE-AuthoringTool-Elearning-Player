@@ -32,9 +32,12 @@ import {
 import { AssignGradedTrackOverlay } from "@/components/teacher/activity-builder/AssignGradedTrackOverlay";
 import { AssessmentTrackCompilerShell } from "@/components/teacher/activity-builder/AssessmentTrackCompilerShell";
 import { GradedTrackAuthoringWorkspace } from "@/components/teacher/activity-builder/GradedTrackAuthoringWorkspace";
+import { getActivityTrackDraft as getLocalActivityTrackDraft } from "@/lib/activity-tracks/draft-storage";
 import {
+  initialTrackWorkspaceState,
   loadTrackSafely,
   resolveTrackWorkspaceView,
+  type ServerTrackAccess,
   TRACK_LIST_HREF,
   TRACK_NOT_FOUND_BODY,
   TRACK_NOT_FOUND_TITLE,
@@ -45,6 +48,8 @@ type Props = {
   trackId: string;
   classes?: readonly { id: string; title: string }[];
   classLoadError?: boolean;
+  /** Server-side ownership check; "missing" renders the not-found state without waiting for hydration. */
+  serverAccess?: ServerTrackAccess;
 };
 
 type Selection =
@@ -55,10 +60,15 @@ export function ActivityTrackCompilerWorkspace({
   trackId,
   classes = [],
   classLoadError = false,
+  serverAccess,
 }: Props) {
   const [doc, setDoc] = useState<ActivityTrackDocument | null>(null);
-  const [missing, setMissing] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(
+    () => initialTrackWorkspaceState(serverAccess).missing,
+  );
+  const [loading, setLoading] = useState(
+    () => initialTrackWorkspaceState(serverAccess).loading,
+  );
   const [selection, setSelection] = useState<Selection>({ type: "track" });
   const [authoringStep, setAuthoringStep] =
     useState<GradedAuthoringStep>("track-setup");
@@ -69,11 +79,20 @@ export function ActivityTrackCompilerWorkspace({
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setMissing(false);
+    const serverSaysMissing = serverAccess === "missing";
+    if (!serverSaysMissing) {
+      setLoading(true);
+      setMissing(false);
+    }
     void (async () => {
       // Foreign/deleted tracks resolve to null; errors and hangs also end in "not found".
-      const loaded = await loadTrackSafely(() => loadActivityTrackDraft(trackId));
+      // When the server already confirmed there is no saved copy, only check this
+      // browser's local cache (unsynced drafts) and keep the not-found screen otherwise.
+      const loaded = await loadTrackSafely(async () =>
+        serverSaysMissing ?
+          getLocalActivityTrackDraft(trackId)
+        : loadActivityTrackDraft(trackId),
+      );
       if (cancelled) return;
       if (!loaded) {
         setMissing(true);
@@ -125,7 +144,7 @@ export function ActivityTrackCompilerWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [trackId]);
+  }, [trackId, serverAccess]);
 
   const persistDoc = useCallback((next: ActivityTrackDocument) => {
     setDoc(next);

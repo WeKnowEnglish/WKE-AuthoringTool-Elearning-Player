@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { AppDiagnosticsInit } from "@/components/app-diagnostics/AppDiagnosticsInit";
 import { TrafficArrivalPing } from "@/components/traffic/TrafficArrivalPing";
+import { TeacherAnalytics } from "@/components/marketing/TeacherAnalytics";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body className="min-h-full font-sans antialiased">
         <AppDiagnosticsInit />
         <TrafficArrivalPing />
+        <TeacherAnalytics />
         {children}
       </body>
     </html>

@@ -50,6 +50,8 @@ function sanitizeProps(props: MarketingEventProps = {}): MarketingEventProps {
   return allowed;
 }
 
+import { sendTeacherMarketingEvent } from "./google-analytics";
+
 /**
  * Records a marketing event locally (sessionStorage) for later wiring to a
  * privacy-reviewed analytics provider. Safe props only.
@@ -60,6 +62,7 @@ export function trackMarketingEvent(
 ): void {
   if (!isBrowser()) return;
   if (!(MARKETING_EVENT_NAMES as readonly string[]).includes(name)) return;
+  sendTeacherMarketingEvent(name);
 
   const payload = {
     name,

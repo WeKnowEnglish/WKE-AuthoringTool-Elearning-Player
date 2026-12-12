@@ -1,0 +1,113 @@
+/** Public teacher acquisition only. Never forward account URLs or form values. */
+export const GOOGLE_MEASUREMENT_ID = "G-B7MSD54FC4";
+export const ANALYTICS_CHOICE_KEY = "wke:teacher-analytics-choice:v1";
+export const ANALYTICS_CHOICES_EVENT = "wke:analytics-choices";
+const CHOICE_LIFETIME = 180 * 24 * 60 * 60 * 1000;
+const PUBLIC_PATHS = new Set([
+  "/", "/about", "/contact", "/privacy", "/terms", "/child-safety",
+  "/resources", "/articles", "/articles/no-prep-english-games",
+  "/articles/what-is-edtech", "/articles/how-is-technology-changing-education",
+  "/esl-activities-for-kids", "/teach-english-online",
+  "/resources/school-things", "/resources/animals",
+  "/articles/warm-up-activities-for-any-classroom",
+]);
+const EVENTS = new Set([
+  "audience_teacher_click", "teacher_signup_start", "sample_lesson_open",
+  "resource_download_unlock", "resource_download_start",
+]);
+export type AnalyticsChoice = "accepted" | "declined";
+type Gtag = (...args: unknown[]) => void;
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: Gtag;
+    wkeGoogleInitialized?: boolean;
+    wkeGoogleLastPath?: string;
+    "ga-disable-G-B7MSD54FC4"?: boolean;
+  }
+}
+
+export function isTeacherAnalyticsPage(hostname: string, pathname: string): boolean {
+  return ["weknowenglish.online", "www.weknowenglish.online"].includes(hostname) && PUBLIC_PATHS.has(pathname);
+}
+
+export function readAnalyticsChoice(raw: string | null, now = Date.now()): AnalyticsChoice | null {
+  try {
+    const value = JSON.parse(raw ?? "null");
+    return value && ["accepted", "declined"].includes(value.choice) && typeof value.at === "number" &&
+      value.at <= now && now - value.at < CHOICE_LIFETIME ? value.choice : null;
+  } catch { return null; }
+}
+
+/** Remove queries, fragments and referring paths. Campaign tags accept short labels only. */
+export function analyticsPageFields(href: string, referrer: string) {
+  const url = new URL(href);
+  const fields: Record<string, string | boolean> = {
+    page_location: `${url.origin}${url.pathname}`,
+    page_title: "WeKnow English teacher resources",
+    page_referrer: "",
+  };
+  try { fields.page_referrer = new URL(referrer).origin; } catch { /* Direct arrival. */ }
+  for (const [parameter, field] of [["utm_source", "campaign_source"], ["utm_medium", "campaign_medium"], ["utm_campaign", "campaign_name"]]) {
+    const value = url.searchParams.get(parameter);
+    if (value && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) fields[field] = value;
+  }
+  if (url.searchParams.get("analytics_debug") === "1") fields.debug_mode = true;
+  return fields;
+}
+
+function allowedNow(): boolean {
+  if (typeof window === "undefined" || !isTeacherAnalyticsPage(window.location.hostname, window.location.pathname)) return false;
+  if (new URLSearchParams(window.location.search).get("utm_source") === "marketing_qa") return false;
+  try { return readAnalyticsChoice(window.localStorage.getItem(ANALYTICS_CHOICE_KEY)) === "accepted"; }
+  catch { return false; }
+}
+
+export function stopGoogleAnalytics(clearCookies = false) {
+  if (typeof window === "undefined") return;
+  window["ga-disable-G-B7MSD54FC4"] = true;
+  window.wkeGoogleLastPath = undefined;
+  if (clearCookies) {
+    for (const cookie of document.cookie.split(";")) {
+      const name = cookie.trim().split("=")[0];
+      if (!/^_ga(?:_|$)/.test(name)) continue;
+      for (const domain of ["", "; domain=weknowenglish.online", "; domain=.weknowenglish.online", `; domain=${window.location.hostname}`]) {
+        document.cookie = `${name}=; Max-Age=0; path=/${domain}; SameSite=Lax; Secure`;
+      }
+    }
+  }
+}
+
+export function startGoogleAnalytics() {
+  if (!allowedNow()) { stopGoogleAnalytics(); return; }
+  window["ga-disable-G-B7MSD54FC4"] = false;
+  const fields = analyticsPageFields(window.location.href, document.referrer);
+  if (!window.wkeGoogleInitialized) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer!.push(arguments); };
+    window.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+    window.gtag("js", new Date());
+    window.gtag("config", GOOGLE_MEASUREMENT_ID, {
+      ...fields, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+    });
+    window.wkeGoogleInitialized = true;
+    // Only load Google's code after the visitor explicitly allows analytics.
+    const script = document.createElement("script");
+    script.id = "wke-teacher-google-analytics";
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_MEASUREMENT_ID}`;
+    script.referrerPolicy = "origin";
+    document.head.appendChild(script);
+  }
+  window.gtag?.("set", fields);
+  if (window.wkeGoogleLastPath !== window.location.pathname) {
+    window.gtag?.("event", "page_view", { ...fields, send_to: GOOGLE_MEASUREMENT_ID });
+    window.wkeGoogleLastPath = window.location.pathname;
+  }
+}
+
+/** No original event props: they may contain resource tokens or future user input. */
+export function sendTeacherMarketingEvent(name: string) {
+  if (!EVENTS.has(name) || !allowedNow() || !window.wkeGoogleInitialized) return;
+  window.gtag?.("event", name, { ...analyticsPageFields(window.location.href, document.referrer), send_to: GOOGLE_MEASUREMENT_ID });
+}

@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { SITE_NAME } from "@/lib/seo/site";
+import { AnalyticsPreferences } from "@/components/marketing/TeacherAnalytics";
 
 const FOOTER_LINKS = [
   { href: "/about", label: "About" },
@@ -90,6 +91,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs font-semibold text-white/50 sm:px-8">
         © {new Date().getFullYear()} {SITE_NAME}. Built for online classes.
+        <div><AnalyticsPreferences /></div>
       </div>
     </footer>
   );

@@ -1021,7 +1021,10 @@ export async function deleteTeacherMedia(assetId: string): Promise<void> {
     .single();
   if (rowErr) throw new Error(rowErr.message);
   if (!row) throw new Error("Media not found");
-  if (!canDeleteMediaAsset({ uploaded_by: row.uploaded_by as string | null }, user.id)) {
+  if (!canDeleteMediaAsset(
+      { uploaded_by: row.uploaded_by as string | null, storage_path: row.storage_path as string | null },
+      user.id,
+    )) {
     throw new Error(SHARED_MEDIA_DELETE_ERROR);
   }
 

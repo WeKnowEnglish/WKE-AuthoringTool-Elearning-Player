@@ -113,6 +113,12 @@ import {
 import type { LessonScreenRow } from "@/lib/lesson/types";
 import { LEARNING_TRACK_BEAT_SKILLS } from "@/lib/activity-skills";
 import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/AssignStudioActivityHomeworkOverlay";
+import { TrackBuilderMoreMenu } from "@/components/teacher/activity-builder/TrackBuilderMoreMenu";
+import {
+  resolveTrackBuilderAssignAction,
+  screenNeedsFilledStage,
+  trackSourceLabel,
+} from "@/lib/activity-tracks/track-builder-labels";
 import "./ltc-workspace.css";
 
 /** Debounce before recompiling after beat/source edits. */
@@ -213,7 +219,7 @@ type SourceOptions = {
 function SkeletonBlock({ label }: { label: string }) {
   return (
     <div className="ltc-skeleton rounded-lg border px-3 py-3">
-      <p className="ltc-subtle text-[10px] font-semibold uppercase tracking-wide">{label}</p>
+      <p className="ltc-subtle text-xs font-semibold uppercase tracking-wide">{label}</p>
       <div className="mt-2 space-y-2">
         <div className="ltc-skeleton-bar h-2.5 w-3/4 rounded" />
         <div className="ltc-skeleton-bar h-2.5 w-1/2 rounded" />
@@ -246,10 +252,10 @@ function CollapsibleSettingsPanel({
         aria-expanded={open}
         onClick={() => onOpenSection(open ? null : sectionId)}
       >
-        <span className="text-[10px] font-semibold uppercase tracking-wide ltc-label">
+        <span className="text-xs font-semibold uppercase tracking-wide ltc-label">
           {title}
         </span>
-        <span className="text-[10px] ltc-subtle" aria-hidden>
+        <span className="text-xs ltc-subtle" aria-hidden>
           {open ? "▾" : "▸"}
         </span>
       </button>
@@ -361,6 +367,15 @@ export function LearningTrackCompilerWorkspace({
     !compiled.error &&
     !compiled.compiling &&
     (pack?.screens.length ?? 0) > 0;
+  const assignAction = resolveTrackBuilderAssignAction({
+    classCount: classes.length,
+    classLoadError,
+    trackAssignable,
+    busy,
+  });
+  const previewUsesFilledStage = screenNeedsFilledStage(
+    pack?.screens[Math.min(previewScreenIndex, Math.max(0, (pack?.screens.length ?? 1) - 1))],
+  );
   const structureKey = useMemo(
     () => compositionStructureKey(composition),
     [composition],
@@ -1397,10 +1412,10 @@ export function LearningTrackCompilerWorkspace({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="ltc-fg text-lg font-semibold">
-              {embedded ? "Track builder" : "Learning Track Compiler"}
+              Track Builder
             </h1>
             {embedded ? (
-              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-900">
+              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-sky-900">
                 Practice
               </span>
             ) : null}
@@ -1408,81 +1423,89 @@ export function LearningTrackCompilerWorkspace({
           <p className="truncate text-xs ltc-subtle">
             {embedded
               ? `Practice track · ${composition.title}`
-              : `Timeline MVP · ${composition.title}`}
+              : `Practice track · ${composition.title}`}
           </p>
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2" data-testid="track-builder-actions">
           <button
             type="button"
-            className="ltc-btn rounded-lg px-3 py-1.5 text-sm disabled:opacity-40"
+            className="ltc-btn min-h-[36px] rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-40"
             disabled={busy || !pack || compiled.compiling}
+            title="Reload the student preview with your latest changes"
             onClick={() => {
               setCompiled((current) => ({
                 ...current,
                 generation: current.generation + 1,
               }));
               setPreviewScreenIndex(selectedBeat?.screenStart ?? 0);
-              setNotice("Preview remounted.");
+              setNotice("Preview refreshed.");
             }}
           >
             Refresh preview
           </button>
           <button
             type="button"
-            className="ltc-btn-primary rounded-lg px-3 py-1.5 text-sm disabled:opacity-40"
+            className="ltc-btn min-h-[36px] rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-40"
             disabled={busy}
             onClick={() => void saveCompiled()}
           >
             Save
           </button>
-          <button
-            type="button"
-            className="ltc-btn rounded-lg px-3 py-1.5 text-sm disabled:opacity-40"
-            disabled={busy}
-            onClick={() => void exportCompiled()}
-          >
-            Export
-          </button>
-          <button
-            type="button"
-            className="ltc-btn-accent rounded-lg px-3 py-1.5 text-sm disabled:opacity-40"
-            disabled={busy || !trackAssignable}
-            onClick={() => void publishToBank()}
-            title={
-              !trackAssignable
-                ? "Fix compile errors and wait for a playable track"
-                : bankActivityId
-                  ? "Update this track in My Activity Bank"
-                  : "Save this track to My Activity Bank"
-            }
-          >
-            {bankActivityId ? "Update in Bank" : "Publish to Bank"}
-          </button>
-          <button
-            type="button"
-            className="ltc-btn-primary rounded-lg px-3 py-1.5 text-sm disabled:opacity-40"
-            disabled={busy || !trackAssignable || classes.length === 0 || classLoadError}
-            onClick={() => void assignHomework()}
-            title={
-              classLoadError
-                ? "Classes could not be loaded"
-                : classes.length === 0
-                  ? "Create a private class first"
-                  : !trackAssignable
-                    ? "Fix compile errors and wait for a playable track"
-                    : "Publish latest compile, then assign as homework"
-            }
-          >
-            Assign
-          </button>
-          <button
-            type="button"
-            className="ltc-btn rounded-lg px-3 py-1.5 text-sm disabled:opacity-40"
-            disabled={busy}
-            onClick={() => void playExternal()}
-          >
-            Open in tab
-          </button>
+          <TrackBuilderMoreMenu
+            items={[
+              {
+                id: "publish",
+                label: bankActivityId ? "Update in My Activities" : "Save to My Activities",
+                description: "Keep a reusable copy in your activity bank.",
+                disabled: busy || !trackAssignable,
+                title: !trackAssignable
+                  ? "Finish building the track (fix any errors and wait for the preview) first"
+                  : undefined,
+                onSelect: () => void publishToBank(),
+              },
+              {
+                id: "open-tab",
+                label: "Open student view in new tab",
+                description: "Play the track full screen, the way students see it.",
+                disabled: busy,
+                onSelect: () => void playExternal(),
+              },
+              {
+                id: "export",
+                label: "Download track file",
+                description: "Save a backup copy (.json) to your computer.",
+                disabled: busy,
+                onSelect: () => void exportCompiled(),
+              },
+            ]}
+          />
+          {assignAction.kind === "create-class" ? (
+            <Link
+              href={assignAction.href}
+              className="ltc-btn-primary inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-sm font-semibold"
+              title={assignAction.hint}
+              data-testid="track-builder-create-class"
+            >
+              {assignAction.label}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="ltc-btn-primary min-h-[36px] rounded-lg px-4 py-1.5 text-sm font-semibold disabled:opacity-40"
+              disabled={assignAction.disabled}
+              aria-describedby={assignAction.reason ? "track-builder-assign-reason" : undefined}
+              title={assignAction.reason ?? "Save the latest version, then assign it to a class as homework"}
+              onClick={() => void assignHomework()}
+              data-testid="track-builder-assign"
+            >
+              {assignAction.label}
+            </button>
+          )}
+          {assignAction.kind === "assign" && assignAction.reason ? (
+            <span id="track-builder-assign-reason" className="sr-only">
+              {assignAction.reason}
+            </span>
+          ) : null}
         </div>
       </header>
 
@@ -1535,7 +1558,7 @@ export function LearningTrackCompilerWorkspace({
             openSectionId={leftOpenSectionId}
             onOpenSection={setLeftOpenSectionId}
           >
-            <label className="block text-[11px] ltc-muted">
+            <label className="block text-xs ltc-muted">
               Title
               <input
                 type="text"
@@ -1544,7 +1567,7 @@ export function LearningTrackCompilerWorkspace({
                 onChange={(event) => updateTrack({ title: event.target.value })}
               />
             </label>
-            <label className="mt-2 block text-[11px] ltc-muted">
+            <label className="mt-2 block text-xs ltc-muted">
               Aim
               <textarea
                 rows={3}
@@ -1562,7 +1585,7 @@ export function LearningTrackCompilerWorkspace({
                 />
               </div>
             ) : null}
-            <p className="mt-2 text-[11px] ltc-muted">
+            <p className="mt-2 text-xs ltc-muted">
               Target {composition.durationTargetMin} min
               {composition.cefr ? ` · ${composition.cefr}` : ""}
             </p>
@@ -1574,7 +1597,7 @@ export function LearningTrackCompilerWorkspace({
             openSectionId={leftOpenSectionId}
             onOpenSection={setLeftOpenSectionId}
           >
-            <label className="block text-[11px] ltc-muted">
+            <label className="block text-xs ltc-muted">
               Source list
               <select
                 className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -1596,14 +1619,14 @@ export function LearningTrackCompilerWorkspace({
             <div className="mt-2 flex gap-1.5">
               <button
                 type="button"
-                className="ltc-btn-primary flex-1 rounded px-2 py-1.5 text-[11px]"
+                className="ltc-btn-primary flex-1 rounded px-2 py-1.5 text-xs"
                 onClick={() => setVocabOverlay({ mode: "create", libraryId: null })}
               >
                 Create
               </button>
               <button
                 type="button"
-                className="ltc-btn flex-1 rounded px-2 py-1.5 text-[11px] disabled:opacity-40"
+                className="ltc-btn flex-1 rounded px-2 py-1.5 text-xs disabled:opacity-40"
                 disabled={
                   !composition.vocabListId ||
                   composition.vocabListId === HOBBIES_DEFAULT_VOCAB_LIST_ID
@@ -1631,7 +1654,7 @@ export function LearningTrackCompilerWorkspace({
                 Edit
               </button>
             </div>
-            <p className="mt-2 text-[11px] leading-snug ltc-subtle">
+            <p className="mt-2 text-xs leading-snug ltc-subtle">
               {composition.vocabListId
                 ? `New flashcards, multiple choice, and letter scramble activities are generated from ${trackVocabLabel}.`
                 : "Create or choose a list so new vocabulary activities are generated automatically."}
@@ -1639,7 +1662,7 @@ export function LearningTrackCompilerWorkspace({
             {composition.vocabListId && (
               <button
                 type="button"
-                className="mt-2 w-full ltc-btn-accent rounded px-2 py-1.5 text-[11px]"
+                className="mt-2 w-full ltc-btn-accent rounded px-2 py-1.5 text-xs"
                 onClick={() => applyTrackVocabToBeats(composition.vocabListId!)}
               >
                 Apply to existing activities
@@ -1713,6 +1736,27 @@ export function LearningTrackCompilerWorkspace({
                 <p className="ltc-warn-text max-w-md text-sm">{compiled.error}</p>
               </div>
             ) : pack && previewScreens.length > 0 ? (
+              previewUsesFilledStage ? (
+              <div
+                className="absolute inset-0 overflow-hidden bg-white p-2"
+                data-student-surface
+                data-preview-stage="filled"
+              >
+                <LessonPlayer
+                  key={`${compiled.generation}:${pack.id}:${previewScreenIndex}:filled`}
+                  lessonId={`ltc-preview-${pack.id}`}
+                  lessonTitle={pack.title}
+                  screens={previewScreens}
+                  mode="preview"
+                  previewAudience="authoring"
+                  immersiveLayout
+                  initialScreenIndex={Math.min(
+                    previewScreenIndex,
+                    Math.max(0, previewScreens.length - 1),
+                  )}
+                />
+              </div>
+              ) : (
               <div className="absolute inset-0 overflow-hidden bg-white" data-student-surface>
                 <FitScaleViewport
                   resetKey={`${compiled.generation}:${pack.id}:${previewScreenIndex}`}
@@ -1734,6 +1778,7 @@ export function LearningTrackCompilerWorkspace({
                   />
                 </FitScaleViewport>
               </div>
+              )
             ) : (
               <div className="flex h-full items-center justify-center p-6 text-center">
                 <p className="text-sm ltc-subtle">
@@ -1770,21 +1815,21 @@ export function LearningTrackCompilerWorkspace({
             />
           </div>
           <div>
-            <h2 className="text-[10px] font-semibold uppercase tracking-wide ltc-label">
+            <h2 className="text-xs font-semibold uppercase tracking-wide ltc-label">
               Selected activity
             </h2>
             {selectedBeat ? (
               <>
                 <p className="mt-2 text-sm font-medium ltc-fg">{selectedBeat.label}</p>
-                <p className="mt-1 font-mono text-[11px] ltc-subtle">
-                  {selectedBeat.kind}
+                <p className="mt-1 text-xs ltc-muted">
+                  {LEARNING_TRACK_BEAT_LABELS[selectedBeat.kind] ?? "Activity"}
                   {selectedCompositionBeat
-                    ? ` · ${selectedCompositionBeat.source.type}`
+                    ? ` · ${trackSourceLabel(selectedCompositionBeat.source.type)}`
                     : ""}
                 </p>
                 {selectedBeat.afterBridge && (
-                  <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
-                    After → report + encourage → {selectedBeat.afterBridge.nextBeatLabel}
+                  <p className="mt-2 text-xs leading-snug ltc-notice-banner">
+                    After this activity: results &amp; encouragement, then “{selectedBeat.afterBridge.nextBeatLabel}”
                   </p>
                 )}
               </>
@@ -1799,7 +1844,7 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <label className="block text-[11px] ltc-muted">
+              <label className="block text-xs ltc-muted">
                 Source mode
                 <select
                   className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -1814,8 +1859,8 @@ export function LearningTrackCompilerWorkspace({
                   {selectedCompositionBeat.kind === "listening_item_match" && (
                     <option value="inline">Created in this track</option>
                   )}
-                  {canUseFixture && <option value="fixture">Demo fixture</option>}
-                  {canUseVocab && <option value="vocab_compile">Vocabulary list</option>}
+                  {canUseFixture && <option value="fixture">Demo sample</option>}
+                  {canUseVocab && <option value="vocab_compile">Word list</option>}
                   {canUseLibrary && (
                     <option value="library">
                       {selectedCompositionBeat.kind === "explore_hotspots"
@@ -1829,7 +1874,7 @@ export function LearningTrackCompilerWorkspace({
               {canUseLibrary &&
               selectedCompositionBeat.source.type !== "library" &&
               sourceOptions.activities.length === 0 ? (
-                <p className="mt-2 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-2 text-xs leading-snug ltc-subtle">
                   No saved{" "}
                   {LEARNING_TRACK_BEAT_LABELS[selectedCompositionBeat.kind].toLowerCase()}{" "}
                   activities in My activities yet. Compile one from a{" "}
@@ -1844,7 +1889,7 @@ export function LearningTrackCompilerWorkspace({
               ) : null}
 
               {selectedCompositionBeat.source.type === "inline" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-2 text-xs leading-snug ltc-subtle">
                   {selectedCompositionBeat.kind === "presentation"
                     ? "This presentation is stored with the track and plays as a slide deck in Lesson Player."
                     : "This listening task is stored with the track and plays in Learn or assigned homework."}
@@ -1852,7 +1897,7 @@ export function LearningTrackCompilerWorkspace({
               )}
 
               {selectedCompositionBeat.source.type === "fixture" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-2 text-xs leading-snug ltc-subtle">
                   Built-in source:{" "}
                   <span className="font-mono ltc-muted">
                     {selectedCompositionBeat.source.fixtureId}
@@ -1861,7 +1906,7 @@ export function LearningTrackCompilerWorkspace({
               )}
 
               {selectedCompositionBeat.source.type === "vocab_compile" && (
-                <label className="mt-2 block text-[11px] ltc-muted">
+                <label className="mt-2 block text-xs ltc-muted">
                   Vocabulary list
                   <select
                     className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -1895,7 +1940,7 @@ export function LearningTrackCompilerWorkspace({
 
               {selectedCompositionBeat.source.type === "library" && (
                 <div className="mt-2 space-y-2">
-                  <label className="block text-[11px] ltc-muted">
+                  <label className="block text-xs ltc-muted">
                     Saved activity
                     <select
                       className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -1926,7 +1971,7 @@ export function LearningTrackCompilerWorkspace({
                     </select>
                   </label>
                   {selectedCompositionBeat.kind === "explore_hotspots" ? (
-                    <p className="text-[11px] leading-snug ltc-subtle">
+                    <p className="text-xs leading-snug ltc-subtle">
                       From Activity Bank.{" "}
                       <Link
                         href="/teacher/activity-builder/hotspots"
@@ -1941,7 +1986,7 @@ export function LearningTrackCompilerWorkspace({
               )}
 
               {selectedCompositionBeat.kind === "language_in_focus" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-2 text-xs leading-snug ltc-subtle">
                   Language in Focus remains fixture-only until its authoring format
                   is added to the Activity Bank.
                 </p>
@@ -1965,12 +2010,12 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Use short slides to explain or model the learning before students practise.
                 Students complete the activity after viewing every slide.
               </p>
 
-              <p className="mt-2 rounded-md border border-sky-200 bg-sky-50 px-2 py-1.5 text-[11px] leading-snug text-sky-900">
+              <p className="mt-2 rounded-md border border-sky-200 bg-sky-50 px-2 py-1.5 text-xs leading-snug text-sky-900">
                 Choose a slide and select <strong>Edit slide</strong> in the center. Add,
                 move, resize, layer, or delete text boxes and shapes directly on the canvas.
               </p>
@@ -1999,7 +2044,7 @@ export function LearningTrackCompilerWorkspace({
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          className="ltc-btn rounded px-1.5 py-0.5 text-[10px]"
+                          className="ltc-btn rounded px-1.5 py-0.5 text-xs"
                           disabled={index === 0}
                           aria-label={`Move slide ${index + 1} earlier`}
                           onClick={() => movePresentationSlide(index, -1)}
@@ -2008,7 +2053,7 @@ export function LearningTrackCompilerWorkspace({
                         </button>
                         <button
                           type="button"
-                          className="ltc-btn rounded px-1.5 py-0.5 text-[10px]"
+                          className="ltc-btn rounded px-1.5 py-0.5 text-xs"
                           disabled={index === selectedPresentationSettings.slides.length - 1}
                           aria-label={`Move slide ${index + 1} later`}
                           onClick={() => movePresentationSlide(index, 1)}
@@ -2017,7 +2062,7 @@ export function LearningTrackCompilerWorkspace({
                         </button>
                         <button
                           type="button"
-                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40"
+                          className="rounded px-1.5 py-0.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40"
                           disabled={selectedPresentationSettings.slides.length <= 1}
                           onClick={() => removePresentationSlide(slide.id)}
                         >
@@ -2026,7 +2071,7 @@ export function LearningTrackCompilerWorkspace({
                       </div>
                     </div>
 
-                    <label className="mt-2 block text-[11px] ltc-muted">
+                    <label className="mt-2 block text-xs ltc-muted">
                       Slide name (teacher only)
                       <input
                         className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -2064,7 +2109,7 @@ export function LearningTrackCompilerWorkspace({
                     </div>
 
                     <div className="mt-2 grid grid-cols-2 gap-2">
-                      <label className="block text-[11px] ltc-muted">
+                      <label className="block text-xs ltc-muted">
                         Image fit
                         <select
                           className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -2079,7 +2124,7 @@ export function LearningTrackCompilerWorkspace({
                           <option value="contain">Show whole image</option>
                         </select>
                       </label>
-                      <label className="block text-[11px] ltc-muted">
+                      <label className="block text-xs ltc-muted">
                         Background
                         <div className="mt-1 flex items-center gap-1">
                           <input
@@ -2093,7 +2138,7 @@ export function LearningTrackCompilerWorkspace({
                             }
                           />
                           <input
-                            className="ltc-input min-w-0 flex-1 rounded border px-1.5 py-1.5 font-mono text-[10px]"
+                            className="ltc-input min-w-0 flex-1 rounded border px-1.5 py-1.5 font-mono text-xs"
                             value={slide.backgroundColor}
                             onChange={(event) =>
                               patchPresentationSlide(slide.id, {
@@ -2154,12 +2199,12 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every card in this activity when generated from a vocabulary
                 list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
@@ -2187,7 +2232,7 @@ export function LearningTrackCompilerWorkspace({
                 ] as const
               ).map(([side, sideLabel]) => (
                 <fieldset key={side} className="mt-3">
-                  <legend className="text-[11px] font-medium ltc-muted">{sideLabel}</legend>
+                  <legend className="text-xs font-medium ltc-muted">{sideLabel}</legend>
                   <div className="mt-1.5 space-y-1">
                     {GAMES_FLASHCARD_FACES.map((face) => {
                       const checked = selectedFlashcardsSettings[
@@ -2230,17 +2275,17 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every question in this activity when generated from a
                 vocabulary list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Question prompt
                 <input
                   type="text"
@@ -2256,7 +2301,7 @@ export function LearningTrackCompilerWorkspace({
                   }
                 />
               </label>
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Options per question
                 <select
                   className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -2334,7 +2379,7 @@ export function LearningTrackCompilerWorkspace({
                 openSectionId={rightOpenSectionId}
                 onOpenSection={setRightOpenSectionId}
               >
-                <p className="text-[11px] leading-snug ltc-subtle">
+                <p className="text-xs leading-snug ltc-subtle">
                   Override question text, option labels, correct answer, or prompt
                   audio for individual items. Leave a field alone to keep the
                   compiled value.
@@ -2366,13 +2411,13 @@ export function LearningTrackCompilerWorkspace({
                           )?.label ?? item.itemId;
                         return (
                           <div className="space-y-2">
-                            <p className="text-[11px] font-medium ltc-fg">
+                            <p className="text-xs font-medium ltc-fg">
                               Correct:{" "}
                               <span className="font-normal ltc-subtle">
                                 {correctLabel}
                               </span>
                             </p>
-                            <label className="block text-[11px] ltc-muted">
+                            <label className="block text-xs ltc-muted">
                               Question text
                               <input
                                 type="text"
@@ -2386,7 +2431,7 @@ export function LearningTrackCompilerWorkspace({
                               />
                             </label>
                             <div className="space-y-1.5">
-                              <p className="text-[11px] ltc-muted">
+                              <p className="text-xs ltc-muted">
                                 Options{" "}
                                 <span className="font-normal ltc-subtle">
                                   (radio = correct answer)
@@ -2395,7 +2440,7 @@ export function LearningTrackCompilerWorkspace({
                               {item.options.map((option) => (
                                 <div
                                   key={option.id}
-                                  className="flex items-center gap-2 text-[11px] ltc-muted"
+                                  className="flex items-center gap-2 text-xs ltc-muted"
                                 >
                                   <input
                                     type="radio"
@@ -2447,11 +2492,11 @@ export function LearningTrackCompilerWorkspace({
                     </AuthoringItemPager>
                   </div>
                 ) : selectedCompositionBeat?.source.type === "vocab_compile" ? (
-                  <p className="mt-3 text-[11px] leading-snug ltc-subtle">
+                  <p className="mt-3 text-xs leading-snug ltc-subtle">
                     Per-question editors appear after the preview compiles.
                   </p>
                 ) : (
-                  <p className="mt-3 text-[11px] leading-snug ltc-subtle">
+                  <p className="mt-3 text-xs leading-snug ltc-subtle">
                     Switch source mode to Vocabulary list, then wait for the
                     preview to compile.
                   </p>
@@ -2467,17 +2512,17 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every item in this activity when generated from a vocabulary
                 list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Prompt
                 <input
                   type="text"
@@ -2568,7 +2613,7 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="mb-3 text-[11px] leading-snug ltc-subtle">
+              <p className="mb-3 text-xs leading-snug ltc-subtle">
                 Add one audio track or narration script. Students match each
                 person or prompt to a choice. Extra choices can stay unused as
                 distractors.
@@ -2591,7 +2636,7 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Edit each question prompt, attach prompt audio, and control
                 auto-play. Without a clip, Lesson Player uses TTS from the dialog
                 text.
@@ -2618,7 +2663,7 @@ export function LearningTrackCompilerWorkspace({
                       const autoPlay = overlay?.autoPlay ?? item.autoPlay;
                       return (
                         <div className="space-y-2">
-                          <label className="block text-[11px] ltc-muted">
+                          <label className="block text-xs ltc-muted">
                             Question prompt
                             <input
                               type="text"
@@ -2632,7 +2677,7 @@ export function LearningTrackCompilerWorkspace({
                             />
                           </label>
                           {item.dialogText.trim() ? (
-                            <p className="text-[11px] leading-snug ltc-subtle">
+                            <p className="text-xs leading-snug ltc-subtle">
                               Dialog: {item.dialogText.trim().slice(0, 90)}
                               {item.dialogText.trim().length > 90 ? "…" : ""}
                             </p>
@@ -2666,7 +2711,7 @@ export function LearningTrackCompilerWorkspace({
                   </AuthoringItemPager>
                 </div>
               ) : (
-                <p className="mt-3 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-3 text-xs leading-snug ltc-subtle">
                   Items appear after the preview compiles.
                 </p>
               )}
@@ -2680,7 +2725,7 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Stage what appears when a hotspot is tapped. Today that is
                 dialogue cards (speaker + text + optional audio). More card types
                 can plug into the same list later.
@@ -2695,7 +2740,7 @@ export function LearningTrackCompilerWorkspace({
                       openSectionId={hotspotPanelOpenId}
                       onOpenSection={setHotspotPanelOpenId}
                     >
-                      <label className="block text-[11px] ltc-muted">
+                      <label className="block text-xs ltc-muted">
                         Panel title
                         <input
                           type="text"
@@ -2722,12 +2767,12 @@ export function LearningTrackCompilerWorkspace({
                               className="rounded border border-stone-200/70 bg-white/70 px-2 py-2"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <p className="text-[10px] font-semibold uppercase tracking-wide ltc-label">
+                                <p className="text-xs font-semibold uppercase tracking-wide ltc-label">
                                   Dialogue card {cardIndex + 1}
                                 </p>
                                 <button
                                   type="button"
-                                  className="ltc-btn rounded px-1.5 py-0.5 text-[10px] disabled:opacity-40"
+                                  className="ltc-btn rounded px-1.5 py-0.5 text-xs disabled:opacity-40"
                                   disabled={panel.cards.length <= 1}
                                   onClick={() =>
                                     updateHotspotsSettings(
@@ -2744,7 +2789,7 @@ export function LearningTrackCompilerWorkspace({
                                   Remove
                                 </button>
                               </div>
-                              <label className="mt-1.5 block text-[11px] ltc-muted">
+                              <label className="mt-1.5 block text-xs ltc-muted">
                                 Speaker
                                 <input
                                   type="text"
@@ -2765,7 +2810,7 @@ export function LearningTrackCompilerWorkspace({
                                   }
                                 />
                               </label>
-                              <label className="mt-1.5 block text-[11px] ltc-muted">
+                              <label className="mt-1.5 block text-xs ltc-muted">
                                 Shown text
                                 <textarea
                                   rows={2}
@@ -2785,7 +2830,7 @@ export function LearningTrackCompilerWorkspace({
                                   }
                                 />
                               </label>
-                              <label className="mt-1.5 block text-[11px] ltc-muted">
+                              <label className="mt-1.5 block text-xs ltc-muted">
                                 Speak text (optional)
                                 <input
                                   type="text"
@@ -2837,7 +2882,7 @@ export function LearningTrackCompilerWorkspace({
                       </ul>
                       <button
                         type="button"
-                        className="ltc-btn mt-2 w-full rounded px-2 py-1.5 text-[11px]"
+                        className="ltc-btn mt-2 w-full rounded px-2 py-1.5 text-xs"
                         onClick={() =>
                           updateHotspotsSettings(
                             addHotspotDialogueTurnCard(
@@ -2855,7 +2900,7 @@ export function LearningTrackCompilerWorkspace({
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-3 text-xs leading-snug ltc-subtle">
                   Hotspot panels appear after the preview compiles.
                 </p>
               )}
@@ -2869,7 +2914,7 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Record or attach a clip for each Listen example. Without a clip,
                 Lesson Player uses TTS from the sentence.
               </p>
@@ -2892,11 +2937,11 @@ export function LearningTrackCompilerWorkspace({
                       const audioUrl = overlay?.audioUrl ?? example.audioUrl;
                       return (
                         <div className="space-y-2">
-                          <p className="text-[11px] font-medium ltc-fg">
+                          <p className="text-xs font-medium ltc-fg">
                             {example.tabLabel}
                           </p>
                           {example.listenPreview ? (
-                            <p className="text-[11px] leading-snug ltc-subtle">
+                            <p className="text-xs leading-snug ltc-subtle">
                               {example.listenPreview}
                             </p>
                           ) : null}
@@ -2916,7 +2961,7 @@ export function LearningTrackCompilerWorkspace({
                   </AuthoringItemPager>
                 </div>
               ) : (
-                <p className="mt-3 text-[11px] leading-snug ltc-subtle">
+                <p className="mt-3 text-xs leading-snug ltc-subtle">
                   Listen examples appear after the preview compiles.
                 </p>
               )}
@@ -2930,17 +2975,17 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every screen in this activity when generated from a
                 vocabulary list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Instruction text
                 <input
                   type="text"
@@ -2982,12 +3027,12 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every item in this activity when generated from a vocabulary
                 list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
@@ -3018,17 +3063,17 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every item in this activity when generated from a vocabulary
                 list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Instruction text
                 <input
                   type="text"
@@ -3070,17 +3115,17 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Applies to every item in this activity when generated from a vocabulary
                 list.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Instruction text
                 <input
                   type="text"
@@ -3122,16 +3167,16 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Choose the text students match to each vocabulary picture.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use this setting in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Text side
                 <select
                   className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -3149,7 +3194,7 @@ export function LearningTrackCompilerWorkspace({
                   <option value="example">Example sentence vs picture</option>
                 </select>
               </label>
-              <p className="mt-2 text-[10px] leading-snug ltc-subtle">
+              <p className="mt-2 text-xs leading-snug ltc-subtle">
                 Words without a picture or the selected text are skipped at compile.
               </p>
             </CollapsibleSettingsPanel>
@@ -3162,12 +3207,12 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Start with straight forward words, then add harder directions as
                 needed.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use these settings in
                   the preview.
                 </p>
@@ -3208,16 +3253,16 @@ export function LearningTrackCompilerWorkspace({
               openSectionId={rightOpenSectionId}
               onOpenSection={setRightOpenSectionId}
             >
-              <p className="text-[11px] leading-snug ltc-subtle">
+              <p className="text-xs leading-snug ltc-subtle">
                 Choose which vocabulary-list field becomes each clue.
               </p>
               {selectedCompositionBeat?.source.type !== "vocab_compile" && (
-                <p className="mt-2 text-[11px] leading-snug ltc-notice-banner">
+                <p className="mt-2 text-xs leading-snug ltc-notice-banner">
                   Switch source mode to Vocabulary list to use this setting in the
                   preview.
                 </p>
               )}
-              <label className="mt-3 block text-[11px] ltc-muted">
+              <label className="mt-3 block text-xs ltc-muted">
                 Clue source
                 <select
                   className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -3268,7 +3313,7 @@ export function LearningTrackCompilerWorkspace({
 
           <CollapsibleSettingsPanel
             sectionId="bridge"
-            title="Bridge / transition"
+            title="Transition between activities"
             openSectionId={rightOpenSectionId}
             onOpenSection={setRightOpenSectionId}
           >
@@ -3276,7 +3321,7 @@ export function LearningTrackCompilerWorkspace({
           </CollapsibleSettingsPanel>
           <CollapsibleSettingsPanel
             sectionId="icon-portal"
-            title="Icon / portal"
+            title="Activity icon"
             openSectionId={rightOpenSectionId}
             onOpenSection={setRightOpenSectionId}
           >
@@ -3288,11 +3333,11 @@ export function LearningTrackCompilerWorkspace({
       {/* Timeline */}
       <footer className="ltc-footer shrink-0 border-t px-3 py-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[10px] font-semibold uppercase tracking-wide ltc-label">
+          <h2 className="text-xs font-semibold uppercase tracking-wide ltc-label">
             Track timeline
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] ltc-subtle">
+            <p className="text-xs ltc-subtle">
               {composition.beats.length} activities
               {pack ? ` · ${pack.screens.length} screens` : ""}
             </p>
@@ -3337,14 +3382,14 @@ export function LearningTrackCompilerWorkspace({
                     className="w-full cursor-grab text-left active:cursor-grabbing"
                     onClick={() => planned && selectBeat(planned)}
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-wide ltc-subtle">
+                    <p className="text-xs font-semibold uppercase tracking-wide ltc-subtle">
                       Activity {index + 1}
                     </p>
                     <p className="mt-0.5 text-sm font-medium ltc-fg">{label}</p>
-                    <p className="mt-1 text-[11px] ltc-subtle">
+                    <p className="mt-1 text-xs ltc-subtle">
                       {planned && planned.screenCount > 0
                         ? `${planned.screenCount} screen${planned.screenCount === 1 ? "" : "s"}`
-                        : compositionBeat.kind}
+                        : (LEARNING_TRACK_BEAT_LABELS[compositionBeat.kind] ?? "Activity")}
                     </p>
                   </button>
                   <div className="mt-2 flex items-center gap-0.5">
@@ -3389,14 +3434,13 @@ export function LearningTrackCompilerWorkspace({
                   <button
                     type="button"
                     onClick={() => planned && previewBridge(planned)}
-                    className="ltc-bridge flex w-16 flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center"
+                    className="ltc-bridge flex w-24 flex-col items-center justify-center rounded-lg border border-dashed px-1.5 text-center"
                     title={bridge.intent}
+                    aria-label={`Preview results & next step after ${label}`}
                   >
-                    <span className="text-[9px] font-semibold uppercase tracking-wide ltc-label">
-                      Report
-                    </span>
-                    <span className="ltc-bridge-muted mt-0.5 text-[9px] leading-tight">
-                      → next
+                    <span className="text-xs font-semibold leading-tight">Results</span>
+                    <span className="ltc-bridge-muted mt-0.5 text-xs leading-tight">
+                      &amp; next step
                     </span>
                   </button>
                 )}
@@ -3422,7 +3466,7 @@ export function LearningTrackCompilerWorkspace({
           <section className="relative z-10 max-h-[85dvh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-4 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-wide text-sky-700">
+                <p className="text-xs font-extrabold uppercase tracking-wide text-sky-700">
                   Student activity
                 </p>
                 <h2 className="mt-1 text-lg font-black text-stone-950">

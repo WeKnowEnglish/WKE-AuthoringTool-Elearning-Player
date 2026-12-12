@@ -385,7 +385,8 @@ export default async function TeacherMediaPage({ searchParams }: Props) {
             </select>
           </label>
           <details className="md:col-span-2 lg:col-span-4">
-            <summary className="inline-flex min-h-[36px] cursor-pointer items-center text-sm font-semibold text-neutral-800">
+            <summary className="group inline-flex min-h-[36px] cursor-pointer list-none items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 shadow-sm hover:bg-neutral-50 [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="inline-block text-neutral-600 transition-transform group-open:rotate-90">▸</span>
               More filters (level, word type, tags…)
             </summary>
             <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-4">

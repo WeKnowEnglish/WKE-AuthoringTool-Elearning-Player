@@ -78,7 +78,7 @@ export function ActivityTrackCreateForm() {
               <p className="mt-1 text-xs font-semibold leading-5 text-stone-600">
                 {copy.studentExperience}
               </p>
-              <p className="mt-2 text-[11px] font-bold text-stone-500">{copy.bestFor}</p>
+              <p className="mt-2 text-xs font-bold text-stone-600">{copy.bestFor}</p>
             </button>
           );
         })}

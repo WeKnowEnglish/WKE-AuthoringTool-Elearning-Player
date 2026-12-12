@@ -683,7 +683,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              className="min-h-[36px] rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
               onClick={() => {
                 setLandingPanel("bank");
                 void refreshBankQuizzes();
@@ -693,7 +693,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
             </button>
             <button
               type="button"
-              className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-stone-50 disabled:opacity-40"
+              className="min-h-[36px] rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:border-stone-300 disabled:bg-stone-100 disabled:text-stone-600 disabled:shadow-none disabled:hover:bg-stone-100"
               disabled={busy || readyCards.length === 0}
               title={createLabels.separateTitle}
               onClick={() => void generateBatch("separate")}
@@ -702,7 +702,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
             </button>
             <button
               type="button"
-              className="rounded-full bg-stone-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-stone-800 disabled:opacity-40"
+              className="min-h-[36px] rounded-full bg-stone-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-700 disabled:shadow-none disabled:hover:bg-stone-300"
               disabled={busy || !canRunOneQuiz}
               title={
                 canMergeOneQuiz

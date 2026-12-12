@@ -14,7 +14,6 @@ import {
 } from "react";
 import {
   compileAndSaveLearningTrackToLibrary,
-  listActivityLibraryEntries,
   listStudioVocabularyLists,
   postLearningTrackPackToLessonPlayerInbox,
   type StudioVocabularyListRef,
@@ -24,6 +23,13 @@ import {
   type StudioExploreHotspotsRef,
 } from "@/lib/hotspots";
 import { downloadTextFile } from "@/lib/activity-builder/games/mc-quiz";
+import {
+  beatFromBankActivity,
+  beatsFromVocabularyList,
+  listBankActivitiesForTrack,
+} from "@/lib/learning-tracks/bank-activity-options";
+import { seedSamplePracticeComposition } from "@/lib/activity-tracks/seed-practice";
+import { EmptyTrackStart } from "@/components/teacher/activity-builder/EmptyTrackStart";
 import { VocabularyListWorkspace } from "@/components/teacher/activity-builder/VocabularyListWorkspace";
 import { AudioClipControls } from "@/components/teacher/activity-builder/AudioClipControls";
 import { AssessmentListeningItemMatchPartEditor } from "@/components/teacher/activity-builder/AssessmentListeningItemMatchPartEditor";
@@ -490,6 +496,17 @@ export function LearningTrackCompilerWorkspace({
   // Full recompile only when beats / vocab source / track structure change.
   useEffect(() => {
     let cancelled = false;
+    if (composition.beats.length === 0) {
+      // Empty new track: nothing to compile, show the "start your track" panel instead.
+      setCompiled((current) => ({
+        pack: null,
+        beatPlan: [],
+        error: null,
+        compiling: false,
+        generation: current.generation,
+      }));
+      return;
+    }
     const timer = window.setTimeout(() => {
       setCompiled((current) => ({ ...current, compiling: true }));
       void (async () => {
@@ -546,8 +563,9 @@ export function LearningTrackCompilerWorkspace({
     void refreshVocabLists();
   }, []);
 
+  const selectedBeatKind = selectedCompositionBeat?.kind ?? null;
   useEffect(() => {
-    const beatKind = selectedCompositionBeat?.kind ?? null;
+    const beatKind = selectedBeatKind;
     const activityFormat = beatKind ? libraryFormatForBeatKind(beatKind) : null;
     let cancelled = false;
     void (async () => {
@@ -570,11 +588,12 @@ export function LearningTrackCompilerWorkspace({
           return;
         }
 
-        const local = await listActivityLibraryEntries(activityFormat);
+        // Saved quizzes live in the server Activity Bank; compile resolves the same ids.
+        const bankRows = await listBankActivitiesForTrack(activityFormat);
         if (!cancelled) {
           setSourceOptions((current) => ({
             ...current,
-            activities: local.map((entry) => ({ id: entry.id, name: entry.name })),
+            activities: bankRows.map((row) => ({ id: row.id, name: row.name })),
           }));
         }
       } catch (error) {
@@ -591,7 +610,7 @@ export function LearningTrackCompilerWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [selectedCompositionBeat]);
+  }, [selectedBeatKind]);
 
   const trackVocabLabel = useMemo(() => {
     if (!composition.vocabListId) return "no track list";
@@ -1088,6 +1107,45 @@ export function LearningTrackCompilerWorkspace({
         fromTrackVocab ? ` from ${trackVocabLabel}.` : "."
       }`,
     );
+  };
+
+  const addBeatsFromVocabularyList = (listId: string, listName: string) => {
+    const added = beatsFromVocabularyList(listId);
+    setComposition((current) => ({
+      ...current,
+      vocabListId: current.vocabListId ?? listId,
+      beats: [...current.beats, ...added],
+    }));
+    setSelectedBeatId(added[0]?.id ?? null);
+    setNotice(`Added Flashcards and Multiple choice from “${listName}”.`);
+  };
+
+  const addSavedActivityBeat = (option: Parameters<typeof beatFromBankActivity>[0]) => {
+    const beat = beatFromBankActivity(option);
+    editBeats((beats) => {
+      beats.push(beat);
+      return beats;
+    });
+    setSelectedBeatId(beat.id);
+    setNotice(`Added saved activity “${option.name}”.`);
+  };
+
+  const loadSampleTrack = () => {
+    setComposition((current) => {
+      const sample = seedSamplePracticeComposition({
+        trackId: crypto.randomUUID().slice(0, 8),
+        title: current.title,
+      });
+      return {
+        ...sample,
+        id: current.id,
+        packId: current.packId,
+        packTitle: current.packTitle,
+        title: current.title,
+      };
+    });
+    setSelectedBeatId(null);
+    setNotice("Loaded the Hobbies sample track. Replace its activities with your own.");
   };
 
   const updateTrack = (patch: Partial<LearningTrackComposition>) => {
@@ -1639,6 +1697,17 @@ export function LearningTrackCompilerWorkspace({
                 slide={selectedPresentationSlide}
                 onChange={(slide) => patchPresentationSlide(slide.id, slide)}
               />
+            ) : composition.beats.length === 0 ? (
+              <EmptyTrackStart
+                vocabLists={sourceOptions.vocabLists.map((entry) => ({
+                  id: entry.id,
+                  name: entry.name,
+                }))}
+                onAddFromVocabularyList={addBeatsFromVocabularyList}
+                onAddSavedActivity={addSavedActivityBeat}
+                onBrowseActivityTypes={() => setAddOpen(true)}
+                onLoadSample={loadSampleTrack}
+              />
             ) : compiled.error ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
                 <p className="ltc-warn-text max-w-md text-sm">{compiled.error}</p>
@@ -1752,10 +1821,27 @@ export function LearningTrackCompilerWorkspace({
                       {selectedCompositionBeat.kind === "explore_hotspots"
                         ? "Activity Bank scene"
                         : "Library activity"}
+                      {` (${sourceOptions.activities.length} saved)`}
                     </option>
                   )}
                 </select>
               </label>
+              {canUseLibrary &&
+              selectedCompositionBeat.source.type !== "library" &&
+              sourceOptions.activities.length === 0 ? (
+                <p className="mt-2 text-[11px] leading-snug ltc-subtle">
+                  No saved{" "}
+                  {LEARNING_TRACK_BEAT_LABELS[selectedCompositionBeat.kind].toLowerCase()}{" "}
+                  activities in My activities yet. Compile one from a{" "}
+                  <Link
+                    href="/teacher/activity-builder/vocabulary-lists"
+                    className="ltc-link underline"
+                  >
+                    vocabulary list
+                  </Link>{" "}
+                  first.
+                </p>
+              ) : null}
 
               {selectedCompositionBeat.source.type === "inline" && (
                 <p className="mt-2 text-[11px] leading-snug ltc-subtle">

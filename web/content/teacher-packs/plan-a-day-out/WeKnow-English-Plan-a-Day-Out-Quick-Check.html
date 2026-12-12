@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A printable-pack companion from WeKnow English. One short classroom picture check.">
+<title>Plan a Day Out | WeKnow English</title>
+<style>
+:root{color-scheme:light;--ink:#181434;--paper:#f8f7ff;--purple:#6d28d9;--violet:#eadfff;--teal:#0f766e;--mint:#dff5ee;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.42}
+header{color:white;background:var(--ink);padding:clamp(1.25rem,4vw,2.5rem) max(1rem,calc((100vw - 52rem)/2));padding-bottom:1.35rem}
+.brand{font-size:.82rem;text-transform:uppercase;letter-spacing:.105em;font-weight:800;color:#e1d5ff;margin:0 0 .35rem}
+h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.1;margin:0;letter-spacing:-.025em}
+header p:last-child{font-size:clamp(1rem,3vw,1.18rem);margin:.55rem 0 .15rem;color:#f5f0ff}
+main{max-width:54rem;margin:0 auto;padding:clamp(.75rem,3vw,1.25rem)}
+.quiz{background:#fff;border:1px solid #d9c9f7;border-radius:1.25rem;padding:clamp(.9rem,3.8vw,1.7rem);box-shadow:0 8px 26px #1814340c}
+.counter{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#5b21b6;margin:0 0 .28rem}
+h2{font-size:clamp(1.34rem,4.6vw,2.16rem);line-height:1.2;margin:0;letter-spacing:-.015em}
+h2:focus{outline:none}
+.scene{margin:.85rem 0 0;background:#f6f3ff;border:1px solid #e3d8f9;border-radius:.85rem;display:flex;justify-content:center;align-items:center;min-height:6rem;padding:.55rem}
+.scene img{display:block;width:100%;max-width:30rem;height:auto;object-fit:contain}
+.scene.weather img{width:6rem}
+.scene.schedule{display:block;padding:.42rem .45rem;min-height:0;overflow:hidden}
+.scene.schedule table{width:100%;border-collapse:collapse;font-size:clamp(.73rem,2.9vw,1rem);text-align:center}
+.scene.schedule caption{text-align:left;font-weight:820;padding:.32rem .25rem .32rem;color:#402776}
+.scene.schedule th,.scene.schedule td{padding:.26rem .15rem;border-bottom:1px solid #e3d8f9}
+.scene.schedule th{white-space:nowrap}
+.scene.schedule th:first-child{text-align:left}
+.scene.schedule .allows{color:#075e55;font-weight:900}
+.scene.schedule .closed{color:#665b83}
+.choices{display:grid;gap:.58rem;margin:1rem 0 0;grid-template-columns:1fr}
+.choices.pictures{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.option{border:1.5px solid #cabade;border-radius:.83rem;min-height:3.2rem;background:var(--paper);font-size:clamp(1rem,3.4vw,1.18rem);font-weight:720;padding:.62rem .65rem;text-align:left}
+.option:hover{border-color:var(--purple);background:#f2edff}
+.option.wrong{color:#723d0b;border-color:#b66a22;background:#fff5de}
+.option.right{color:#064842;background:var(--mint);border-color:var(--teal)}
+.option[aria-disabled="true"]{cursor:default}
+.option:not(.right)[aria-disabled="true"]{opacity:.72}
+.pictures .option{min-width:0;min-height:5rem;padding:.45rem .25rem;text-align:center}
+.art{min-width:0;min-height:2rem;display:flex;justify-content:center;align-items:center;gap:.1rem;margin:0 auto}
+.art img{min-width:0;width:min(33%,3.4rem);height:auto;aspect-ratio:1;object-fit:contain}
+.art img:only-child{width:min(100%,5.1rem);height:auto}
+.counting .art img{width:min(30%,3.4rem)}
+.caption{display:block;margin:.4rem auto 0;font-size:clamp(.77rem,2.45vw,1rem)}
+.status{min-height:1.55em;margin:.85rem 0 .3rem;font-weight:780;color:#075e55}
+.status.try{color:#713e0c}
+.actions{margin:.7rem 0 0;display:flex;justify-content:flex-start}
+.next{background:var(--purple);border:0;color:white;padding:.55rem 1.03rem;min-height:3rem;font-weight:800;border-radius:.78rem}
+.next:hover{background:#571bb3}
+.lead{font-size:1.1rem;margin:.8rem 0 1rem}
+footer{margin:0 auto;max-width:54rem;padding:0 clamp(.75rem,3vw,1.25rem) 1.3rem;color:#4b456b;font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><p class="brand">WeKnow English · A2 classroom practice</p><h1>Plan a Day Out</h1><p>Read the start times. Choose a plan that works.</p></header>
+<main>
+<section class="quiz" aria-labelledby="question">
+<p id="counter" class="counter"></p>
+<h2 id="question" tabindex="-1">Picture check</h2>
+<div id="scene" class="scene" hidden></div>
+<div id="choices" class="choices" role="group" aria-label="Answer choices"></div>
+<p id="status" class="status" role="status" aria-atomic="true"></p>
+<p id="final" class="lead" hidden></p>
+<div class="actions"><button type="button" id="next" class="next" hidden>Next question</button></div>
+<noscript><p>This quick check needs JavaScript. You can also use the practice slides in the PowerPoint.</p></noscript>
+</section>
+</main>
+<footer>Works offline. No sign-in. Answers aren’t saved.</footer>
+<script id="content" type="application/json">{"title":"Plan a Day Out","level":"A2","intro":"Read the start times. Choose a plan that works.","takeaway":"Pick two different stops and two different times. Suggest your first stop using “Let’s go to … at …,” then listen to your partner’s idea.","questions":[{"text":"When can you visit the market?","options":[{"label":"At noon"},{"label":"At 10 a.m."},{"label":"At 2 p.m."}],"correct":1,"retry":"Find the market row. Which time says Yes?","feedback":"At 10 a.m. That is the available start time for the market.","scene":{"style":"schedule","schedule":{"times":["10 a.m.","Noon","2 p.m."],"rows":[["Park",true,true,true],["Market",true,false,false],["Museum",false,true,true],["Beach swim",false,false,true]]}}},{"text":"The museum is closed at 10 a.m. What is the earliest start time that works?","options":[{"label":"2 p.m."},{"label":"10 a.m."},{"label":"Noon"}],"correct":2,"retry":"Look at the museum row. Choose the first time that says Yes.","feedback":"Noon. The museum can also start at 2 p.m., but that is later.","scene":{"style":"schedule","schedule":{"times":["10 a.m.","Noon","2 p.m."],"rows":[["Park",true,true,true],["Market",true,false,false],["Museum",false,true,true],["Beach swim",false,false,true]]}}},{"text":"One partner wants the museum. One wants the beach swim. Which plan works for both?","options":[{"label":"Museum at noon, then beach swim at 2 p.m."},{"label":"Beach swim at noon, then museum at 2 p.m."},{"label":"Museum at noon, then park at 2 p.m."}],"correct":0,"retry":"Your two stops must be the museum and the beach swim. Check the time for each.","feedback":"That works: museum at noon, then beach swim at 2 p.m.","scene":{"style":"schedule","schedule":{"times":["10 a.m.","Noon","2 p.m."],"rows":[["Park",true,true,true],["Market",true,false,false],["Museum",false,true,true],["Beach swim",false,false,true]]}}}],"images":{}}</script>
+<script>
+"use strict";
+const lesson=JSON.parse(document.querySelector("#content").textContent);
+const get=(name)=>document.getElementById(name);
+const counter=get("counter"), question=get("question"), scene=get("scene"), choices=get("choices"), status=get("status"), next=get("next"), final=get("final");
+let index=0, answered=false;
+function image(key,alt){
+  const img=document.createElement("img");
+  img.src=lesson.images[key];img.alt=alt;img.decoding="async";
+  return img;
+}
+function scheduleTable(schedule){
+  const table=document.createElement("table");
+  const caption=table.createCaption();caption.textContent="Possible start times";
+  const header=table.createTHead().insertRow();
+  for(const label of ["Place",...schedule.times]){
+    const th=document.createElement("th");th.scope="col";th.textContent=label;header.append(th);
+  }
+  const body=table.createTBody();
+  for(const row of schedule.rows){
+    const r=body.insertRow();
+    const th=document.createElement("th");th.scope="row";th.textContent=row[0];r.append(th);
+    for(const works of row.slice(1)){
+      const cell=r.insertCell();cell.className=works?"allows":"closed";cell.setAttribute("aria-label",works?"Works":"Does not work");cell.textContent=works?"Yes":"—";
+    }
+  }
+  return table;
+}
+function show(moveFocus=false){
+  answered=false;
+  status.textContent="";status.className="status";choices.replaceChildren();scene.replaceChildren();
+  scene.hidden=true;final.hidden=true;next.hidden=true;
+  if(index===lesson.questions.length){
+    counter.textContent="All done";question.textContent="Quick check complete";
+    final.textContent=lesson.takeaway;final.hidden=false;next.textContent="Play again";next.hidden=false;
+  }else{
+    const current=lesson.questions[index];
+    counter.textContent="Question "+(index+1)+" of "+lesson.questions.length;
+    question.textContent=current.text;
+    if(current.scene){
+      scene.className="scene "+(current.scene.style||"");
+      if(current.scene.schedule) scene.append(scheduleTable(current.scene.schedule)); 
+      else scene.append(image(current.scene.key,current.scene.alt));
+      scene.hidden=false;
+    }
+    choices.className="choices"+(current.options.some(o=>o.images)?" pictures":"")+(lesson.counting?" counting":"");
+    for(const [i,option] of current.options.entries()){
+      const button=document.createElement("button");
+      button.type="button";button.className="option";button.setAttribute("aria-label",option.label);
+      if(option.images){
+        const art=document.createElement("span");art.className="art";art.setAttribute("aria-hidden","true");
+        for(const key of option.images)art.append(image(key,""));
+        button.append(art);
+        if(option.caption){
+          const cap=document.createElement("span");cap.className="caption";cap.textContent=option.label;button.append(cap);
+        }
+      }else button.textContent=option.label;
+      button.addEventListener("click",()=>choose(current,i,button));
+      choices.append(button);
+    }
+  }
+  if(moveFocus) question.focus();
+}
+function choose(current,i,button){
+  if(answered)return;
+  for(const item of choices.children)item.classList.remove("wrong");
+  if(i!==current.correct){
+    status.textContent=current.retry;status.className="status try";button.classList.add("wrong");return;
+  }
+  answered=true;button.classList.add("right");
+  status.textContent=current.feedback;status.className="status";
+  for(const item of choices.children){item.setAttribute("aria-disabled","true");if(item!==button)item.tabIndex=-1}
+  next.textContent=index===lesson.questions.length-1?"Finish check":"Next question";
+  next.hidden=false;
+}
+next.addEventListener("click",()=>{
+  if(index===lesson.questions.length)index=0;else if(answered)index++;
+  else return;
+  show(true);
+});
+show();
+</script>
+</body>
+</html>

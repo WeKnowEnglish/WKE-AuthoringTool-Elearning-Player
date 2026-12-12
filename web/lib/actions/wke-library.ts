@@ -34,6 +34,11 @@ import type {
   WkeLibraryItemSummary,
 } from "@/lib/wke-library/types";
 import { getStudioActivityForTeacher } from "@/lib/studio-activities/load";
+import {
+  pickReusableLibraryCopy,
+  WKE_LIBRARY_FORK_VIA,
+  type LibraryCopyCandidate,
+} from "@/lib/wke-library/library-copy-dedupe";
 import { validateStudioActivityPack } from "@/lib/studio-activities/validate";
 import { countLocalHotspotMedia } from "@/lib/hotspots/publish-media";
 import { resolveExploreHotspotsMediaUrls } from "@/lib/hotspots/resolve-media-asset-urls";
@@ -220,21 +225,66 @@ async function getReadableLibraryItem(
 }
 
 /**
+ * Find the teacher's newest untouched copy of this library item, if any.
+ * Lookup failures fall back to creating a fresh copy.
+ */
+async function findReusableLibraryCopy(input: {
+  supabase: Awaited<ReturnType<typeof requireTeacher>>["supabase"];
+  user: User;
+  item: WkeLibraryItemDetail;
+}): Promise<LibraryCopyCandidate | null> {
+  const { data, error } = await input.supabase
+    .from("studio_activities")
+    .select("id, title, format, created_at, updated_at, source")
+    .eq("teacher_id", input.user.id)
+    .eq("format", input.item.format)
+    .eq("source->>via", WKE_LIBRARY_FORK_VIA)
+    .eq("source->>libraryItemId", input.item.id)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (error || !data) return null;
+  return pickReusableLibraryCopy(data as LibraryCopyCandidate[], {
+    libraryItemId: input.item.id,
+    format: input.item.format,
+    title: input.item.title,
+    libraryVersion: input.item.catalog?.version ?? null,
+  });
+}
+
+/**
  * Copy a published or explicitly released beta item into the teacher's private Activity Bank.
- * Returns the new bank id + edit path.
+ * Reuses the teacher's existing untouched copy of the same library item (same catalog
+ * version, never edited) so repeated "Assign to class" opens don't pile up duplicates.
+ * Returns the bank id + edit path.
  */
 export async function forkWkeLibraryItemToBank(input: {
   libraryItemId: string;
-}): Promise<{ activityId: string; title: string; editPath: string }> {
+}): Promise<{
+  activityId: string;
+  title: string;
+  editPath: string;
+  reused: boolean;
+}> {
   const { supabase, user } = await requireTeacher();
   const item = await getAvailableWkeLibraryItem(input.libraryItemId);
 
-  const result = await forkLibraryItemIntoBank({
+  const existing = await findReusableLibraryCopy({ supabase, user, item });
+  if (existing) {
+    return {
+      activityId: existing.id,
+      title: existing.title,
+      editPath: editPathForFormat(item.format, existing.id),
+      reused: true,
+    };
+  }
+
+  const created = await forkLibraryItemIntoBank({
     supabase,
     user,
     item,
-    sourceVia: "wke_library_fork",
+    sourceVia: WKE_LIBRARY_FORK_VIA,
   });
+  const result = { ...created, reused: false };
 
   revalidatePath("/teacher/activity-builder");
   revalidatePath("/teacher/activity-builder/library");

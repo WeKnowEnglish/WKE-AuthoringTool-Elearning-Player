@@ -7,6 +7,8 @@ export default defineConfig({
     include: ["lib/**/*.test.ts"],
   },
   resolve: {
+    // Workspace-hoisted icon components must share React with the web renderer.
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(__dirname, "."),
       "server-only": path.resolve(__dirname, "lib/test/server-only.ts"),

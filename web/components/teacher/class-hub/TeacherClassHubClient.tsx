@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArchiveClassButton } from "@/components/teacher/ArchiveClassButton";
+import { RenameClassButton } from "@/components/teacher/class-hub/RenameClassButton";
 import { ClassHubHistoryOverlay } from "@/components/teacher/class-hub/ClassHubHistoryOverlay";
 import { ClassScheduleTab } from "@/components/teacher/class-hub/ClassScheduleTab";
 import { ClassSettingsTab } from "@/components/teacher/class-hub/ClassSettingsTab";
@@ -178,6 +179,7 @@ export function TeacherClassHubClient({
         <span className="hidden h-4 w-px shrink-0 bg-neutral-200 sm:block" aria-hidden />
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h1 className="text-lg font-bold text-neutral-900 sm:text-2xl">{title}</h1>
+          <RenameClassButton classId={classId} title={title} disabled={archived} />
           <span className="hidden rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-neutral-700 sm:inline">
             {classKind === "trial" ? "Trial" : "Regular"}
           </span>

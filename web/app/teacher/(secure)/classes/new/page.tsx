@@ -1,3 +1,4 @@
+import { vocabularyReturnPath } from "@/lib/teacher-access/vocabulary-return";
 import Link from "next/link";
 import { createTeacherClass } from "@/lib/actions/teacher-classes";
 import { TEACHER_CLASS_KIND_LABELS } from "@/lib/class-schedule/class-kind";
@@ -5,7 +6,7 @@ import { CreateClassSubmitButton } from "@/components/teacher/classes/CreateClas
 import { libraryJourneyItem } from "@/lib/teacher-access/library-class-journey";
 
 type Props = {
-  searchParams?: Promise<{ error?: string; libraryItem?: string; from?: string }>;
+  searchParams?: Promise<{ error?: string; libraryItem?: string; from?: string; returnTo?: string }>;
 };
 
 function errorMessage(code: string | undefined): string | null {
@@ -22,13 +23,14 @@ function errorMessage(code: string | undefined): string | null {
 export default async function NewTeacherClassPage({ searchParams }: Props) {
   const params = (await searchParams) ?? {};
   const error = errorMessage(params.error);
+  const returnTo = vocabularyReturnPath(params.returnTo);
   const libraryItem = libraryJourneyItem(params.libraryItem);
   const fromStarter = libraryItem && params.from === "first-lesson";
 
   return (
     <div className="space-y-6">
-      <Link href={libraryItem ? `/teacher/activity-builder/library/${libraryItem}${fromStarter ? "?from=first-lesson" : ""}` : "/teacher/classes"} className="inline-flex min-h-11 items-center text-sm text-violet-700 underline">
-        {libraryItem ? "← Back to your activity" : "← Classes"}
+      <Link href={returnTo ?? (libraryItem ? `/teacher/activity-builder/library/${libraryItem}${fromStarter ? "?from=first-lesson" : ""}` : "/teacher/classes")} className="inline-flex min-h-11 items-center text-sm text-violet-700 underline">
+        {returnTo || libraryItem ? "← Back to your activity" : "← Classes"}
       </Link>
       <div>
         <h1 className="text-2xl font-bold">Create class</h1>
@@ -39,6 +41,7 @@ export default async function NewTeacherClassPage({ searchParams }: Props) {
       {libraryItem ? <p role="status" className="max-w-md rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">After creating the class, you will return to your chosen activity to preview and assign it.</p> : null}
       {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
       <form action={createTeacherClass} className="max-w-md space-y-4 rounded border bg-white p-6">
+        {returnTo ? <input type="hidden" name="return_to" value={returnTo} /> : null}
         <input type="hidden" name="creation_key" value={crypto.randomUUID()} />
         {libraryItem ? <input type="hidden" name="library_item" value={libraryItem} /> : null}
         {fromStarter ? <input type="hidden" name="library_source" value="first-lesson" /> : null}

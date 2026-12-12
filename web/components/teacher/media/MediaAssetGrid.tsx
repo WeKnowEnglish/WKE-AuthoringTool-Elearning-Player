@@ -2,8 +2,9 @@
 
 import { mediaUrl } from "@/lib/media/public-media-url";
 import { useState, useTransition } from "react";
-import { ConfirmSubmitButton } from "@/components/teacher/ConfirmSubmitButton";
+import { ConfirmDialog } from "@/components/teacher/ConfirmDialog";
 import type { MediaAssetRow } from "@/lib/actions/media";
+import { canDeleteMediaAsset } from "@/lib/media/media-delete-permission";
 
 function toCsv(items: string[] | null | undefined): string {
   return (items ?? []).join(", ");
@@ -15,6 +16,8 @@ type Props = {
   saveMetadataAction: (formData: FormData) => Promise<void>;
   deleteSingleAction: (formData: FormData) => Promise<void>;
   bulkDeleteAction: (ids: string[]) => Promise<void>;
+  /** Signed-in teacher; only their own uploads get delete controls. */
+  viewerId: string | null;
 };
 
 export function MediaAssetGrid({
@@ -23,12 +26,18 @@ export function MediaAssetGrid({
   saveMetadataAction,
   deleteSingleAction,
   bulkDeleteAction,
+  viewerId,
 }: Props) {
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState<
+    { kind: "bulk"; ids: string[] } | { kind: "single"; id: string; label: string } | null
+  >(null);
 
+  const deletableAssets = assets.filter((asset) => canDeleteMediaAsset(asset, viewerId));
   const selectedCount = selected.size;
-  const allOnPageSelected = assets.length > 0 && assets.every((a) => selected.has(a.id));
+  const allOnPageSelected =
+    deletableAssets.length > 0 && deletableAssets.every((a) => selected.has(a.id));
 
   function toggleOne(id: string, checked: boolean) {
     setSelected((prev) => {
@@ -42,7 +51,7 @@ export function MediaAssetGrid({
   function toggleAllOnPage(checked: boolean) {
     setSelected((prev) => {
       const next = new Set(prev);
-      for (const asset of assets) {
+      for (const asset of deletableAssets) {
         if (checked) next.add(asset.id);
         else next.delete(asset.id);
       }
@@ -56,17 +65,46 @@ export function MediaAssetGrid({
 
   function handleBulkDelete() {
     if (selectedCount === 0) return;
-    const ids = [...selected];
-    const noun = ids.length === 1 ? "asset" : "assets";
-    if (!window.confirm(`Delete ${ids.length} media ${noun} permanently?`)) return;
+    setConfirming({ kind: "bulk", ids: [...selected] });
+  }
+
+  function runConfirmedDelete() {
+    const target = confirming;
+    if (!target) return;
     startTransition(async () => {
-      await bulkDeleteAction(ids);
+      if (target.kind === "bulk") {
+        await bulkDeleteAction(target.ids);
+      } else {
+        const formData = new FormData();
+        formData.set("id", target.id);
+        await deleteSingleAction(formData);
+      }
+      setConfirming(null);
     });
   }
 
+  const confirmTitle =
+    confirming?.kind === "bulk"
+      ? `Delete ${confirming.ids.length} media ${confirming.ids.length === 1 ? "asset" : "assets"}?`
+      : "Delete this media asset?";
+  const confirmMessage =
+    confirming?.kind === "single"
+      ? `“${confirming.label}” will be removed permanently from your uploads and the School library.`
+      : "The selected uploads will be removed permanently from your uploads and the School library.";
+
   return (
     <>
-      {assets.length > 0 ? (
+      <ConfirmDialog
+        open={confirming !== null}
+        title={confirmTitle}
+        message={confirmMessage}
+        confirmLabel="Delete permanently"
+        tone="danger"
+        busy={pending}
+        onConfirm={runConfirmedDelete}
+        onCancel={() => setConfirming(null)}
+      />
+      {deletableAssets.length > 0 ? (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded border border-neutral-200 bg-neutral-50 px-3 py-2">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-neutral-800">
             <input
@@ -115,6 +153,8 @@ export function MediaAssetGrid({
       >
         {assets.map((asset) => {
           const isChecked = selected.has(asset.id);
+          const canDelete = canDeleteMediaAsset(asset, viewerId);
+          const label = asset.meta_item_name || asset.original_filename;
           return (
             <li
               key={asset.id}
@@ -123,15 +163,17 @@ export function MediaAssetGrid({
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
-                  <input
-                    type="checkbox"
-                    className="mt-1 shrink-0 rounded border-neutral-400"
-                    checked={isChecked}
-                    onChange={(e) => toggleOne(asset.id, e.target.checked)}
-                    disabled={pending}
-                    aria-label={`Select ${asset.meta_item_name || asset.original_filename}`}
-                  />
+                <label className={`flex min-w-0 flex-1 items-start gap-2 ${canDelete ? "cursor-pointer" : ""}`}>
+                  {canDelete ? (
+                    <input
+                      type="checkbox"
+                      className="mt-1 shrink-0 rounded border-neutral-400"
+                      checked={isChecked}
+                      onChange={(e) => toggleOne(asset.id, e.target.checked)}
+                      disabled={pending}
+                      aria-label={`Select ${label}`}
+                    />
+                  ) : null}
                   <div className="min-w-0">
                     <p className="font-semibold">{asset.meta_item_name || asset.original_filename}</p>
                     {asset.meta_item_name ? (
@@ -149,17 +191,23 @@ export function MediaAssetGrid({
                   >
                     Open
                   </a>
-                  <form action={deleteSingleAction}>
-                    <input type="hidden" name="id" value={asset.id} />
-                    <ConfirmSubmitButton
-                      type="submit"
-                      confirmMessage="Delete this media asset permanently?"
+                  {canDelete ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirming({ kind: "single", id: asset.id, label })}
                       disabled={pending}
                       className="rounded border border-red-300 px-2 py-1 text-xs font-semibold text-red-800 hover:bg-red-50 active:bg-red-100 disabled:opacity-60"
                     >
                       Delete
-                    </ConfirmSubmitButton>
-                  </form>
+                    </button>
+                  ) : (
+                    <span
+                      className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900"
+                      title="Shared school library asset — only the uploader can delete it."
+                    >
+                      Shared
+                    </span>
+                  )}
                 </div>
               </div>
               {asset.content_type.startsWith("image/") ? (

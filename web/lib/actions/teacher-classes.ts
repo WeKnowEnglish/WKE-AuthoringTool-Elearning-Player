@@ -1,4 +1,5 @@
 "use server";
+import { vocabularyReturnPath } from "@/lib/teacher-access/vocabulary-return";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -23,9 +24,10 @@ async function requireTeacherUserId(): Promise<string> {
 
 export async function createTeacherClass(formData: FormData): Promise<void> {
   const teacherId = await requireTeacherUserId();
+  const returnTo = vocabularyReturnPath(formData.get("return_to"));
   const libraryItem = libraryJourneyItem(formData.get("library_item"));
   const source = libraryItem && formData.get("library_source") === "first-lesson" ? "first-lesson" : undefined;
-  const newClassPath = (error: string) => `/teacher/classes/new?${new URLSearchParams({ error, ...(libraryItem ? { libraryItem } : {}), ...(source ? { from: source } : {}) })}`;
+  const newClassPath = (error: string) => `/teacher/classes/new?${new URLSearchParams({ error, ...(returnTo ? { returnTo } : {}), ...(libraryItem ? { libraryItem } : {}), ...(source ? { from: source } : {}) })}`;
   const title = String(formData.get("title") ?? "").trim();
   if (!title) {
     redirect(newClassPath("missing_title"));
@@ -62,7 +64,7 @@ export async function createTeacherClass(formData: FormData): Promise<void> {
     if (existing?.id) {
       revalidatePath("/teacher/classes");
       revalidatePath("/teacher/beta");
-      redirect(classCreatedDestination(libraryItem, existing.id, source));
+      redirect(returnTo ?? classCreatedDestination(libraryItem, existing.id, source));
     }
   }
 
@@ -72,7 +74,7 @@ export async function createTeacherClass(formData: FormData): Promise<void> {
 
   revalidatePath("/teacher/classes");
   revalidatePath("/teacher/beta");
-  redirect(classCreatedDestination(libraryItem, data.id, source));
+  redirect(returnTo ?? classCreatedDestination(libraryItem, data.id, source));
 }
 
 export async function regenerateClassJoinCode(classId: string): Promise<TeacherClassActionResult> {

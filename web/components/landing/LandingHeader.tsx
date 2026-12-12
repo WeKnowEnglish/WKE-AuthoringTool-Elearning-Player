@@ -7,7 +7,32 @@ const solidClass =
 /**
  * Persistent utility header — student access stays above the fold on mobile and desktop.
  */
-export function LandingHeader() {
+const compactLink = "inline-flex min-h-11 items-center rounded-lg px-1.5 text-xs font-bold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 hover:text-violet-800 sm:px-2.5 sm:text-sm";
+
+function CompactHomepageHeader() {
+  return (
+    <header className="border-b border-violet-100 bg-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:px-8 sm:py-2">
+        <p className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">WeKnow English</p>
+        <nav
+          aria-label="Main navigation"
+          className="order-last flex w-full flex-wrap items-center gap-x-1.5 border-t border-violet-100 sm:order-none sm:ml-auto sm:w-auto sm:gap-x-1 sm:border-0"
+        >
+          <Link href="/resources" className={compactLink}>Free resources</Link>
+          <Link href="/articles" className={compactLink}>Articles</Link>
+          <Link href="/parents" className={compactLink}>Parents</Link>
+          <Link href="/login?portal=teacher" className={compactLink}>Teacher sign in</Link>
+        </nav>
+        <Link href="/students" className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-extrabold text-violet-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 hover:bg-violet-50 sm:text-sm">
+          Student sign in
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+export function LandingHeader({ compact = false }: { compact?: boolean } = {}) {
+  if (compact) return <CompactHomepageHeader />;
   return (
     <header className="border-b border-kid-ink/10 bg-[var(--landing-page-bg)]">
       <div className="mx-auto max-w-6xl px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-8">

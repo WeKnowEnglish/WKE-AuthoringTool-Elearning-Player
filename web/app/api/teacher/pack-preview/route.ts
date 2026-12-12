@@ -19,6 +19,7 @@ const FORMATS: readonly StudioPackInboxFormat[] = [
 /**
  * Teacher same-origin pack preview handoff (works in production).
  * Body: `{ format, pack, filename? }` → `{ ok, id, playPath }`.
+ * Read back with `GET /api/teacher/pack-preview/[id]` (owner only).
  */
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
     format: format as StudioPackInboxFormat,
     pack: body.pack,
     filename: typeof body.filename === "string" ? body.filename : undefined,
+    ownerId: user.id,
   });
   const playPath = playPathForInboxFormat(entry.format, entry.id);
   return NextResponse.json({ ok: true, id: entry.id, playPath });

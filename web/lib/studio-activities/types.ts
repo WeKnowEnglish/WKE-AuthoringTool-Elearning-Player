@@ -56,6 +56,10 @@ export const STUDIO_ACTIVITY_FORMATS: readonly StudioActivityFormat[] = [
 export type PublishStudioActivityInput = {
   /** When set, update this teacher-owned row instead of inserting. */
   id?: string | null;
+  /** Optional stable key for a first-create retry; never silently overwrites existing work. */
+  creationKey?: string | null;
+  /** Guard an update with its loaded server revision; null means an unversioned legacy row. */
+  expectedRevision?: string | null;
   format: StudioActivityFormat;
   pack: unknown;
   authoring?: unknown;
@@ -71,4 +75,6 @@ export type PublishStudioActivityResult = {
   playPath: string;
   bankPath: string;
   created_at: string;
+  updated_at: string;
+  revision: string | null;
 };

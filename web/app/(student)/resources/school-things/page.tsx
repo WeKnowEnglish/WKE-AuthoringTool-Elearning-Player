@@ -1,5 +1,17 @@
 import { TeacherCompanionPage } from "@/components/marketing/TeacherCompanionPage";
 import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
-export const metadata = { ...buildPublicMetadata({ title: "School Things Resource Pack", description: "Eight picture cards, an object-matching worksheet, classroom dialogue and a teacher guide. Download editable Word and printable PDF review copies.", pathname: "/resources/school-things" }), robots: { index: false, follow: false } };
-export default function SchoolThingsPage() { return <TeacherCompanionPage pack={TEACHER_COMPANIONS[0]} />; }
+
+const pack = TEACHER_COMPANIONS[0];
+
+// Preview hosts retain the global noindex header. This metadata is for the
+// canonical production URL after an approved release.
+export const metadata = buildPublicMetadata({
+  title: pack.seoTitle,
+  description: pack.seoDescription,
+  pathname: `/resources/${pack.slug}`,
+});
+
+export default function PackPage() {
+  return <TeacherCompanionPage pack={pack} />;
+}

@@ -36,6 +36,8 @@ import {
   PRIMARY_A2_ASSESSMENT_PILOT,
 } from "@/lib/assessment";
 import { recordHomeworkJourneyEvent } from "@/lib/homework-journey/diagnostics";
+import { ConfirmDialog } from "@/components/teacher/ConfirmDialog";
+import { emptyClassHomeworkWarning } from "@/lib/teacher-classes/class-title";
 
 const ACTIVITY_LABEL = sourceLabelForAssignableKind("pack_mc_quiz");
 const FLASHCARDS_LABEL = sourceLabelForAssignableKind("pack_flashcards");
@@ -274,6 +276,15 @@ export function ClassHomeworkPanel({
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
+      {!archived && emptyClassHomeworkWarning(rosterSize) ? (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900"
+        >
+          {emptyClassHomeworkWarning(rosterSize)}
+        </p>
+      ) : null}
+
       {items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-3 py-4 text-sm text-neutral-600">
           No homework yet. Assign an activity when students should see it on Primary Learn.
@@ -468,6 +479,8 @@ function HomeworkEditor({
   const [dueLocal, setDueLocal] = useState(toDatetimeLocalValue(homework.dueAt));
   const [status, setStatus] = useState(homework.status);
   const [assignToAll, setAssignToAll] = useState(homework.targetStudentIds === null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmEmptyAssign, setConfirmEmptyAssign] = useState(false);
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>(homework.targetStudentIds ?? rosterStudents.map((student) => student.studentId));
   const [payloadType, setPayloadType] = useState<HomeworkEditorType>(initialType);
   const currentActivityId = activityBankIdForPayload(homework.payload);
@@ -632,8 +645,19 @@ function HomeworkEditor({
     });
   };
 
+  const emptyClassWarning = emptyClassHomeworkWarning(rosterStudents.length);
+
+  /** Ask before assigning homework to a class nobody has joined yet. */
+  const requestSave = (nextStatus = status) => {
+    if (nextStatus === "assigned" && homework.status !== "assigned" && emptyClassWarning) {
+      setConfirmEmptyAssign(true);
+      return;
+    }
+    save(nextStatus);
+  };
+
   const remove = () => {
-    if (!window.confirm(`Delete “${title.trim() || homework.title}”?`)) return;
+    setConfirmDelete(false);
     startTransition(async () => {
       const result = await deleteClassHomework(homework.id);
       if (!result.ok) {
@@ -971,7 +995,7 @@ function HomeworkEditor({
           </label>;
         })}</div> : null}
         {!assignToAll && selectedStudentIds.length === 0 ? <p className="text-xs font-semibold text-red-700">Choose at least one student.</p> : null}
-        {!rosterStudents.length ? <p className="text-xs text-neutral-600">Add students to the class before assigning individual homework.</p> : null}
+        {emptyClassWarning ? <p role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{emptyClassWarning}</p> : null}
       </fieldset>
 
       <fieldset className="space-y-2">
@@ -1085,7 +1109,7 @@ function HomeworkEditor({
         <button
           type="button"
           disabled={archived || pending}
-          onClick={() => save(status)}
+          onClick={() => requestSave(status)}
           className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
         >
           {pending ? "Saving…" : "Save"}
@@ -1096,7 +1120,7 @@ function HomeworkEditor({
             disabled={archived || pending}
             onClick={() => {
               setStatus("assigned");
-              save("assigned");
+              requestSave("assigned");
             }}
             className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
           >
@@ -1106,12 +1130,34 @@ function HomeworkEditor({
         <button
           type="button"
           disabled={archived || pending}
-          onClick={remove}
+          onClick={() => setConfirmDelete(true)}
           className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"
         >
           Delete
         </button>
       </div>
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete “${title.trim() || homework.title}”?`}
+        message="Students will no longer see this homework. Submitted work for it may no longer be available."
+        confirmLabel="Delete homework"
+        tone="danger"
+        busy={pending}
+        onConfirm={remove}
+        onCancel={() => setConfirmDelete(false)}
+      />
+      <ConfirmDialog
+        open={confirmEmptyAssign}
+        title="Assign to a class with no students?"
+        message={emptyClassWarning}
+        confirmLabel="Assign anyway"
+        busy={pending}
+        onConfirm={() => {
+          setConfirmEmptyAssign(false);
+          save("assigned");
+        }}
+        onCancel={() => setConfirmEmptyAssign(false)}
+      />
     </section>
   );
 }

@@ -14,6 +14,8 @@ export type StudioPackInboxEntry = {
   format: StudioPackInboxFormat;
   pack: unknown;
   filename?: string;
+  /** Teacher who created a same-origin preview (absent for dev Studio inbox posts). */
+  ownerId?: string;
   createdAt: number;
 };
 
@@ -54,6 +56,7 @@ export function putStudioPackInbox(input: {
   format: StudioPackInboxFormat;
   pack: unknown;
   filename?: string;
+  ownerId?: string;
 }): StudioPackInboxEntry {
   prune();
   const entry: StudioPackInboxEntry = {
@@ -61,6 +64,7 @@ export function putStudioPackInbox(input: {
     format: input.format,
     pack: input.pack,
     filename: input.filename,
+    ownerId: input.ownerId,
     createdAt: Date.now(),
   };
   store().set(entry.id, entry);

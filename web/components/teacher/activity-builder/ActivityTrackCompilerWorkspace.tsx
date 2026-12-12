@@ -32,6 +32,13 @@ import {
 import { AssignGradedTrackOverlay } from "@/components/teacher/activity-builder/AssignGradedTrackOverlay";
 import { AssessmentTrackCompilerShell } from "@/components/teacher/activity-builder/AssessmentTrackCompilerShell";
 import { GradedTrackAuthoringWorkspace } from "@/components/teacher/activity-builder/GradedTrackAuthoringWorkspace";
+import {
+  loadTrackSafely,
+  resolveTrackWorkspaceView,
+  TRACK_LIST_HREF,
+  TRACK_NOT_FOUND_BODY,
+  TRACK_NOT_FOUND_TITLE,
+} from "@/lib/activity-tracks/track-workspace-view";
 import type { GradedAuthoringStep } from "@/components/teacher/activity-builder/GradedTrackAuthoringTree";
 
 type Props = {
@@ -63,8 +70,10 @@ export function ActivityTrackCompilerWorkspace({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setMissing(false);
     void (async () => {
-      const loaded = await loadActivityTrackDraft(trackId);
+      // Foreign/deleted tracks resolve to null; errors and hangs also end in "not found".
+      const loaded = await loadTrackSafely(() => loadActivityTrackDraft(trackId));
       if (cancelled) return;
       if (!loaded) {
         setMissing(true);
@@ -174,27 +183,39 @@ export function ActivityTrackCompilerWorkspace({
     [persistDoc],
   );
 
-  if (loading || !doc) {
+  const view = resolveTrackWorkspaceView({
+    loading,
+    missing,
+    hasDocument: Boolean(doc),
+  });
+
+  if (view === "not-found") {
     return (
-      <p className="px-6 py-10 text-sm font-semibold text-stone-500">Loading track…</p>
+      <div
+        role="alert"
+        className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center"
+      >
+        <p className="text-lg font-extrabold text-stone-900">{TRACK_NOT_FOUND_TITLE}</p>
+        <p className="max-w-md text-sm text-stone-600">{TRACK_NOT_FOUND_BODY}</p>
+        <Link
+          href={TRACK_LIST_HREF}
+          className="inline-flex min-h-11 items-center rounded-xl bg-stone-900 px-5 text-sm font-bold text-white"
+        >
+          Back to my tracks
+        </Link>
+      </div>
     );
   }
 
-  if (missing) {
+  if (view === "loading" || !doc) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-        <p className="text-lg font-extrabold text-stone-900">Track not found</p>
-        <p className="max-w-md text-sm text-stone-600">
-          This draft is not in your account. Create a new track or open one from the
-          list.
-        </p>
-        <Link
-          href="/teacher/activity-builder/tracks"
-          className="inline-flex min-h-11 items-center rounded-xl bg-stone-900 px-5 text-sm font-bold text-white"
-        >
-          Back to tracks
-        </Link>
-      </div>
+      <p
+        role="status"
+        aria-live="polite"
+        className="px-6 py-10 text-sm font-semibold text-stone-500"
+      >
+        Loading track…
+      </p>
     );
   }
 

@@ -8,6 +8,7 @@ import {
 } from "@/lib/activity-builder/catalog";
 import { adminTeacherPreviewStore } from "@/lib/admin-teacher-preview";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
+import { AuthoringFlowStepper } from "@/components/teacher/activity-builder/AuthoringFlowStepper";
 
 type Props = {
   studioOrigin: string | null;
@@ -166,6 +167,8 @@ export function ActivityBuilderHub({
           My Activity Bank
         </Link>
       </header>
+
+      <AuthoringFlowStepper current={null} />
 
       {effectiveIsAdmin && !studioOrigin ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">

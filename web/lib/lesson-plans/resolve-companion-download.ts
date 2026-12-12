@@ -10,13 +10,25 @@ export async function resolveCompanionDownload(resourceId: string): Promise<Reso
   if (!ref) return null;
   const { pack, format } = ref;
   const root = path.join(process.cwd(), "content", "teacher-packs", pack.slug);
+  const files = {
+    word: { filename: pack.wordFile, contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" },
+    pdf: { filename: pack.pdfFile, contentType: "application/pdf" },
+    slides: { filename: pack.slidesFile, contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" },
+  };
   if (format !== "zip") {
-    const filename = format === "word" ? pack.wordFile : pack.pdfFile;
-    return { filename, body: await readFile(path.join(root, filename)), contentType: format === "word" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf" };
+    const { filename, contentType } = files[format];
+    return { filename, contentType, body: await readFile(path.join(root, filename)) };
   }
+
   const zip = new JSZip();
-  for (const filename of [pack.wordFile, pack.pdfFile]) zip.file(filename, await readFile(path.join(root, filename)));
-  zip.file("Read-me.txt", `${pack.title} - WeKnow English review copy\n\nSix-page teaching companion: guide, eight picture cards, matching worksheet, supported speaking/writing and answer key. Edit the Word file; use the PDF for printing.\n\n${pack.note}\n\nMatching online practice requires a teacher account: https://weknowenglish.online/teacher/activity-builder/library/${pack.activityId}\n`);
-  // DOCX and PDF assets are already compressed; avoid recompressing megabytes per request.
-  return { filename: `weknow-english-${pack.slug}-review-pack.zip`, contentType: "application/zip", body: await zip.generateAsync({ type: "nodebuffer", compression: "STORE" }) };
+  for (const { filename } of Object.values(files)) zip.file(filename, await readFile(path.join(root, filename)));
+  for (const filename of pack.extraFiles ?? []) zip.file(filename, await readFile(path.join(root, filename)));
+  zip.file("Read-me.txt", [
+    `${pack.title} - WeKnow English classroom pack`,
+    "Open the editable PowerPoint to teach the lesson. Use the PDF for printing or edit the Word materials to fit your class.",
+    pack.materialsLabel + ".",
+    pack.note,
+    `Teaching page: https://weknowenglish.online/resources/${pack.slug}`,
+  ].join("\n\n") + "\n");
+  return { filename: `weknow-english-${pack.slug}-classroom-pack.zip`, contentType: "application/zip", body: await zip.generateAsync({ type: "nodebuffer", compression: "STORE" }) };
 }

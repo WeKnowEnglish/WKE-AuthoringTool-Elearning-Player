@@ -60,6 +60,8 @@ export type CompileQuizzesFromVocabListInput = {
   selectedEntryIds?: string[];
   formats: VocabCompileFormat[];
   mcMasterQuestion?: string;
+  /** Beta meaning questions require an explicit definition instead of an absent picture cue. */
+  mcPromptMode?: "definition";
   /** Total choices including the correct answer (2–6). Default 4. */
   mcOptionCount?: number;
   mcShuffleOptions?: boolean;
@@ -223,6 +225,9 @@ export function compileMultipleChoiceModule(
       });
       return false;
     }
+    if (input.mcPromptMode === "definition" && !entry.definitionEn?.trim()) {
+      throw new Error(`Add a meaning for "${entry.word.trim()}" before building meaning questions.`);
+    }
     return true;
   });
 
@@ -266,7 +271,7 @@ export function compileMultipleChoiceModule(
         : question;
     const item: GamesMcItem = {
       id: stable ? `mc-${entry.id}` : `q${index + 1}`,
-      question: itemQuestion,
+      question: input.mcPromptMode === "definition" ? `Which word matches this meaning? ${entry.definitionEn!.trim()}` : itemQuestion,
       options: made,
       correctOptionId: correct.id,
     };

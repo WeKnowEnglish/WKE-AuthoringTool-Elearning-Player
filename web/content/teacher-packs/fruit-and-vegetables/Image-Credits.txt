@@ -1,0 +1,7 @@
+At the Market uses produce art already distributed in the WKE Food
+Vocabulary Library. The artwork source mappings are in the WKE repo:
+web/lib/vocabulary-templates/sets/food-media.ts.
+
+The repo also carries the generic credit “Fruit Vectors by Vecteezy”
+without mapping that credit to a particular illustration. Verify the
+individual source and any required credit before public redistribution.

@@ -1,5 +1,6 @@
 import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
+import Link from "next/link";
 import { BookOpen, Lightbulb, MessageCircle, Target } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import styles from "./ClassroomGamesArticle.module.css";
@@ -38,11 +39,23 @@ export function ClassroomGamesArticle({ markdown, edition = "games" }: { markdow
     <header className={styles.hero}>
       <span aria-hidden="true" className={styles.heroRing} />
       <p className={styles.eyebrow}><BookOpen size={17} aria-hidden="true" /> The classroom ideas collection</p>
-      <h1>{warmups ? "Warm-up activities for any classroom" : "11 no-prep and low-prep English games for kids"}</h1>
+      <h1>{warmups ? "Warm-up activities for any classroom" : "11 no-prep and low-prep ESL games for kids"}</h1>
       <p className={styles.subtitle}>{warmups ? "Eight short ways to retrieve, speak, notice and think at the start of a lesson." : "Small setup. Plenty to say. Games for online and offline lessons."}</p>
       <p className={styles.byline}>{warmups ? "WeKnow English teaching ideas · Editorial review copy" : "From Brady Myers’s classroom collection · WeKnow English"}</p>
       <div className={styles.tags}><span>{warmups ? "8 warm-ups · 2–5 minutes" : "11 games"}</span><span>Online + offline</span><span>Language support included</span></div>
     </header>
+
+    {!warmups && (
+      <nav aria-label="Start with a no-prep ESL game" className={styles.contents}>
+        <h2><Target size={21} aria-hidden="true" /> Pick a game for today</h2>
+        <ol>
+          <li><a href="#game-5">Five minutes: Word Chains</a></li>
+          <li><a href="#game-2">Beginner speaking: 10 Questions</a></li>
+          <li><a href="#game-6">Vocabulary review: Name 5</a></li>
+        </ol>
+        <p>Teaching an animal unit? Use 10 Questions after the <Link href="/resources/animals">Animals ESL lesson</Link>. These three games use familiar words and need no materials prepared in advance.</p>
+      </nav>
+    )}
 
     <figure className={styles.figure}>
       <Image src={mediaUrl("/articles/no-prep-games/classroom-categories-v1.webp")} width={1536} height={1024} sizes="(max-width: 768px) calc(100vw - 32px), 704px" preload alt="Illustration of a teacher and three children sharing guesses during a classroom category game." />

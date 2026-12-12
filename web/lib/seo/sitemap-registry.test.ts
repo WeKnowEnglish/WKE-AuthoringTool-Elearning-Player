@@ -49,6 +49,9 @@ describe("sitemap registry", () => {
     expect(paths).toContain("/teach-english-online");
     expect(paths).toContain("/english-learning-for-kids-at-home");
     expect(paths).toContain("/resources");
+    expect(paths).toContain("/resources/daily-routines");
+    expect(paths).toContain("/resources/school-things");
+    expect(paths).toContain("/resources/animals");
     expect(paths).toContain("/articles");
     expect(paths).toContain("/articles/no-prep-english-games");
     expect(paths).not.toContain("/resources/no-prep-english-games");

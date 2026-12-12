@@ -18,6 +18,7 @@ import {
   type UploadTeacherMediaBulkItemResult,
 } from "@/lib/actions/media";
 import { listPendingMediaLexiconMatches } from "@/lib/actions/media-lexicon-match";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 
 type Props = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -91,6 +92,8 @@ export default async function TeacherMediaPage({ searchParams }: Props) {
   });
 
   const matchQueue = await listPendingMediaLexiconMatches(24);
+  const { user: viewer } = await getRequestAuth();
+  const viewerId = viewer?.id ?? null;
 
   const totalPages = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
   const pageQs = pageNum > 1 ? String(pageNum) : "";
@@ -505,6 +508,7 @@ export default async function TeacherMediaPage({ searchParams }: Props) {
             saveMetadataAction={saveMetadataAction}
             deleteSingleAction={deleteAssetAction}
             bulkDeleteAction={bulkDeleteAssetsAction}
+            viewerId={viewerId}
           />
         )}
         {total > MEDIA_PAGE_SIZE ? (

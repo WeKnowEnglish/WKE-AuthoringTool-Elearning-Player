@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/teacher/ConfirmDialog";
 import { removeStudentFromClass } from "@/lib/actions/teacher-classes";
 import type { ClassRosterStudent } from "@/lib/data/teacher-classes";
 import { formatRelativeDate } from "@/lib/mastery/teacher-mastery-display";
@@ -31,13 +32,18 @@ export function ClassRosterTable({
   pendingSentencesByStudentId,
 }: Props) {
   const [isPending, startTransition] = useTransition();
+  const [pendingRemoval, setPendingRemoval] = useState<{ studentId: string; displayName: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const removeStudent = (studentId: string, displayName: string) => {
-    if (!window.confirm(`Remove ${displayName} from this class?`)) return;
+  const confirmRemoval = () => {
+    const target = pendingRemoval;
+    if (!target) return;
+    setError(null);
     startTransition(async () => {
-      const result = await removeStudentFromClass(classId, studentId);
+      const result = await removeStudentFromClass(classId, target.studentId);
       if (!result.ok) {
-        window.alert(result.error);
+        setError(result.error);
+        setPendingRemoval(null);
         return;
       }
       window.location.reload();
@@ -46,6 +52,17 @@ export function ClassRosterTable({
 
   return (
     <div className="overflow-x-auto rounded border bg-white">
+      <ConfirmDialog
+        open={pendingRemoval !== null}
+        title={pendingRemoval ? `Remove ${pendingRemoval.displayName} from this class?` : "Remove student?"}
+        message="They will lose access to this class's homework and lessons. Their account is not deleted, and they can rejoin with the class code."
+        confirmLabel="Remove student"
+        tone="danger"
+        busy={isPending}
+        onConfirm={confirmRemoval}
+        onCancel={() => setPendingRemoval(null)}
+      />
+      {error ? <p role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">{error}</p> : null}
       <table className="min-w-full text-left text-sm">
         <thead className="border-b bg-neutral-50 text-neutral-700">
           <tr>
@@ -136,7 +153,7 @@ export function ClassRosterTable({
                     <button
                       type="button"
                       disabled={isPending}
-                      onClick={() => removeStudent(student.studentId, student.displayName)}
+                      onClick={() => setPendingRemoval({ studentId: student.studentId, displayName: student.displayName })}
                       className="text-sm font-semibold text-red-700 underline disabled:opacity-50"
                     >
                       Remove

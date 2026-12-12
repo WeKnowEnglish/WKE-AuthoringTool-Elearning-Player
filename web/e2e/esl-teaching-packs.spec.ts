@@ -15,7 +15,7 @@ test("each teaching pack exposes readable instruction and its own canonical", as
     const path = `/resources/${pack.slug}`;
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(pack.seoTitle);
-    await expect(page.getByText(pack.model)).toBeVisible();
+    await expect(page.getByText(`Model: ${pack.model}`, { exact: true })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://weknowenglish.online${path}`);
     expect(xml).toContain(`https://weknowenglish.online${path}`);
     const downloads = page.locator("#teacher-lesson-plans");

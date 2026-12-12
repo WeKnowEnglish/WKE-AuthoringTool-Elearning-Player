@@ -24,6 +24,8 @@ Preview retains its existing noindex policy. The public analytics allowlist incl
 - The integrated Beta regression suite passed 288 tests across 48 files.
 - The nine synthetic Beta browser scenarios passed, including failed-save recovery, competing edits, lost acknowledgements, mobile cards and spelling.
 - Pack download checks inspect actual Office/PDF/ZIP bytes, including supplementary files; metadata and public browser acceptance are checked separately.
+- All twelve page canonicals, sitemap entries, lesson models and phone layouts passed browser acceptance. All nine imported checks passed retry/correct-answer/completion checks at 320 pixels. The homepage sample passed on phone and desktop, including its missing-picture fallback, and the no-prep guide's quick links passed.
+- TypeScript passed. The managed build's grammar gate passed 172 tests and eight content modules. The committed source ZIP is approximately 47 MiB, below the 50 MB upload limit.
 - Final build and hosted preview verification must be completed and recorded before reporting the release as deployed.
 
 ## Human review

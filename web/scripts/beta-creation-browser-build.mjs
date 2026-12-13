@@ -42,7 +42,7 @@ const boundary = {
 };
 
 await build({
- stdin: { contents: `import React from 'react';import{createRoot}from'react-dom/client';import{BetaVocabularyWorkspace}from'@/components/teacher/beta/BetaVocabularyWorkspace';const q=new URLSearchParams(location.search);createRoot(document.getElementById('root')).render(<BetaVocabularyWorkspace ownerId={q.get('owner')||'synthetic-teacher'} activityId={q.get('activity')||undefined} draftId={q.get('draft')||undefined} initialStage={q.get('stage')||undefined} initialVariant={q.get('variant')||undefined} classes={[]}/>);`, loader: 'tsx', resolveDir: web },
+ stdin: { contents: `import React from 'react';import{createRoot}from'react-dom/client';import{BetaVocabularyWorkspace}from'@/components/teacher/beta/BetaVocabularyWorkspace';import{TeacherSecureShell}from'@/components/teacher/TeacherSecureShell';import VocabularyListsLayout from'@/app/teacher/(secure)/activity-builder/vocabulary-lists/layout';const q=new URLSearchParams(location.search);const workspace=<BetaVocabularyWorkspace ownerId={q.get('owner')||'synthetic-teacher'} activityId={q.get('activity')||undefined} draftId={q.get('draft')||undefined} initialStage={q.get('stage')||undefined} initialVariant={q.get('variant')||undefined} classes={[]}/>;createRoot(document.getElementById('root')).render(q.has('shell')?<TeacherSecureShell userEmail='synthetic@example.test' teacherTier='light' teacherBeta><VocabularyListsLayout>{workspace}</VocabularyListsLayout></TeacherSecureShell>:workspace);`, loader: 'tsx', resolveDir: web },
  bundle: true, write: true, outdir: output, entryNames: 'fixture', splitting: true, format: 'esm', platform: 'browser', jsx: 'automatic', sourcemap: true,
  nodePaths: [path.join(web,'node_modules')], plugins: [boundary], define: { 'process.env.NODE_ENV': '"development"', 'process.env': '{}' }, logLevel: 'warning',
 });
@@ -57,6 +57,7 @@ await build({entryPoints:[path.join(web,'lib/studio-activities/publish.ts')],out
 const postcss = require('postcss');
 const tailwind = require('@tailwindcss/postcss');
 const css = await postcss([tailwind({ base: web })]).process(await fs.readFile(path.join(web,'app/globals.css'),'utf8'), { from: path.join(web,'app/globals.css') });
-await fs.writeFile(path.join(output,'fixture.css'),css.css);
+const shellCss=await fs.readFile(path.join(output,'fixture.css'),'utf8').catch(()=>'');
+await fs.writeFile(path.join(output,'fixture.css'),css.css+'\n'+shellCss);
 await fs.writeFile(path.join(output,'index.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline beta flow fixture</title><link rel="stylesheet" href="/fixture.css"><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>');
 console.log(JSON.stringify({built:true,output,boundaries:['Next navigation/image/dynamic adapters','server actions blocked; lexicon enrichment returns synthetic document unchanged','assignment delivery replaced with stop message'],real:['guided workspace','save/load HTTP client','compile/refresh service','student renderers','product CSS']}));

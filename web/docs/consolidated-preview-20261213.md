@@ -26,10 +26,26 @@ Preview retains its existing noindex policy. The public analytics allowlist incl
 - Pack download checks inspect actual Office/PDF/ZIP bytes, including supplementary files; metadata and public browser acceptance are checked separately.
 - All twelve page canonicals, sitemap entries, lesson models and phone layouts passed browser acceptance. All nine imported checks passed retry/correct-answer/completion checks at 320 pixels. The homepage sample passed on phone and desktop, including its missing-picture fallback, and the no-prep guide's quick links passed.
 - TypeScript passed. The managed build's grammar gate passed 172 tests and eight content modules. The committed source ZIP is approximately 47 MiB, below the 50 MB upload limit.
-- Final build and hosted preview verification must be completed and recorded before reporting the release as deployed.
+- The full managed build passed, including compilation, TypeScript, static generation and the packaged `web/dist` runtime.
+
+## Hosted release
+
+Preview release `ea33aceccd4996c2e703020ddc36aef7d037825f` was pushed as a fast-forward snapshot on `preview-slim-release-20261208`. Hostinger build `01a26c21-4ace-7f5c-a4eb-68b91825ac38` displayed Completed. The public health endpoint reported this exact release in two consecutive checks.
+
+All twelve hosted teaching pages passed canonical, sitemap and noindex checks, and the nine imported quizzes passed their retry, correct-answer and completion interactions. Hostinger subsequently challenged automated browser requests; the homepage sample was therefore verified directly in regular Chrome, where its feedback and Next question button worked. No security settings were changed to accommodate automation.
+
+The real public email-unlock endpoint and all twelve hosted ZIP downloads passed. Every included Office/PDF file matched its reviewed local source bytes. Supplementary teacher keys, the routines extension, offline checks and the supplied image-credit note were present in the relevant ZIPs. Acceptance receipts and screenshots are retained under ignored `.codex-build/hosted-preview`.
+
+Production was read back separately and remained healthy on `d1953d2909590045c07d065f2b1e2bf6b068521e`. This release record is a source-branch documentation update and does not trigger another preview deployment.
 
 ## Human review
 
 Start at `/resources` to visit all twelve teaching packs and the homepage to try the Daily Routines sample. In Beta, create and reopen vocabulary practice, return from class creation, try the repaired Track Builder, rename/archive/restore a class, and confirm library assignment does not multiply untouched copies.
 
 The resources reuse supplied artwork and copy. At the Market's supplied image-credit note is retained in its ZIP; provenance checks and final teacher curation remain necessary before a later production promotion. The handoff's search phrases are targets, not measured rankings.
+
+## Vocabulary scrolling correction
+
+The vocabulary route now owns vertical scrolling inside the viewport-locked teacher shell. This keeps long word forms and learner-preview controls reachable above the fixed Beta bottom navigation. Other editor shells are unchanged.
+
+The browser fixture now optionally renders the real TeacherSecureShell and vocabulary route layout, including teacher theme CSS. The three new shell scenarios reproduced the failure before the correction and pass afterward at 320×568, 390×844 and desktop sizes. They use wheel input and verify the bottom form/review controls clear the navigation; flashcards, spelling and meaning questions are covered. All twelve synthetic browser scenarios and TypeScript pass. These are Chromium checks with synthetic accounts, not an iPhone Safari device test.

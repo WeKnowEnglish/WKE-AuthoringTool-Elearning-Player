@@ -1,6 +1,6 @@
 # Digital and seasonal library release — 13 December 2026
 
-> Current gate (14 December): deployment branch codex/infra-002-managed-release is at 7aee16e, with the single workspace lock and npm pins removed after the provider refresh. Hosted verification is pending. The initial local production candidate e16e0bc predates the lockfile/toolchain repairs and must not be promoted; prepare a fresh candidate from the verified current preview tree after review.
+> Current gate (14 December): the custom preview successfully deployed the SWC WASM compatibility release e95623d. Media origin correction cbcb1a8 is pushed and awaits hosted verification. The original first-load error is unconfirmed. The initial local production candidate e16e0bc predates installer/media repairs and must not be promoted; prepare a fresh candidate from the verified current preview tree after review.
 
 ## Review scope
 
@@ -109,3 +109,15 @@ After the user-reported installer refresh, redeploy commit 5d639702 (unchanged v
 Source commit `3e30b6a`; deployment commit `7aee16e122cf2d6f0a30096f855358fcee3d93b0`, pushed as a normal fast-forward to codex/infra-002-managed-release. Validation: lock dry-run and workspace contract passed; full local managed build passed compilation, TypeScript, 172 grammar checks, static generation and web/dist packaging. Packaged server.js ran from web/dist and reported exact release 7aee16e, served the winter hub and original Science PDF. Archive size: 49,604,421 bytes. Local ignored media originals restored after verification.
 
 Receipt `.codex-build/release-audit/infra-002-bundled-npm-build-receipt.json`. Hosted verification pending; removing the repository pin does not establish that the actual host installer is healthy. If that CLI still fails before dependency resolution, obtain actual host versions and a full verbose stack from a platform engineer rather than repeating the same repository changes. Production unchanged.
+
+## Hosted WASM release confirmed and media audit correction
+
+Preview reported e95623dbcda42ea60eff218bb051b3f399ffd690 healthy in two consecutive checks. Production remained d1953d2. The user reported occasional first-load errors, then said they could not reproduce them. No specific first-load application exception has been identified, and no speculative UI workaround was added.
+
+The hosted content audit passed the 19 digital/seasonal pages, teacher sign-in gates and editable guide links, then found a repeatable 404 on released audio/images. The corresponding immutable storage objects returned 200. Both runtime configuration and compiled browser scripts contained an uppercase HTTPS project URL. The rewrite builder's case-sensitive https:// check produced zero rewrites for that valid URL; a direct pre-fix probe reproduced this.
+
+Source ac161b9 normalizes media bases through URL parsing, supports server-only SUPABASE_URL when public build variables are missing, preserves explicit media bases, and rejects credentials/query/fragment/malformed bases. Four regression checks passed and are included in CI. Deployment cbcb1a8372028d7ecf2e8cfc4e781199a937bb42 was pushed to preview-slim-release-20261208 as a normal fast-forward from e95623d.
+
+The complete managed build passed with the uppercase public URL, native SWC blocked and compiler registry lookup forbidden. With ignored media omitted locally, the packaged server passed all 19 pages, 243 complete original media checksums, five PDF checksums and audio Range 206. Four fresh local mobile browser contexts (homepage, winter hub, animal practice, teacher login) returned 200 with no page errors or 5xx responses. Hosted headless browser probes were challenged by Hostinger with its browser-check page, so they are not evidence that hosted client hydration passed. Runtime-log API access remained unavailable (404).
+
+Archive 49,607,420 bytes. Receipts: released-media-origin-build-receipt.json, standalone-content-receipt.json, fresh-local-page-loads.json and fresh-page-loads.json under ignored .codex-build/release-audit. Original local media files were restored. Hosted verification of cbcb1a8 is pending; the original first-load report remains unconfirmed.

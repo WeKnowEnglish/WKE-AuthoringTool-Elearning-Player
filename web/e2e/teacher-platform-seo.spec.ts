@@ -8,6 +8,21 @@ for (const width of [320, 1440]) {
     await page.goto("/?view=homepage&utm_source=marketing_qa");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your English classroom, connected.");
     await expect(page.getByRole("heading", { name: "More of your teaching day, in one place" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "WeKnow English home" })).toBeVisible();
+    const scenes = page.locator("img[data-homepage-scene]");
+    await expect(scenes).toHaveCount(4);
+    for (const scene of await scenes.all()) {
+      await scene.scrollIntoViewIfNeeded();
+      await expect.poll(() => scene.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+    const features = page.locator("[data-homepage-features]");
+    await expect(features.getByRole("link")).toHaveCount(6);
+    expect((await features.boundingBox())!.height).toBeLessThan(width < 640 ? 500 : 300);
+    const samples = page.locator("[data-testimonial-samples]");
+    await expect(samples).toContainText("fictional sample quotes, not real teacher endorsements");
+    await expect(samples.locator("figcaption")).toHaveCount(3);
+    for (const caption of await samples.locator("figcaption").all()) await expect(caption).toContainText("Fictional sample");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `../.codex-build/homepage-ecosystem-${width}.png`, fullPage: true });
     await page.getByRole("link", { name: "See the complete English teaching workflow" }).click();
     await expect(page).toHaveURL(/\/english-teaching-platform$/);

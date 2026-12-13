@@ -49,3 +49,7 @@ Public practice keeps answers in the browser session and supports exporting note
 Refresh production health and the remote `marketing-live-candidate-20261208` ref before promoting the prepared candidate. Require the expected parent to remain `d1953d2`; otherwise stop and reconcile concurrent changes. Do not merge rich development history into a slim deployment branch and do not force-push.
 
 After approval, deploy exactly the reviewed tree, require two consecutive exact-release health checks, repeat hosted route/download checks and a signed-in smoke test, and verify production indexing separately. Preview stays noindex. Preserve the former production tree as the rollback source. No Search Console indexing request is needed for preview. Production promotion remains pending human review and authorization.
+
+## Hosted deployment follow-up required
+
+The exact-release health gate timed out after 900 seconds: preview still reported 99ba9c4, while the new winter hub returned 404 even with cache bypass. The Hostinger API returned no matching site. Automatic approval review rejected selecting an environment-variables tab because it could expose secrets; the safer status-view browser failed to initialize with a kernel-assets error. No environment variables were read or changed. Read the latest preview deployment status/log in hPanel before retrying or promoting. A status question is pending with the user. No production branch was changed. Pending-state receipt: .codex-build/release-audit/preview-deployment-pending.json.

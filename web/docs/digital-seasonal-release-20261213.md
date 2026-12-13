@@ -22,3 +22,5 @@ Public practice stores answers in the browser session and supports exporting not
 In progress. The initial combined unit gate passed 368 tests; the final media-manifest/PDF/sitemap checks passed 49 tests. All 13 online kits passed public browser completion checks. The initial browser run had five reference-path errors after successful PDF downloads and one cold-compilation navigation timeout; these test issues were corrected and are being rerun. Seven offline handoff checks were skipped because the external portable-export inputs were not selected for the web release.
 
 Production promotion remains pending preview review. Record exact source/deployment SHAs and final build/hosted receipts here before promotion.
+
+The GitHub-shaped ZIP exceeded 50 MB because its archive folder prefix is repeated for each entry. Hosting archives now omit only internal Markdown documentation and the generated quiz eligibility CSV via export-ignore; these files remain in Git. Runtime fixtures, build tests, printable materials and public teacher notes remain included.

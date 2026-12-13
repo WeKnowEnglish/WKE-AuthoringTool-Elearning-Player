@@ -73,3 +73,15 @@ Validation on this exact deployment commit:
 - The GitHub-shaped source archive is 49,659,396 bytes. Original ignored media copies were restored after packaging.
 
 Receipt: `.codex-build/release-audit/infra-002-build-receipt.json`. Hosted verification of this temporary site remains pending. In hPanel, require a new **Git** build from bde9a55, output `web/dist`, entry `server.js`; do not use Restore previous deployment source. If installation still fails on that commit, obtain the complete npm debug stack before changing dependencies or npm versions. Production remains untouched.
+
+## Workspace lockfile repair — 14 December 2026
+
+Removed the stale tracked `web/package-lock.json`, whose Next and editor versions no longer matched the web manifest. The root lock was regenerated from scratch after preserving both old locks and moving the installed dependency directories into an ignored workspace backup. Normal Node 24/npm install completed successfully with 941 packages. Only Rollup and its platform packages advanced within the regenerated root lock; application/native override versions remain unchanged.
+
+The web workspace now uses the root lock exclusively. The independent deploy-dashboard retains its separate lock and CI job. Updated web CI to audit the root workspace, and corrected the managed workspace guard's hosting-root guidance. The guard accepts a root workspace lock, rejects a stale nested web lock, and rejects a missing root lock. Added the nested web lock path to ignore rules to discourage accidental reintroduction.
+
+Source commit `d0be74d`; deployment commit `45c034e09a800c380e65eda33bc3d76c3750becb`, a normal fast-forward from `bde9a55`, pushed to `codex/infra-002-managed-release`. No production branch changed.
+
+Validation: production audit zero vulnerabilities; lockfile install dry-run consistent; 172 grammar checks, 49 digital/PDF/sitemap checks and seven release-controller/metadata checks passed. The full managed build passed compilation, TypeScript, static generation and packaged runtime. Starting server.js from inside web/dist reported exact release 45c034e and served the winter hub and original Science PDF. The GitHub-shaped source archive is 49,604,688 bytes. Linux Next/SWC, Sharp and ONNX package entries are present in the lock. Original media copies were restored after package testing.
+
+Receipt: `.codex-build/release-audit/infra-002-lockfile-build-receipt.json`; audit `.codex-build/release-audit/infra-002-lockfile-audit.json`. The user confirmed Hostinger's new installation/build is running. Hosted exact-release checks remain pending. The last prior failed Git build still showed Output directory: none, so the saved hPanel profile must be verified separately from the repository's documented web/dist contract.

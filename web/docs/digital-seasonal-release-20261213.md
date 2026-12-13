@@ -1,26 +1,51 @@
 # Digital and seasonal library release — 13 December 2026
 
-## Included
+## Review scope
 
-- Grok's ten additional Beta authoring/player improvements, with the vocabulary scrolling correction retained.
-- Puck's complete 13-kit digital library: 39 lessons and 156 activities. Nine A1 and four A2 kits connect the 12 printable topics to online practice and explicit teacher save/assignment choices.
-- Five seasonal books: Christmas and cosy winter colouring, KS1, KS2, maths, and Winter Science Lab. The winter hub and each book have a descriptive page, worksheet previews and a free PDF download.
-- Original editable teacher notes are available from each digital kit's teacher screen.
+This candidate consolidates Grok's ten additional Beta authoring/player fixes with Puck's complete digital library and Christmas/winter handoffs. The prior vocabulary workspace scrolling correction is retained. Unrelated worktrees and the original dirty checkout were preserved.
 
-## Media and hosting
+- 13 digital kits: 39 lessons, 156 activities, nine A1 and four A2 kits connecting the existing 12 printable topics to online practice.
+- Teacher choices for one lesson or a complete learning track, explicit save to My activities, existing homework assignment, and editable teacher notes.
+- Five seasonal books: Christmas and cosy winter colouring, KS1 activities, KS2 activities, maths, and the revised Winter Science Lab. A winter hub and five descriptive pages include worksheet previews and free PDF downloads.
 
-The 243 digital media files and five PDFs are published under immutable versioned keys in the existing public site_media bucket. Both manifests in `web/content/released-media` record original file sizes and SHA-256 checksums. Every hosted object was read back and matched the supplied source. Browser URLs remain on this website; exact fallback rewrites serve digital media and the allowlisted PDF route streams the books. Unknown slugs stay 404. No bucket policies, account roles, DNS or schema changes are part of this release.
+Start review at `/resources/winter-printables`, `/resources/winter-science-worksheets`, and the Ready-to-teach digital kits (13) shelf in Teacher Library.
 
-The files remain outside Git to respect Hostinger's 50 MB source download limit. From a fresh checkout run `npm run assets:sync-release --workspace=web` before generating portable offline exports; it restores only checksum-matched originals and refuses to overwrite an edited local asset. `npm run assets:verify-release --workspace=web` verifies the hosted release without writing files. Puck's large standalone offline HTML remains in the original handoff, outside the web bundle.
+## Source and deployment state
+
+Application source: `c1a8d7bc9b3fd3ce389f99f6371f8c40ad287390`. Archive-only follow-up: `7844328` on `codex/digital-library-release-20261213`.
+
+Preview snapshot `7d80c756bf149bb3bb6354943e8952abc6bd6d22` was pushed as a fast-forward on `preview-slim-release-20261208`, with `99ba9c4ecfe5c27ac5c85e6c47fac8c7f547af3f` as its parent. **Hosted deployment verification is pending:** the public health endpoint still reported the previous release during the initial monitoring period. Do not describe this candidate as deployed until exact-release health and hosted content checks pass.
+
+Production remains `d1953d2909590045c07d065f2b1e2bf6b068521e` on `marketing-live-candidate-20261208`. Local-only branch `codex/digital-library-live-candidate-20261213` prepares commit `e16e0bcfb327b833296d6e1102cadb3f2e670b30`, with exactly the preview tree and that production commit as parent. It has not been pushed or deployed.
+
+## Hosting and original media
+
+The 243 digital media files and five PDFs use new immutable keys in the existing public site_media bucket. Manifests in `web/content/released-media` record original sizes and SHA-256 checksums. Every uploaded object was read back and matched Puck's source. Exact same-origin rewrites serve digital media; the allowlisted seasonal API streams PDF downloads. Unknown slugs return 404.
+
+The large media/PDF files remain outside Git. Internal Markdown documentation and the generated quiz eligibility CSV stay in Git but are omitted from hosting archives using export-ignore. Runtime JSON fixtures, build-time grammar tests, existing downloadable materials and public teacher notes remain included. The final GitHub-shaped archive measures **49,657,912 bytes**, below the 50,000,000-byte limit.
+
+From a fresh checkout, run `npm run assets:sync-release --workspace=web` before portable offline exports. This restores only checksum-matched originals and refuses to replace edited local assets. `npm run assets:verify-release --workspace=web` verifies hosted objects without writing files. Puck's standalone offline HTML remains in the original handoff. The local original media copies were restored after package verification so editing and offline export can continue.
+
+No DNS, account policy, bucket policy or database schema changes are needed. Synthetic teacher metadata used during acceptance was restored in a finally block.
+
+## Completed local verification
+
+- The combined application unit gate passed 368 tests. Final digital-media/PDF/sitemap checks passed 49 tests.
+- All 13 online kits completed their public browser interactions. Nine final seasonal/mobile marketing checks passed, including all five anonymous PDF downloads and original checksums. Initial failures were test reference-path/HEAD-header assumptions and a cold compilation timeout; corrected checks passed.
+- Puck's original offline collection opened all 13 kits with browser network disabled. Seven other portable-export checks were skipped because their separate export inputs were not selected for the web release.
+- TypeScript and the full managed production build passed, including 172 grammar checks, static generation and packaged `web/dist` runtime.
+- Production dependency audit reports zero vulnerabilities, and the lockfile install dry-run is consistent. This does not claim the development-tool audit is clean.
+- Against the actual package with local new media omitted: 19 pages, 13 sign-in return routes, 13 editable teacher guides, 243 complete media bodies and five complete PDF bodies passed. Audio range requests returned 206. Canonicals, sitemap entries, preview noindex, attachments and unknown-slug 404 were checked.
+- A designated WKE-001 teacher tested with Beta entitlements opened all 13 teacher screens, saved a lesson and complete pack, retried without duplicates, and assigned frozen homework to its fixture class. The student started and completed School Things: eight flashcards, eight MC questions, three listening selections and a short response. The player displayed Saved for your teacher; one completion row was verified; the restored teacher's class page displayed Done 1. Reduced motion and keyboard navigation handled the animated Next control.
+
+Receipts and screenshots are under ignored `.codex-build/release-audit`, including the source integrity, media upload, standalone content, dependency and teacher/student acceptance records.
 
 ## Teaching and data limits
 
-Public practice stores answers in the browser session and supports exporting notes. Saving a teacher template uses the existing learning-track format; homework uses a frozen copy and the existing completion mechanism. Open writing and speaking responses are not automatically graded or durably captured as teacher-review submissions by this integration. Use the supplied teacher checklists and live review for those performances. No stronger assessment claim should be made.
+Public practice keeps answers in the browser session and supports exporting notes. Native homework records completion through the existing learning-track mechanism. Open writing/speaking responses are not automatically graded or durably captured as teacher-review submissions by this integration. Use supplied teacher checklists and live review for those performances. The completion acceptance above is not evidence that the open response itself was saved.
 
-## Release checks
+## Promotion after review
 
-In progress. The initial combined unit gate passed 368 tests; the final media-manifest/PDF/sitemap checks passed 49 tests. All 13 online kits passed public browser completion checks. The initial browser run had five reference-path errors after successful PDF downloads and one cold-compilation navigation timeout; these test issues were corrected and are being rerun. Seven offline handoff checks were skipped because the external portable-export inputs were not selected for the web release.
+Refresh production health and the remote `marketing-live-candidate-20261208` ref before promoting the prepared candidate. Require the expected parent to remain `d1953d2`; otherwise stop and reconcile concurrent changes. Do not merge rich development history into a slim deployment branch and do not force-push.
 
-Production promotion remains pending preview review. Record exact source/deployment SHAs and final build/hosted receipts here before promotion.
-
-The GitHub-shaped ZIP exceeded 50 MB because its archive folder prefix is repeated for each entry. Hosting archives now omit only internal Markdown documentation and the generated quiz eligibility CSV via export-ignore; these files remain in Git. Runtime fixtures, build tests, printable materials and public teacher notes remain included.
+After approval, deploy exactly the reviewed tree, require two consecutive exact-release health checks, repeat hosted route/download checks and a signed-in smoke test, and verify production indexing separately. Preview stays noindex. Preserve the former production tree as the rollback source. No Search Console indexing request is needed for preview. Production promotion remains pending human review and authorization.

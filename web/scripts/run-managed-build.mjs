@@ -29,6 +29,9 @@ const commit = selectManagedCommit({
 });
 
 const buildEnvironment = { ...process.env };
+// SWC's fallback downloader otherwise shells out to npm from inside a workspace.
+// Prefer the explicitly configured registry and keep that lookup out of the build.
+buildEnvironment.npm_config_registry ||= "https://registry.npmjs.org/";
 if (commit) {
   buildEnvironment.WKE_GIT_COMMIT_SHA = commit;
   buildEnvironment.NEXT_PUBLIC_GIT_COMMIT_SHA = commit;

@@ -1,5 +1,6 @@
 "use client";
 
+import { screenNeedsFilledStage } from "@/lib/activity-tracks/track-builder-labels";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -215,6 +216,34 @@ export function LearningTrackPilot() {
       initialScreenIndex={initialScreenIndex}
     />
   );
+
+  if (embed && screenNeedsFilledStage(pack.screens[initialScreenIndex])) {
+    // Flashcards / line match size their cards from the stage; give them a real height
+    // instead of natural-height scaling (which collapsed the card to 0px).
+    return (
+      <div
+        className="flex h-dvh w-full justify-center overflow-hidden bg-kid-surface-muted p-2"
+        data-preview-stage="filled"
+      >
+        <div className="h-full w-full max-w-5xl">
+          {remoteFailed || remoteLoading ? (
+            player
+          ) : (
+            <LessonPlayer
+              key={`${generation}:${initialScreenIndex}:filled`}
+              lessonId={`pilot-learning-track-${pack.id}`}
+              lessonTitle={pack.title}
+              screens={screens}
+              mode="preview"
+              previewAudience="published"
+              initialScreenIndex={initialScreenIndex}
+              immersiveLayout
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (embed) {
     const frameW = embedSize.width * embedScale;

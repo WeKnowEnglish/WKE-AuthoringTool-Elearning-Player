@@ -40,6 +40,47 @@ export function resolvePilotPackGate(input: PilotPackGateInput): PilotPackGate {
   return { view: "error", showSampleControls: false };
 }
 
+export type PilotPackHeaderKind = "quiz" | "activity";
+
+export type PilotPackHeaderInput = {
+  gate: PilotPackGate;
+  /** "quiz" for multiple choice, "activity" for true / false and other pilots. */
+  kind: PilotPackHeaderKind;
+  /** Title for the bare pilot URL (sample controls visible). */
+  pilotTitle: string;
+  /** Activity name of the pack currently in state (may still be the built-in sample). */
+  packTitle: string;
+  /** Subtitle to show once the requested pack is playing. */
+  playerSubtitle: string;
+  /** Subtitle for the bare pilot URL. */
+  pilotSubtitle?: string;
+};
+
+export type PilotPackHeader = { title: string; subtitle: string };
+
+/**
+ * Header text for a games pilot page. While a requested pack is loading or failed, the
+ * pack in state is still the built-in sample, so its name ("Bakery quick check" /
+ * "Bakery true/false") must never be shown, and an error must never say "Loading…".
+ */
+export function resolvePilotPackHeader(input: PilotPackHeaderInput): PilotPackHeader {
+  const noun = input.kind === "quiz" ? "quiz" : "activity";
+  const Noun = input.kind === "quiz" ? "Quiz" : "Activity";
+  if (input.gate.showSampleControls) {
+    return { title: input.pilotTitle, subtitle: input.pilotSubtitle ?? input.playerSubtitle };
+  }
+  if (input.gate.view === "player") {
+    return { title: input.packTitle, subtitle: input.playerSubtitle };
+  }
+  if (input.gate.view === "error") {
+    return {
+      title: `${Noun} unavailable`,
+      subtitle: `We couldn't open this ${noun}. It may have been deleted, or you may not have access.`,
+    };
+  }
+  return { title: `Loading ${noun}…`, subtitle: `Getting your ${noun} ready.` };
+}
+
 /** True when the search params ask for a real pack instead of the built-in sample. */
 export function hasRemotePackQuery(
   params: { get(name: string): string | null } | null | undefined,

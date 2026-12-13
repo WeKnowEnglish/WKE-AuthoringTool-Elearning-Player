@@ -1,0 +1,546 @@
+{
+  "id": "clothes-for-the-weather-v1",
+  "title": "Clothes for the Weather: What Will You Wear?",
+  "subtitle": "Clothes for the Weather",
+  "cefr": "A1",
+  "level": "Grades 3–4",
+  "intro": "Name the weather, choose clothes that fit a short scene, and tell a partner why.",
+  "cards": {
+    "cold": {
+      "label": "cold",
+      "sentence": "It’s cold.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/cold.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-cold.mp3",
+      "alt": "A snowflake next to a low thermometer."
+    },
+    "rainy": {
+      "label": "rainy",
+      "sentence": "It’s rainy.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/rainy.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-rainy.mp3",
+      "alt": "Raindrops falling outside a window."
+    },
+    "hot": {
+      "label": "hot",
+      "sentence": "It’s hot.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/hot.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-hot.mp3",
+      "alt": "A bright sun next to a high thermometer."
+    },
+    "jacket": {
+      "label": "a jacket",
+      "sentence": "I need a jacket.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/jacket.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-jacket.mp3",
+      "alt": "A short, puffy orange jacket with a front zipper."
+    },
+    "gloves": {
+      "label": "gloves",
+      "sentence": "I need gloves.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/gloves.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-gloves.mp3",
+      "alt": "Two gloves with fingers."
+    },
+    "raincoat": {
+      "label": "a raincoat",
+      "sentence": "I need a raincoat.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/raincoat.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-raincoat.mp3",
+      "alt": "A long blue raincoat with a hood."
+    },
+    "rain-boots": {
+      "label": "rain boots",
+      "sentence": "I need rain boots.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/rain-boots.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-rain-boots.mp3",
+      "alt": "A pair of tall waterproof boots."
+    },
+    "shirt": {
+      "label": "a shirt",
+      "sentence": "I need a shirt.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/shirt.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-shirt.mp3",
+      "alt": "A shirt with two short sleeves."
+    },
+    "shorts": {
+      "label": "shorts",
+      "sentence": "I need shorts.",
+      "image": "/wke-preview/clothes-for-the-weather-v1/shorts.webp",
+      "audio": "/wke-preview/clothes-for-the-weather-v1/say-shorts.mp3",
+      "alt": "Clothes with two short legs."
+    }
+  },
+  "lessons": [
+    {
+      "id": "weather-wardrobe",
+      "title": "Weather and Clothes",
+      "minutes": 14,
+      "goal": "I can name three kinds of weather and six items of clothing.",
+      "evidence": "Name a weather picture and say what you need with a or a plural.",
+      "activities": [
+        {
+          "id": "weather-clothes-deck",
+          "title": "Look, say, and listen",
+          "kind": "study",
+          "instruction": "Look at the picture. Say the word, then reveal and listen to the whole sentence.",
+          "cards": [
+            "cold",
+            "rainy",
+            "hot",
+            "jacket",
+            "gloves",
+            "raincoat",
+            "rain-boots",
+            "shirt",
+            "shorts"
+          ]
+        },
+        {
+          "id": "name-the-picture",
+          "title": "Name the picture",
+          "kind": "quiz",
+          "instruction": "Look at each picture and choose its name.",
+          "items": [
+            {
+              "prompt": "What’s the weather like?",
+              "options": [
+                "It’s hot.",
+                "It’s cold.",
+                "It’s rainy."
+              ],
+              "correct": "It’s cold.",
+              "feedback": "The snowflake is a clue for cold.",
+              "image": "cold"
+            },
+            {
+              "prompt": "What’s the weather like?",
+              "options": [
+                "It’s rainy.",
+                "It’s cold.",
+                "It’s hot."
+              ],
+              "correct": "It’s rainy.",
+              "feedback": "The drops show rain.",
+              "image": "rainy"
+            },
+            {
+              "prompt": "What’s the weather like?",
+              "options": [
+                "It’s rainy.",
+                "It’s hot.",
+                "It’s cold."
+              ],
+              "correct": "It’s hot.",
+              "feedback": "The sun and high thermometer show hot weather.",
+              "image": "hot"
+            },
+            {
+              "prompt": "What are these?",
+              "options": [
+                "shorts",
+                "rain boots",
+                "gloves"
+              ],
+              "correct": "gloves",
+              "feedback": "These are gloves.",
+              "image": "gloves"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "a jacket",
+                "a raincoat",
+                "a shirt"
+              ],
+              "correct": "a raincoat",
+              "feedback": "This is a raincoat.",
+              "image": "raincoat"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "a shirt",
+                "a raincoat",
+                "a jacket"
+              ],
+              "correct": "a shirt",
+              "feedback": "This is a shirt.",
+              "image": "shirt"
+            },
+            {
+              "prompt": "What are these?",
+              "options": [
+                "gloves",
+                "shorts",
+                "rain boots"
+              ],
+              "correct": "rain boots",
+              "feedback": "These are rain boots.",
+              "image": "rain-boots"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "a jacket",
+                "a shirt",
+                "a raincoat"
+              ],
+              "correct": "a jacket",
+              "feedback": "This is a jacket.",
+              "image": "jacket"
+            },
+            {
+              "prompt": "What are these?",
+              "options": [
+                "rain boots",
+                "gloves",
+                "shorts"
+              ],
+              "correct": "shorts",
+              "feedback": "These are shorts.",
+              "image": "shorts"
+            }
+          ]
+        },
+        {
+          "id": "build-weather-words",
+          "title": "Build the sentences",
+          "kind": "tiles",
+          "instruction": "Tap the chunks to make each sentence. Say the whole sentence.",
+          "items": [
+            {
+              "prompt": "Say what the weather is like on a wet day.",
+              "bank": [
+                "rainy.",
+                "It’s"
+              ],
+              "order": [
+                "It’s",
+                "rainy."
+              ]
+            },
+            {
+              "prompt": "Put a before one jacket.",
+              "bank": [
+                "a",
+                "jacket.",
+                "I need"
+              ],
+              "order": [
+                "I need",
+                "a",
+                "jacket."
+              ]
+            },
+            {
+              "prompt": "Ask for gloves. Do not use a with gloves.",
+              "bank": [
+                "gloves",
+                "I",
+                "need",
+                "today."
+              ],
+              "order": [
+                "I",
+                "need",
+                "gloves",
+                "today."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say-a-plan",
+          "title": "Say two sentences",
+          "kind": "response",
+          "instruction": "Choose one weather word: cold, rainy or hot. Say or type the weather and one clothing item that makes sense for that scene.",
+          "fields": [
+            [
+              "weather-sentence",
+              "My weather sentence"
+            ],
+            [
+              "clothes-sentence",
+              "My clothing sentence"
+            ]
+          ],
+          "checks": [
+            "I named the weather.",
+            "I said a jacket, a raincoat or a shirt, or used gloves, rain boots or shorts without a."
+          ],
+          "support": {
+            "label": "See two examples",
+            "text": "It’s cold. I need a jacket. It’s rainy. I need rain boots. Other choices can make sense, too."
+          }
+        }
+      ]
+    },
+    {
+      "id": "listen-and-choose",
+      "title": "Listen and Choose",
+      "minutes": 14,
+      "goal": "I can listen for a weather clue and give a reason for my choice.",
+      "evidence": "Use because to explain one change when the scene changes.",
+      "activities": [
+        {
+          "id": "cases-by-ear",
+          "title": "Two clothing conversations",
+          "kind": "quiz",
+          "instruction": "Listen to Alex and Sam. Choose what each speaker says or means. Play the audio again if you need to.",
+          "items": [
+            {
+              "prompt": "What’s the weather like at the school door?",
+              "options": [
+                "It’s hot.",
+                "It’s rainy.",
+                "It’s cold."
+              ],
+              "correct": "It’s rainy.",
+              "feedback": "Sam says it’s rainy. There are puddles.",
+              "audio": "/wke-preview/clothes-for-the-weather-v1/case-puddles.mp3",
+              "transcript": "Alex: What’s the weather like at the school door? Sam: It’s rainy. There are puddles by the door. Alex: What do you need? Sam: I need rain boots because I want my feet to stay dry."
+            },
+            {
+              "prompt": "What does Sam choose to keep their feet dry?",
+              "options": [
+                "rain boots",
+                "a raincoat",
+                "gloves"
+              ],
+              "correct": "rain boots",
+              "feedback": "Sam chooses rain boots for his feet.",
+              "audio": "/wke-preview/clothes-for-the-weather-v1/case-puddles.mp3",
+              "transcript": "Alex: What’s the weather like at the school door? Sam: It’s rainy. There are puddles by the door. Alex: What do you need? Sam: I need rain boots because I want my feet to stay dry."
+            },
+            {
+              "prompt": "What feels cold in the garden?",
+              "options": [
+                "Alex’s feet",
+                "Alex’s head",
+                "Alex’s hands"
+              ],
+              "correct": "Alex’s hands",
+              "feedback": "Listen for “My hands feel cold.”",
+              "audio": "/wke-preview/clothes-for-the-weather-v1/case-cold-hands.mp3",
+              "transcript": "Sam: What’s the weather like in the garden? Alex: It’s cold. My hands feel cold. Sam: What do you need? Alex: I need gloves to keep my hands warm."
+            },
+            {
+              "prompt": "What does Alex choose to keep warm?",
+              "options": [
+                "gloves",
+                "shorts",
+                "rain boots"
+              ],
+              "correct": "gloves",
+              "feedback": "Alex chooses gloves to keep hands warm.",
+              "audio": "/wke-preview/clothes-for-the-weather-v1/case-cold-hands.mp3",
+              "transcript": "Sam: What’s the weather like in the garden? Alex: It’s cold. My hands feel cold. Sam: What do you need? Alex: I need gloves to keep my hands warm."
+            }
+          ]
+        },
+        {
+          "id": "weather-cue-order",
+          "title": "Listen and order the weather cards",
+          "kind": "sequence",
+          "instruction": "Alex calls three cards for a class play. Tap the pictures in the order you hear them.",
+          "items": [
+            {
+              "id": "class-play-cards",
+              "name": "Alex’s class play cues",
+              "audio": "/wke-preview/clothes-for-the-weather-v1/weather-cards-in-order.mp3",
+              "transcript": "Alex: Three cards for our class play! First, show the hot card. Next, show the rainy card. Last, show the cold card.",
+              "order": [
+                "hot",
+                "rainy",
+                "cold"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "why-do-you-need-it",
+          "title": "Choose a reason that fits",
+          "kind": "quiz",
+          "instruction": "What does this item do in the story? Choose the reason that matches the clue.",
+          "items": [
+            {
+              "prompt": "Puddles are outside. Sam chooses rain boots. Why?",
+              "options": [
+                "They keep hands warm.",
+                "They keep feet dry.",
+                "They cover the head."
+              ],
+              "correct": "They keep feet dry.",
+              "feedback": "Rain boots cover feet. Sam wants dry feet.",
+              "image": "rain-boots"
+            },
+            {
+              "prompt": "It’s a little cold. Alex chooses gloves. Why?",
+              "options": [
+                "They keep hands warm.",
+                "They keep feet dry.",
+                "They cover the legs."
+              ],
+              "correct": "They keep hands warm.",
+              "feedback": "Gloves go on your hands.",
+              "image": "gloves"
+            },
+            {
+              "prompt": "It’s hot. Kim chooses a light shirt. Why?",
+              "options": [
+                "It keeps feet dry.",
+                "It covers hands.",
+                "It feels light."
+              ],
+              "correct": "It feels light.",
+              "feedback": "Kim likes a light shirt in this scene.",
+              "image": "shirt"
+            }
+          ]
+        },
+        {
+          "id": "scene-change",
+          "title": "Keep it or change it?",
+          "kind": "response",
+          "instruction": "In our play, the cold garden scene comes first. You pick a jacket. The next scene is outside in light rain. Keep the jacket or choose a new item. Tell a partner why.",
+          "fields": [
+            [
+              "new-item",
+              "What I would keep or change"
+            ],
+            [
+              "because-clue",
+              "My because sentence"
+            ]
+          ],
+          "checks": [
+            "I said what I need in the second scene.",
+            "My reason fits the light rain or how I feel in the scene."
+          ],
+          "support": {
+            "label": "Two ideas to compare",
+            "text": "I need a raincoat because it’s rainy. I can keep my jacket because it’s a rain jacket. Both can fit this scene."
+          }
+        }
+      ]
+    },
+    {
+      "id": "outfit-planner",
+      "title": "Plan, Explain, Improve",
+      "minutes": 14,
+      "goal": "I can share an outfit plan, answer a question, and make my reason clearer.",
+      "evidence": "Say or write a short outfit plan for a made-up play scene, answer one partner question, then improve one choice or reason.",
+      "activities": [
+        {
+          "id": "notice-a-reason",
+          "title": "Find the clearer reason",
+          "kind": "quiz",
+          "instruction": "Pick the answer that explains why the item fits this scene.",
+          "items": [
+            {
+              "prompt": "It’s rainy. Why do you need a raincoat?",
+              "options": [
+                "It is rainy.",
+                "Because it keeps me dry.",
+                "It’s a raincoat."
+              ],
+              "correct": "Because it keeps me dry.",
+              "feedback": "The because sentence explains what the raincoat does.",
+              "image": "raincoat"
+            },
+            {
+              "prompt": "It’s hot. Why do you need shorts?",
+              "options": [
+                "Because they feel light in this scene.",
+                "Because they are rain boots.",
+                "What’s the weather like?"
+              ],
+              "correct": "Because they feel light in this scene.",
+              "feedback": "This answer gives a reason that fits the hot scene.",
+              "image": "shorts"
+            },
+            {
+              "prompt": "What question asks a partner to explain a clothing choice?",
+              "options": [
+                "What’s your name?",
+                "Is that a jacket?",
+                "Why do you need gloves?"
+              ],
+              "correct": "Why do you need gloves?",
+              "feedback": "A why question asks for a reason.",
+              "image": "gloves"
+            }
+          ]
+        },
+        {
+          "id": "first-outfit",
+          "title": "Plan the costume bag",
+          "kind": "response",
+          "instruction": "Pick a fictional class play scene: a cool garden, light rain at the school door, or a hot afternoon at the games table. Say or write the weather, two things you would pack, and a reason for one choice.",
+          "fields": [
+            [
+              "first-version",
+              "My outfit plan"
+            ]
+          ],
+          "checks": [
+            "I named the weather and two items.",
+            "I gave a reason with because."
+          ],
+          "support": {
+            "label": "Closet and model",
+            "text": "Choose from a jacket, gloves, a raincoat, rain boots, a shirt, shorts. Example: It’s rainy. I need a raincoat and rain boots. I need rain boots because there are puddles."
+          }
+        },
+        {
+          "id": "outfit-interview",
+          "title": "Ask one why question",
+          "kind": "response",
+          "instruction": "Share your plan. Your partner asks one question about it. Answer with because, then swap. Working alone? Pick the question someone might ask you and answer it aloud or in writing.",
+          "fields": [
+            [
+              "partner-question",
+              "My partner’s question"
+            ],
+            [
+              "partner-answer",
+              "My answer"
+            ]
+          ],
+          "checks": [
+            "I asked or answered one why question.",
+            "My answer explains a clothing choice."
+          ],
+          "support": {
+            "label": "Question starters",
+            "text": "Why do you need gloves? Why those boots? Why do you need a shirt? Because ___."
+          }
+        },
+        {
+          "id": "outfit-revision",
+          "title": "Improve one idea",
+          "kind": "response",
+          "instruction": "Use your partner’s question to make one reason clearer or to change one clothing item. Say or type your improved line. Then check that it still fits the scene.",
+          "fields": [
+            [
+              "revision",
+              "My improved choice or reason"
+            ],
+            [
+              "change-explanation",
+              "The idea I changed"
+            ]
+          ],
+          "checks": [
+            "I made one real change.",
+            "My new choice or reason fits the weather clue."
+          ],
+          "support": {
+            "label": "Revision example",
+            "text": "First: I need gloves because it’s cold. Clearer: I need gloves because my hands feel cold."
+          }
+        }
+      ]
+    }
+  ]
+}

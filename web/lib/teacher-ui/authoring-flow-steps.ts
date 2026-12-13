@@ -46,14 +46,32 @@ export type ResolvedAuthoringFlowStep = AuthoringFlowStepDefinition & {
 };
 
 export type ResolveAuthoringFlowOptions = {
-  /** Steps known to be finished. Steps before the current one count as done unless listed in incomplete. */
-  completed?: readonly AuthoringFlowStepId[];
-  /** Earlier steps that should NOT show as done (e.g. the list has no words yet). */
-  incomplete?: readonly AuthoringFlowStepId[];
+  /**
+   * Steps the teacher has actually finished (e.g. a saved word list with words).
+   * Only these show a ✓. Visiting a later step never implies earlier steps are done:
+   * opening "Preview & build track" directly must not fake checkmarks on steps 1 and 2.
+   */
+  completedSteps?: readonly AuthoringFlowStepId[];
 };
 
 export function authoringFlowStepIndex(id: AuthoringFlowStepId): number {
   return AUTHORING_FLOW_STEPS.findIndex((step) => step.id === id);
+}
+
+/** Query param that marks the guided "3 simple steps" flow. */
+export const AUTHORING_FLOW_GUIDED_PARAM = "guided";
+
+/** True when the page was opened from the guided flow (?guided=1). */
+export function isGuidedAuthoringFlow(value: string | null | undefined): boolean {
+  return value === "1" || value === "true";
+}
+
+/** Append ?guided=1 so the next step keeps showing the 3-step guide. */
+export function withGuidedFlow(href: string): string {
+  const [path, query = ""] = href.split("?");
+  const params = new URLSearchParams(query);
+  params.set(AUTHORING_FLOW_GUIDED_PARAM, "1");
+  return path + "?" + params.toString();
 }
 
 export function resolveAuthoringFlowSteps(
@@ -61,21 +79,20 @@ export function resolveAuthoringFlowSteps(
   options: ResolveAuthoringFlowOptions = {},
 ): ResolvedAuthoringFlowStep[] {
   const currentIndex = current ? authoringFlowStepIndex(current) : -1;
-  const completed = new Set(options.completed ?? []);
-  const incomplete = new Set(options.incomplete ?? []);
+  const completed = new Set(options.completedSteps ?? []);
   const total = AUTHORING_FLOW_STEPS.length;
 
   return AUTHORING_FLOW_STEPS.map((step, index) => {
     let state: AuthoringFlowStepState;
     if (index === currentIndex) state = "current";
     else if (completed.has(step.id)) state = "complete";
-    else if (index < currentIndex && !incomplete.has(step.id)) state = "complete";
     else state = "upcoming";
 
     const suffix =
       state === "current" ? " (current step)" : state === "complete" ? " (done)" : "";
     return {
       ...step,
+      href: withGuidedFlow(step.href),
       state,
       ariaLabel: "Step " + step.number + " of " + total + ": " + step.title + suffix,
     };

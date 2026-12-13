@@ -1,3 +1,4 @@
+import { LibraryDigitalPacks } from "@/components/digital-packs/LibraryDigitalPacks";
 import { WkeLibraryBrowse } from "@/components/teacher/wke-library/WkeLibraryBrowse";
 import { isAdmin } from "@/lib/auth/roles";
 import { getRequestAuth } from "@/lib/auth/request-auth";
@@ -27,6 +28,7 @@ export default async function TeacherWkeLibraryPage({
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-gradient-to-b from-sky-50/40 to-stone-50">
+      <LibraryDigitalPacks />
       <WkeLibraryBrowse
         initialCollection={collection}
         initialItems={

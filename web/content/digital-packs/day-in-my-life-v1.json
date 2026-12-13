@@ -1,0 +1,614 @@
+{
+  "id": "day-in-my-life-v1",
+  "title": "A Day in My Life",
+  "subtitle": "Daily Routines",
+  "cefr": "A1",
+  "level": "Grade 4",
+  "intro": "From the school bell to bedtime: compare weekdays and weekends, then tell your own day.",
+  "cards": {
+    "wake-up": {
+      "label": "wake up",
+      "image": "/wke-preview/daily-routines/wake-up.webp",
+      "sentence": "I wake up.",
+      "audio": "/wke-preview/morning-v1/say-wake-up.mp3",
+      "alt": "A child yawns and stretches in bed."
+    },
+    "eat-breakfast": {
+      "label": "eat breakfast",
+      "image": "/wke-preview/daily-routines/eat-breakfast.webp",
+      "sentence": "I eat breakfast.",
+      "audio": "/wke-preview/morning-v1/say-eat-breakfast.mp3",
+      "alt": "A child raises a spoon from a breakfast bowl."
+    },
+    "go-to-school": {
+      "label": "go to school",
+      "image": "/wke-preview/morning-v1/go-to-school.webp",
+      "sentence": "I go to school.",
+      "audio": "/wke-preview/morning-v1/say-go-to-school.mp3",
+      "alt": "A child walks towards the school building with a backpack."
+    },
+    "have-lessons": {
+      "label": "have lessons",
+      "sentence": "I have lessons in the morning.",
+      "image": "/wke-preview/day-in-my-life-v1/have-lessons.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-have-lessons.mp3",
+      "alt": "Children working at desks while a teacher stands by the board."
+    },
+    "eat-lunch": {
+      "label": "eat lunch",
+      "sentence": "I eat lunch at twelve.",
+      "image": "/wke-preview/day-in-my-life-v1/eat-lunch.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-eat-lunch.mp3",
+      "alt": "A child eats from an open lunchbox at a table."
+    },
+    "go-home": {
+      "label": "go home",
+      "sentence": "I go home after school.",
+      "image": "/wke-preview/day-in-my-life-v1/go-home.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-go-home.mp3",
+      "alt": "A child with a backpack arrives at her front door."
+    },
+    "do-homework": {
+      "label": "do homework",
+      "sentence": "I do my homework after school.",
+      "image": "/wke-preview/day-in-my-life-v1/do-homework.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-do-homework.mp3",
+      "alt": "A child writes in an exercise book at home."
+    },
+    "help-at-home": {
+      "label": "help at home",
+      "sentence": "I sometimes help at home.",
+      "image": "/wke-preview/day-in-my-life-v1/help-at-home.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-help-at-home.mp3",
+      "alt": "A child sweeps the floor."
+    },
+    "play-with-friends": {
+      "label": "play with friends",
+      "sentence": "I play with friends in the afternoon.",
+      "image": "/wke-preview/day-in-my-life-v1/play-with-friends.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-play-with-friends.mp3",
+      "alt": "Three children toss a ball outside."
+    },
+    "have-dinner": {
+      "label": "have dinner",
+      "sentence": "I have dinner with my family.",
+      "image": "/wke-preview/day-in-my-life-v1/have-dinner.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-have-dinner.mp3",
+      "alt": "A family eats a meal together under a lamp."
+    },
+    "relax": {
+      "label": "relax",
+      "sentence": "I relax after dinner.",
+      "image": "/wke-preview/day-in-my-life-v1/relax.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-relax.mp3",
+      "alt": "A child rests against cushions on the sofa."
+    },
+    "read-a-book": {
+      "label": "read a book",
+      "sentence": "I read a book before bed.",
+      "image": "/wke-preview/day-in-my-life-v1/read-a-book.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-read-a-book.mp3",
+      "alt": "A child reads an open book in an armchair."
+    },
+    "watch-tv": {
+      "label": "watch TV",
+      "sentence": "I sometimes watch TV.",
+      "image": "/wke-preview/day-in-my-life-v1/watch-tv.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-watch-tv.mp3",
+      "alt": "A child sits on a rug facing a television."
+    },
+    "go-to-bed": {
+      "label": "go to bed",
+      "sentence": "I go to bed at nine.",
+      "image": "/wke-preview/day-in-my-life-v1/go-to-bed.webp",
+      "audio": "/wke-preview/day-in-my-life-v1/say-go-to-bed.mp3",
+      "alt": "A child gets into bed; the moon is outside the window."
+    }
+  },
+  "lessons": [
+    {
+      "id": "day-parts",
+      "title": "From Morning to Night",
+      "minutes": 15,
+      "goal": "I can tell the story of a school day, from morning to night.",
+      "evidence": "A four-sentence school day and one confidence check.",
+      "activities": [
+        {
+          "id": "picture-bank",
+          "title": "Picture and sound bank",
+          "kind": "study",
+          "instruction": "Say the action before you reveal it. Can you use it in your own sentence? You already know go to school from Morning Routines.",
+          "cards": [
+            "go-to-school",
+            "have-lessons",
+            "eat-lunch",
+            "go-home",
+            "do-homework",
+            "help-at-home",
+            "play-with-friends",
+            "have-dinner",
+            "relax",
+            "read-a-book",
+            "watch-tv",
+            "go-to-bed"
+          ]
+        },
+        {
+          "id": "choose-phrases",
+          "title": "Find the phrase",
+          "kind": "quiz",
+          "instruction": "Choose the best words. For a day part, choose the usual English expression.",
+          "items": [
+            {
+              "prompt": "What does the picture show?",
+              "options": [
+                "eat lunch",
+                "help at home",
+                "do homework"
+              ],
+              "correct": "do homework",
+              "feedback": "Do homework: work on your school tasks at home.",
+              "image": "do-homework"
+            },
+            {
+              "prompt": "What does the picture show?",
+              "options": [
+                "play with friends",
+                "have lessons",
+                "watch TV"
+              ],
+              "correct": "play with friends",
+              "feedback": "Play with friends is one thing you can do after school.",
+              "image": "play-with-friends"
+            },
+            {
+              "prompt": "I eat breakfast ___.",
+              "options": [
+                "at the morning",
+                "in the morning",
+                "on the morning"
+              ],
+              "correct": "in the morning",
+              "feedback": "We say in the morning."
+            },
+            {
+              "prompt": "I have dinner ___.",
+              "options": [
+                "in the evening",
+                "at the evening",
+                "on the evening"
+              ],
+              "correct": "in the evening",
+              "feedback": "We say in the evening."
+            },
+            {
+              "prompt": "I go to bed ___.",
+              "options": [
+                "in night",
+                "on night",
+                "at night"
+              ],
+              "correct": "at night",
+              "feedback": "We say at night."
+            }
+          ]
+        },
+        {
+          "id": "leo-listen",
+          "title": "Listen: After school with Leo",
+          "kind": "sequence",
+          "instruction": "Listen first. Tap the five pictures in the order you hear. The order is Leo’s, not a rule for everyone.",
+          "items": [
+            {
+              "id": "leo",
+              "name": "Leo’s routine",
+              "audio": "/wke-preview/day-in-my-life-v1/leo-after-school.mp3",
+              "transcript": "After school, I go home. Then I do my homework. In the evening, I have dinner with my family. Before bed, I read a book. Finally, I go to bed at nine.",
+              "order": [
+                "go-home",
+                "do-homework",
+                "have-dinner",
+                "read-a-book",
+                "go-to-bed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "four-part-day",
+          "title": "Build a four-part day",
+          "kind": "response",
+          "instruction": "Write or say four sentences about a real or made-up school day. Put one action in each part. End with one confidence word: ready, almost, or need a model.",
+          "support": {
+            "label": "See a four-sentence model",
+            "text": "In the morning, I eat breakfast. At school, I have lessons. After school, I go home. In the evening, I read a book."
+          },
+          "fields": [
+            [
+              "four-part-day",
+              "In the morning … / At school … / After school … / In the evening or at night …"
+            ],
+            [
+              "day-confidence",
+              "My confidence and what I want to practise"
+            ]
+          ],
+          "checks": [
+            "I used four parts of a school day.",
+            "I used I + an action.",
+            "I wrote or said one full sentence about after school or the evening."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weekday-weekend",
+      "title": "Weekdays and Weekends",
+      "minutes": 16,
+      "goal": "I can say how often I do things and compare two kinds of day.",
+      "evidence": "One weekday/weekend contrast with two frequency words, plus a partner question.",
+      "activities": [
+        {
+          "id": "frequency-and-dialogue",
+          "title": "How often? Listen to Mai and Alex",
+          "kind": "quiz",
+          "instruction": "First choose the frequency word. When the audio appears, listen to Mai and Alex. Open the transcript if you need it.",
+          "items": [
+            {
+              "prompt": "I bring a bag every school day. How often?",
+              "options": [
+                "usually",
+                "always",
+                "sometimes"
+              ],
+              "correct": "always",
+              "feedback": "Every school day = always on school days."
+            },
+            {
+              "prompt": "I read on most evenings, but not every evening.",
+              "options": [
+                "usually",
+                "never",
+                "always"
+              ],
+              "correct": "usually",
+              "feedback": "Most evenings = usually."
+            },
+            {
+              "prompt": "I watch TV on a few days, but not most days.",
+              "options": [
+                "always",
+                "usually",
+                "sometimes"
+              ],
+              "correct": "sometimes",
+              "feedback": "On a few days = sometimes."
+            },
+            {
+              "prompt": "I play football on zero school nights.",
+              "options": [
+                "sometimes",
+                "never",
+                "always"
+              ],
+              "correct": "never",
+              "feedback": "Zero school nights = never on school nights."
+            },
+            {
+              "prompt": "What does Mai always do first?",
+              "options": [
+                "She helps at home.",
+                "She visits her grandparents.",
+                "She does her homework."
+              ],
+              "correct": "She does her homework.",
+              "feedback": "Mai always does her homework first.",
+              "audio": "/wke-preview/day-in-my-life-v1/mai-and-alex.mp3",
+              "transcript": "Mai: What do you usually do after school, Alex? Alex: I usually go home and do my homework. Sometimes I play football with my friends. What about you? Mai: I always do my homework first. Then I help at home. Alex: What do you do at weekends? Mai: At weekends, I wake up later and I sometimes visit my grandparents. I study on weekdays, but I relax more at weekends. Alex: I usually ride my bike on Saturday. I never go to bed early!"
+            },
+            {
+              "prompt": "What does Alex usually do on Saturday?",
+              "options": [
+                "He rides his bike.",
+                "He studies at school.",
+                "He goes to bed early."
+              ],
+              "correct": "He rides his bike.",
+              "feedback": "Alex usually rides his bike on Saturday.",
+              "audio": "/wke-preview/day-in-my-life-v1/mai-and-alex.mp3",
+              "transcript": "Mai: What do you usually do after school, Alex? Alex: I usually go home and do my homework. Sometimes I play football with my friends. What about you? Mai: I always do my homework first. Then I help at home. Alex: What do you do at weekends? Mai: At weekends, I wake up later and I sometimes visit my grandparents. I study on weekdays, but I relax more at weekends. Alex: I usually ride my bike on Saturday. I never go to bed early!"
+            },
+            {
+              "prompt": "Which line shows Mai’s weekday and weekend difference?",
+              "options": [
+                "I always do my homework first.",
+                "I study on weekdays, but I relax more at weekends.",
+                "I sometimes visit my grandparents."
+              ],
+              "correct": "I study on weekdays, but I relax more at weekends.",
+              "feedback": "But joins the two different ideas.",
+              "audio": "/wke-preview/day-in-my-life-v1/mai-and-alex.mp3",
+              "transcript": "Mai: What do you usually do after school, Alex? Alex: I usually go home and do my homework. Sometimes I play football with my friends. What about you? Mai: I always do my homework first. Then I help at home. Alex: What do you do at weekends? Mai: At weekends, I wake up later and I sometimes visit my grandparents. I study on weekdays, but I relax more at weekends. Alex: I usually ride my bike on Saturday. I never go to bed early!"
+            }
+          ]
+        },
+        {
+          "id": "build-contrasts",
+          "title": "Build a habit and a contrast",
+          "kind": "tiles",
+          "instruction": "Tap the chunks to build each sentence. In these examples, put the frequency word after I and before the action.",
+          "items": [
+            {
+              "prompt": "Put usually before the action.",
+              "order": [
+                "I",
+                "usually",
+                "do my homework",
+                "after school."
+              ],
+              "bank": [
+                "do my homework",
+                "I",
+                "after school.",
+                "usually"
+              ]
+            },
+            {
+              "prompt": "Put sometimes before the action.",
+              "order": [
+                "I",
+                "sometimes",
+                "help at home",
+                "after dinner."
+              ],
+              "bank": [
+                "after dinner.",
+                "sometimes",
+                "I",
+                "help at home"
+              ]
+            },
+            {
+              "prompt": "Start with On weekdays.",
+              "order": [
+                "On weekdays,",
+                "I go to school,",
+                "but",
+                "at weekends",
+                "I wake up later."
+              ],
+              "bank": [
+                "at weekends",
+                "but",
+                "I wake up later.",
+                "On weekdays,",
+                "I go to school,"
+              ]
+            },
+            {
+              "prompt": "Build an interview question.",
+              "order": [
+                "What",
+                "do you",
+                "usually do",
+                "after school?"
+              ],
+              "bank": [
+                "after school?",
+                "do you",
+                "What",
+                "usually do"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two-kinds-of-day",
+          "title": "My weekday and my weekend",
+          "kind": "response",
+          "instruction": "Make two short sets of notes, then put one difference into a sentence with but. Use at least two frequency words in your notes or example. Use a real or made-up routine.",
+          "support": {
+            "label": "Show examples and frequency words",
+            "text": "Always = every time; usually = most times; sometimes = on some occasions; never = zero times. Example: On weekdays, I usually do homework after school, but at weekends I sometimes play with friends."
+          },
+          "fields": [
+            [
+              "weekday",
+              "On weekdays …"
+            ],
+            [
+              "weekend",
+              "At weekends … / On weekends …"
+            ],
+            [
+              "contrast",
+              "My contrast with but"
+            ]
+          ],
+          "checks": [
+            "Both sides of but have a complete idea.",
+            "I used two different frequency words.",
+            "I showed a real difference."
+          ]
+        },
+        {
+          "id": "ask-a-partner",
+          "title": "Ask, answer, and try again",
+          "kind": "response",
+          "instruction": "Read your contrast to a partner or teacher. Ask and answer one question each. Ask your listener for one clear part and one change, then say your improved sentence.",
+          "support": {
+            "label": "Show question starters",
+            "text": "What do you usually do after school? When do you do your homework? What do you sometimes do at weekends?"
+          },
+          "fields": [
+            [
+              "partner-question",
+              "A routine question"
+            ],
+            [
+              "partner-answer",
+              "An answer"
+            ],
+            [
+              "contrast-retry",
+              "My improved contrast"
+            ]
+          ],
+          "checks": [
+            "I asked and answered with my partner.",
+            "I changed one word or idea to make my contrast clearer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my-day",
+      "title": "My Day, My Way",
+      "minutes": 18,
+      "goal": "I can give a complete routine, then make one improvement after feedback.",
+      "evidence": "A 60–75-second talk or 9–11 linked sentences, followed by an improved section and reflection.",
+      "activities": [
+        {
+          "id": "quick-recall",
+          "title": "Recall and repair",
+          "kind": "quiz",
+          "instruction": "First name four routines without looking back. Then answer these quick checks.",
+          "items": [
+            {
+              "prompt": "Which choice means zero times?",
+              "options": [
+                "sometimes",
+                "never",
+                "usually"
+              ],
+              "correct": "never",
+              "feedback": "Never means zero times."
+            },
+            {
+              "prompt": "Which line puts usually in the right place?",
+              "options": [
+                "I usually do my homework.",
+                "I do usually my homework.",
+                "Usually I do my usually homework."
+              ],
+              "correct": "I usually do my homework.",
+              "feedback": "I + usually + do."
+            },
+            {
+              "prompt": "Which phrase can connect two actions around dinner?",
+              "options": [
+                "at the evening",
+                "in the dinner",
+                "after dinner"
+              ],
+              "correct": "after dinner",
+              "feedback": "After dinner helps a listener follow the order."
+            },
+            {
+              "prompt": "Which line shows a clear contrast?",
+              "options": [
+                "I always read before bed.",
+                "I go to school on weekdays, but I play more at weekends.",
+                "I go home and I eat dinner."
+              ],
+              "correct": "I go to school on weekdays, but I play more at weekends.",
+              "feedback": "But links two different routines."
+            }
+          ]
+        },
+        {
+          "id": "day-plan",
+          "title": "Plan my day",
+          "kind": "response",
+          "instruction": "Choose a school day, a weekend comparison, a busy day, an ideal day, or a day for an invented character. Put short notes in each box. Aim for eight different actions, not eight clock times.",
+          "support": {
+            "label": "Show the word bank and sentence starters",
+            "text": "Wake up, eat breakfast, go to school, have lessons, eat lunch, go home, do homework, help at home, play with friends, have dinner, relax, read a book, watch TV, go to bed. Use in the morning, at school, after school, after dinner, before bed, finally, or an exact time. On weekdays …, but at/on weekends …"
+          },
+          "fields": [
+            [
+              "plan-morning",
+              "Morning"
+            ],
+            [
+              "plan-daytime",
+              "School or daytime"
+            ],
+            [
+              "plan-afternoon",
+              "After school or afternoon"
+            ],
+            [
+              "plan-evening",
+              "Evening"
+            ],
+            [
+              "plan-night",
+              "Night"
+            ],
+            [
+              "plan-weekend",
+              "One weekend difference with but"
+            ],
+            [
+              "plan-listener",
+              "A possible listener question"
+            ]
+          ],
+          "checks": [
+            "I have eight different routine phrases.",
+            "I can find three parts of the day and three time or sequence expressions.",
+            "I have two frequency words and one clear contrast."
+          ]
+        },
+        {
+          "id": "first-version",
+          "title": "Tell or write my day",
+          "kind": "response",
+          "instruction": "Tell your routine for 60–75 seconds with an eight-word note card, then answer one listener question. Or write 9–11 linked sentences and check sentence breaks. Keep your first version so you can improve one part.",
+          "fields": [
+            [
+              "first-version",
+              "My first draft, or a note about what I said and how I answered"
+            ]
+          ],
+          "checks": [
+            "I covered at least three parts of the day and used eight routine phrases.",
+            "I used two frequency words and three time or sequence expressions.",
+            "I made one clear weekday/weekend contrast with but.",
+            "I answered a question or checked my sentence order and punctuation."
+          ]
+        },
+        {
+          "id": "improve",
+          "title": "Feedback, revision, and reflection",
+          "kind": "response",
+          "instruction": "Ask a partner or teacher: What was clear? What one thing can I improve? Rewrite or retell just that section. Note what changed and why.",
+          "support": {
+            "label": "Show feedback starters",
+            "text": "I could follow your day from ___ to ___. Add ___ next. / Your contrast was clear when you said ___. / Put usually before ___. / The second version was clearer because ___."
+          },
+          "fields": [
+            [
+              "feedback",
+              "One clear part and one suggested change"
+            ],
+            [
+              "revision",
+              "My revised section"
+            ],
+            [
+              "reflection",
+              "What changed, and what I want to practise next"
+            ]
+          ],
+          "checks": [
+            "I kept the first version.",
+            "I made a visible or audible change after feedback.",
+            "I said why it helps a reader or listener."
+          ]
+        }
+      ]
+    }
+  ]
+}

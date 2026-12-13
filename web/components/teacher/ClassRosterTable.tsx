@@ -68,9 +68,9 @@ export function ClassRosterTable({
           <tr>
             <th className="px-4 py-3 font-semibold">Student</th>
             <th className="px-4 py-3 font-semibold">Username</th>
-            <th className="px-4 py-3 font-semibold">Band</th>
+            <th className="px-4 py-3 font-semibold" title="The student’s learning level">Level</th>
             <th className="px-4 py-3 font-semibold">Enrolled</th>
-            <th className="px-4 py-3 font-semibold">Signals</th>
+            <th className="px-4 py-3 font-semibold" title="Recent practice results and skills that may need attention">Activity</th>
             <th className="px-4 py-3 font-semibold">Writing</th>
             <th className="px-4 py-3 font-semibold">Last active</th>
             <th className="px-4 py-3 font-semibold">Progress</th>

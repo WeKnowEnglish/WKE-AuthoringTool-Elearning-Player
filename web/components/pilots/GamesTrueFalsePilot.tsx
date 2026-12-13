@@ -7,7 +7,11 @@ import bakeryTrueFalse from "@/content/pilots/games-true-false/bakery-true-false
 import { KidButton } from "@/components/kid-ui/KidButton";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
 import { useStudioPackQuerySource } from "@/components/pilots/useStudioPackQuerySource";
-import { hasRemotePackQuery, resolvePilotPackGate } from "@/lib/pilots/pilot-pack-gate";
+import {
+  hasRemotePackQuery,
+  resolvePilotPackGate,
+  resolvePilotPackHeader,
+} from "@/lib/pilots/pilot-pack-gate";
 import {
   parseGamesTrueFalseLessonPlayerPack,
   type GamesTrueFalseLessonPlayerPack,
@@ -118,6 +122,13 @@ export function GamesTrueFalsePilot() {
     remoteApplied,
     remoteError,
   });
+  const remoteHeader = resolvePilotPackHeader({
+    gate,
+    kind: "activity",
+    pilotTitle: "Quizzes · True / false (pilot)",
+    packTitle: pack.activity_name,
+    playerSubtitle: "True or false",
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4">
@@ -125,7 +136,7 @@ export function GamesTrueFalsePilot() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-kid-ink">
-              {gate.showSampleControls ? "Quizzes · True / false (pilot)" : pack.activity_name}
+              {gate.showSampleControls ? "Quizzes · True / false (pilot)" : remoteHeader.title}
             </h1>
             {gate.showSampleControls ? (
               <>
@@ -138,7 +149,7 @@ export function GamesTrueFalsePilot() {
               </>
             ) : (
               <p className="mt-1 text-sm font-semibold text-kid-ink/70">
-                {gate.view === "player" ? "True or false" : "Loading your activity…"}
+                {remoteHeader.subtitle}
               </p>
             )}
           </div>

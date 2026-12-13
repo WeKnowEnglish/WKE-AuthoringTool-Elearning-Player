@@ -41,8 +41,9 @@
   color: var(--ltc-muted);
 }
 
+/* Secondary text uses the muted token so it meets WCAG AA (>=4.5:1) on every theme. */
 [data-ltc-root] .ltc-subtle {
-  color: var(--ltc-subtle);
+  color: var(--ltc-muted);
 }
 
 [data-ltc-root] .ltc-field {
@@ -135,7 +136,7 @@
 }
 
 [data-ltc-root] .ltc-bridge-muted {
-  color: var(--ltc-bridge-muted);
+  color: var(--ltc-bridge-fg);
 }
 
 [data-ltc-root] .ltc-danger {

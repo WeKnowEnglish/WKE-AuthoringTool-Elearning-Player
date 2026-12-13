@@ -15,6 +15,42 @@ export function resolveTrackWorkspaceView(input: {
   return input.hasDocument ? "ready" : "not-found";
 }
 
+/**
+ * What the server already knows about this track before the client hydrates.
+ * - "found": the signed-in teacher owns a saved copy.
+ * - "missing": no saved copy for this teacher (foreign, deleted, or never synced).
+ * - "unknown": the server check failed; let the client try.
+ */
+export type ServerTrackAccess = "found" | "missing" | "unknown";
+
+/**
+ * Initial client state for the track workspace.
+ *
+ * The not-found decision used to happen only in a client effect after hydration plus a
+ * server-action round trip. When hydration was slow (or the client bundle never finished
+ * loading) the server-rendered HTML stayed on "Loading track…" indefinitely. When the
+ * server has already confirmed the track is missing, start in the not-found state so the
+ * error is part of the first HTML response.
+ */
+export function initialTrackWorkspaceState(serverAccess: ServerTrackAccess | undefined): {
+  loading: boolean;
+  missing: boolean;
+} {
+  if (serverAccess === "missing") return { loading: false, missing: true };
+  return { loading: true, missing: false };
+}
+
+/** Map a server-side owner lookup to {@link ServerTrackAccess}. Never throws. */
+export async function checkServerTrackAccess(
+  lookup: () => Promise<unknown | null>,
+): Promise<ServerTrackAccess> {
+  try {
+    return (await lookup()) ? "found" : "missing";
+  } catch {
+    return "unknown";
+  }
+}
+
 export const TRACK_NOT_FOUND_TITLE = "Track not found or you don't have access";
 export const TRACK_NOT_FOUND_BODY =
   "This track may have been deleted, or it belongs to another teacher. Open one of your own tracks or create a new one.";

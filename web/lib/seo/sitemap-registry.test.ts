@@ -1,4 +1,5 @@
-﻿import { describe, expect, it } from "vitest";
+﻿import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
+import { describe, expect, it } from "vitest";
 import {
   collectSitemapSources,
   filterSitemapSources,
@@ -38,6 +39,15 @@ describe("sitemap registry", () => {
       },
     ]);
     expect(entries[0]?.lastModified).toBe("2026-01-15");
+  });
+
+  it("lists the six winter printable pages exactly once and omits PDF download routes", () => {
+    const urls = toSitemapEntries(collectSitemapSources()).map((entry) => entry.url);
+    expect(SEASONAL_ROUTES).toHaveLength(6);
+    for (const path of SEASONAL_ROUTES) {
+      expect(urls.filter((url) => url === `https://weknowenglish.online${path}`)).toHaveLength(1);
+    }
+    expect(urls.some((url) => url.includes("/api/resources/seasonal/"))).toBe(false);
   });
 
   it("collects homepage, trust pages, pillar guides, resources, grammar hub, and published grammar posters", () => {

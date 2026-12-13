@@ -38,3 +38,21 @@ yarn-error.log*
 web/primary-vocabulary-package-v0.1.0/
 web/primary-vocabulary-package-v0.1.0.zip
 web/primary-vocabulary-package-*/
+
+# Versioned digital media is hash-verified in site_media; retain local copies for QA.
+/web/public/wke-preview/animals-v1/
+/web/public/wke-preview/around-town-v1/
+/web/public/wke-preview/caring-for-a-pet-v1/
+/web/public/wke-preview/clothes-for-the-weather-v1/
+/web/public/wke-preview/daily-routines/alex-morning-v1.mp3
+/web/public/wke-preview/daily-routines/sam-morning-v1.mp3
+/web/public/wke-preview/day-in-my-life-v1/
+/web/public/wke-preview/hobbies-v1/
+/web/public/wke-preview/market-v1/
+/web/public/wke-preview/morning-v1/
+/web/public/wke-preview/plan-a-day-out-v1/
+/web/public/wke-preview/school-subjects-v1/
+/web/public/wke-preview/school-things-v1/
+/web/public/wke-preview/what-was-the-past-like-v1/
+/web/public/wke-preview/where-does-my-stuff-come-from-v1/
+/web/content/seasonal-printables/*.pdf

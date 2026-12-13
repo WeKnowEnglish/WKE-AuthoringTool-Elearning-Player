@@ -1,0 +1,525 @@
+{
+  "id": "what-was-the-past-like-v1",
+  "title": "What Was the Past Like? A Picture Museum",
+  "subtitle": "What Was the Past Like?",
+  "cefr": "A2",
+  "level": "Primary",
+  "intro": "Count, compare, and use clues to give a short museum tour. These drawings are classroom examples, not dated historical sources.",
+  "cards": {
+    "oil-lamp": {
+      "label": "oil lamp",
+      "sentence": "There was one oil lamp in the then picture.",
+      "image": "/wke-preview/what-was-the-past-like-v1/oil-lamp.webp",
+      "audio": "/wke-preview/what-was-the-past-like-v1/say-oil-lamp.mp3",
+      "alt": "One brown oil lamp with a handle and a small flame."
+    },
+    "electric-lamp": {
+      "label": "electric lamp",
+      "sentence": "The electric lamp has a cord and a plug.",
+      "image": "/wke-preview/what-was-the-past-like-v1/electric-lamp.webp",
+      "audio": "/wke-preview/what-was-the-past-like-v1/say-electric-lamp.mp3",
+      "alt": "One green lamp on a stand with a cord and a two-prong plug."
+    },
+    "paper-letters": {
+      "label": "two paper letters",
+      "sentence": "There were two paper letters in the then picture.",
+      "image": "/wke-preview/what-was-the-past-like-v1/paper-letters.webp",
+      "audio": "/wke-preview/what-was-the-past-like-v1/say-paper-letters.mp3",
+      "alt": "Two envelopes; the front envelope has a stamp and two short lines."
+    },
+    "smartphone": {
+      "label": "smartphone",
+      "sentence": "The smartphone has a screen with message icons.",
+      "image": "/wke-preview/what-was-the-past-like-v1/smartphone.webp",
+      "audio": "/wke-preview/what-was-the-past-like-v1/say-smartphone.mp3",
+      "alt": "One smartphone with purple and green speech bubble icons on its screen."
+    },
+    "clay-pots": {
+      "label": "two clay pots",
+      "sentence": "There were two clay pots in the then picture.",
+      "image": "/wke-preview/what-was-the-past-like-v1/clay-pots.webp",
+      "audio": "/wke-preview/what-was-the-past-like-v1/say-clay-pots.mp3",
+      "alt": "Two round brown pots, one taller than the other. Each has a lid."
+    },
+    "metal-pot": {
+      "label": "metal pot",
+      "sentence": "The metal pot has two side handles.",
+      "image": "/wke-preview/what-was-the-past-like-v1/metal-pot.webp",
+      "audio": "/wke-preview/what-was-the-past-like-v1/say-metal-pot.mp3",
+      "alt": "One blue-grey pot with a lid and two side handles."
+    }
+  },
+  "lessons": [
+    {
+      "id": "count-and-compare",
+      "title": "Count and Compare",
+      "minutes": 12,
+      "goal": "I can count objects in the then examples and compare a detail in the now picture.",
+      "evidence": "Five picture answers, four rebuilt sentences, and a two-line caption.",
+      "activities": [
+        {
+          "id": "museum-deck",
+          "title": "Meet the six museum pictures",
+          "kind": "study",
+          "instruction": "Look at the object and count it. Reveal the line, then listen and say it. These pictures are classroom examples, not historical sources.",
+          "cards": [
+            "oil-lamp",
+            "electric-lamp",
+            "paper-letters",
+            "smartphone",
+            "clay-pots",
+            "metal-pot"
+          ]
+        },
+        {
+          "id": "count-the-pictures",
+          "title": "Count objects and find details",
+          "instruction": "Use the pictures to choose each answer.",
+          "kind": "quiz",
+          "items": [
+            {
+              "prompt": "Complete the caption: There ___ one oil lamp.",
+              "options": [
+                "were",
+                "are",
+                "was"
+              ],
+              "correct": "was",
+              "feedback": "Use there was for one object in the then example.",
+              "image": "oil-lamp"
+            },
+            {
+              "prompt": "Complete the caption: There ___ two paper letters.",
+              "options": [
+                "was",
+                "were",
+                "is"
+              ],
+              "correct": "were",
+              "feedback": "Use there were for two objects in the then example.",
+              "image": "paper-letters"
+            },
+            {
+              "prompt": "How many clay pots are shown?",
+              "options": [
+                "One.",
+                "Two.",
+                "Three."
+              ],
+              "correct": "Two.",
+              "feedback": "Both clay pots have lids.",
+              "image": "clay-pots"
+            },
+            {
+              "prompt": "Which detail can you see on the electric lamp?",
+              "options": [
+                "A stamp.",
+                "A cord and plug.",
+                "Two handles."
+              ],
+              "correct": "A cord and plug.",
+              "feedback": "The cord leads to a plug on the right.",
+              "image": "electric-lamp"
+            },
+            {
+              "prompt": "Which detail can you see on the smartphone?",
+              "options": [
+                "A flame.",
+                "A lid.",
+                "Message icons."
+              ],
+              "correct": "Message icons.",
+              "feedback": "The two speech bubbles are message icons.",
+              "image": "smartphone"
+            }
+          ]
+        },
+        {
+          "id": "count-tiles",
+          "title": "Build the count and comparison lines",
+          "kind": "tiles",
+          "instruction": "Tap the parts in order, then read the whole sentence.",
+          "items": [
+            {
+              "prompt": "Count the lamp in the then example.",
+              "bank": [
+                "one oil lamp.",
+                "There",
+                "was"
+              ],
+              "order": [
+                "There",
+                "was",
+                "one oil lamp."
+              ]
+            },
+            {
+              "prompt": "Count the letters in the then example.",
+              "bank": [
+                "two paper letters.",
+                "were",
+                "There"
+              ],
+              "order": [
+                "There",
+                "were",
+                "two paper letters."
+              ]
+            },
+            {
+              "prompt": "Count the pots in the then example.",
+              "bank": [
+                "were",
+                "two clay pots.",
+                "There"
+              ],
+              "order": [
+                "There",
+                "were",
+                "two clay pots."
+              ]
+            },
+            {
+              "prompt": "Compare a visible detail in the now example.",
+              "bank": [
+                "the electric lamp",
+                "has a cord.",
+                "In the now picture,"
+              ],
+              "order": [
+                "In the now picture,",
+                "the electric lamp",
+                "has a cord."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two-line-caption",
+          "title": "Write a count and a contrast",
+          "instruction": "Choose either the lamps or the messages. Write one count for the then picture. Write one detail you can see in the matching now picture.",
+          "kind": "response",
+          "support": {
+            "label": "See a model",
+            "text": "There were two paper letters in the then picture. In the now picture, the smartphone has a screen."
+          },
+          "fields": [
+            [
+              "then-count",
+              "My then count"
+            ],
+            [
+              "now-detail",
+              "My detail in the now picture"
+            ]
+          ],
+          "checks": [
+            "I used there was for one or there were for more than one.",
+            "I described a detail I can see."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence-and-ideas",
+      "title": "See a Clue, Make an Inference",
+      "minutes": 15,
+      "goal": "I can say what a picture shows, what it suggests, and what it can’t tell me.",
+      "evidence": "Four listening answers, a museum route in order, four clue choices, and one careful explanation.",
+      "activities": [
+        {
+          "id": "museum-dialogues",
+          "title": "Listen to the gallery guides",
+          "instruction": "Listen to Maya and Leo. Notice what they can see, what they think, and what they cannot tell.",
+          "kind": "quiz",
+          "items": [
+            {
+              "prompt": "What clue does Maya see on a letter?",
+              "options": [
+                "A plug.",
+                "A lid.",
+                "A stamp."
+              ],
+              "correct": "A stamp.",
+              "feedback": "The stamp is a detail she can see.",
+              "audio": "/wke-preview/what-was-the-past-like-v1/letter-clue.mp3",
+              "transcript": "Maya: There were two paper letters in the then picture. I can see a stamp. Leo: What does that suggest? Maya: Someone could send a message on paper. The picture does not tell us who sent one."
+            },
+            {
+              "prompt": "What does Leo think the lamp can use?",
+              "options": [
+                "Electricity.",
+                "Paper.",
+                "Clay."
+              ],
+              "correct": "Electricity.",
+              "feedback": "The cord and plug support his idea.",
+              "audio": "/wke-preview/what-was-the-past-like-v1/lamp-clue.mp3",
+              "transcript": "Leo: The electric lamp has a cord and a plug. Maya: What does that suggest? Leo: This object suggests the lamp can use electricity. We do not know who used it."
+            },
+            {
+              "prompt": "What can't Maya tell from the picture?",
+              "options": [
+                "How many clay pots there are.",
+                "Whether the pots have lids.",
+                "What was inside."
+              ],
+              "correct": "What was inside.",
+              "feedback": "The pictures show the pots and lids, not what the pots held.",
+              "audio": "/wke-preview/what-was-the-past-like-v1/pot-clue.mp3",
+              "transcript": "Maya: These two clay pots have lids. Leo: What does a lid suggest? Maya: A lid could keep things covered. I cannot tell what was inside."
+            },
+            {
+              "prompt": "What visible clue supports Maya’s idea?",
+              "options": [
+                "The message icons.",
+                "A stamp.",
+                "A handle."
+              ],
+              "correct": "The message icons.",
+              "feedback": "The icons are visible; the idea about sending a message is a suggestion.",
+              "audio": "/wke-preview/what-was-the-past-like-v1/phone-clue.mp3",
+              "transcript": "Leo: The phone screen has message icons. Maya: This object suggests someone could send a message on a phone. Leo: It doesn't show what the message said."
+            }
+          ]
+        },
+        {
+          "id": "museum-route",
+          "title": "Follow Maya’s museum route",
+          "kind": "sequence",
+          "instruction": "Listen for Maya’s three museum stops. Tap the pictures in her tour order, not in order of age.",
+          "items": [
+            {
+              "id": "maya-gallery-route",
+              "name": "Maya’s museum tour",
+              "audio": "/wke-preview/what-was-the-past-like-v1/museum-tour-order.mp3",
+              "transcript": "Maya: Follow my route around the picture museum. Maya: First, stop at the two paper letters. Maya: Next, look at the oil lamp. Maya: Last, look at the two clay pots.",
+              "order": [
+                "paper-letters",
+                "oil-lamp",
+                "clay-pots"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shows-suggests-unknown",
+          "title": "Shows, suggests, or can’t tell?",
+          "instruction": "A visible clue is something you can see. An inference is an idea you can explain using a clue. Some things cannot be known from this picture.",
+          "kind": "quiz",
+          "items": [
+            {
+              "prompt": "Which sentence reports only what you can see in this picture?",
+              "options": [
+                "This object suggests someone could send a message.",
+                "This picture shows two paper letters.",
+                "We can tell who wrote them."
+              ],
+              "correct": "This picture shows two paper letters.",
+              "feedback": "You can count the two envelopes.",
+              "image": "paper-letters"
+            },
+            {
+              "prompt": "Use the stamp as a clue. Which is a careful suggestion?",
+              "options": [
+                "Every person sent letters.",
+                "We know who sent this letter.",
+                "Someone could send a message on paper."
+              ],
+              "correct": "Someone could send a message on paper.",
+              "feedback": "The stamp is a clue, not proof of what everyone did.",
+              "image": "paper-letters"
+            },
+            {
+              "prompt": "Which detail can’t you tell from this picture?",
+              "options": [
+                "The owner's name.",
+                "The number of pots.",
+                "Whether the pots have lids."
+              ],
+              "correct": "The owner's name.",
+              "feedback": "There are lids and two pots. No owner's name is shown.",
+              "image": "clay-pots"
+            },
+            {
+              "prompt": "The phone has message icons. Which line is a careful inference from those icons?",
+              "options": [
+                "The icons are purple and green.",
+                "This object suggests someone could send a message on the phone.",
+                "We know the message said hello."
+              ],
+              "correct": "This object suggests someone could send a message on the phone.",
+              "feedback": "The icons are visible. The possible use is an inference; the message itself is unknown.",
+              "image": "smartphone"
+            }
+          ]
+        },
+        {
+          "id": "clue-and-boundary",
+          "title": "Point to your evidence",
+          "instruction": "Choose one museum picture. Name something visible. Give one possible idea that fits your clue, then say one thing the drawing cannot tell you.",
+          "kind": "response",
+          "support": {
+            "label": "See a model",
+            "text": "The electric lamp has a cord and a plug. This object suggests it can use electricity. I can’t tell who used it."
+          },
+          "fields": [
+            [
+              "visible-clue",
+              "This object shows …"
+            ],
+            [
+              "possible-use",
+              "This object suggests …"
+            ],
+            [
+              "unknown-thing",
+              "I can’t tell …"
+            ]
+          ],
+          "checks": [
+            "I pointed to a visible clue.",
+            "My possible idea fits my clue.",
+            "I did not claim more than the drawing tells us."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mini-museum-caption",
+      "title": "Give a Mini Museum Tour",
+      "minutes": 15,
+      "goal": "I can share a short museum caption, answer a listener’s question, and revise one line.",
+      "evidence": "Three caption decisions, a three-line label, a listener challenge, and a revised line plus a pots exit caption.",
+      "activities": [
+        {
+          "id": "better-caption",
+          "title": "Pick the clearer museum line",
+          "instruction": "Choose lines that help a visitor understand the picture without making claims it cannot support.",
+          "kind": "quiz",
+          "items": [
+            {
+              "prompt": "Which line counts the clay pots and uses the right verb?",
+              "options": [
+                "There were two clay pots.",
+                "There was two clay pots.",
+                "There were three clay pots."
+              ],
+              "correct": "There were two clay pots.",
+              "feedback": "Use were with two. The picture shows two clay pots.",
+              "image": "clay-pots"
+            },
+            {
+              "prompt": "Which line explains a possible use of the pot’s lid?",
+              "options": [
+                "We know that somebody stored rice in it.",
+                "This object suggests the lid could keep things covered.",
+                "No other pots had lids."
+              ],
+              "correct": "This object suggests the lid could keep things covered.",
+              "feedback": "You can see the lid and suggest a use. The contents are unknown.",
+              "image": "clay-pots"
+            },
+            {
+              "prompt": "Your partner says, “This phone could send a message.” Which question asks for their clue?",
+              "options": [
+                "What does every phone do?",
+                "What was the owner’s name?",
+                "What can you see that supports your idea?"
+              ],
+              "correct": "What can you see that supports your idea?",
+              "feedback": "Ask your partner to point to the message icons or another visible detail.",
+              "image": "smartphone"
+            }
+          ]
+        },
+        {
+          "id": "prepare-museum-label",
+          "title": "Make a three-line museum label",
+          "instruction": "Choose the lamps or the messages. Write a count for the then example, a visible difference in the now picture, and a clue line beginning This object shows or This object suggests.",
+          "kind": "response",
+          "support": {
+            "label": "See a model",
+            "text": "There was one oil lamp. In the now picture, the electric lamp has a cord and plug. This object suggests the lamp can use electricity."
+          },
+          "fields": [
+            [
+              "label-count",
+              "My then count"
+            ],
+            [
+              "label-compare",
+              "My now comparison"
+            ],
+            [
+              "label-clue",
+              "My clue line"
+            ]
+          ],
+          "checks": [
+            "My label has a count and a detail.",
+            "My clue is visible or links a visible detail to a possible idea."
+          ]
+        },
+        {
+          "id": "museum-pair-tour",
+          "title": "Share your label and take a question",
+          "instruction": "Read your three lines to a visitor. Point out your clue. The visitor asks what you see or what you still cannot tell. Answer, then switch. On your own? Write both voices.",
+          "kind": "response",
+          "support": {
+            "label": "See a model",
+            "text": "Visitor: What can you see that supports your idea? Guide: I can see a cord and plug. I still can’t tell who used the lamp."
+          },
+          "fields": [
+            [
+              "first-version",
+              "My first tour or label"
+            ],
+            [
+              "museum-question",
+              "My listener’s question"
+            ],
+            [
+              "museum-answer",
+              "My answer"
+            ]
+          ],
+          "checks": [
+            "I explained the detail behind my idea.",
+            "I answered a listener or wrote both voices.",
+            "I did not invent a date or owner."
+          ]
+        },
+        {
+          "id": "museum-revise",
+          "title": "Revise one line and try the pots",
+          "instruction": "Use feedback to improve one line. If it says too much, replace it with a clearer clue. Then make three lines about the pot pictures: count the clay pots, compare the metal pot, and make one careful inference.",
+          "kind": "response",
+          "support": {
+            "label": "See a model",
+            "text": "Before: Everyone used this pot. After: This pot has a lid. This object suggests it could keep things covered."
+          },
+          "fields": [
+            [
+              "museum-feedback",
+              "My feedback or self-check"
+            ],
+            [
+              "revised",
+              "My improved line"
+            ],
+            [
+              "pots-exit",
+              "My three-line pots caption"
+            ]
+          ],
+          "checks": [
+            "I revised at least one line.",
+            "I compared the pictures in my pots caption.",
+            "My suggestion does not claim that I know what was inside."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -123,11 +123,12 @@ describe("AuthoringFlowStepper", () => {
     await act(async () => root.render(createElement(AuthoringFlowStepper, { current: "pick_activities" })));
     const links = Array.from(container.querySelectorAll("a"));
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
-      "/teacher/activity-builder/vocabulary-lists",
-      "/teacher/activity-builder/quizzes",
-      "/teacher/activity-builder/tracks/new",
+      "/teacher/activity-builder/vocabulary-lists?guided=1",
+      "/teacher/activity-builder/quizzes?guided=1",
+      "/teacher/activity-builder/tracks/new?guided=1",
     ]);
-    expect(links.map((a) => a.getAttribute("data-state"))).toEqual(["complete", "current", "upcoming"]);
+    expect(links.map((a) => a.getAttribute("data-state"))).toEqual(["upcoming", "current", "upcoming"]);
+    expect(container.querySelectorAll("svg").length).toBe(0);
     expect(links[1].getAttribute("aria-current")).toBe("step");
     expect(container.textContent).toContain("Step 2 of 3");
   });

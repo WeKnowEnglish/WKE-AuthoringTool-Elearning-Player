@@ -61,7 +61,7 @@ export const ACTIVITY_BUILDER_SECTIONS: ActivityBuilderSection[] = [
       {
         id: "vocabulary-lists",
         title: "Vocabulary lists",
-        description: "Central word bank — compile into quizzes for tracks.",
+        description: "Your word lists — turn them into quizzes and games for your tracks.",
         badge: "Vocab",
         lpPath: "/vocabulary-lists",
         studioPath: "/activity-builder/vocabulary-lists",
@@ -78,7 +78,7 @@ export const ACTIVITY_BUILDER_SECTIONS: ActivityBuilderSection[] = [
         id: "quiz-builder",
         title: "Quiz builder",
         description:
-          "Generate from a vocabulary list, edit questions, then save to Activity Bank.",
+          "Create from a word list, edit the questions, then save to My Activities.",
         badge: "Quizzes",
         lpPath: "/quizzes",
         status: "authoring_ready",
@@ -338,7 +338,7 @@ export const ACTIVITY_BUILDER_SECTIONS: ActivityBuilderSection[] = [
       },
       {
         id: "learning-tracks",
-        title: "Learning Track Compiler",
+        title: "Track Builder",
         description:
           "Moved into Track builder → Practice. This card redirects to /tracks.",
         badge: "Redirect",

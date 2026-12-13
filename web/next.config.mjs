@@ -1,5 +1,7 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import path from "node:path";
+import { readFileSync } from "node:fs";
+const digitalRelease = JSON.parse(readFileSync(new URL("./content/released-media/digital-library-v1.json", import.meta.url), "utf8"));
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
@@ -80,12 +82,23 @@ const nextConfig = {
   outputFileTracingRoot: repositoryRoot,
   serverExternalPackages: ["stripe"],
   outputFileTracingIncludes: {
+    "/api/resources/seasonal/*": ["./content/seasonal-printables/*.pdf"],
     "/api/resources/mini-series/download": ["./content/teacher-packs/**/*", "./content/lesson-plans/mini-series/packs/**/*"],
   },
   outputFileTracingExcludes: {
     "/api/dev/apply-letter-fruit-picks": devSourceWriterTraceExcludes,
     "/api/dev/apply-letter-fruit-plot-picks": devSourceWriterTraceExcludes,
     "/api/dev/apply-wke-path-picks": devSourceWriterTraceExcludes,
+  },
+  // Known released assets fall back to the existing media store; local files win.
+  async rewrites() {
+    const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+    const base = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.trim().replace(/\/+$/, "") ||
+      (supabase ? supabase + "/storage/v1/object/public/site_media" : "");
+    if (!base.startsWith("https://")) return [];
+    return { beforeFiles: [], afterFiles: [], fallback: digitalRelease.files.map(file => ({
+      source: file.path, destination: base + "/" + digitalRelease.releasePrefix + file.path,
+    })) };
   },
   allowedDevOrigins: ["127.0.0.1", "192.168.2.84"],
   transpilePackages: ["@wke/explore-hotspots-play", "@wke/explore-hotspots-author"],

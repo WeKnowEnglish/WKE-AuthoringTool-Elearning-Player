@@ -9,7 +9,11 @@ import { KidPanel } from "@/components/kid-ui/KidPanel";
 import { useStudioPackQuerySource } from "@/components/pilots/useStudioPackQuerySource";
 import { McQuizProgressProvider } from "@/components/lesson/interactions/McQuizProgressContext";
 import { mcQuizScreenSignature } from "@/lib/games-mc-quiz/mc-quiz-feedback";
-import { hasRemotePackQuery, resolvePilotPackGate } from "@/lib/pilots/pilot-pack-gate";
+import {
+  hasRemotePackQuery,
+  resolvePilotPackGate,
+  resolvePilotPackHeader,
+} from "@/lib/pilots/pilot-pack-gate";
 import {
   parseGamesMcQuizLessonPlayerPack,
   type GamesMcQuizLessonPlayerPack,
@@ -125,6 +129,13 @@ export function GamesMcQuizPilot() {
     remoteApplied,
     remoteError,
   });
+  const remoteHeader = resolvePilotPackHeader({
+    gate,
+    kind: "quiz",
+    pilotTitle: "Quizzes · Multiple choice (pilot)",
+    packTitle: pack.activity_name,
+    playerSubtitle: `Multiple choice · ${pack.screens.length} question${pack.screens.length === 1 ? "" : "s"}`,
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4">
@@ -132,7 +143,7 @@ export function GamesMcQuizPilot() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-kid-ink">
-              {gate.showSampleControls ? "Quizzes · Multiple choice (pilot)" : pack.activity_name}
+              {gate.showSampleControls ? "Quizzes · Multiple choice (pilot)" : remoteHeader.title}
             </h1>
             {gate.showSampleControls ? (
               <>
@@ -145,9 +156,7 @@ export function GamesMcQuizPilot() {
               </>
             ) : (
               <p className="mt-1 text-sm font-semibold text-kid-ink/70">
-                {gate.view === "player"
-                  ? `Multiple choice · ${pack.screens.length} question${pack.screens.length === 1 ? "" : "s"}`
-                  : "Loading your quiz…"}
+                {remoteHeader.subtitle}
               </p>
             )}
           </div>

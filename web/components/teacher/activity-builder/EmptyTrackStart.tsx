@@ -77,7 +77,7 @@ export function EmptyTrackStart({
             </p>
             {vocabLists.length > 0 ? (
               <>
-                <label className="text-[11px] ltc-muted">
+                <label className="text-xs ltc-muted">
                   Vocabulary list
                   <select
                     className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"
@@ -127,7 +127,7 @@ export function EmptyTrackStart({
               </p>
             ) : saved.length > 0 ? (
               <>
-                <label className="text-[11px] ltc-muted">
+                <label className="text-xs ltc-muted">
                   Saved activity
                   <select
                     className="ltc-input mt-1 w-full rounded border px-2 py-1.5 text-xs"

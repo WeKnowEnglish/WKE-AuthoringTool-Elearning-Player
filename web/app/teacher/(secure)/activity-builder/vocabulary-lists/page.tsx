@@ -1,5 +1,6 @@
 import { BetaVocabularyEditorSession } from "@/components/teacher/beta/BetaVocabularyEditorSession";
-import { AuthoringFlowStepper } from "@/components/teacher/activity-builder/AuthoringFlowStepper";
+import { Suspense } from "react";
+import { GuidedAuthoringFlowStepper } from "@/components/teacher/activity-builder/GuidedAuthoringFlowStepper";
 import { BetaVocabularyWorkspace } from "@/components/teacher/beta/BetaVocabularyWorkspace";
 import { listTeacherClassOptions } from "@/lib/data/teacher-classes";
 import { VocabularyListWorkspace } from "@/components/teacher/activity-builder/VocabularyListWorkspace";
@@ -42,7 +43,7 @@ export default async function TeacherVocabularyListsPage({ searchParams }: { sea
   const workspace = (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 px-3 pt-2 sm:px-4">
-        <AuthoringFlowStepper current="word_list" />
+        <Suspense fallback={null}><GuidedAuthoringFlowStepper current="word_list" /></Suspense>
       </div>
       <VocabularyListWorkspace
         guidedBeta={isTeacherBeta(user)}

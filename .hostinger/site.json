@@ -13,5 +13,7 @@
     "domain": "preview.weknowenglish.online",
     "branch": "preview-slim-release-20261208"
   },
-  "customPreviewAssociationVerified": false
+  "customPreviewAssociationVerified": false,
+  "packageManager": "npm",
+  "packageManagerVersion": "11.11.0"
 }

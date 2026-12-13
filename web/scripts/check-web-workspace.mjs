@@ -9,17 +9,23 @@ const REQUIRED_SIBLING_PACKAGES = [
 
 /**
  * Hostinger (and any self-host) must clone the full git repo and set the
- * Node.js app root to `web/`. Building a copy of `web/` alone breaks the
+ * Node.js app root to the repository root. Building a copy of `web/` alone breaks the
  * `file:../packages/...` dependencies.
  */
 export function validateWebWorkspace(webRoot, options = {}) {
   const exists = options.exists ?? existsSync;
   const errors = [];
+  if (!exists(join(webRoot, "..", "package-lock.json"))) {
+    errors.push("Missing root package-lock.json. Install the full workspace with npm install from the repository root.");
+  }
+  if (exists(join(webRoot, "package-lock.json"))) {
+    errors.push("Stale web/package-lock.json detected. This workspace uses only the repository-root package-lock.json.");
+  }
   for (const name of REQUIRED_SIBLING_PACKAGES) {
     const packageJson = join(webRoot, "..", "packages", name, "package.json");
     if (!exists(packageJson)) {
       errors.push(
-        `Missing packages/${name}. Set the Hostinger root directory to web/ inside the full repository clone, not a copy of web/ alone.`,
+        `Missing packages/${name}. Set the Hostinger root directory to the full repository root, not a copy of web/ alone.`,
       );
     }
   }

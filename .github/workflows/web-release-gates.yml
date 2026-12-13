@@ -55,10 +55,8 @@ jobs:
         run: npm ci
 
       - name: Audit production dependencies
-        run: npm run audit:production
-
-      - name: Audit standalone production dependencies
-        run: npm audit --package-lock-only --workspaces=false --omit=dev --audit-level=high
+        working-directory: .
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Lint
         run: npm run lint -- --quiet

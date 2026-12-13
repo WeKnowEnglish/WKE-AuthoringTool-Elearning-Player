@@ -20,3 +20,20 @@ The root build orchestrator builds Next and packages a self-contained runtime in
 Build `01a270b7-ac46-73a5-b0fa-3bc032efb2b0` restored previous deployment source and reported Output directory: none before failing during npm installation. Its abbreviated log is insufficient to identify the npm exception's stack or package; do not guess a dependency downgrade. Rebuild from the new Git commit with the settings above. If installation still fails, retain the full npm debug log and use a clean dependency cache for the new source.
 
 The other address, `preview.weknowenglish.online`, currently reports release `99ba9c4`. The temporary hostname did not serve that health endpoint during checks. Verify the intended domain association separately; do not assume deploying this temporary site updates the custom preview. Production `weknowenglish.online` is outside this deployment.
+
+## Current Git build still fails in Hostinger npm — 14 December 2026
+
+Build `01a270c1-bb92-761c-85ce-6570c33cd959` fetched this repository's `codex/infra-002-managed-release` and checked out `bde9a55`, so the current Git source is now confirmed. It still reported Output directory: none, entry server.js, then failed during `npm install` and its legacy-peer-deps retry after 4.2 seconds. The managed build was never reached. The latest npm log is `2026-12-13T18_54_47_650Z-debug-0.log` under the build's npm cache logs.
+
+Request from Hostinger's build analyzer/support:
+
+1. Provide exact Node and npm versions and the full verbose stack from that npm debug log. Confirm whether the exception originates inside npm's own installed modules or a project dependency/lifecycle script.
+2. If npm itself is broken, refresh/reinstall the Node 24/npm build environment and its dependency/toolchain cache, then retry the same Git commit. A clean local Node 24.14.1/npm 11.11.0 install with normal scripts and the full managed build passed.
+3. Save Output Directory as `web/dist` and Entry File as `server.js` for this Git build. The pushed metadata documents these settings but cannot set hPanel fields. The log currently showing none proves that this build did not use the expected output setting.
+
+The same error is reported for corrupted/stale internal npm minipass dependencies in https://github.com/npm/cli/issues/9472 . This is a diagnostic lead, not a confirmed stack match. Do not change application dependency versions or Node versions based only on the abbreviated error. Obtain the stack first. No additional infrastructure-branch push is needed merely to retry the already verified commit.
+
+
+## Single workspace lockfile repair
+
+The nested web/package-lock.json was stale: its Next/editor versions differed from the workspace manifest and root lock. Removed it and regenerated the root lock from scratch under Node 24 with normal npm install. The independent deploy-dashboard lock remains for its separate app and CI job. Web CI now audits the root workspace instead of an obsolete standalone web lock. The managed-build guard requires the root lock and rejects a nested web lock; hosting must install from the repository root. Native overrides remain unchanged for this first validated repair.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "./BrandMark";
 import { LandingIcon } from "@/components/landing/LandingIcon";
 
 const solidClass =
@@ -13,7 +14,7 @@ function CompactHomepageHeader() {
   return (
     <header className="border-b border-violet-100 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:px-8 sm:py-2">
-        <p className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">WeKnow English</p>
+        <Link href="/" aria-label="WeKnow English home" className="inline-flex min-h-11 items-center gap-2 text-base font-extrabold tracking-tight text-slate-950 focus-visible:outline-2 focus-visible:outline-violet-700 sm:text-xl"><BrandMark className="h-7 w-7 shrink-0 sm:h-9 sm:w-9" />WeKnow English</Link>
         <nav
           aria-label="Main navigation"
           className="order-last flex w-full flex-wrap items-center gap-x-1.5 border-t border-violet-100 sm:order-none sm:ml-auto sm:w-auto sm:gap-x-1 sm:border-0"

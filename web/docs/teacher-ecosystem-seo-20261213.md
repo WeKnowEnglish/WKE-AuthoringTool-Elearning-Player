@@ -27,3 +27,15 @@ Use initial observed queries to refine copy and identify the next useful guide. 
 Sources: Google Search Essentials (https://developers.google.com/search/docs/essentials), crawlable internal links (https://developers.google.com/search/docs/crawling-indexing/links-crawlable), structured data introduction (https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data). Reviewed 13 December 2026.
 
 Local verification: TypeScript passed; 24 SEO unit checks across seven files passed; six browser scenarios passed, including the homepage quiz on phone/desktop, its missing-picture fallback, resource navigation and the new platform page at 320 and 1440 pixels. Browser checks exposed a student class-selection overlay on the new route; registering it as marketing fixed the interruption. Phone and desktop screenshots were visually reviewed. No real account was created and no real class or assignment was changed.
+
+## Hosted preview acceptance
+
+Source `47e992a` was deployed as preview snapshot `fe21bde7870f0d8d1ddfc34dc9c91b25a6348b27`. The public health endpoint reported the exact release healthy twice. The hosted homepage, /english-teaching-platform, /resources and /teach-english-online returned HTTP 200, retained their production canonicals and had X-Robots-Tag: noindex, nofollow. The platform page's six feature sections and parsed WebApplication JSON-LD were present, and the sitemap contained its canonical URL. Receipt: ignored .codex-build/ecosystem-hosted-verification.json. Production health remained on d1953d2909590045c07d065f2b1e2bf6b068521e. No production deployment or Search Console submission occurred.
+
+## Compact branded homepage revision
+
+Restored the light-bulb artwork from the existing favicon as a reusable BrandMark in the homepage header and shared footer. Added four small WebP renditions of the existing classroom illustrations to the Prepare/Teach/Assign/Review strip (36,382 total image bytes; sources in public/brand/README.md). Replaced long homepage feature descriptions with six compact two-column phone links; full feature copy remains on /english-teaching-platform.
+
+Added a Teacher voices layout containing fictional sample quotes. Both the section introduction and every caption explicitly identify the quotes as fictional. No invented names, portraits, ratings or review schema were added. The server only enables samples for development or designated preview; production hosts and an explicit production deployment suppress them, including the public homepage review URL. Replace the samples with authorized real feedback before considering a production testimonial section.
+
+Validation: TypeScript passed; 26 unit checks across the SEO and sample-publication boundaries passed; six phone/desktop browser scenarios passed, including illustration loading, compact grid height, sample labels, quiz completion/fallback, feature links and search metadata. Mobile and desktop screenshots reviewed. The local browser configuration explicitly uses preview settings rather than the copied production origin, allowing the production exclusion to remain strict.

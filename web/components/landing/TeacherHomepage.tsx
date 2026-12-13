@@ -1,11 +1,21 @@
 import { ArrowDown, BookOpen, Pencil, Video, ClipboardCheck, Users, CalendarCheck } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import { TESTIMONIAL_SAMPLES } from "@/lib/marketing/testimonial-samples";
 import { DailyRoutinesSample } from "./DailyRoutinesSample";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
 
 import { TEACHER_PLATFORM_FEATURES, TEACHER_PLATFORM_PATH } from "@/lib/marketing/teacher-platform";
 
-const featureIcons = [BookOpen, Pencil, Video, ClipboardCheck, Users, CalendarCheck];
+const featureIcons = { library: BookOpen, create: Pencil, live: Video, homework: ClipboardCheck, classes: Users, attendance: CalendarCheck };
+const featureLabels = {
+  library: ["Teaching library", "Ready-made materials"],
+  create: ["Activity creation", "Make it your own"],
+  live: ["Live teaching", "Up to 3 students in Beta"],
+  homework: ["Homework", "Assign and review"],
+  classes: ["Class management", "Students and results"],
+  attendance: ["Attendance", "Main virtual classroom"],
+};
 const shell = "mx-auto max-w-6xl px-4 sm:px-8";
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4";
@@ -28,13 +38,13 @@ const resources = [
 ] as const;
 
 const steps = [
-  ["Prepare", "Choose ready-made materials or create practice for one learning objective."],
-  ["Teach", "Use the activity in class or teach a small group live online."],
-  ["Assign", "Share follow-up homework with the students in your class."],
-  ["Review", "Check student responses and decide what to practise next."],
+  ["Prepare", "Choose or create an activity.", "prepare"],
+  ["Teach", "Bring the language to life.", "teach"],
+  ["Assign", "Keep practice going at home.", "practise"],
+  ["Review", "Choose the next learning step.", "review"],
 ] as const;
 
-export function TeacherHomepage() {
+export function TeacherHomepage({ showTestimonialSamples = false }: { showTestimonialSamples?: boolean }) {
   return (
     <>
       <section className="bg-[#181434] text-white" aria-labelledby="home-heading">
@@ -71,18 +81,16 @@ export function TeacherHomepage() {
       </section>
 
       <section className="border-b border-slate-200 bg-white" aria-labelledby="workflow-heading">
-        <div className={`${shell} py-9 sm:py-12`}>
+        <div className={`${shell} py-6 sm:py-9`}>
           <h2 id="workflow-heading" className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
             One teaching workflow, from preparation to progress
           </h2>
-          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
-            {steps.map(([title, body], index) => (
-              <li key={title} className="flex items-start gap-3">
-                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-extrabold text-violet-800">{index + 1}</span>
-                <div>
-                  <h3 className="font-extrabold text-slate-950">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-700">{body}</p>
-                </div>
+          <ol className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {steps.map(([title, body, scene]) => (
+              <li key={title} className="flex flex-col items-center rounded-2xl border border-violet-100 bg-violet-50/60 p-3 text-center sm:p-4">
+                <Image data-homepage-scene src={`/brand/${scene}.webp`} alt="" width={160} height={90} className="h-auto w-full max-w-40 rounded-xl" style={{ height: "auto" }} sizes="160px" />
+                <h3 className="mt-2 text-sm font-extrabold text-slate-950 sm:text-base">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">{body}</p>
               </li>
             ))}
           </ol>
@@ -93,19 +101,18 @@ export function TeacherHomepage() {
       </section>
 
       <section className="border-b border-violet-100 bg-violet-50/60" aria-labelledby="platform-heading">
-        <div className={`${shell} py-9 sm:py-12`}>
+        <div className={`${shell} py-6 sm:py-9`}>
           <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">The WeKnow English teaching platform</p>
           <h2 id="platform-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">More of your teaching day, in one place</h2>
-          <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">Start with one useful activity. Connect it to live teaching, your classes and practice at home as you build your teaching routine.</p>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {TEACHER_PLATFORM_FEATURES.map((feature, index) => {
-              const Icon = featureIcons[index];
-              return <li key={feature.id} className="rounded-2xl border border-violet-200 bg-white p-5">
-                <Icon size={24} aria-hidden="true" className="text-violet-700" />
-                <h3 className="mt-3 text-lg font-extrabold text-slate-950">{feature.title}</h3>
-                {"scope" in feature ? <p className="mt-1 text-xs font-bold text-teal-800">{feature.scope}</p> : null}
-                <p className="mt-2 text-sm leading-relaxed text-slate-700">{feature.summary}</p>
-                <Link href={`${TEACHER_PLATFORM_PATH}#${feature.id}`} className={`${focus} mt-3 inline-flex min-h-11 items-center text-sm font-bold text-violet-800 outline-violet-700 underline underline-offset-4`}>{feature.title} <span aria-hidden="true" className="ml-1">→</span></Link>
+          <ul data-homepage-features className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+            {TEACHER_PLATFORM_FEATURES.map(feature => {
+              const Icon = featureIcons[feature.id];
+              const [title, note] = featureLabels[feature.id];
+              return <li key={feature.id}>
+                <Link href={`${TEACHER_PLATFORM_PATH}#${feature.id}`} className={`${focus} flex h-full min-h-24 flex-col gap-2 rounded-xl border border-violet-200 bg-white p-3 outline-violet-700 hover:border-violet-500 sm:flex-row sm:items-center sm:gap-3 sm:p-4`}>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700"><Icon size={19} aria-hidden="true" /></span>
+                  <span><span className="block text-sm font-extrabold leading-snug text-slate-950">{title}</span><span className="mt-1 block text-xs leading-snug text-slate-600">{note}</span></span>
+                </Link>
               </li>;
             })}
           </ul>
@@ -113,8 +120,22 @@ export function TeacherHomepage() {
         </div>
       </section>
 
+      {showTestimonialSamples ? <section aria-labelledby="testimonials-heading" data-testimonial-samples className="border-b border-slate-200 bg-white">
+        <div className={`${shell} py-6 sm:py-9`}>
+          <h2 id="testimonials-heading" className="text-2xl font-extrabold tracking-tight text-slate-950">Teacher voices</h2>
+          <p className="mt-2 text-sm font-semibold text-amber-900">Design preview: fictional sample quotes, not real teacher endorsements.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {TESTIMONIAL_SAMPLES.map(sample => <figure key={sample.role} className="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
+              <span aria-hidden="true" className="text-3xl font-extrabold leading-none text-violet-500">“</span>
+              <blockquote className="mt-1 text-sm leading-relaxed text-slate-800">{sample.quote}</blockquote>
+              <figcaption className="mt-3 text-xs font-bold text-violet-800">{sample.role} · Fictional sample</figcaption>
+            </figure>)}
+          </div>
+        </div>
+      </section> : null}
+
       <section className="bg-violet-50/60" aria-labelledby="resources-heading">
-        <div className={`${shell} py-9 sm:py-12`}>
+        <div className={`${shell} py-6 sm:py-9`}>
           <h2 id="resources-heading" className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
             Free ESL lesson plans and classroom games
           </h2>

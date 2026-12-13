@@ -56,3 +56,6 @@ web/primary-vocabulary-package-*/
 /web/public/wke-preview/what-was-the-past-like-v1/
 /web/public/wke-preview/where-does-my-stuff-come-from-v1/
 /web/content/seasonal-printables/*.pdf
+
+# The root lockfile owns web and packages/* workspace dependency resolution.
+/web/package-lock.json

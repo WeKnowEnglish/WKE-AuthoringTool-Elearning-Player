@@ -1,7 +1,17 @@
 {
-  "domain": "preview.weknowenglish.online",
+  "domain": "preview-weknowenglish-online-956996.hostingersite.com",
   "username": "u389919369",
   "type": "nodejs",
-  "branch": "preview-slim-release-20261208",
-  "sourceBranch": "codex/consolidated-preview-20261213"
+  "branch": "codex/infra-002-managed-release",
+  "sourceBranch": "codex/digital-library-release-20261213",
+  "rootDirectory": ".",
+  "buildCommand": "npm run build",
+  "outputDirectory": "web/dist",
+  "entryFile": "server.js",
+  "nodeVersion": "24.x",
+  "otherPreview": {
+    "domain": "preview.weknowenglish.online",
+    "branch": "preview-slim-release-20261208"
+  },
+  "customPreviewAssociationVerified": false
 }

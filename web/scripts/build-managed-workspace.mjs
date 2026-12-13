@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 // Keep managed-build stages independent of package-manager workspace rewriting
 // and automatic pre/post lifecycle hooks (which differ between npm and Bun).
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const npmVersion = process.env.npm_config_user_agent?.match(/(?:^|\s)npm\/([\d.]+)/)?.[1] ?? "not reported";
+console.log(`Managed build toolchain: Node ${process.version}; npm ${npmVersion}`);
 const stages = [
   ["scripts/check-web-workspace.mjs"],
   ["scripts/check-classroom-realtime-rollout.mjs"],

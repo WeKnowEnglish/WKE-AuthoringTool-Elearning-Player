@@ -37,3 +37,11 @@ The same error is reported for corrupted/stale internal npm minipass dependencie
 ## Single workspace lockfile repair
 
 The nested web/package-lock.json was stale: its Next/editor versions differed from the workspace manifest and root lock. Removed it and regenerated the root lock from scratch under Node 24 with normal npm install. The independent deploy-dashboard lock remains for its separate app and CI job. Web CI now audits the root workspace instead of an obsolete standalone web lock. The managed-build guard requires the root lock and rejects a nested web lock; hosting must install from the repository root. Native overrides remain unchanged for this first validated repair.
+
+## Explicit npm version selection
+
+The single-lockfile repair at 45c034e still failed in Hostinger's installer. It passed local clean installation/build using Node 24.14.1 and npm 11.11.0. Root package.json now explicitly selects `packageManager: npm@11.11.0` and records that npm engine, while keeping Node 24 and the same application dependencies. The root lock's engine metadata is synchronized; its resolved package tree is unchanged from the fresh single-lockfile regeneration.
+
+Hostinger documents honoring packageManager to choose a specific version: https://www.hostinger.com/support/how-to-deploy-monorepos-with-npm-yarn-or-pnpm-on-hostinger/ . Web CI also selects the root-declared npm version before installation. The managed-build log now prints the actual Node/npm versions, allowing a successful installer to confirm the selected toolchain.
+
+If the install still crashes before any managed build output with this version pin, Hostinger must inspect/refresh its installer image; application preinstall/build scripts cannot repair an npm CLI that crashes before running them. Retain the full npm debug stack and request the exact npm version used. The configured Output directory is a separate issue and must match web/dist before publishing.

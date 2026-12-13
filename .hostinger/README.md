@@ -45,3 +45,13 @@ The single-lockfile repair at 45c034e still failed in Hostinger's installer. It 
 Hostinger documents honoring packageManager to choose a specific version: https://www.hostinger.com/support/how-to-deploy-monorepos-with-npm-yarn-or-pnpm-on-hostinger/ . Web CI also selects the root-declared npm version before installation. The managed-build log now prints the actual Node/npm versions, allowing a successful installer to confirm the selected toolchain.
 
 If the install still crashes before any managed build output with this version pin, Hostinger must inspect/refresh its installer image; application preinstall/build scripts cannot repair an npm CLI that crashes before running them. Retain the full npm debug stack and request the exact npm version used. The configured Output directory is a separate issue and must match web/dist before publishing.
+
+## Hostinger installer repair request — current blocker
+
+The user confirmed commit fdd2d4b also failed in Hostinger's npm CLI before dependency resolution. Node remains 24, packageManager and engines request npm 11.11.0, and the validated single root lock is current. No additional app change is justified by this failure. Do not repeatedly regenerate the same lock or push empty retry commits.
+
+Copy to Hostinger support / build-platform team:
+
+> Please inspect and repair the Node 24/npm build environment for preview-weknowenglish-online-956996.hostingersite.com, repository WeKnowEnglish/WKE-AuthoringTool-Elearning-Player, branch codex/infra-002-managed-release, commit fdd2d4b09a06e0466b4e286d83b320b2069d5c19. Both npm install and its legacy-peer-deps retry crash inside npm before resolving project dependencies with “Class extends value undefined is not a constructor or null”. The repository requests npm@11.11.0 via packageManager and engines. Please provide the actual Node patch/npm versions and full verbose npm exception stack, bootstrap a clean npm 11.11.0 before automatic dependency installation (or refresh the corrupted Node/npm build image), and rerun this same commit. The application has passed clean install and complete managed build locally on Node 24.14.1/npm 11.11.0, including the generated web/dist/server.js runtime. Please investigate the installer itself instead of asking for another identical lockfile regeneration.
+
+No support message has been sent automatically. The user must submit this request or provide a working Hostinger connection with access to this website. The current connected hosting/agency APIs return no matching website and browser tools fail to initialize. After platform repair, retry the same commit, require exact hosted health and resource checks, and keep production unchanged until preview review.

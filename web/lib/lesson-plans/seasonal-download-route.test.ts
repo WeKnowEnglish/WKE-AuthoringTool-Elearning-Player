@@ -1,0 +1,84 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET, HEAD } from "@/app/api/resources/seasonal/[slug]/route";
+
+vi.mock("node:fs/promises", () => {
+  const missing = Object.assign(new Error("File not bundled"), { code: "ENOENT" });
+  return {
+    readFile: vi.fn().mockRejectedValue(missing),
+    stat: vi.fn().mockRejectedValue(missing),
+  };
+});
+const route = (slug = "christmas-winter-worksheets-ks1") => ({
+  params: Promise.resolve({ slug }),
+});
+const request = new Request("http://localhost/");
+
+describe("seasonal downloads with external media storage", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("WKE_SEASONAL_PDF_BASE_URL", "https://media.example.test/winter-printables/v1/");
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("streams only the expected PDF, keeping download and noindex headers", async () => {
+    const payload = "%PDF-example";
+    fetchMock.mockResolvedValueOnce(new Response(payload, {
+      headers: { "Content-Length": payload.length.toString(), "Content-Type": "application/pdf" },
+    }));
+    const response = await GET(request, route());
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(payload);
+    expect(response.headers.get("x-robots-tag")).toBe("noindex");
+    expect(response.headers.get("content-disposition")).toBe('attachment; filename="WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf"');
+    expect(fetchMock.mock.calls[0]?.[0]?.href).toBe("https://media.example.test/winter-printables/v1/WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf");
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "GET", redirect: "error" });
+  });
+
+  it("supports HEAD without transferring the PDF body", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, {
+      headers: { "Content-Length": "240", "Content-Type": "application/pdf" },
+    }));
+    const response = await HEAD(request, route());
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-length")).toBe("240");
+    expect(await response.text()).toBe("");
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "HEAD" });
+  });
+
+  it("keeps unknown names from reaching storage", async () => {
+    expect((await GET(request, route("not-a-pack"))).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("fails cleanly if approved HTTPS media storage was not configured", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MEDIA_BASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("WKE_SEASONAL_PDF_BASE_URL", "");
+    expect((await GET(request, route())).status).toBe(503);
+    vi.stubEnv("WKE_SEASONAL_PDF_BASE_URL", "http://media.example.test/winter");
+    expect((await HEAD(request, route())).status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the existing public media store when no seasonal override is supplied", async () => {
+    vi.stubEnv("WKE_SEASONAL_PDF_BASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_MEDIA_BASE_URL", "https://media.example.test/site_media");
+    fetchMock.mockResolvedValueOnce(new Response("%PDF-test", { headers: { "Content-Length": "9", "Content-Type": "application/pdf" } }));
+    expect((await GET(request, route())).status).toBe(200);
+    expect(fetchMock.mock.calls[0]?.[0]?.href).toBe("https://media.example.test/site_media/assets/seasonal-printables/20261213-v1/WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf");
+  });
+
+  it("will not provide a web error page as a PDF", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("unavailable", {
+      headers: { "Content-Length": "11", "Content-Type": "text/html" },
+    }));
+    const response = await GET(request, route());
+    expect(response.status).toBe(503);
+    expect(response.headers.get("content-type")).toMatch(/^text\/plain/);
+  });
+});

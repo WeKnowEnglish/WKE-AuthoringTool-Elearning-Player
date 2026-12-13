@@ -1,0 +1,498 @@
+{
+  "id": "morning-routines-v1",
+  "title": "Ready for the Day!",
+  "subtitle": "Morning Routines",
+  "cefr": "A1",
+  "level": "Grade 4 · 3 lessons",
+  "cards": {
+    "get-out-of-bed": {
+      "label": "get out of bed",
+      "image": "/wke-preview/morning-v1/get-out-of-bed.webp",
+      "sentence": "I get out of bed.",
+      "audio": "/wke-preview/morning-v1/say-get-out-of-bed.mp3",
+      "alt": "A child steps from the bed onto the floor."
+    },
+    "make-my-bed": {
+      "label": "make my bed",
+      "image": "/wke-preview/morning-v1/make-my-bed.webp",
+      "sentence": "I make my bed.",
+      "audio": "/wke-preview/morning-v1/say-make-my-bed.mp3",
+      "alt": "A child pulls a blanket smooth beside a pillow."
+    },
+    "wash-my-face": {
+      "label": "wash my face",
+      "image": "/wke-preview/morning-v1/wash-my-face.webp",
+      "sentence": "I wash my face.",
+      "audio": "/wke-preview/morning-v1/say-wash-my-face.mp3",
+      "alt": "A child splashes water from the sink onto their cheeks."
+    },
+    "comb-my-hair": {
+      "label": "comb my hair",
+      "image": "/wke-preview/morning-v1/comb-my-hair.webp",
+      "sentence": "I comb my hair.",
+      "audio": "/wke-preview/morning-v1/say-comb-my-hair.mp3",
+      "alt": "A child moves a wide-tooth comb through their hair."
+    },
+    "get-dressed": {
+      "label": "get dressed",
+      "image": "/wke-preview/morning-v1/get-dressed.webp",
+      "sentence": "I get dressed.",
+      "audio": "/wke-preview/morning-v1/say-get-dressed.mp3",
+      "alt": "A child puts an arm through the sleeve of a school cardigan."
+    },
+    "pack-my-bag": {
+      "label": "pack my bag",
+      "image": "/wke-preview/morning-v1/pack-my-bag.webp",
+      "sentence": "I pack my bag.",
+      "audio": "/wke-preview/morning-v1/say-pack-my-bag.mp3",
+      "alt": "A child puts a book into an open backpack."
+    },
+    "leave-home": {
+      "label": "leave home",
+      "image": "/wke-preview/morning-v1/leave-home.webp",
+      "sentence": "I leave home.",
+      "audio": "/wke-preview/morning-v1/say-leave-home.mp3",
+      "alt": "A child with a backpack steps out of the front door of a home."
+    },
+    "go-to-school": {
+      "label": "go to school",
+      "image": "/wke-preview/morning-v1/go-to-school.webp",
+      "sentence": "I go to school.",
+      "audio": "/wke-preview/morning-v1/say-go-to-school.mp3",
+      "alt": "A child walks towards the school building with a backpack."
+    },
+    "wake-up": {
+      "label": "wake up",
+      "image": "/wke-preview/daily-routines/wake-up.webp",
+      "sentence": "I wake up.",
+      "audio": "/wke-preview/morning-v1/say-wake-up.mp3",
+      "alt": "A child yawns and stretches in bed."
+    },
+    "brush-my-teeth": {
+      "label": "brush my teeth",
+      "image": "/wke-preview/daily-routines/brush-my-teeth.webp",
+      "sentence": "I brush my teeth.",
+      "audio": "/wke-preview/morning-v1/say-brush-my-teeth.mp3",
+      "alt": "A child holds a toothbrush to their mouth."
+    },
+    "eat-breakfast": {
+      "label": "eat breakfast",
+      "image": "/wke-preview/daily-routines/eat-breakfast.webp",
+      "sentence": "I eat breakfast.",
+      "audio": "/wke-preview/morning-v1/say-eat-breakfast.mp3",
+      "alt": "A child raises a spoon from a breakfast bowl."
+    }
+  },
+  "lessons": [
+    {
+      "id": "start",
+      "title": "Start the Morning",
+      "minutes": 15,
+      "goal": "Name morning actions and link them with First, Then and Finally.",
+      "evidence": "A three-sentence routine and first listening check.",
+      "activities": [
+        {
+          "id": "pictures",
+          "kind": "study",
+          "title": "Learn the morning actions",
+          "instruction": "Look at the picture. Say the action before you reveal the sentence. Replay the audio if you need it.",
+          "cards": [
+            "wake-up",
+            "get-out-of-bed",
+            "make-my-bed",
+            "wash-my-face",
+            "brush-my-teeth",
+            "comb-my-hair",
+            "get-dressed",
+            "eat-breakfast",
+            "pack-my-bag",
+            "leave-home"
+          ]
+        },
+        {
+          "id": "picture-check",
+          "kind": "quiz",
+          "title": "Pick the matching sentence",
+          "instruction": "Read all three choices before you choose.",
+          "items": [
+            {
+              "prompt": "Which sentence matches?",
+              "options": [
+                "I wash my face.",
+                "I make my bed.",
+                "I pack my bag."
+              ],
+              "correct": "I make my bed.",
+              "feedback": "Straightening the blanket is making the bed.",
+              "image": "make-my-bed"
+            },
+            {
+              "prompt": "Which sentence matches?",
+              "options": [
+                "I get dressed.",
+                "I comb my hair.",
+                "I brush my teeth."
+              ],
+              "correct": "I get dressed.",
+              "feedback": "Putting on clothes is getting dressed.",
+              "image": "get-dressed"
+            },
+            {
+              "prompt": "Which sentence matches?",
+              "options": [
+                "I brush my teeth.",
+                "I comb my hair.",
+                "I wash my face."
+              ],
+              "correct": "I wash my face.",
+              "feedback": "Look for the water on the cheeks.",
+              "image": "wash-my-face"
+            },
+            {
+              "prompt": "Which is a full sentence about the picture?",
+              "options": [
+                "I packs my bag.",
+                "Pack my bag.",
+                "I pack my bag."
+              ],
+              "correct": "I pack my bag.",
+              "feedback": "After I, use pack, not packs.",
+              "image": "pack-my-bag"
+            }
+          ]
+        },
+        {
+          "id": "two-mornings",
+          "kind": "sequence",
+          "title": "Listen to two mornings",
+          "instruction": "Tap the pictures in the order you hear. Alex and Sam do some actions in a different order.",
+          "items": [
+            {
+              "id": "alex",
+              "name": "Alex",
+              "audio": "/wke-preview/daily-routines/alex-morning-v1.mp3",
+              "intro": "Hi! I'm Alex.",
+              "order": [
+                "wake-up",
+                "brush-my-teeth",
+                "eat-breakfast"
+              ],
+              "transcript": "Hi! I'm Alex. First, I wake up. Then, I brush my teeth. Finally, I eat breakfast."
+            },
+            {
+              "id": "sam",
+              "name": "Sam",
+              "audio": "/wke-preview/daily-routines/sam-morning-v1.mp3",
+              "intro": "Hi! I'm Sam.",
+              "order": [
+                "wake-up",
+                "eat-breakfast",
+                "brush-my-teeth"
+              ],
+              "transcript": "Hi! I'm Sam. First, I wake up. Then, I eat breakfast. Finally, I brush my teeth."
+            }
+          ]
+        },
+        {
+          "id": "first-exit",
+          "kind": "response",
+          "title": "Tell me three steps",
+          "instruction": "Pick three actions. Say or write three complete sentences about a real or made-up morning. Use First, Then and Finally.",
+          "fields": [
+            [
+              "first-routine",
+              "My three sentences"
+            ]
+          ],
+          "checks": [
+            "Three morning actions",
+            "Three complete I sentences",
+            "A clear order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "times",
+      "title": "What Time Do You…?",
+      "minutes": 15,
+      "goal": "Use at with clock times and ask a partner a routine question.",
+      "evidence": "Six-step listening timeline and one time question with an answer.",
+      "activities": [
+        {
+          "id": "clocks",
+          "kind": "quiz",
+          "title": "Listen for the clock time",
+          "instruction": "Listen, choose a time, then say the complete sentence.",
+          "items": [
+            {
+              "prompt": "What time did you hear?",
+              "options": [
+                "6:00",
+                "6:30",
+                "7:30"
+              ],
+              "correct": "6:30",
+              "feedback": "Half past six is thirty minutes after six.",
+              "audio": "/wke-preview/morning-v1/ben-wakes.mp3",
+              "transcript": "I wake up at half past six."
+            },
+            {
+              "prompt": "What time did you hear?",
+              "options": [
+                "6:45",
+                "7:15",
+                "7:45"
+              ],
+              "correct": "6:45",
+              "feedback": "Quarter to seven is fifteen minutes before seven.",
+              "audio": "/wke-preview/morning-v1/mia-brushes.mp3",
+              "transcript": "I brush my teeth at quarter to seven."
+            },
+            {
+              "prompt": "What time did you hear?",
+              "options": [
+                "7:00",
+                "7:15",
+                "7:45"
+              ],
+              "correct": "7:15",
+              "feedback": "Quarter past seven is fifteen minutes after seven.",
+              "audio": "/wke-preview/morning-v1/lina-eats.mp3",
+              "transcript": "I eat breakfast at quarter past seven."
+            },
+            {
+              "prompt": "What time did you hear?",
+              "options": [
+                "7:15",
+                "7:30",
+                "8:30"
+              ],
+              "correct": "7:30",
+              "feedback": "Half past seven is thirty minutes after seven.",
+              "audio": "/wke-preview/morning-v1/ben-leaves.mp3",
+              "transcript": "I leave home at half past seven."
+            }
+          ]
+        },
+        {
+          "id": "question-builder",
+          "kind": "tiles",
+          "title": "Build time questions and answers",
+          "instruction": "Tap the chunks in order. Think about do in questions and at before a time.",
+          "items": [
+            {
+              "prompt": "Ask about wake-up time.",
+              "bank": [
+                "wake up?",
+                "do you",
+                "What time"
+              ],
+              "order": [
+                "What time",
+                "do you",
+                "wake up?"
+              ]
+            },
+            {
+              "prompt": "Answer with a full sentence.",
+              "bank": [
+                "seven.",
+                "at",
+                "eat breakfast",
+                "I"
+              ],
+              "order": [
+                "I",
+                "eat breakfast",
+                "at",
+                "seven."
+              ]
+            },
+            {
+              "prompt": "Ask when someone leaves home.",
+              "bank": [
+                "do you",
+                "leave home?",
+                "What time"
+              ],
+              "order": [
+                "What time",
+                "do you",
+                "leave home?"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "kind": "sequence",
+          "title": "Build Lina’s six-step timeline",
+          "instruction": "Listen once for actions, then again for the three clock times. Put the action pictures in order. Which action comes after breakfast?",
+          "items": [
+            {
+              "id": "lina-timeline",
+              "name": "Lina",
+              "order": [
+                "wake-up",
+                "wash-my-face",
+                "brush-my-teeth",
+                "eat-breakfast",
+                "pack-my-bag",
+                "leave-home"
+              ],
+              "transcript": "Hi! I’m Lina. First, I wake up at seven o’clock. Then I wash my face. Next, I brush my teeth. I eat breakfast at quarter past seven. After breakfast, I pack my bag. Finally, I leave home at twenty to eight.",
+              "audio": "/wke-preview/morning-v1/lina-timeline.mp3"
+            }
+          ],
+          "note": "Check the times: wake up at 7:00, breakfast at 7:15, leave at 7:40. Packing follows breakfast."
+        },
+        {
+          "id": "interview",
+          "kind": "response",
+          "title": "Interview a partner",
+          "instruction": "Ask a What time do you…? question. Let your partner answer with I…at…. Swap roles. Add one before or after sentence about either routine.",
+          "fields": [
+            [
+              "partner-question",
+              "Question you asked"
+            ],
+            [
+              "partner-answer",
+              "Answer you heard"
+            ],
+            [
+              "before-after",
+              "Before or after sentence"
+            ]
+          ],
+          "checks": [
+            "My question uses do",
+            "My answer uses at",
+            "My before or after sentence makes sense"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "My Ready-for-School Plan",
+      "minutes": 18,
+      "goal": "Plan, tell or write a whole routine, then improve it after feedback.",
+      "evidence": "Initial performance or writing, one useful revision, and self-assessment.",
+      "activities": [
+        {
+          "id": "retrieve",
+          "kind": "quiz",
+          "title": "Quick retrieval",
+          "instruction": "Do these without the word bank first.",
+          "items": [
+            {
+              "prompt": "Which sentence is correct?",
+              "options": [
+                "I wake up on seven.",
+                "I wake up at seven.",
+                "I wakes up at seven."
+              ],
+              "correct": "I wake up at seven.",
+              "feedback": "Use wake after I and at before a clock time."
+            },
+            {
+              "prompt": "Which asks about time?",
+              "options": [
+                "Do you get dressed?",
+                "What time you get dressed?",
+                "What time do you get dressed?"
+              ],
+              "correct": "What time do you get dressed?",
+              "feedback": "Use What time + do you + the action."
+            },
+            {
+              "prompt": "I pack my bag after breakfast. What happens earlier?",
+              "options": [
+                "Breakfast",
+                "Packing my bag",
+                "The sentence doesn’t say."
+              ],
+              "correct": "Breakfast",
+              "feedback": "After breakfast means breakfast happened earlier."
+            }
+          ]
+        },
+        {
+          "id": "my-timeline",
+          "kind": "planner",
+          "title": "Plan seven morning actions",
+          "instruction": "Choose seven different actions. Add times to at least three steps. Your order can be different from Lina’s. You can invent your morning.",
+          "cards": [
+            "wake-up",
+            "get-out-of-bed",
+            "make-my-bed",
+            "wash-my-face",
+            "brush-my-teeth",
+            "comb-my-hair",
+            "get-dressed",
+            "eat-breakfast",
+            "pack-my-bag",
+            "leave-home"
+          ],
+          "fields": [
+            [
+              "my-own-question",
+              "A question for my listener: What time do you…?"
+            ]
+          ],
+          "checks": [
+            "Seven different actions",
+            "At least three clock times"
+          ]
+        },
+        {
+          "id": "performance",
+          "kind": "response",
+          "title": "Tell or write your morning",
+          "instruction": "Tell a partner for 45–60 seconds or write 7–9 linked sentences. Include seven actions, three times, three sequence expressions and one before or after sentence. Ask or answer one time question. Keep this first version.",
+          "fields": [
+            [
+              "first-version",
+              "Draft or speaking notes"
+            ],
+            [
+              "listener-feedback",
+              "One strength and one improvement from your listener"
+            ]
+          ],
+          "checks": [
+            "Seven actions with a clear beginning and ending",
+            "Three times and three sequence expressions",
+            "A before or after sentence and a question or answer"
+          ]
+        },
+        {
+          "id": "revision",
+          "kind": "response",
+          "title": "Improve one part, then reflect",
+          "instruction": "Use a partner’s feedback or the checklist. Retell one part or rewrite one sentence. Say why the new version is easier to follow. Keep both versions for your teacher.",
+          "fields": [
+            [
+              "revised",
+              "Improved line or section"
+            ],
+            [
+              "why-clearer",
+              "What I changed and why"
+            ],
+            [
+              "next-time",
+              "My next focus: actions, clock times, order or questions"
+            ]
+          ],
+          "checks": [
+            "I can point to one useful improvement",
+            "I can say what to practise next"
+          ]
+        }
+      ]
+    }
+  ]
+}

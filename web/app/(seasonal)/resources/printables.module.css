@@ -1,0 +1,393 @@
+.page {
+  --season-ink: #182548;
+  --season-muted: #43516a;
+  --season-stroke: #dce4ec;
+  --season-paper: #fff;
+  color: var(--season-ink);
+  overflow-wrap: break-word;
+}
+
+.page[data-theme="evergreen"],
+.card[data-theme="evergreen"] {
+  --season-accent: #07554a;
+  --season-bg: #e8f6ef;
+  --season-edge: #bcd7cb;
+}
+.page[data-theme="frost"],
+.card[data-theme="frost"] {
+  --season-accent: #17496c;
+  --season-bg: #e9f5fb;
+  --season-edge: #c0dce8;
+}
+.page[data-theme="plum"],
+.card[data-theme="plum"] {
+  --season-accent: #553572;
+  --season-bg: #f3edf9;
+  --season-edge: #d8c9e9;
+}
+.page[data-theme="honey"],
+.card[data-theme="honey"] {
+  --season-accent: #65420f;
+  --season-bg: #fff5df;
+  --season-edge: #e6d5aa;
+}
+
+.page h1,
+.page h2,
+.page h3 {
+  margin: 0;
+  color: var(--season-ink);
+}
+.page h1 {
+  max-inline-size: 26ch;
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.page h2 {
+  font-size: clamp(1.36rem, 4vw, 1.8rem);
+  line-height: 1.16;
+}
+.page h3 {
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+.page p {
+  margin: .6rem 0 0;
+  color: var(--season-muted);
+  font-weight: 600;
+  line-height: 1.55;
+}
+.page a:focus-visible {
+  outline: 2px solid var(--season-accent);
+  outline-offset: 4px;
+}
+
+.hubHero,
+.packHero {
+  position: relative;
+  background: var(--season-bg);
+  border: 1px solid var(--season-edge);
+  border-radius: 1.35rem;
+  padding: clamp(1.1rem, 4.5vw, 2.35rem);
+}
+
+.hubHero {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.heroFlake {
+  position: absolute;
+  z-index: -1;
+  color: var(--season-accent);
+  opacity: .12;
+  inset-block-end: -1.35rem;
+  inset-inline-end: -.85rem;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.heroCopy {
+  min-inline-size: 0;
+}
+
+.page .eyebrow {
+  margin: 0 0 .8rem;
+  color: var(--season-accent);
+  font-size: .73rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.page .lead {
+  margin: 1rem 0 0;
+  max-inline-size: 55ch;
+  font-size: 1.03rem;
+}
+
+.packHero {
+  display: grid;
+  gap: 1.45rem;
+  align-items: center;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 1.1rem 0 0;
+}
+.tags span {
+  background: #fffc;
+  border: 1px solid var(--season-edge);
+  border-radius: 1rem;
+  color: var(--season-accent);
+  font-size: .8rem;
+  font-weight: 850;
+  padding: .28rem .62rem;
+}
+
+.page .download,
+.page .downloadSubtle,
+.page .detailsLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: .65rem;
+  font-size: .94rem;
+  line-height: 1.2;
+  min-block-size: 2.75rem;
+  text-decoration: none;
+}
+.page .download {
+  margin-block-start: 1.35rem;
+  padding: .65rem .93rem;
+  background: var(--season-accent);
+  color: white;
+}
+.page .download svg,
+.page .downloadSubtle svg,
+.page .detailsLink svg {
+  flex: none;
+}
+.page .download:hover {
+  background: var(--season-ink);
+}
+.page .helper {
+  margin-block-start: .55rem;
+  font-size: .85rem;
+}
+.preview {
+  margin: 0;
+  min-inline-size: 0;
+}
+.previewMat {
+  display: grid;
+  place-items: center;
+  block-size: clamp(13.5rem, 68vw, 18rem);
+  padding: .65rem;
+  overflow: hidden;
+  border: 1px solid var(--season-edge);
+  border-radius: .85rem;
+  background: #fffc;
+}
+.previewMat img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-height: 100%;
+  min-width: 0;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: .18rem;
+  box-shadow: 0 2px 7px #25344a24;
+}
+.preview figcaption {
+  margin-block-start: .45rem;
+  color: var(--season-muted);
+  font-size: .73rem;
+  line-height: 1.3;
+  text-align: center;
+}
+.section,
+.example,
+.printNote,
+.related {
+  margin-block-start: clamp(1.6rem, 4vw, 2.5rem);
+}
+.cardGrid {
+  display: grid;
+  gap: .9rem;
+  margin-block-start: 1.2rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  background: var(--season-paper);
+  border: 1px solid var(--season-edge);
+  border-radius: 1rem;
+  overflow: hidden;
+  padding: .85rem;
+}
+.card .previewMat {
+  block-size: 11rem;
+  background: var(--season-bg);
+}
+.cardCopy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: .9rem .3rem .3rem;
+}
+.cardCopy .eyebrow {
+  margin-block-end: .3rem;
+}
+.cardCopy h3 a {
+  color: var(--season-ink);
+  text-decoration-color: var(--season-edge);
+}
+.cardCopy h3 a:hover {
+  text-decoration-color: var(--season-accent);
+}
+.cardCopy > p:not(.eyebrow) {
+  font-size: .94rem;
+}
+.cardCopy .cardFacts {
+  margin-block-start: auto;
+  color: var(--season-accent);
+  font-weight: 850;
+  padding-block-start: .8rem;
+}
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-block-start: .85rem;
+}
+.page .detailsLink {
+  background: var(--season-bg);
+  border: 1px solid var(--season-edge);
+  color: var(--season-accent);
+  padding: .55rem .7rem;
+}
+.page .downloadSubtle {
+  border: 1px solid var(--season-edge);
+  color: var(--season-accent);
+  padding: .55rem .7rem;
+}
+.page .downloadSubtle:hover,
+.page .detailsLink:hover {
+  background: var(--season-accent);
+  color: white;
+}
+.pageRanges {
+  display: grid;
+  gap: .75rem;
+  margin: .9rem 0 1.2rem;
+}
+.pageRanges > div {
+  background: var(--season-bg);
+  border: 1px solid var(--season-edge);
+  border-radius: .7rem;
+  padding: .8rem .9rem;
+}
+.pageRanges dt {
+  color: var(--season-accent);
+  font-size: .75rem;
+  font-weight: 900;
+}
+.pageRanges dd {
+  margin: .2rem 0 0;
+  font-weight: 750;
+}
+.page .pageList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pageList li {
+  display: grid;
+  align-items: start;
+  gap: .38rem;
+  margin: 0;
+  padding: .9rem 0;
+  border-block-end: 1px solid var(--season-stroke);
+}
+.pageLabel {
+  color: var(--season-accent);
+  font-size: .83rem;
+  font-weight: 850;
+}
+.pageList li p {
+  margin-block-start: .28rem;
+}
+.example {
+  background: var(--season-bg);
+  border: 1px solid var(--season-edge);
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.45rem);
+}
+.example .examplePrompt {
+  color: var(--season-accent);
+  font-size: 1.1rem;
+  font-weight: 850;
+}
+.printNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .8rem;
+  border: 1px solid var(--season-stroke);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.printNote svg {
+  color: var(--season-accent);
+}
+.printNote h2 {
+  font-size: 1.25rem;
+}
+.related h2 {
+  font-size: 1.3rem;
+}
+.related ul {
+  margin-block-start: .65rem;
+}
+.related a {
+  color: var(--season-accent);
+}
+.related a:hover {
+  color: var(--season-ink);
+}
+
+@media (min-width: 35rem) {
+  .cardGrid,
+  .pageRanges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pageList li {
+    grid-template-columns: 7.65rem minmax(0, 1fr);
+    gap: .75rem;
+  }
+  .pageLabel {
+    padding-block-start: .08rem;
+  }
+}
+@media (min-width: 41rem) {
+  .packHero {
+    grid-template-columns: minmax(0, 1fr) minmax(9.5rem, 37%);
+  }
+  .packHero .previewMat {
+    block-size: 17rem;
+  }
+  .heroFlake {
+    inset-block-end: -.65rem;
+    inset-inline-end: .5rem;
+    inline-size: 10rem;
+    block-size: 10rem;
+  }
+}
+
+.sampleSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: center;
+  margin-block: clamp(1.5rem, 4vw, 3rem);
+}
+.sampleSection .preview {
+  max-width: 24rem;
+  margin-inline: auto;
+}
+.sampleSection p {
+  max-width: 38ch;
+}
+@media (min-width: 640px) {
+  .sampleSection { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
+}

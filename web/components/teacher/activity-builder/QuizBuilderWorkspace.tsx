@@ -44,6 +44,7 @@ import {
   WordGameEditor,
 } from "@/components/teacher/activity-builder/QuizBuilderCoreFormatEditors";
 import { bankPathForStudioActivity } from "@/lib/studio-activities/paths";
+import type { GamesListenAndChooseAuthoringDocument } from "@/lib/activity-builder/games/types-listen-and-choose";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
 import { createPracticeTrackFromQuizCards } from "@/lib/activity-builder/games/quiz-builder-practice-track";
 import { persistActivityTrackDraft } from "@/lib/activity-tracks";
@@ -143,24 +144,34 @@ function createQuizCard(format: VocabCompileFormat): StagedQuizCard {
   };
 }
 
-export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActivityId?: string | null }) {
+export function QuizBuilderWorkspace({
+  initialActivityId = null,
+  initialListeningDraft = null,
+}: {
+  initialActivityId?: string | null;
+  initialListeningDraft?: GamesListenAndChooseAuthoringDocument | null;
+}) {
   const router = useRouter();
-  const [screen, setScreen] = useState<Screen>("landing");
+  const [screen, setScreen] = useState<Screen>(initialListeningDraft ? "editor" : "landing");
   const [landingPanel, setLandingPanel] = useState<LandingPanel>("home");
   const [session, setSession] = useState<QuizSession>(() =>
-    createBlankSession("multiple_choice"),
+    initialListeningDraft
+      ? sessionFromAuthoring("listen_and_choose", initialListeningDraft)
+      : createBlankSession("multiple_choice"),
   );
   const [selectedItemId, setSelectedItemId] = useState(() =>
-    sessionItemIds(createBlankSession("multiple_choice"))[0] ?? "",
+    sessionItemIds(session)[0] ?? "",
   );
   const [setupCards, setSetupCards] = useState<StagedQuizCard[]>([]);
   const [batchDrafts, setBatchDrafts] = useState<GeneratedQuizDraft[]>([]);
-  const [masterPrompt, setMasterPrompt] = useState("What is this?");
+  const [masterPrompt, setMasterPrompt] = useState(initialListeningDraft?.interaction.bodyTextDefault ?? "What is this?");
   const [letterPrompt, setLetterPrompt] = useState(
     "Unscramble the letters to spell the word.",
   );
   const [bankId, setBankId] = useState<string | null>(null);
-  const [activitySource, setActivitySource] = useState<Record<string, unknown>>({ via: "quiz_builder" });
+  const [activitySource, setActivitySource] = useState<Record<string, unknown>>(
+    initialListeningDraft ? { via: "quiz_builder", template: initialListeningDraft.id } : { via: "quiz_builder" },
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const [skipped, setSkipped] = useState<VocabCompileSkipped[]>([]);
   const [busy, setBusy] = useState(false);
@@ -193,11 +204,11 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
   }, [notice]);
 
   useEffect(() => {
-    if (landingPanel !== "home") return;
+    if (screen !== "landing" || landingPanel !== "home") return;
     void refreshVocabLists();
     // Mount / return-home list refresh for setup cards.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [landingPanel]);
+  }, [landingPanel, screen]);
 
   const patchSession = useCallback((updater: (current: QuizSession) => QuizSession) => {
     setSession((current) => updater(cloneSession(current)));
@@ -892,7 +903,7 @@ export function QuizBuilderWorkspace({ initialActivityId = null }: { initialActi
               href={bankPathForStudioActivity(bankId)}
               className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800"
             >
-              Bank
+              {initialListeningDraft ? "Go to My activities" : "Bank"}
             </a>
           ) : null}
           <button

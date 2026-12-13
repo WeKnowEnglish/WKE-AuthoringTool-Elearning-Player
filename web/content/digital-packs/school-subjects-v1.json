@@ -1,0 +1,499 @@
+{
+  "id": "school-subjects-v1",
+  "title": "School Subjects: What’s Your Favourite?",
+  "subtitle": "School Subjects",
+  "cefr": "A2",
+  "level": "Grades 4–5",
+  "intro": "Match six subjects to what you do, listen for a reason, then share and improve your own choice.",
+  "cards": {
+    "science": {
+      "label": "science",
+      "sentence": "In science, we do experiments.",
+      "image": "/wke-preview/school-subjects-v1/science.webp",
+      "audio": "/wke-preview/school-subjects-v1/say-science.mp3",
+      "alt": "A laboratory flask with green liquid and bubbles."
+    },
+    "maths": {
+      "label": "maths",
+      "sentence": "In maths, we solve problems.",
+      "image": "/wke-preview/school-subjects-v1/maths.webp",
+      "audio": "/wke-preview/school-subjects-v1/say-maths.mp3",
+      "alt": "A calculator with a plus sign and number buttons."
+    },
+    "geography": {
+      "label": "geography",
+      "sentence": "In geography, we use maps.",
+      "image": "/wke-preview/school-subjects-v1/geography.webp",
+      "audio": "/wke-preview/school-subjects-v1/say-geography.mp3",
+      "alt": "A folded map with a route line and a location pin."
+    },
+    "history": {
+      "label": "history",
+      "sentence": "In history, we learn about the past.",
+      "image": "/wke-preview/school-subjects-v1/history.webp",
+      "audio": "/wke-preview/school-subjects-v1/say-history.mp3",
+      "alt": "An old-style building with tall columns."
+    },
+    "music": {
+      "label": "music",
+      "sentence": "In music, we play instruments.",
+      "image": "/wke-preview/school-subjects-v1/music.webp",
+      "audio": "/wke-preview/school-subjects-v1/say-music.mp3",
+      "alt": "A pair of pink musical notes."
+    },
+    "computing": {
+      "label": "computing",
+      "sentence": "In computing, we write code.",
+      "image": "/wke-preview/school-subjects-v1/computing.webp",
+      "audio": "/wke-preview/school-subjects-v1/say-computing.mp3",
+      "alt": "A computer screen showing angle brackets and a slash."
+    }
+  },
+  "lessons": [
+    {
+      "id": "subjects-in-action",
+      "title": "Subjects in Action",
+      "minutes": 14,
+      "goal": "I can name six school subjects and talk about what we do in them.",
+      "evidence": "Name a subject and give one example of what you do in that lesson.",
+      "activities": [
+        {
+          "id": "subject-picture-deck",
+          "title": "Six school subjects",
+          "kind": "study",
+          "instruction": "Name each subject from the picture. Reveal the sentence, listen, and repeat the action.",
+          "cards": [
+            "science",
+            "maths",
+            "geography",
+            "history",
+            "music",
+            "computing"
+          ]
+        },
+        {
+          "id": "name-the-subject",
+          "title": "Name the subject",
+          "kind": "quiz",
+          "instruction": "Choose the subject that matches each picture.",
+          "items": [
+            {
+              "prompt": "What subject does the picture show?",
+              "options": [
+                "history",
+                "science",
+                "geography"
+              ],
+              "correct": "science",
+              "feedback": "In science, we do experiments.",
+              "image": "science"
+            },
+            {
+              "prompt": "What subject does the picture show?",
+              "options": [
+                "maths",
+                "music",
+                "history"
+              ],
+              "correct": "maths",
+              "feedback": "In maths, we solve problems.",
+              "image": "maths"
+            },
+            {
+              "prompt": "What subject does the picture show?",
+              "options": [
+                "computing",
+                "science",
+                "geography"
+              ],
+              "correct": "geography",
+              "feedback": "In geography, we use maps.",
+              "image": "geography"
+            },
+            {
+              "prompt": "What subject does the picture show?",
+              "options": [
+                "geography",
+                "history",
+                "science"
+              ],
+              "correct": "history",
+              "feedback": "In history, we learn about the past.",
+              "image": "history"
+            },
+            {
+              "prompt": "What subject does the picture show?",
+              "options": [
+                "music",
+                "computing",
+                "maths"
+              ],
+              "correct": "music",
+              "feedback": "In music, we play instruments.",
+              "image": "music"
+            },
+            {
+              "prompt": "What subject does the picture show?",
+              "options": [
+                "history",
+                "maths",
+                "computing"
+              ],
+              "correct": "computing",
+              "feedback": "In computing, we write code.",
+              "image": "computing"
+            }
+          ]
+        },
+        {
+          "id": "actions-at-school",
+          "title": "Match the lesson clue",
+          "kind": "quiz",
+          "instruction": "Read what one class is doing. Which subject is the best fit?",
+          "items": [
+            {
+              "prompt": "We solve problems about numbers. Today we work out how many stickers fit on six pages.",
+              "options": [
+                "music",
+                "maths",
+                "history"
+              ],
+              "correct": "maths",
+              "feedback": "In maths, we solve problems about numbers."
+            },
+            {
+              "prompt": "We use maps to find mountains and rivers.",
+              "options": [
+                "geography",
+                "computing",
+                "music"
+              ],
+              "correct": "geography",
+              "feedback": "In geography, we use maps to explore places."
+            },
+            {
+              "prompt": "We learn about the past. Today we look at how people travelled long ago.",
+              "options": [
+                "computing",
+                "history",
+                "maths"
+              ],
+              "correct": "history",
+              "feedback": "In history, we learn about people and events in the past."
+            },
+            {
+              "prompt": "We write code so a character can jump in a game.",
+              "options": [
+                "science",
+                "music",
+                "computing"
+              ],
+              "correct": "computing",
+              "feedback": "In computing, we write code. Code can tell a game character what to do."
+            }
+          ]
+        },
+        {
+          "id": "class-action-example",
+          "title": "What do you do in class?",
+          "kind": "response",
+          "instruction": "Choose a subject. Say or write what students do in it. Add one real or imagined example. Then ask a partner about a different subject.",
+          "fields": [
+            [
+              "one-subject",
+              "My subject"
+            ],
+            [
+              "action-model",
+              "What we do and one example"
+            ]
+          ],
+          "checks": [
+            "I named a school subject.",
+            "I gave one example of an activity in that subject."
+          ],
+          "support": {
+            "label": "Model",
+            "text": "In music, we play instruments. For example, we try a rhythm on the drums."
+          }
+        }
+      ]
+    },
+    {
+      "id": "listen-for-the-reason",
+      "title": "Listen for the Reason",
+      "minutes": 15,
+      "goal": "I can tell which subject a speaker likes and find the reason.",
+      "evidence": "Pull a subject and one example from a dialogue, then use because in your own answer.",
+      "activities": [
+        {
+          "id": "subject-dialogues",
+          "title": "Two favourite-subject interviews",
+          "kind": "quiz",
+          "instruction": "Listen for each speaker’s subject. Listen again for one example that helps you understand why.",
+          "items": [
+            {
+              "prompt": "Which subject does Nora like best?",
+              "options": [
+                "history",
+                "science",
+                "music"
+              ],
+              "correct": "science",
+              "feedback": "Nora says, “My favourite subject is science.”",
+              "audio": "/wke-preview/school-subjects-v1/nora-science.mp3",
+              "transcript": "Interviewer: What’s your favourite subject, Nora? Nora: My favourite subject is science because I like finding out what happens. Last week, we did an experiment. We tested which paper towel could hold more water."
+            },
+            {
+              "prompt": "What example does Nora give for science?",
+              "options": [
+                "a map of a mountain",
+                "a song played on drums",
+                "an experiment with paper towels"
+              ],
+              "correct": "an experiment with paper towels",
+              "feedback": "Nora tested which paper towel could hold more water.",
+              "audio": "/wke-preview/school-subjects-v1/nora-science.mp3",
+              "transcript": "Interviewer: What’s your favourite subject, Nora? Nora: My favourite subject is science because I like finding out what happens. Last week, we did an experiment. We tested which paper towel could hold more water."
+            },
+            {
+              "prompt": "Why does Jamie choose computing?",
+              "options": [
+                "Jamie likes writing code.",
+                "Jamie likes reading about the past.",
+                "Jamie likes playing the drums."
+              ],
+              "correct": "Jamie likes writing code.",
+              "feedback": "Jamie wrote code for a game where a cat catches stars.",
+              "audio": "/wke-preview/school-subjects-v1/jamie-computing.mp3",
+              "transcript": "Alex: What’s your favourite subject, Jamie? Jamie: Computing, because I like writing code. I made a game where a cat catches stars. Alex: I like music. I play the drums, and I like keeping time with the group."
+            },
+            {
+              "prompt": "Which example does Alex give for music?",
+              "options": [
+                "making a game",
+                "keeping time with the group on the drums",
+                "solving a number problem"
+              ],
+              "correct": "keeping time with the group on the drums",
+              "feedback": "Alex says, “I play the drums, and I like keeping time with the group.”",
+              "audio": "/wke-preview/school-subjects-v1/jamie-computing.mp3",
+              "transcript": "Alex: What’s your favourite subject, Jamie? Jamie: Computing, because I like writing code. I made a game where a cat catches stars. Alex: I like music. I play the drums, and I like keeping time with the group."
+            }
+          ]
+        },
+        {
+          "id": "school-fair-in-order",
+          "title": "Follow the school fair",
+          "kind": "sequence",
+          "instruction": "Listen to the fair announcement. Tap the three subject stations in the order you hear them.",
+          "items": [
+            {
+              "id": "fair-announcement",
+              "name": "the school fair announcement",
+              "audio": "/wke-preview/school-subjects-v1/school-fair-order.mp3",
+              "transcript": "Welcome to the school fair. First, look at the geography map. Then, hear the history group tell a story about the past. Finally, listen to the music group play their instruments.",
+              "order": [
+                "geography",
+                "history",
+                "music"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "build-a-reason",
+          "title": "Build a subject answer",
+          "kind": "tiles",
+          "instruction": "Tap the chunks in order. Notice how because joins a subject and a reason.",
+          "items": [
+            {
+              "prompt": "Say why you like science.",
+              "bank": [
+                "we do experiments.",
+                "is science",
+                "because",
+                "My favourite subject"
+              ],
+              "order": [
+                "My favourite subject",
+                "is science",
+                "because",
+                "we do experiments."
+              ]
+            },
+            {
+              "prompt": "Say why you like history.",
+              "bank": [
+                "people long ago.",
+                "because",
+                "I like learning about",
+                "I like history"
+              ],
+              "order": [
+                "I like history",
+                "because",
+                "I like learning about",
+                "people long ago."
+              ]
+            },
+            {
+              "prompt": "Ask for a classmate’s subject.",
+              "bank": [
+                "subject?",
+                "your",
+                "What’s",
+                "favourite"
+              ],
+              "order": [
+                "What’s",
+                "your",
+                "favourite",
+                "subject?"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "add-a-detail",
+          "title": "Make a reason clearer",
+          "kind": "response",
+          "instruction": "Start with “I like this subject because it’s fun.” Choose a subject, then add what you actually enjoy doing.",
+          "fields": [
+            [
+              "specific-reason",
+              "My reason with an example"
+            ]
+          ],
+          "checks": [
+            "I used because.",
+            "I told my partner what I like doing."
+          ],
+          "support": {
+            "label": "Compare two reasons",
+            "text": "“I like geography because it’s fun” is a reason. “I like geography because I can use maps to find rivers” tells us more."
+          }
+        }
+      ]
+    },
+    {
+      "id": "share-your-choice",
+      "title": "Ask, Explain, Revise",
+      "minutes": 14,
+      "goal": "I can explain my favourite subject, ask a follow-up, and improve my reason.",
+      "evidence": "Give a subject and reason, answer a follow-up with an example, and revise one line.",
+      "activities": [
+        {
+          "id": "clearer-reasons",
+          "title": "Find the more specific reason",
+          "kind": "quiz",
+          "instruction": "Choose the answer that gives the detail asked for.",
+          "items": [
+            {
+              "prompt": "Which answer names something the learner does in music?",
+              "options": [
+                "I like music because it’s fun.",
+                "I like music because we play the drums together.",
+                "My favourite subject is music."
+              ],
+              "correct": "I like music because we play the drums together.",
+              "feedback": "This answer names an activity: playing the drums with others."
+            },
+            {
+              "prompt": "Your partner says, “I like geography because we use maps.” Which question asks for an example?",
+              "options": [
+                "Can you tell me about one map you use?",
+                "Is maths your favourite?",
+                "What’s your name?"
+              ],
+              "correct": "Can you tell me about one map you use?",
+              "feedback": "A follow-up asks the partner to tell you more."
+            },
+            {
+              "prompt": "Which answer explains the choice of history with an example from its lesson?",
+              "options": [
+                "I choose history because I like learning how people travelled long ago.",
+                "I choose history. Next question!",
+                "Computing is fun because we write code."
+              ],
+              "correct": "I choose history because I like learning how people travelled long ago.",
+              "feedback": "The reason is about one part of a history lesson: travel long ago."
+            }
+          ]
+        },
+        {
+          "id": "first-choice",
+          "title": "Choose your favourite subject",
+          "kind": "response",
+          "instruction": "Say or write 2–3 short lines about a subject you choose. Use because, then add a concrete example. Your choice can be one of the six subjects or another one you know.",
+          "fields": [
+            [
+              "first-version",
+              "My first subject answer"
+            ]
+          ],
+          "checks": [
+            "I named a subject.",
+            "I gave a reason and one detail that fits."
+          ],
+          "support": {
+            "label": "Sentence starters",
+            "text": "My favourite subject is ___ because ___. For example, we ___. Example: My favourite subject is science because I like experiments. We tested which paper towel could hold more water."
+          }
+        },
+        {
+          "id": "subject-survey",
+          "title": "Interview a partner",
+          "kind": "response",
+          "instruction": "Ask “What’s your favourite subject?” Listen to the reason, then ask one follow-up. Note the answer. Swap roles. If you are alone, interview a made-up classmate and answer in their voice.",
+          "fields": [
+            [
+              "partner-choice",
+              "My partner’s subject and reason"
+            ],
+            [
+              "follow-up-question",
+              "The follow-up question"
+            ],
+            [
+              "follow-up-answer",
+              "The new detail I heard"
+            ]
+          ],
+          "checks": [
+            "I asked a question about the reason.",
+            "I wrote or said one detail from the answer."
+          ],
+          "support": {
+            "label": "Follow-up ideas",
+            "text": "What did you make? Which instrument do you play? Can you give me an example?"
+          }
+        },
+        {
+          "id": "revise-your-choice",
+          "title": "Improve your answer",
+          "kind": "response",
+          "instruction": "Use the follow-up to make your reason clearer or add an example. Say or write your revised line. Tell your partner what got clearer.",
+          "fields": [
+            [
+              "revision",
+              "My clearer subject answer"
+            ],
+            [
+              "revision-change",
+              "The detail I changed"
+            ]
+          ],
+          "checks": [
+            "My revised reason still fits the subject.",
+            "I added or changed one useful detail."
+          ],
+          "support": {
+            "label": "Revision example",
+            "text": "First: I like maths because it’s interesting. Clearer: I like maths because I enjoy solving number problems. For example, I worked out how many stickers we needed for six pages."
+          }
+        }
+      ]
+    }
+  ]
+}

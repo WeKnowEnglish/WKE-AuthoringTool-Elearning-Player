@@ -77,7 +77,7 @@ export const TEACHER_COMPANIONS: readonly TeacherCompanion[] = [
       "Morning-to-Night-Extension.pdf"
     ],
     "seoTitle": "Daily Routines ESL Lesson Plan for Kids",
-    "seoDescription": "Teach daily routines to A1 English learners with a playable picture quiz, editable PowerPoint slides, a printable worksheet, and a short speaking lesson.",
+    "seoDescription": "Teach daily routines to A1 English learners with a free picture quiz and a listen-and-sequence activity, plus slides, a printable worksheet and speaking practice.",
     "skillTarget": "I can say what I do before school in order.",
     "model": "First, I wake up. Then, I eat breakfast. Finally, I go to school.",
     "inClass": "Show three morning-action pictures and invite learners to put them in order. Model the sentence starters. Partners ask what they do before school and answer with two or three steps.",

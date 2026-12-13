@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // Let crawlers see the noindex response on the four printable downloads.
+        allow: ["/", "/api/resources/seasonal/"],
         disallow: ["/api/", "/auth/callback"],
       },
     ],

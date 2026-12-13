@@ -1,0 +1,515 @@
+{
+  "id": "plan-a-day-out-v1",
+  "title": "Plan a Day Out: Make It Work",
+  "subtitle": "Plan a Day Out",
+  "cefr": "A2",
+  "level": "Upper primary",
+  "intro": "Read and hear start times, agree on two stops with a partner, and fix one part of your plan. The town and schedule are fictional.",
+  "cards": {
+    "park": {
+      "label": "Park",
+      "sentence": "You can start a visit to the park at ten in the morning, at noon, or at two in the afternoon.",
+      "image": "/wke-preview/plan-a-day-out-v1/park.webp",
+      "audio": "/wke-preview/plan-a-day-out-v1/say-park.mp3",
+      "alt": "A leafy park with trees and a bench beside a path."
+    },
+    "market": {
+      "label": "Market",
+      "sentence": "The market closes at noon. The only start time is ten in the morning.",
+      "image": "/wke-preview/plan-a-day-out-v1/market.webp",
+      "audio": "/wke-preview/plan-a-day-out-v1/say-market.mp3",
+      "alt": "A counter with apples and a striped market awning."
+    },
+    "museum": {
+      "label": "Museum",
+      "sentence": "The museum opens at noon. You can start your visit at noon or at two in the afternoon.",
+      "image": "/wke-preview/plan-a-day-out-v1/museum.webp",
+      "audio": "/wke-preview/plan-a-day-out-v1/say-museum.mp3",
+      "alt": "A museum building with steps, tall columns, and a triangle above the doorway."
+    },
+    "beach": {
+      "label": "Beach swim",
+      "sentence": "The beach swim starts at two in the afternoon.",
+      "image": "/wke-preview/plan-a-day-out-v1/beach.webp",
+      "audio": "/wke-preview/plan-a-day-out-v1/say-beach.mp3",
+      "alt": "A sandy beach with an umbrella beside blue waves."
+    },
+    "timetable": {
+      "label": "Day-out timetable",
+      "sentence": "Yes means you can start a visit at that time. Noon means twelve o'clock, in the middle of the day.",
+      "image": "/wke-preview/plan-a-day-out-v1/timetable.webp",
+      "audio": "/wke-preview/plan-a-day-out-v1/say-timetable.mp3",
+      "alt": "Park: 10 a.m., noon, or 2 p.m. Market: 10 a.m. only. Museum: noon or 2 p.m. Beach swim: 2 p.m. only."
+    }
+  },
+  "lessons": [
+    {
+      "id": "read-the-times",
+      "title": "Read and Hear Start Times",
+      "minutes": 13,
+      "goal": "I can find and explain which times work in a timetable.",
+      "evidence": "Correct start times and a spoken or written correction.",
+      "activities": [
+        {
+          "id": "place-picture-bank",
+          "title": "Meet the Four Places",
+          "kind": "study",
+          "instruction": "Look at each place. Reveal the sentence, then listen for the possible start times.",
+          "cards": [
+            "park",
+            "market",
+            "museum",
+            "beach"
+          ]
+        },
+        {
+          "id": "read-the-timetable",
+          "title": "Read the Timetable",
+          "kind": "quiz",
+          "instruction": "Find the right row and time. Yes means you can start a visit. Noon means 12 p.m.",
+          "items": [
+            {
+              "prompt": "When can you start a visit to the market?",
+              "options": [
+                "At noon.",
+                "At 10 a.m.",
+                "At 2 p.m."
+              ],
+              "correct": "At 10 a.m.",
+              "feedback": "The market closes at noon. Only 10 a.m. says Yes.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "What is the earliest museum start time?",
+              "options": [
+                "2 p.m.",
+                "10 a.m.",
+                "Noon."
+              ],
+              "correct": "Noon.",
+              "feedback": "Noon is the first time that says Yes for the museum.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "Where can you start a visit at all three times?",
+              "options": [
+                "The park.",
+                "The museum.",
+                "The market."
+              ],
+              "correct": "The park.",
+              "feedback": "The park has three Yes boxes.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "Which two places have a noon start time?",
+              "options": [
+                "The museum and the beach swim.",
+                "The park and the museum.",
+                "The park and the market."
+              ],
+              "correct": "The park and the museum.",
+              "feedback": "At noon, the park and museum both say Yes.",
+              "image": "timetable",
+              "imageLayout": "map"
+            }
+          ]
+        },
+        {
+          "id": "hear-the-announcements",
+          "title": "Listen for the Time That Matters",
+          "kind": "quiz",
+          "instruction": "Listen for when a visit can start, not just the first time you hear.",
+          "items": [
+            {
+              "prompt": "What is the only market start time?",
+              "options": [
+                "Noon.",
+                "2 p.m.",
+                "10 a.m."
+              ],
+              "correct": "10 a.m.",
+              "feedback": "Start at 10 a.m.; noon is when the market closes.",
+              "audio": "/wke-preview/plan-a-day-out-v1/market-announcement.mp3",
+              "transcript": "The market closes at noon. Please start your market visit at ten in the morning."
+            },
+            {
+              "prompt": "When does the market close?",
+              "options": [
+                "At noon.",
+                "At 10 a.m.",
+                "At 2 p.m."
+              ],
+              "correct": "At noon.",
+              "feedback": "Noon is the closing time, not a start time.",
+              "audio": "/wke-preview/plan-a-day-out-v1/market-announcement.mp3",
+              "transcript": "The market closes at noon. Please start your market visit at ten in the morning."
+            },
+            {
+              "prompt": "Which time should you keep free for the beach swim?",
+              "options": [
+                "10 a.m.",
+                "2 p.m.",
+                "Noon."
+              ],
+              "correct": "2 p.m.",
+              "feedback": "The beach swim starts at 2 p.m. only.",
+              "audio": "/wke-preview/plan-a-day-out-v1/beach-announcement.mp3",
+              "transcript": "The beach swim starts at two in the afternoon. If you want to swim, keep that time free."
+            }
+          ]
+        },
+        {
+          "id": "fix-the-market-time",
+          "title": "Fix a Market Suggestion",
+          "kind": "response",
+          "instruction": "Your partner says, “Let’s go to the market at 2 p.m.” Give a better time with “How about …?” Say why the first plan is not possible.",
+          "support": {
+            "label": "See the available start times",
+            "text": "Park: 10 a.m., noon, or 2 p.m. Market: 10 a.m. only. Museum: noon or 2 p.m. Beach swim: 2 p.m. only."
+          },
+          "fields": [
+            [
+              "market-reply",
+              "My better time"
+            ],
+            [
+              "market-reason",
+              "Why the first time does not work"
+            ]
+          ],
+          "checks": [
+            "My new market time is available.",
+            "I explained why 2 p.m. does not work."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agree-two-stops",
+      "title": "Agree on Two Stops",
+      "minutes": 15,
+      "goal": "I can suggest a place and time, then agree or suggest a change.",
+      "evidence": "A two-stop plan that gives both partners their place and uses different times.",
+      "activities": [
+        {
+          "id": "hear-the-partners",
+          "title": "Listen as Partners Change a Plan",
+          "kind": "quiz",
+          "instruction": "Listen for the first suggestion, the timetable problem, and the new plan.",
+          "items": [
+            {
+              "prompt": "What place does Partner A suggest first?",
+              "options": [
+                "The park.",
+                "The museum.",
+                "The market."
+              ],
+              "correct": "The museum.",
+              "feedback": "Partner A suggests the museum at 10 a.m.",
+              "audio": "/wke-preview/plan-a-day-out-v1/museum-at-noon.mp3",
+              "transcript": "Partner A: Let's go to the museum at ten in the morning. Partner B: How about noon? The museum opens then. Partner A: That works."
+            },
+            {
+              "prompt": "Why does Partner B suggest noon?",
+              "options": [
+                "The museum opens at noon.",
+                "The beach swim starts at noon.",
+                "The market opens at noon."
+              ],
+              "correct": "The museum opens at noon.",
+              "feedback": "The museum opens at noon, so 10 a.m. is too early.",
+              "audio": "/wke-preview/plan-a-day-out-v1/museum-at-noon.mp3",
+              "transcript": "Partner A: Let's go to the museum at ten in the morning. Partner B: How about noon? The museum opens then. Partner A: That works."
+            },
+            {
+              "prompt": "Why can’t both stops start at 2 p.m.?",
+              "options": [
+                "The museum is closed all day.",
+                "The beach swim starts at noon.",
+                "The beach swim needs the 2 p.m. slot."
+              ],
+              "correct": "The beach swim needs the 2 p.m. slot.",
+              "feedback": "Save 2 p.m. for the beach swim. The museum also has a noon slot.",
+              "audio": "/wke-preview/plan-a-day-out-v1/museum-then-beach.mp3",
+              "transcript": "Partner A: I'd like to go to the museum at two in the afternoon. Partner B: The beach swim starts at two. How about the museum at noon? Partner A: That works. Museum at noon, then the beach swim at two."
+            },
+            {
+              "prompt": "What do the partners agree to do first?",
+              "options": [
+                "Go to the beach at noon.",
+                "Visit the museum at noon.",
+                "Visit the museum at 2 p.m."
+              ],
+              "correct": "Visit the museum at noon.",
+              "feedback": "They visit the museum at noon, then go to the beach swim at 2 p.m.",
+              "audio": "/wke-preview/plan-a-day-out-v1/museum-then-beach.mp3",
+              "transcript": "Partner A: I'd like to go to the museum at two in the afternoon. Partner B: The beach swim starts at two. How about the museum at noon? Partner A: That works. Museum at noon, then the beach swim at two."
+            }
+          ]
+        },
+        {
+          "id": "build-visit-lines",
+          "title": "Build Your Planning Lines",
+          "kind": "tiles",
+          "instruction": "Put the chunks in order. Say each line aloud after you check it.",
+          "items": [
+            {
+              "prompt": "Ask where your partner wants to go.",
+              "bank": [
+                "like to go?",
+                "Where",
+                "would you"
+              ],
+              "order": [
+                "Where",
+                "would you",
+                "like to go?"
+              ]
+            },
+            {
+              "prompt": "Suggest the museum at noon.",
+              "bank": [
+                "to the museum",
+                "at noon.",
+                "Let’s go"
+              ],
+              "order": [
+                "Let’s go",
+                "to the museum",
+                "at noon."
+              ]
+            },
+            {
+              "prompt": "Offer a different time.",
+              "bank": [
+                "about",
+                "How",
+                "2 p.m.?"
+              ],
+              "order": [
+                "How",
+                "about",
+                "2 p.m.?"
+              ]
+            },
+            {
+              "prompt": "Agree politely.",
+              "bank": [
+                "works.",
+                "that",
+                "Yes,"
+              ],
+              "order": [
+                "Yes,",
+                "that",
+                "works."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "solve-the-shared-route",
+          "title": "Find a Plan for Both Partners",
+          "kind": "quiz",
+          "instruction": "One partner wants the museum and one wants the beach swim. Check both rows.",
+          "items": [
+            {
+              "prompt": "Which two-stop plan gives each person their place and uses different times?",
+              "options": [
+                "Museum noon → beach swim 2 p.m.",
+                "Beach swim noon → museum 2 p.m.",
+                "Museum noon → park 2 p.m."
+              ],
+              "correct": "Museum noon → beach swim 2 p.m.",
+              "feedback": "Museum at noon and beach swim at 2 p.m. are both available.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "Why doesn’t the beach swim work at noon?",
+              "options": [
+                "The park is closed.",
+                "The museum is open.",
+                "The beach swim has only a 2 p.m. start."
+              ],
+              "correct": "The beach swim has only a 2 p.m. start.",
+              "feedback": "At noon the beach row says No. The only swim starts at 2 p.m.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "Which stop has the least choice of time in your pair task?",
+              "options": [
+                "The museum: it can only start at 2 p.m.",
+                "The beach swim: it can only start at 2 p.m.",
+                "Both: they each have only one start time."
+              ],
+              "correct": "The beach swim: it can only start at 2 p.m.",
+              "feedback": "Save the beach swim’s only slot first.",
+              "image": "timetable",
+              "imageLayout": "map"
+            }
+          ]
+        },
+        {
+          "id": "partner-change-and-agree",
+          "title": "Plan With a Partner",
+          "kind": "response",
+          "instruction": "Choose A or B. Ask your partner where they would like to go. Take turns: suggest a time, then agree or make a new suggestion. Keep both places and use two different start times. Alone? Play both roles.",
+          "support": {
+            "label": "Open the two role cards and start times",
+            "text": "A wants the museum. B wants the beach swim. Park: 10 a.m., noon, or 2 p.m. Market: 10 a.m. only. Museum: noon or 2 p.m. Beach swim: 2 p.m. only. Try “Let’s go to … at …”, “How about …?” and “That works.”"
+          },
+          "fields": [
+            [
+              "pair-first",
+              "First stop and time"
+            ],
+            [
+              "pair-next",
+              "Next stop and time"
+            ],
+            [
+              "pair-dialogue",
+              "Our suggestion and reply"
+            ]
+          ],
+          "checks": [
+            "Both partners get their place.",
+            "The earlier start is first and the times are different.",
+            "We each spoke or wrote one line."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan-before-two",
+      "title": "Plan Before 2 p.m.",
+      "minutes": 15,
+      "goal": "I can choose and explain a different plan, check it with a partner, and improve it.",
+      "evidence": "A before-2 two-stop plan, a suggestion and reply, and one revised line.",
+      "activities": [
+        {
+          "id": "before-two-check",
+          "title": "Check the New Time Limit",
+          "kind": "quiz",
+          "instruction": "Now your two starts must be 10 a.m. and noon. The museum must be one stop. Check which places can start on time.",
+          "items": [
+            {
+              "prompt": "Which pair of ideas could both work as different plans?",
+              "options": [
+                "Park 10 → museum noon OR market 10 → museum noon.",
+                "Park 10 → museum 2 OR beach noon → museum 2.",
+                "Museum 10 → park noon OR museum 10 → market noon."
+              ],
+              "correct": "Park 10 → museum noon OR market 10 → museum noon.",
+              "feedback": "The park or market can start at 10 a.m. The museum must start at noon.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "Why doesn’t park 10 a.m. → museum 2 p.m. work for this task?",
+              "options": [
+                "You can never go to the museum at 2 p.m.",
+                "The second visit must start at noon, not at 2 p.m.",
+                "The park has no 10 a.m. start."
+              ],
+              "correct": "The second visit must start at noon, not at 2 p.m.",
+              "feedback": "The museum really can start at 2 p.m., but today’s plan must have a noon start.",
+              "image": "timetable",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "Is museum 10 a.m. → market noon possible?",
+              "options": [
+                "Yes, both are open at those start times.",
+                "Yes, if you agree with your partner.",
+                "No. The museum opens at noon, and the market closes then."
+              ],
+              "correct": "No. The museum opens at noon, and the market closes then.",
+              "feedback": "Both starts are wrong. The market can start at 10 a.m., then the museum at noon.",
+              "image": "timetable",
+              "imageLayout": "map"
+            }
+          ]
+        },
+        {
+          "id": "draft-before-two",
+          "title": "Draft Your Before-2 Plan",
+          "kind": "response",
+          "instruction": "Choose a plan. Include the museum and one different stop. Start one at 10 a.m. and one at noon. Write each place and time in order.",
+          "support": {
+            "label": "Open the available start times",
+            "text": "Park: 10 a.m., noon, or 2 p.m. Market: 10 a.m. only. Museum: noon or 2 p.m. Beach swim: 2 p.m. only."
+          },
+          "fields": [
+            [
+              "draft-first",
+              "My first stop and start time"
+            ],
+            [
+              "draft-next",
+              "My next stop and start time"
+            ]
+          ],
+          "checks": [
+            "My plan includes the museum.",
+            "My two stops start at 10 a.m. and noon."
+          ]
+        },
+        {
+          "id": "read-another-pair",
+          "title": "Tell Your Plan and Check It",
+          "kind": "response",
+          "instruction": "Say your plan to another pair. Include one suggestion and one reply. Ask, “Can we really start both visits at those times?” On your own, say the suggestion and reply, then check both rows.",
+          "support": {
+            "label": "Show speaking frames",
+            "text": "First, let’s go to the ___ at ___. Next, how about the ___ at ___? That works. / That time does not work because ___."
+          },
+          "fields": [
+            [
+              "first-version",
+              "My first spoken or written plan"
+            ],
+            [
+              "review-comment",
+              "One thing the listener checked or asked me to fix"
+            ]
+          ],
+          "checks": [
+            "A listener could hear both times and places.",
+            "The suggestion and reply fit the timetable."
+          ]
+        },
+        {
+          "id": "revise-the-plan",
+          "title": "Improve One Line",
+          "kind": "response",
+          "instruction": "Use your partner’s feedback. Fix a time or place if it does not work. If the plan already works, make the order or the reason clearer. Read your improved line.",
+          "support": {
+            "label": "See an example revision",
+            "text": "First: “Go to the museum later.” Better: “Next, let’s go to the museum at noon. It opens then.”"
+          },
+          "fields": [
+            [
+              "revision",
+              "My improved plan line"
+            ],
+            [
+              "revision-reason",
+              "Why this line is clearer or more workable"
+            ]
+          ],
+          "checks": [
+            "I kept my first plan.",
+            "My better line still fits the timetable and the before-2 rule."
+          ]
+        }
+      ]
+    }
+  ]
+}

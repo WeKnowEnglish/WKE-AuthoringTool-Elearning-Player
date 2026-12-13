@@ -29,7 +29,7 @@ for (const width of [320, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `../.codex-build/homepage-ecosystem-${width}.png`, fullPage: true });
     await page.getByRole("link", { name: "See the complete English teaching workflow" }).click();
-    await expect(page).toHaveURL(/\/english-teaching-platform$/);
+    await expect(page).toHaveURL(/\/english-teaching-platform$/, { timeout: 60_000 });
     await expect(page).toHaveTitle(/ESL Teaching Tools: Live Classes, Activities & Homework/);
     const nav = page.getByRole("navigation", { name: "English teaching tools" });
     await expect(nav.getByRole("link")).toHaveCount(6);

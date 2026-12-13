@@ -1,0 +1,540 @@
+{
+  "id": "school-things-v1",
+  "title": "School Things: Borrow and Return",
+  "subtitle": "School Things",
+  "cefr": "A1",
+  "level": "Grades 3–4",
+  "intro": "Name what’s in your school bag, ask to borrow an object, and give it back politely.",
+  "cards": {
+    "school-bag": {
+      "label": "school bag",
+      "sentence": "It is a school bag.",
+      "image": "/wke-preview/school-things-v1/school-bag.webp",
+      "audio": "/wke-preview/school-things-v1/say-school-bag.mp3",
+      "alt": "A backpack with two shoulder straps and a front pocket."
+    },
+    "rubber": {
+      "label": "rubber / eraser",
+      "sentence": "It is an eraser. You can also say a rubber.",
+      "image": "/wke-preview/school-things-v1/rubber.webp",
+      "audio": "/wke-preview/school-things-v1/say-rubber.mp3",
+      "alt": "A small pink-and-blue rectangular block with angled corners."
+    },
+    "pencil": {
+      "label": "pencil",
+      "sentence": "It is a pencil.",
+      "image": "/wke-preview/school-things-v1/pencil.webp",
+      "audio": "/wke-preview/school-things-v1/say-pencil.mp3",
+      "alt": "A yellow writing tool with a pointed graphite tip."
+    },
+    "ruler": {
+      "label": "ruler",
+      "sentence": "It is a ruler.",
+      "image": "/wke-preview/school-things-v1/ruler.webp",
+      "audio": "/wke-preview/school-things-v1/say-ruler.mp3",
+      "alt": "A long flat strip with evenly spaced measuring marks."
+    },
+    "notebook": {
+      "label": "notebook",
+      "sentence": "It is a notebook.",
+      "image": "/wke-preview/school-things-v1/notebook.webp",
+      "audio": "/wke-preview/school-things-v1/say-notebook.mp3",
+      "alt": "A spiral-bound book for writing notes."
+    },
+    "book": {
+      "label": "book",
+      "sentence": "It is a book.",
+      "image": "/wke-preview/school-things-v1/book.webp",
+      "audio": "/wke-preview/school-things-v1/say-book.mp3",
+      "alt": "A closed purple hardback with a label on the cover."
+    },
+    "pencil-case": {
+      "label": "pencil case",
+      "sentence": "It is a pencil case.",
+      "image": "/wke-preview/school-things-v1/pencil-case.webp",
+      "audio": "/wke-preview/school-things-v1/say-pencil-case.mp3",
+      "alt": "An open green pouch holding pencils and a ruler."
+    },
+    "pen": {
+      "label": "pen",
+      "sentence": "It is a pen.",
+      "image": "/wke-preview/school-things-v1/pen.webp",
+      "audio": "/wke-preview/school-things-v1/say-pen.mp3",
+      "alt": "A blue writing tool with a shiny clip and pointed metal tip."
+    }
+  },
+  "lessons": [
+    {
+      "id": "name-it",
+      "title": "What’s in My School Bag?",
+      "minutes": 12,
+      "goal": "I can name eight classroom objects and say what they are.",
+      "evidence": "Eight picture choices and two classroom-object sentences.",
+      "activities": [
+        {
+          "id": "object-deck",
+          "title": "Look, reveal, and say",
+          "kind": "study",
+          "instruction": "Name the object before you reveal the sentence. Listen, then say the sentence. A rubber (UK) and an eraser (US) are the same object here.",
+          "cards": [
+            "school-bag",
+            "rubber",
+            "pencil",
+            "ruler",
+            "notebook",
+            "book",
+            "pencil-case",
+            "pen"
+          ]
+        },
+        {
+          "id": "picture-check",
+          "title": "Name eight classroom objects",
+          "kind": "quiz",
+          "instruction": "Look at each picture. Pick the object name. Aim for six correct on your first try, then fix any mistakes.",
+          "items": [
+            {
+              "prompt": "What is this?",
+              "options": [
+                "ruler",
+                "pencil",
+                "pen"
+              ],
+              "correct": "pencil",
+              "feedback": "It is a pencil.",
+              "image": "pencil"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "pencil case",
+                "book",
+                "school bag"
+              ],
+              "correct": "pencil case",
+              "feedback": "It is a pencil case.",
+              "image": "pencil-case"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "book",
+                "pen",
+                "notebook"
+              ],
+              "correct": "notebook",
+              "feedback": "It is a notebook.",
+              "image": "notebook"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "pencil",
+                "ruler",
+                "rubber / eraser"
+              ],
+              "correct": "ruler",
+              "feedback": "It is a ruler.",
+              "image": "ruler"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "school bag",
+                "pencil case",
+                "notebook"
+              ],
+              "correct": "school bag",
+              "feedback": "It is a school bag.",
+              "image": "school-bag"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "ruler",
+                "pencil",
+                "rubber / eraser"
+              ],
+              "correct": "rubber / eraser",
+              "feedback": "It is an eraser. You can also say a rubber.",
+              "image": "rubber"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "pen",
+                "rubber / eraser",
+                "pencil"
+              ],
+              "correct": "pen",
+              "feedback": "It is a pen.",
+              "image": "pen"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "school bag",
+                "book",
+                "notebook"
+              ],
+              "correct": "book",
+              "feedback": "It is a book.",
+              "image": "book"
+            }
+          ]
+        },
+        {
+          "id": "bag-order",
+          "title": "Listen and pack Mina’s bag",
+          "kind": "sequence",
+          "instruction": "Hear Mina pack three objects. Tap the three pictures in the order you hear them.",
+          "items": [
+            {
+              "id": "mina-bag",
+              "name": "Mina’s school bag",
+              "audio": "/wke-preview/school-things-v1/mina-packs-her-bag.mp3",
+              "transcript": "Let's pack my school bag. First, I put in my notebook. Next, I put in my pencil case. Last, I put in my book.",
+              "order": [
+                "notebook",
+                "pencil-case",
+                "book"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "show-two",
+          "title": "Show and name two things",
+          "kind": "response",
+          "instruction": "Choose two things from the picture bank or your classroom. Say or write a full sentence about each. Try a pencil and an eraser if you want to practise both a and an.",
+          "support": {
+            "label": "Show sentence starters",
+            "text": "What is it? It’s a pencil. It’s an eraser. It’s a rubber."
+          },
+          "fields": [
+            [
+              "two-sentences",
+              "My two sentences"
+            ]
+          ],
+          "checks": [
+            "I named two different objects.",
+            "I started my sentences with It is or It’s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask-politely",
+      "title": "Can I Borrow It?",
+      "minutes": 15,
+      "goal": "I can ask politely, understand yes or no, and respond.",
+      "evidence": "A short exchange using please and a suitable reply.",
+      "activities": [
+        {
+          "id": "borrow-listening",
+          "title": "Listen: What do Mina and Eli say?",
+          "kind": "quiz",
+          "instruction": "Play each short classroom conversation. Choose what the speakers ask for or do. Use the transcript if you need it.",
+          "items": [
+            {
+              "prompt": "What does Mina ask to borrow?",
+              "options": [
+                "A pen.",
+                "A ruler.",
+                "A pencil case."
+              ],
+              "correct": "A ruler.",
+              "feedback": "Mina asks for a ruler.",
+              "audio": "/wke-preview/school-things-v1/mina-borrows-a-ruler.mp3",
+              "transcript": "Mina: Can I borrow a ruler, please? Eli: Yes, here you are. Mina: Thank you."
+            },
+            {
+              "prompt": "Does Eli lend Mina the ruler?",
+              "options": [
+                "Yes, he says “Here you are.”",
+                "No, he does not have one.",
+                "Mina already has two rulers."
+              ],
+              "correct": "Yes, he says “Here you are.”",
+              "feedback": "“Yes, here you are” means Eli gives her the ruler.",
+              "audio": "/wke-preview/school-things-v1/mina-borrows-a-ruler.mp3",
+              "transcript": "Mina: Can I borrow a ruler, please? Eli: Yes, here you are. Mina: Thank you."
+            },
+            {
+              "prompt": "What does Eli ask to borrow?",
+              "options": [
+                "A notebook.",
+                "A school bag.",
+                "An eraser."
+              ],
+              "correct": "An eraser.",
+              "feedback": "Eli asks for an eraser, also called a rubber.",
+              "audio": "/wke-preview/school-things-v1/eli-asks-for-an-eraser.mp3",
+              "transcript": "Eli: Can I borrow an eraser, please? Mina: Sorry, I do not have one. Eli: Okay, thanks anyway."
+            },
+            {
+              "prompt": "What does Mina say?",
+              "options": [
+                "Yes, here you are.",
+                "Sorry, I do not have one.",
+                "Here is your eraser."
+              ],
+              "correct": "Sorry, I do not have one.",
+              "feedback": "Mina politely says she does not have one.",
+              "audio": "/wke-preview/school-things-v1/eli-asks-for-an-eraser.mp3",
+              "transcript": "Eli: Can I borrow an eraser, please? Mina: Sorry, I do not have one. Eli: Okay, thanks anyway."
+            },
+            {
+              "prompt": "What happens in the last conversation?",
+              "options": [
+                "Mina gives Eli his ruler back.",
+                "Eli asks for a pen.",
+                "Mina puts a ruler in her bag."
+              ],
+              "correct": "Mina gives Eli his ruler back.",
+              "feedback": "Mina returns the ruler and says thank you.",
+              "audio": "/wke-preview/school-things-v1/mina-returns-a-ruler.mp3",
+              "transcript": "Mina: Here is your ruler. Thank you. Eli: You are welcome."
+            }
+          ]
+        },
+        {
+          "id": "build-request",
+          "title": "Put the polite words in order",
+          "kind": "tiles",
+          "instruction": "Tap the chunks to build a request or an answer. Use a before ruler and an before eraser in these examples.",
+          "items": [
+            {
+              "prompt": "Build the request for a ruler.",
+              "order": [
+                "Can I",
+                "borrow",
+                "a ruler,",
+                "please?"
+              ],
+              "bank": [
+                "a ruler,",
+                "please?",
+                "Can I",
+                "borrow"
+              ]
+            },
+            {
+              "prompt": "Build the request for an eraser.",
+              "order": [
+                "Can I",
+                "borrow",
+                "an eraser,",
+                "please?"
+              ],
+              "bank": [
+                "please?",
+                "an eraser,",
+                "borrow",
+                "Can I"
+              ]
+            },
+            {
+              "prompt": "Put the refusal in order.",
+              "order": [
+                "Sorry,",
+                "I",
+                "do not have",
+                "one."
+              ],
+              "bank": [
+                "one.",
+                "do not have",
+                "Sorry,",
+                "I"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "choose-reply",
+          "title": "Choose the reply that fits",
+          "kind": "quiz",
+          "instruction": "Read what is happening. Pick the reply that is both true and polite.",
+          "items": [
+            {
+              "prompt": "Your partner asks for a pen. You have a pen and say yes.",
+              "options": [
+                "Can I borrow a ruler, please?",
+                "Sorry, I do not have one.",
+                "Yes, here you are."
+              ],
+              "correct": "Yes, here you are.",
+              "feedback": "Here you are is what you can say when you hand it over."
+            },
+            {
+              "prompt": "Your partner asks for a pencil. You do not have one.",
+              "options": [
+                "Here is your pencil.",
+                "Sorry, I do not have one.",
+                "Yes, here you are."
+              ],
+              "correct": "Sorry, I do not have one.",
+              "feedback": "Say sorry and explain you do not have one."
+            },
+            {
+              "prompt": "Your partner gives you the notebook you asked for.",
+              "options": [
+                "Thank you.",
+                "Can I borrow your notebook, please?",
+                "Sorry, I do not have one."
+              ],
+              "correct": "Thank you.",
+              "feedback": "Say thank you after you receive it."
+            }
+          ]
+        },
+        {
+          "id": "try-it-twice",
+          "title": "Try both answers",
+          "kind": "response",
+          "instruction": "Pretend to borrow a book with a partner. After yes, say thank you. After no, say thanks anyway or politely ask for something else. Swap roles.",
+          "support": {
+            "label": "Show the two possible replies",
+            "text": "Can I borrow a book, please? → Yes, here you are. → Thank you. / Can I borrow a book, please? → Sorry, I don’t have one. → Thanks anyway."
+          },
+          "fields": [
+            [
+              "yes-version",
+              "My yes conversation"
+            ],
+            [
+              "no-version",
+              "My no conversation"
+            ]
+          ],
+          "checks": [
+            "I used please in my request.",
+            "I gave a suitable reply and thanked my partner."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "borrow-return",
+      "title": "Borrow, Swap, and Return",
+      "minutes": 16,
+      "goal": "I can handle a classroom borrowing problem and improve one line.",
+      "evidence": "A partner role-play or written exchange, including a return and one revision.",
+      "activities": [
+        {
+          "id": "fix-the-mix-up",
+          "title": "Repair a borrowing mix-up",
+          "kind": "quiz",
+          "instruction": "Choose the best words for each classroom situation.",
+          "items": [
+            {
+              "prompt": "Choose the correct request.",
+              "options": [
+                "Can I borrow a eraser, please?",
+                "Can I borrow an eraser, please?",
+                "Can I an eraser borrow, please?"
+              ],
+              "correct": "Can I borrow an eraser, please?",
+              "feedback": "Use an before the vowel sound in eraser."
+            },
+            {
+              "prompt": "Your classmate does not have a ruler. You could use a pen instead.",
+              "options": [
+                "Give me a ruler.",
+                "Yes, here you are.",
+                "Okay, thanks anyway. Can I borrow a pen, please?"
+              ],
+              "correct": "Okay, thanks anyway. Can I borrow a pen, please?",
+              "feedback": "Accept the answer, then make a new request."
+            },
+            {
+              "prompt": "The lesson is over. You have your partner’s pencil. What do you say when giving it back?",
+              "options": [
+                "Here is your pencil. Thank you.",
+                "Here is your ruler.",
+                "Can I borrow a pencil, please?"
+              ],
+              "correct": "Here is your pencil. Thank you.",
+              "feedback": "Name what you are returning and thank the lender."
+            }
+          ]
+        },
+        {
+          "id": "role-cards",
+          "title": "Get ready for the classroom challenge",
+          "kind": "response",
+          "instruction": "You are making a label for a picture. Pick role A or B and read your role in the box below. Plan one request and one reply. Don’t show your notes to your partner. You can mime the objects or use picture cards.",
+          "support": {
+            "label": "Open the role cards",
+            "text": "A: You have a pencil and a notebook. You need an eraser to fix a mark, and a pen to write your label. B: You have a pen and a ruler. You need a pencil to draw your picture. You do not have an eraser."
+          },
+          "fields": [
+            [
+              "ch-role",
+              "My role, A or B"
+            ],
+            [
+              "ch-have-need",
+              "What I have and what I need"
+            ],
+            [
+              "ch-opening",
+              "My first request"
+            ]
+          ],
+          "checks": [
+            "I picked my own role.",
+            "I planned a full, polite question."
+          ]
+        },
+        {
+          "id": "first-version",
+          "title": "Act it out, then swap",
+          "kind": "response",
+          "instruction": "Do the challenge with a partner, or write both sides in 6–8 short lines. Include a request you can say yes to and one you must say no to. Thank the lender and give one object back. In the spoken version, swap roles and use a new object.",
+          "fields": [
+            [
+              "first-version",
+              "My first exchange, or the lines I said aloud"
+            ]
+          ],
+          "checks": [
+            "I asked to borrow something with please.",
+            "We said yes once and no once.",
+            "We thanked the lender and gave an object back."
+          ]
+        },
+        {
+          "id": "improve",
+          "title": "Improve one line",
+          "kind": "response",
+          "instruction": "Ask your partner or teacher for one clear part and one change. Say or write that line again. Keep your first version, and explain what got clearer.",
+          "support": {
+            "label": "Show a revision example",
+            "text": "First try: “A ruler?” Second try: “Can I borrow a ruler, please?” My partner can now hear what I need and that I’m asking politely."
+          },
+          "fields": [
+            [
+              "feedback",
+              "One clear part and one change"
+            ],
+            [
+              "revision",
+              "My improved line"
+            ],
+            [
+              "reflection",
+              "Why the new line is clearer"
+            ]
+          ],
+          "checks": [
+            "I kept my first version.",
+            "I changed and repeated one line."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { SEASONAL_HUB_PATH } from "@/lib/lesson-plans/seasonal-printables";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ClassroomGamesArticle } from "@/components/marketing/ClassroomGamesArticle";
@@ -17,5 +19,10 @@ export default function NoPrepEnglishGamesPage() {
   return <MarketingPageShell breadcrumbs={[{name:"Home",path:"/"},{name:"Articles",path:"/articles"},{name:"No-prep English games",path:"/articles/no-prep-english-games"}]}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: "11 no-prep and low-prep ESL games for kids", author: { "@type": "Person", name: "Brady Myers", url: `${SITE_URL}/about` }, publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL }, mainEntityOfPage: `${SITE_URL}/articles/no-prep-english-games`, dateModified: "2026-12-12", image: mediaUrl("/articles/no-prep-games/classroom-categories-v1.webp") }).replace(/</g, "\\u003c") }} />
     <ClassroomGamesArticle markdown={article} />
+    <aside className="mt-8 rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
+      <h2 className="!mt-0">Need a quiet follow-up?</h2>
+      <p>After a class game, switch to a printable word search, picture match or reflection task. Pick a page for KS1 or KS2.</p>
+      <Link href={SEASONAL_HUB_PATH} className="inline-flex min-h-11 items-center font-bold">Browse the winter printables</Link>
+    </aside>
   </MarketingPageShell>;
 }

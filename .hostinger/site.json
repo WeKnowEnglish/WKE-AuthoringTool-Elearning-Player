@@ -14,6 +14,5 @@
     "branch": "preview-slim-release-20261208"
   },
   "customPreviewAssociationVerified": false,
-  "packageManager": "npm",
-  "packageManagerVersion": "11.11.0"
+  "packageManager": "npm"
 }

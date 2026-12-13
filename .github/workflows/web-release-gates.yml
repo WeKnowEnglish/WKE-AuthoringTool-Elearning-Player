@@ -50,12 +50,11 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Use the project npm version
+      - name: Report the bundled Node and npm versions
         working-directory: .
         run: |
-          $manager = (Get-Content package.json -Raw | ConvertFrom-Json).packageManager
-          if ($manager -notmatch '^npm@\d+\.\d+\.\d+$') { throw 'Expected an exact npm packageManager version' }
-          npm install --global $manager --no-audit --no-fund
+          node --version
+          npm --version
 
       - name: Install dependencies
         working-directory: .

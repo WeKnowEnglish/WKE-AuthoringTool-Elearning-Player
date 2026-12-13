@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -69,7 +70,7 @@ export function WordShapeHuntView({
 
   return (
     <div className={interactionNavReservePaddingClass}>
-      {parsed.prompt_audio_url ? <audio ref={audioRef} src={parsed.prompt_audio_url} preload="auto" className="hidden" /> : null}
+      {parsed.prompt_audio_url ? <audio ref={audioRef} src={mediaUrl(parsed.prompt_audio_url)} preload="auto" className="hidden" /> : null}
       <KidPanel>
         <p className="text-xl font-semibold">{parsed.prompt}</p>
         {parsed.prompt_audio_url ? (

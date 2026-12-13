@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import {
   parsePictureWritingAuthoringSection,
@@ -26,7 +27,7 @@ function splitCsv(value: string): string[] {
 function emptyPrompt(): PictureWritingSection["prompts"][number] {
   return {
     id: `write-${crypto.randomUUID().slice(0, 8)}`,
-    imageUrl: "/pilots/homework-template-one/part-5-q1.jpg",
+    imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q1.jpg"),
     imageAlt: "Describe this picture",
     question: "What happened?",
     promptWords: ["someone", "did", "something"],

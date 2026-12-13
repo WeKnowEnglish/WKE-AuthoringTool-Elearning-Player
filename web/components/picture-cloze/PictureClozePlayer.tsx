@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { BookOpenCheck, ChevronLeft, ChevronRight } from "lucide-react";
@@ -336,7 +337,7 @@ export function PictureClozePlayer({
           >
             <Image
               unoptimized
-              src={item.imageUrl}
+              src={mediaUrl(item.imageUrl)}
               alt={item.imageAlt}
               width={640}
               height={400}

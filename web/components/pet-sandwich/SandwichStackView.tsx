@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import {
@@ -41,7 +42,7 @@ export function SandwichStackView({
       )}
     >
       <Image
-        src={SANDWICH_PLATE_URL}
+        src={mediaUrl(SANDWICH_PLATE_URL)}
         alt=""
         width={256}
         height={128}
@@ -55,7 +56,7 @@ export function SandwichStackView({
         style={{ transform: `translateY(${SANDWICH_MINIGAME_STACK_TRANSLATE_Y_PX}px)` }}
       >
         <Image
-          src={SANDWICH_BOTTOM_BREAD_URL}
+          src={mediaUrl(SANDWICH_BOTTOM_BREAD_URL)}
           alt=""
           width={128}
           height={128}
@@ -79,7 +80,7 @@ export function SandwichStackView({
                 style={{ bottom: offset }}
               >
                 <Image
-                  src={item.imageUrl}
+                  src={mediaUrl(item.imageUrl)}
                   alt=""
                   width={112}
                   height={48}
@@ -106,7 +107,7 @@ export function SandwichStackView({
           style={{ marginTop: SANDWICH_MINIGAME_TOP_BREAD_OFFSET_Y_PX }}
         >
           <Image
-            src={SANDWICH_TOP_BREAD_URL}
+            src={mediaUrl(SANDWICH_TOP_BREAD_URL)}
             alt=""
             width={128}
             height={128}

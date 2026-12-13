@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import { MemoryCardFace } from "@/components/pet-memory/MemoryCardFace";
@@ -53,7 +54,7 @@ export function MemoryCardGrid({
             {faceUp ?
               <MemoryCardFace card={card} animate={state === "up"} />
             : <Image
-                src={MEMORY_CARD_BACK_URL}
+                src={mediaUrl(MEMORY_CARD_BACK_URL)}
                 alt=""
                 fill
                 className="object-cover"

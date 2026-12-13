@@ -1,8 +1,9 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { TrackedMarketingLink } from "@/components/landing/HomepageAnalytics";
 
-const HERO_IMAGE = "/landing/hero-family-standing.png";
-const MOBILE_HERO_IMAGE = "/landing/hero-mobile-teacher-child.png";
+const HERO_IMAGE = mediaUrl("/landing/hero-family-standing.png");
+const MOBILE_HERO_IMAGE = mediaUrl("/landing/hero-mobile-teacher-child.png");
 
 /**
  * Server-rendered hero — H1 and core copy are in the initial HTML without client JS.
@@ -11,7 +12,7 @@ export function LandingHero() {
   return (
     <section className="relative overflow-hidden border-b border-kid-ink/10 bg-[#fff3dd]">
       <Image
-        src={HERO_IMAGE}
+        src={mediaUrl(HERO_IMAGE)}
         alt=""
         fill
         priority
@@ -55,7 +56,7 @@ export function LandingHero() {
       </div>
       <div className="relative min-h-[32rem] sm:hidden">
         <Image
-          src={MOBILE_HERO_IMAGE}
+          src={mediaUrl(MOBILE_HERO_IMAGE)}
           alt="A smiling teacher carrying an excited student"
           fill
           priority

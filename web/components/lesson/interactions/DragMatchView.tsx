@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -311,7 +312,7 @@ export function DragMatchView({
           }
         >
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             className={interactionImageFitClass(parsed.image_fit)}
@@ -411,7 +412,7 @@ export function DragMatchView({
                 {zoneImageUrl ? (
                   <>
                     <Image
-                      src={zoneImageUrl}
+                      src={mediaUrl(zoneImageUrl)}
                       alt={z.label ?? ""}
                       fill
                       className={interactionImageFitClass(parsed.image_fit)}

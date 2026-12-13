@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import { importLessonPlayerHotspotPack } from "@/lib/wke-activity/import-lesson-player-pack";
@@ -20,7 +21,7 @@ function sampleActivity() {
       {
         id: "img-1",
         kind: "image",
-        src: "/pilots/explore-hotspots/demo.png",
+        src: mediaUrl("/pilots/explore-hotspots/demo.png"),
         mimeType: "image/png",
         intrinsicSize: { width: 16, height: 9 },
       },

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { TopDownSprite } from "@/components/topdown/TopDownSprite";
@@ -112,7 +113,7 @@ export function LetterFruitAtlasSection() {
           View {variant.label} source sheet
         </summary>
         <Image
-          src={atlas.imageSrc}
+          src={mediaUrl(atlas.imageSrc)}
           alt={`${variant.label} growth stages sheet`}
           width={atlas.width}
           height={atlas.height}

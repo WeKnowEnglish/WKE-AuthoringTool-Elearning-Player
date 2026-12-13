@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { EasyReaderBook } from "@/content/easy-readers/book-1";
 
 export const bookTwo: EasyReaderBook = {
@@ -6,7 +7,7 @@ export const bookTwo: EasyReaderBook = {
   title: "Where Is Milo?",
   level: "A1",
   bookNumber: 2,
-  cover: "/easy-readers/book-2/cover.png",
+  cover: mediaUrl("/easy-readers/book-2/cover.png"),
   description:
     "Milo is not in his basket. Mia and Leo follow the clues from their house to the park.",
   learningGoals: [
@@ -20,7 +21,7 @@ export const bookTwo: EasyReaderBook = {
       number: 1,
       title: "An Empty Basket",
       focus: "Mia and Leo discover that Milo is missing.",
-      illustration: "/easy-readers/book-2/chapter-1-an-empty-basket.png",
+      illustration: mediaUrl("/easy-readers/book-2/chapter-1-an-empty-basket.png"),
       illustrationAlt:
         "Mia and Leo look at Milo’s empty basket in the kitchen while the back door stands open.",
       paragraphs: [
@@ -59,7 +60,7 @@ export const bookTwo: EasyReaderBook = {
       number: 2,
       title: "Searching the House",
       focus: "The children look in every room.",
-      illustration: "/easy-readers/book-2/chapter-2-searching-the-house.png",
+      illustration: mediaUrl("/easy-readers/book-2/chapter-2-searching-the-house.png"),
       illustrationAlt:
         "Mia looks under a living-room sofa while Leo checks behind a bedroom curtain for Milo.",
       paragraphs: [
@@ -98,7 +99,7 @@ export const bookTwo: EasyReaderBook = {
       number: 3,
       title: "Clues in the Garden",
       focus: "Paw prints lead to a gap under the fence.",
-      illustration: "/easy-readers/book-2/chapter-3-clues-in-the-garden.png",
+      illustration: mediaUrl("/easy-readers/book-2/chapter-3-clues-in-the-garden.png"),
       illustrationAlt:
         "Mia and Leo follow muddy paw prints across their garden to a small gap under the fence.",
       paragraphs: [
@@ -137,7 +138,7 @@ export const bookTwo: EasyReaderBook = {
       number: 4,
       title: "Around the Neighborhood",
       focus: "Mia and Leo ask people near familiar places.",
-      illustration: "/easy-readers/book-2/chapter-4-around-the-neighborhood.png",
+      illustration: mediaUrl("/easy-readers/book-2/chapter-4-around-the-neighborhood.png"),
       illustrationAlt:
         "Mia shows Milo’s picture to a baker while Leo looks toward the bus stop and park.",
       paragraphs: [
@@ -176,7 +177,7 @@ export const bookTwo: EasyReaderBook = {
       number: 5,
       title: "A Bark by the Shed",
       focus: "A quiet sound leads the children to the park shed.",
-      illustration: "/easy-readers/book-2/chapter-5-a-bark-by-the-shed.png",
+      illustration: mediaUrl("/easy-readers/book-2/chapter-5-a-bark-by-the-shed.png"),
       illustrationAlt:
         "Mia and Leo listen beside a small wooden shed in the park as a dog paw appears under the door.",
       paragraphs: [
@@ -215,7 +216,7 @@ export const bookTwo: EasyReaderBook = {
       number: 6,
       title: "Two Animals Go Home",
       focus: "Milo and the kitten are both safely reunited with their families.",
-      illustration: "/easy-readers/book-2/chapter-6-two-animals-go-home.png",
+      illustration: mediaUrl("/easy-readers/book-2/chapter-6-two-animals-go-home.png"),
       illustrationAlt:
         "Mia and Leo hug Milo beside the open park shed while a happy family holds the rescued gray kitten.",
       paragraphs: [

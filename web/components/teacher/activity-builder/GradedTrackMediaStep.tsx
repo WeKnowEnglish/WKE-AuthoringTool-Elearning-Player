@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { AlertTriangle, ExternalLink, ImageIcon, Music2, Video } from "lucide-react";
 import {
@@ -122,11 +123,11 @@ export function GradedTrackMediaStep({
               <div className="flex h-32 items-center justify-center bg-stone-100">
                 {usage.kind === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element -- teacher-selected media URL
-                  <img src={usage.url} alt="" className="h-full w-full object-contain" />
+                  <img src={mediaUrl(usage.url)} alt="" className="h-full w-full object-contain" />
                 ) : usage.kind === "audio" ? (
-                  <audio src={usage.url} controls className="w-[90%]" />
+                  <audio src={mediaUrl(usage.url)} controls className="w-[90%]" />
                 ) : usage.kind === "video" ? (
-                  <video src={usage.url} controls className="h-full w-full object-contain" />
+                  <video src={mediaUrl(usage.url)} controls className="h-full w-full object-contain" />
                 ) : (
                   <span className="text-sm font-extrabold text-stone-600">PDF</span>
                 )}

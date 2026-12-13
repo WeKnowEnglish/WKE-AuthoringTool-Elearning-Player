@@ -1,13 +1,26 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { KidButton } from "@/components/kid-ui/KidButton";
+import { KidButton, kidLinkPrimaryClassName } from "@/components/kid-ui/KidButton";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
 import { playSfx } from "@/lib/audio/sfx";
-import { speakText, speakTextAndWait, stopSpeaking } from "@/lib/audio/tts";
+import { speakText, stopSpeaking } from "@/lib/audio/tts";
 import type { ScreenPayload } from "@/lib/lesson-schemas";
+import {
+  findMcQuizPosition,
+  mcQuizAnswerState,
+  mcQuizNextLabel,
+  mcQuizOptionVisual,
+  mcQuizProgressLabel,
+  mcQuizScreenSignature,
+  mcQuizStatusText,
+  resolveMcQuizPrompt,
+  type McQuizOptionVisual,
+} from "@/lib/games-mc-quiz/mc-quiz-feedback";
+import { useMcQuizProgressSignatures } from "./McQuizProgressContext";
 import {
   GuideBlock,
   interactionImageFitClass,
@@ -40,6 +53,39 @@ function optionLabelClass(label: string): string {
   return "text-base font-bold leading-snug sm:text-lg";
 }
 
+const OPTION_VISUAL_CLASS: Record<McQuizOptionVisual, string> = {
+  idle: "!bg-[#f9f0e8] hover:!bg-[#f3e6d8] active:!bg-[#eddcc8]",
+  correct:
+    "!border-emerald-700 !bg-emerald-100 text-emerald-950 ring-4 ring-emerald-500/60 hover:!bg-emerald-100 disabled:!opacity-100",
+  wrong:
+    "!border-red-600 !bg-red-100 text-red-900 hover:!bg-red-100 disabled:!opacity-100 line-through decoration-red-700/70",
+  dimmed: "!bg-[#f9f0e8] disabled:!opacity-45",
+};
+
+function OptionMark({ visual }: { visual: McQuizOptionVisual }) {
+  if (visual === "correct") {
+    return (
+      <span
+        aria-hidden
+        className="mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-lg font-black text-white"
+      >
+        ✓
+      </span>
+    );
+  }
+  if (visual === "wrong") {
+    return (
+      <span
+        aria-hidden
+        className="mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-lg font-black text-white"
+      >
+        ✗
+      </span>
+    );
+  }
+  return null;
+}
+
 export function McQuizView({
   parsed,
   muted,
@@ -50,14 +96,13 @@ export function McQuizView({
   onBack,
   showBack,
   controlsPlacement,
-  /** When true, correct answer does not block on TTS (snappier quizzes). */
-  snappyCorrect,
 }: {
   parsed: Extract<ScreenPayload, { type: "interaction"; subtype: "mc_quiz" }>;
   muted: boolean;
   passed: boolean;
   onPass: (selectedOptionId?: string) => void;
   onWrong: (selectedOptionId?: string) => void;
+  /** @deprecated Correct answers never block on TTS now; kept for caller compatibility. */
   snappyCorrect?: boolean;
 } & NavProps) {
   const stageFooter = isStageFooterNav(controlsPlacement);
@@ -68,8 +113,11 @@ export function McQuizView({
     [parsed.options],
   );
   const [wrongOptionId, setWrongOptionId] = useState<string | null>(null);
-  const [isResolving, setIsResolving] = useState(false);
+  /** Wrong picks on this question; they stay marked until the learner finds the answer. */
+  const [wrongOptionIds, setWrongOptionIds] = useState<string[]>([]);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const wrongFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nextButtonRef = useRef<HTMLButtonElement | null>(null);
   const [shuffleSeed, setShuffleSeed] = useState("initial");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingPrompt, setPlayingPrompt] = useState(false);
@@ -77,6 +125,35 @@ export function McQuizView({
 
   const audioUrl = parsed.prompt_audio_url?.trim() || null;
   const imageUrl = parsed.image_url?.trim() || null;
+  const prompt = useMemo(
+    () => resolveMcQuizPrompt({ question: parsed.question, imageUrl }),
+    [parsed.question, imageUrl],
+  );
+  const correctLabel =
+    parsed.options.find((opt: { id: string }) => opt.id === parsed.correct_option_id)?.label ?? null;
+  /** Picture-less "What is this?" without recorded audio: speak the answer word instead. */
+  const speakAnswerAsPrompt = prompt.listenForAnswer && !audioUrl && Boolean(correctLabel);
+  const progressSignatures = useMcQuizProgressSignatures();
+  const position = useMemo(
+    () => findMcQuizPosition(progressSignatures, mcQuizScreenSignature(parsed)),
+    [progressSignatures, parsed],
+  );
+  const answerState = mcQuizAnswerState({
+    passed,
+    selectedOptionId,
+    correctOptionId: parsed.correct_option_id,
+  });
+  const lastWrongLabel =
+    wrongOptionId != null
+      ? (parsed.options.find((opt: { id: string }) => opt.id === wrongOptionId)?.label ?? null)
+      : wrongOptionIds.length > 0
+        ? (parsed.options.find(
+            (opt: { id: string }) => opt.id === wrongOptionIds[wrongOptionIds.length - 1],
+          )?.label ?? null)
+        : null;
+  const statusText = mcQuizStatusText({ answerState, correctLabel, lastWrongLabel });
+  const nextLabel = mcQuizNextLabel(position);
+  const progressLabel = mcQuizProgressLabel(position);
 
   const triggerBuzz = useCallback(() => {
     if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
@@ -108,7 +185,14 @@ export function McQuizView({
   }, [audioUrl, muted]);
 
   const playPrompt = useCallback(async () => {
-    if (!audioUrl) return;
+    if (!audioUrl) {
+      if (speakAnswerAsPrompt && correctLabel) {
+        playSfx("tap", muted);
+        speakText(correctLabel, { muted });
+        setHasPlayedPrompt(true);
+      }
+      return;
+    }
     if (muted) {
       setHasPlayedPrompt(true);
       return;
@@ -121,7 +205,7 @@ export function McQuizView({
       setPlayingPrompt(false);
       setHasPlayedPrompt(true);
     }
-  }, [audioUrl, muted, playRecordedPrompt]);
+  }, [audioUrl, muted, playRecordedPrompt, speakAnswerAsPrompt, correctLabel]);
 
   useEffect(() => {
     return () => {
@@ -134,7 +218,8 @@ export function McQuizView({
   useEffect(() => {
     queueMicrotask(() => {
       setWrongOptionId(null);
-      setIsResolving(false);
+      setWrongOptionIds([]);
+      setSelectedOptionId(null);
       setPlayingPrompt(false);
       setHasPlayedPrompt(false);
     });
@@ -179,31 +264,24 @@ export function McQuizView({
     return next;
   }, [parsed.shuffle_options, parsed.options, optionsSignature, shuffleSeed]);
 
-  async function pickOption(opt: { id: string; label: string }) {
-    if (passed || isResolving) return;
+  function pickOption(opt: { id: string; label: string }) {
+    if (passed || answerState === "correct") return;
+    if (wrongOptionIds.includes(opt.id)) return;
     playSfx("tap", muted);
+    setSelectedOptionId(opt.id);
     if (opt.id === parsed.correct_option_id) {
-      setIsResolving(true);
-      // Prefer teacher-recorded prompt audio over TTS for the correct-answer confirm.
+      // Pass immediately so feedback + "Next question" never wait on speech synthesis
+      // (a stalled or slow TTS engine used to leave every option disabled with no Next).
       if (audioUrl) {
-        if (snappyCorrect) {
-          void playRecordedPrompt();
-          onPass(opt.id);
-        } else {
-          await playRecordedPrompt();
-          onPass(opt.id);
-        }
-      } else if (snappyCorrect) {
-        speakText(opt.label, { muted });
-        onPass(opt.id);
+        void playRecordedPrompt();
       } else {
-        await speakTextAndWait(opt.label, { muted });
-        onPass(opt.id);
+        speakText(opt.label, { muted });
       }
-      setIsResolving(false);
+      onPass(opt.id);
       return;
     }
     setWrongOptionId(opt.id);
+    setWrongOptionIds((current) => (current.includes(opt.id) ? current : [...current, opt.id]));
     triggerBuzz();
     onWrong(opt.id);
     if (wrongFlashTimerRef.current) {
@@ -214,6 +292,15 @@ export function McQuizView({
     }, 460);
   }
 
+  const solved = answerState === "correct";
+
+  useEffect(() => {
+    if (!solved) return;
+    // Move focus to the advance button so keyboard / switch users can continue at once.
+    const id = window.setTimeout(() => nextButtonRef.current?.focus({ preventScroll: true }), 50);
+    return () => window.clearTimeout(id);
+  }, [solved]);
+
   const optionButtons = (
     <div
       className={clsx(
@@ -221,31 +308,49 @@ export function McQuizView({
         imageUrl && "md:h-full md:min-h-[min(52dvh,28rem)]",
       )}
     >
-      {displayOptions.map((opt: { id: string; label: string }) => (
-        <KidButton
-          key={opt.id}
-          type="button"
-          variant="secondary"
-          disabled={passed || isResolving}
-          className={clsx(
-            "!flex !min-h-[4.5rem] !min-w-0 h-full w-full items-center justify-center !bg-[#f9f0e8] px-2 py-3 text-center hover:!bg-[#f3e6d8] active:!bg-[#eddcc8] sm:px-3 sm:py-4",
-            wrongOptionId === opt.id &&
-              "!border-red-600 !bg-red-100 text-red-900 kid-animate-shake hover:!bg-red-100",
-          )}
-          onClick={() => void pickOption(opt)}
-        >
-          <span className={clsx("max-w-full break-words hyphens-auto", optionLabelClass(opt.label))}>
-            {opt.label}
-          </span>
-        </KidButton>
-      ))}
+      {displayOptions.map((opt: { id: string; label: string }) => {
+        const visual = mcQuizOptionVisual({
+          optionId: opt.id,
+          correctOptionId: parsed.correct_option_id,
+          answerState,
+          wrongOptionIds,
+        });
+        return (
+          <KidButton
+            key={opt.id}
+            type="button"
+            variant="secondary"
+            disabled={solved || visual === "wrong"}
+            aria-pressed={visual === "correct" || visual === "wrong" ? true : undefined}
+            data-answer-state={visual}
+            aria-label={
+              visual === "correct"
+                ? `${opt.label} (correct)`
+                : visual === "wrong"
+                  ? `${opt.label} (incorrect)`
+                  : undefined
+            }
+            className={clsx(
+              "!flex !min-h-[4.5rem] !min-w-0 h-full w-full items-center justify-center px-2 py-3 text-center sm:px-3 sm:py-4",
+              OPTION_VISUAL_CLASS[visual],
+              wrongOptionId === opt.id && "kid-animate-shake",
+            )}
+            onClick={() => pickOption(opt)}
+          >
+            <OptionMark visual={visual} />
+            <span className={clsx("max-w-full break-words hyphens-auto", optionLabelClass(opt.label))}>
+              {opt.label}
+            </span>
+          </KidButton>
+        );
+      })}
     </div>
   );
 
   return (
     <div className={shellClass}>
       {audioUrl ? (
-        <audio ref={audioRef} src={audioUrl} preload="auto" className="hidden" />
+        <audio ref={audioRef} src={mediaUrl(audioUrl)} preload="auto" className="hidden" />
       ) : null}
       <KidPanel className={panelClass}>
         {parsed.body_text?.trim() ? (
@@ -257,9 +362,12 @@ export function McQuizView({
             stageFooter ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl",
           )}
         >
-          {parsed.question}
+          {prompt.question}
         </p>
-        {audioUrl ? (
+        {progressLabel ? (
+          <p className="-mt-2 mb-3 text-sm font-bold text-kid-ink/60">{progressLabel}</p>
+        ) : null}
+        {audioUrl || speakAnswerAsPrompt ? (
           <div className="mb-4 flex justify-center sm:justify-start">
             <KidButton
               type="button"
@@ -288,7 +396,7 @@ export function McQuizView({
               )}
             >
               <Image
-                src={imageUrl}
+                src={mediaUrl(imageUrl)}
                 alt=""
                 fill
                 className={interactionImageFitClass("contain")}
@@ -301,6 +409,33 @@ export function McQuizView({
         ) : (
           <div className="mt-2">{optionButtons}</div>
         )}
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="mc-quiz-feedback"
+          className={clsx(
+            "mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-4 px-4 py-3",
+            answerState === "correct" && "border-emerald-700 bg-emerald-50 text-emerald-950",
+            answerState === "wrong" && "border-red-600 bg-red-50 text-red-900",
+            answerState === "idle" && "sr-only",
+          )}
+        >
+          <p className="text-lg font-extrabold sm:text-xl">
+            {answerState === "correct" ? "✓ " : answerState === "wrong" ? "✗ " : ""}
+            {statusText}
+          </p>
+          {solved ? (
+            <button
+              ref={nextButtonRef}
+              type="button"
+              data-testid="mc-quiz-next"
+              className={clsx(kidLinkPrimaryClassName, "font-extrabold")}
+              onClick={() => onNext()}
+            >
+              {nextLabel === "Finish" ? "Finish" : "Next question →"}
+            </button>
+          ) : null}
+        </div>
       </KidPanel>
       <GuideBlock guide={parsed.guide} />
       <InteractionShellNav
@@ -308,6 +443,7 @@ export function McQuizView({
         onBack={onBack}
         passed={passed}
         onNext={onNext}
+        nextDisabled
         controlsPlacement={controlsPlacement}
       />
     </div>

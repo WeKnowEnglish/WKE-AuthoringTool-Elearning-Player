@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { useEffect, useState } from "react";
-import { VirtualClassroomActivityEmbed } from "@/components/virtual-classroom/VirtualClassroomActivityEmbed";
-import { VirtualClassroomWhiteboardEmbed } from "@/components/virtual-classroom/VirtualClassroomWhiteboardEmbed";
-import { VirtualClassroomPresentationStage } from "@/components/virtual-classroom/VirtualClassroomPresentationStage";
+import type { ActiveActivityRef } from "@/lib/activity-runtime/active-activity-routing";
 import type { ClassLesson } from "@/lib/class-lessons/types";
 import { playPathForStudioActivity } from "@/lib/studio-activities/paths";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
@@ -13,6 +13,46 @@ import type {
 } from "@/lib/virtual-classroom/liveblocks/initial-storage";
 import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 import type { VirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
+
+// Load learning tools only when their view is opened; keep video entry light.
+const VirtualClassroomActivityEmbed = dynamic(
+  () => import("@/components/virtual-classroom/VirtualClassroomActivityEmbed").then((module) => module.VirtualClassroomActivityEmbed),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+const VirtualClassroomWhiteboardEmbed = dynamic(
+  () => import("@/components/virtual-classroom/VirtualClassroomWhiteboardEmbed").then((module) => module.VirtualClassroomWhiteboardEmbed),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+const VirtualClassroomPresentationStage = dynamic(
+  () => import("@/components/virtual-classroom/VirtualClassroomPresentationStage").then((module) => module.VirtualClassroomPresentationStage),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+const SecretRolesLaunchPanel = dynamic(
+  () => import("@/components/secret-roles/SecretRolesLaunchPanel").then((module) => module.SecretRolesLaunchPanel),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+const SecretRolesSessionView = dynamic(
+  () => import("@/components/secret-roles/SecretRolesSessionView").then((module) => module.SecretRolesSessionView),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+const SharedDocumentLaunchPanel = dynamic(
+  () => import("@/components/virtual-classroom/VirtualClassroomDocumentEmbed").then((module) => module.SharedDocumentLaunchPanel),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+const VirtualClassroomDocumentEmbed = dynamic(
+  () => import("@/components/virtual-classroom/VirtualClassroomDocumentEmbed").then((module) => module.VirtualClassroomDocumentEmbed),
+  { ssr: false, loading: () => <ToolLoading /> },
+);
+
+function ToolLoading() {
+  return <p role="status" className="p-4 text-sm text-slate-600">Opening learning tool…</p>;
+}
 
 type BankItem = {
   id: string;
@@ -42,6 +82,8 @@ type Props = {
   onToggleStudentPens: (enabled: boolean) => void;
   pensBusy?: boolean;
   isolatedWhiteboardProvider?: boolean;
+  members: Array<{ id: string; name: string; role: string }>;
+  activeActivity: ActiveActivityRef | null;
 };
 
 export function VirtualClassroomLearnStage({
@@ -65,6 +107,8 @@ export function VirtualClassroomLearnStage({
   onToggleStudentPens,
   pensBusy = false,
   isolatedWhiteboardProvider = false,
+  members,
+  activeActivity,
 }: Props) {
   const isHost = role === "host";
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -72,6 +116,16 @@ export function VirtualClassroomLearnStage({
   const [bank, setBank] = useState<BankItem[]>([]);
   const [bankLoading, setBankLoading] = useState(false);
   const [bankError, setBankError] = useState<string | null>(null);
+  const [secretRolesLaunchOpen, setSecretRolesLaunchOpen] = useState(false);
+  const [documentLaunchOpen, setDocumentLaunchOpen] = useState(false);
+  const [launchedSecretRoundId, setLaunchedSecretRoundId] = useState<string | null>(null);
+  const secretRolesRoundId =
+    activeActivity?.kind === "secret_roles"
+      ? activeActivity.roundId ?? activeActivity.joinCode
+      : launchedSecretRoundId;
+  const secretRoleStudents = members
+    .filter((member) => member.role !== "host")
+    .map((member) => ({ id: member.id, displayName: member.name }));
 
   useEffect(() => {
     if (!isHost || !classId) return;
@@ -113,8 +167,6 @@ export function VirtualClassroomLearnStage({
   useEffect(() => {
     if (!isHost || !pickerOpen) return;
     let cancelled = false;
-    setBankLoading(true);
-    setBankError(null);
     void fetch("/api/studio/activities?limit=40", { credentials: "include" })
       .then(async (res) => {
         const payload = (await res.json()) as {
@@ -138,9 +190,18 @@ export function VirtualClassroomLearnStage({
     };
   }, [isHost, pickerOpen]);
 
+  const openPicker = () => {
+    setBankLoading(true);
+    setBankError(null);
+    setPickerOpen(true);
+  };
+
   const selectActivity = (activity: VirtualClassroomLearnActivity) => {
     onSetActivity(activity);
+    setSecretRolesLaunchOpen(false);
+    setLaunchedSecretRoundId(null);
     setPickerOpen(false);
+    setDocumentLaunchOpen(false);
   };
 
   return (
@@ -165,7 +226,7 @@ export function VirtualClassroomLearnStage({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                disabled={!isHost}
+                disabled={!isHost || busy}
                 onClick={() => {
                   if (isHost) onSetStage(tab.id);
                 }}
@@ -182,14 +243,40 @@ export function VirtualClassroomLearnStage({
             );
           })}
         </div>
-        {isHost && learnStage === "activity" ? (
+        {isHost ? (
           <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy}
+              onClick={() => {
+                setPickerOpen(false);
+                setSecretRolesLaunchOpen(false);
+                setLaunchedSecretRoundId(null);
+                setDocumentLaunchOpen(activeActivity?.kind !== "document");
+                onSetStage("activity");
+              }}
+              className="rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100 disabled:opacity-50">
+              Shared document
+            </button>
+            {learnStage === "activity" && <>
             <button
               type="button"
-              onClick={() => setPickerOpen((v) => !v)}
+              onClick={() => {
+                if (pickerOpen) setPickerOpen(false);
+                else openPicker();
+              }}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               {pickerOpen ? "Close picker" : learnActivity ? "Change activity" : "Pick activity"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPickerOpen(false);
+                setDocumentLaunchOpen(false);
+                setSecretRolesLaunchOpen((value) => !value);
+              }}
+              className="rounded-lg border border-violet-300 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-900 hover:bg-violet-100"
+            >
+              {secretRolesLaunchOpen ? "Close Secret Roles" : "Start Secret Roles"}
             </button>
             <a
               href="/teacher/activity-builder/tracks"
@@ -199,6 +286,7 @@ export function VirtualClassroomLearnStage({
             >
               Start new track
             </a>
+            </>}
           </div>
         ) : null}
       </div>
@@ -276,7 +364,34 @@ export function VirtualClassroomLearnStage({
       ) : null}
 
       <div className="min-h-0 flex-1">
-        {learnStage === "whiteboard" ? (
+        {learnStage === "activity" && activeActivity?.kind === "document" && (activeActivity.roundId || activeActivity.joinCode) ? (
+          <div className="h-full overflow-y-auto rounded-xl border border-sky-200 bg-white">
+            <VirtualClassroomDocumentEmbed key={activeActivity.roundId ?? activeActivity.joinCode}
+              roundId={(activeActivity.roundId ?? activeActivity.joinCode)!}
+              isolatedLiveblocksProvider={isolatedWhiteboardProvider} />
+          </div>
+        ) : learnStage === "activity" && isHost && documentLaunchOpen ? (
+          <div className="h-full overflow-y-auto">
+            <SharedDocumentLaunchPanel sessionId={sessionId} onLaunched={() => setDocumentLaunchOpen(false)} />
+          </div>
+        ) : learnStage === "activity" && secretRolesRoundId ? (
+          <SecretRolesSessionView
+            roundId={secretRolesRoundId}
+            role={role}
+            liveStudents={secretRoleStudents}
+          />
+        ) : learnStage === "activity" && isHost && secretRolesLaunchOpen ? (
+          <div className="h-full overflow-y-auto">
+            <SecretRolesLaunchPanel
+              sessionId={sessionId}
+              students={secretRoleStudents}
+              onLaunched={(roundId) => {
+                setLaunchedSecretRoundId(roundId);
+                setSecretRolesLaunchOpen(false);
+              }}
+            />
+          </div>
+        ) : learnStage === "whiteboard" ? (
           <VirtualClassroomWhiteboardEmbed
             sessionId={sessionId}
             role={role}
@@ -317,7 +432,7 @@ export function VirtualClassroomLearnStage({
             {isHost ? (
               <button
                 type="button"
-                onClick={() => setPickerOpen(true)}
+                onClick={openPicker}
                 className="rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white hover:bg-violet-700"
               >
                 Pick activity

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getSandwichIngredient } from "@/lib/sandwich/sandwich-ingredients";
@@ -51,7 +52,7 @@ export function PetSandwichFlyAnimation({
     >
       {imageUrl ?
         <Image
-          src={imageUrl}
+          src={mediaUrl(imageUrl)}
           alt=""
           width={80}
           height={80}

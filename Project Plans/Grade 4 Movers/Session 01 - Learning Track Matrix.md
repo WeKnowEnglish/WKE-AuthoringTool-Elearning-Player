@@ -5,7 +5,7 @@
 **Title:** Enter the Welcome Fair  
 **Place in unit:** Unit 1, Session 1 of 9  
 **Target duration:** 45–50 minutes core learning; optional 10-minute self-study return  
-**Primary scene:** `assets/grade-4-movers/big-picture-scenes/01-meet-me.png`  
+**Primary scene:** removed from the working tree. Recover with `git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:assets/grade-4-movers/big-picture-scenes/01-meet-me.png`.  
 **Guide character:** the blue learning-companion mascot  
 **Narrative purpose:** The mascot wants to meet new friends but has forgotten what belongs on a friend badge. The learner helps it observe the fair, meet several children, and practise a first introduction.
 

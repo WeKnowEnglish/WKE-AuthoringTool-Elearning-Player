@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { clsx } from "clsx";
@@ -527,7 +528,7 @@ export function LessonPlayer({
     breakdown: GrammarRewardBreakdown;
   } | null>(null);
 
-  const { muted: storedMuted } = useAudioMuted();
+  const { muted: storedMuted } = useAudioMuted(mode !== "preview");
   const isPreview = mode === "preview";
   /** Teacher Activity Builder preview should always hear TTS / clips. */
   const muted = isPreview ? false : storedMuted;
@@ -1547,7 +1548,7 @@ export function LessonPlayer({
               title={canvasEdit ? "Edit image URL in the panel →" : undefined}
             >
               <Image
-                src={parsed.image_url}
+                src={mediaUrl(parsed.image_url)}
                 alt=""
                 fill
                 className={interactionImageFitClass(parsed.image_fit)}

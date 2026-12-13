@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import { chapterOneEditablePackage } from "@/content/comics/chapter-1";
 
@@ -62,7 +63,7 @@ describe("Chapter 1 editable comic package", () => {
     const mia = pageOne?.overlay?.elements.find((element) => element.id === "p3-mia");
     const zara = pageOne?.overlay?.elements.find((element) => element.id === "p3-zara");
 
-    expect(pageOne?.publicUrl).toBe("/comics/chapter-1/art/page-01-art-v2.png");
+    expect(pageOne?.publicUrl).toBe(mediaUrl("/comics/chapter-1/art/page-01-art-v2.png"));
     expect(mia?.bounds.x).toBeLessThan(zara?.bounds.x ?? 0);
     expect(mia?.speakerId).toBe("mia");
     expect(zara?.speakerId).toBe("zara");
@@ -71,7 +72,7 @@ describe("Chapter 1 editable comic package", () => {
   it("uses the page 4 master without duplicate entrance backpacks", () => {
     const pageFour = chapterOneEditablePackage.pages[4];
 
-    expect(pageFour?.publicUrl).toBe("/comics/chapter-1/art/page-04-art-v2.png");
+    expect(pageFour?.publicUrl).toBe(mediaUrl("/comics/chapter-1/art/page-04-art-v2.png"));
     expect(pageFour?.overlay?.altText).toContain("with their backpacks");
     expect(pageFour?.overlay?.altText).not.toContain("leave their backpacks");
   });

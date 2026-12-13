@@ -1,6 +1,11 @@
+import { BetaVocabularyEditorSession } from "@/components/teacher/beta/BetaVocabularyEditorSession";
+import { Suspense } from "react";
+import { GuidedAuthoringFlowStepper } from "@/components/teacher/activity-builder/GuidedAuthoringFlowStepper";
+import { BetaVocabularyWorkspace } from "@/components/teacher/beta/BetaVocabularyWorkspace";
+import { listTeacherClassOptions } from "@/lib/data/teacher-classes";
 import { VocabularyListWorkspace } from "@/components/teacher/activity-builder/VocabularyListWorkspace";
 import { studioOriginFromEnv } from "@/lib/activity-builder/catalog";
-import { isTeacherLight } from "@/lib/auth/roles";
+import { isTeacherBeta, isTeacherLight } from "@/lib/auth/roles";
 import { listPublishedPlatformSearchEntries } from "@/lib/data/platform-lexicon";
 import { listMasterLexiconOverrides } from "@/lib/data/platform-lexicon-overrides";
 import { listTeacherLexiconEntries } from "@/lib/data/teacher-lexicon";
@@ -13,7 +18,14 @@ import { getPrimaryVocabularySearchEntries } from "@/lib/vocabulary/primary-cand
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherVocabularyListsPage() {
+export default async function TeacherVocabularyListsPage({ searchParams }: { searchParams: Promise<{ activity?: string; draft?: string; stage?: string; advanced?: string; variant?: string }> }) {
+  const { activity, draft, stage, advanced, variant } = await searchParams;
+  const supabase = await createClient();
+  const { data: { user: betaUser } } = await supabase.auth.getUser();
+  if (isTeacherBeta(betaUser) && betaUser?.id && advanced !== "1") {
+    const classes = await listTeacherClassOptions().then(items=>({items,failed:false}),()=>({items:[],failed:true}));
+    return <BetaVocabularyEditorSession ownerId={betaUser.id} activityId={activity} draftId={draft}><BetaVocabularyWorkspace ownerId={betaUser.id} activityId={activity} draftId={draft} initialStage={stage} initialVariant={variant} classes={classes.items} classLoadError={classes.failed} /></BetaVocabularyEditorSession>;
+  }
   const [teacherLexicon, publishedPlatform, masterOverrides, user] = await Promise.all([
     listTeacherLexiconEntries().catch(() => []),
     listPublishedPlatformSearchEntries().catch(() => []),
@@ -28,9 +40,14 @@ export default async function TeacherVocabularyListsPage() {
     masterOverrides,
   );
 
-  return (
+  const workspace = (
     <div className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 px-3 pt-2 sm:px-4">
+        <Suspense fallback={null}><GuidedAuthoringFlowStepper current="word_list" /></Suspense>
+      </div>
       <VocabularyListWorkspace
+        guidedBeta={isTeacherBeta(user)}
+        openLibraryId={activity}
         studioOrigin={studioOriginFromEnv()}
         initialPlatformEntries={platformEntries}
         initialTeacherLexicon={teacherLexicon}
@@ -38,4 +55,5 @@ export default async function TeacherVocabularyListsPage() {
       />
     </div>
   );
+  return isTeacherBeta(user)&&user?.id ? <BetaVocabularyEditorSession ownerId={user.id} activityId={activity} draftId={draft}>{workspace}</BetaVocabularyEditorSession> : workspace;
 }

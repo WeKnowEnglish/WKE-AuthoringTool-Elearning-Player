@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import {
   ENGLISH_CRAFT_ART,
@@ -9,7 +10,7 @@ import {
 describe("english-craft art registry", () => {
   it("points every art entry at the Live Games asset folder", () => {
     for (const src of Object.values(ENGLISH_CRAFT_ART)) {
-      expect(src.startsWith("/assets/Live%20Games%20Art%20Assets/")).toBe(true);
+      expect(src.startsWith(mediaUrl("/assets/Live%20Games%20Art%20Assets/"))).toBe(true);
       expect(src.length).toBeGreaterThan(20);
     }
   });

@@ -1,0 +1,474 @@
+{
+  "id": "where-does-my-stuff-come-from-v1",
+  "title": "Where Does My Stuff Come From? From Materials to Objects",
+  "subtitle": "Where Does My Stuff Come From?",
+  "cefr": "A2",
+  "level": "Upper primary",
+  "intro": "Trace a notebook page and a cotton T-shirt back to their materials. Listen, put pictures in order, then give a four-step explanation with first, next, then and finally. These are two examples of how objects are made.",
+  "cards": {
+    "wood": {
+      "label": "wood",
+      "sentence": "Wood. We can start with wood.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/wood.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-wood.mp3",
+      "alt": "Two logs with rings showing on the cut ends."
+    },
+    "wood-fibres": {
+      "label": "wood fibres",
+      "sentence": "Wood fibres. Wood contains tiny fibres.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/wood-fibres.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-wood-fibres.mp3",
+      "alt": "A magnifying glass showing thin, wavy strands."
+    },
+    "paper": {
+      "label": "paper",
+      "sentence": "Paper. A notebook page is made of paper.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/paper.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-paper.mp3",
+      "alt": "Two loose sheets, with writing lines on the sheet in front."
+    },
+    "notebook": {
+      "label": "notebook",
+      "sentence": "Notebook. The paper pages are put together in a notebook.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/notebook.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-notebook.mp3",
+      "alt": "A purple spiral notebook with a cover and pages."
+    },
+    "cotton-plant": {
+      "label": "cotton plant",
+      "sentence": "Cotton plant. This is where cotton fibres grow.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-plant.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-plant.mp3",
+      "alt": "A green plant with leaves and two white puffs of cotton."
+    },
+    "cotton-thread": {
+      "label": "cotton thread",
+      "sentence": "Cotton thread. Cotton fibres can be made into thread.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-thread.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-thread.mp3",
+      "alt": "A spool wrapped with a long, thin pink strand."
+    },
+    "cotton-cloth": {
+      "label": "cotton cloth",
+      "sentence": "Cotton cloth. The thread can be made into cloth.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-cloth.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-cloth.mp3",
+      "alt": "A folded green piece of cloth with a crossing pattern."
+    },
+    "cotton-tshirt": {
+      "label": "cotton T-shirt",
+      "sentence": "Cotton T-shirt. This T-shirt is made of cotton cloth.",
+      "image": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-tshirt.webp",
+      "audio": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-tshirt.mp3",
+      "alt": "A blue short-sleeved shirt."
+    }
+  },
+  "lessons": [
+    {
+      "id": "notebook-story",
+      "title": "From Wood to a Notebook",
+      "minutes": 13,
+      "goal": "I can name what a notebook page is made of and put four pictures in order.",
+      "evidence": "A four-picture listening sequence and two lines about material and source.",
+      "activities": [
+        {
+          "id": "notebook-cards",
+          "title": "Look closely at a notebook",
+          "kind": "study",
+          "instruction": "Decide which picture shows a starting material, which shows the page material, and which shows the finished object. Turn over each card to listen and check.",
+          "cards": [
+            "wood",
+            "wood-fibres",
+            "paper",
+            "notebook"
+          ]
+        },
+        {
+          "id": "notebook-meaning",
+          "title": "Material or object?",
+          "kind": "quiz",
+          "instruction": "Use the pictured example. Decide whether you are naming an object, its material, or where the material can come from.",
+          "items": [
+            {
+              "prompt": "What is this object?",
+              "options": [
+                "a notebook",
+                "a cotton plant",
+                "a roll of thread"
+              ],
+              "correct": "a notebook",
+              "feedback": "That is the finished notebook. The pages inside are made of paper.",
+              "image": "notebook"
+            },
+            {
+              "prompt": "What is one notebook page made of?",
+              "options": [
+                "cloth",
+                "wood logs",
+                "paper"
+              ],
+              "correct": "paper",
+              "feedback": "A page is made of paper. Wood is one place the paper fibres can come from.",
+              "image": "paper"
+            },
+            {
+              "prompt": "In this story, where does the paper come from?",
+              "options": [
+                "from wood fibres",
+                "from cotton cloth",
+                "from a finished T-shirt"
+              ],
+              "correct": "from wood fibres",
+              "feedback": "Those tiny strands are wood fibres. Paper can also use recycled paper fibres.",
+              "image": "wood-fibres"
+            },
+            {
+              "prompt": "Kai names a starting material. What does he name?",
+              "options": [
+                "paper pages",
+                "wood",
+                "a notebook"
+              ],
+              "correct": "wood",
+              "feedback": "Kai starts with wood. Paper pages and the notebook come later.",
+              "transcript": "I need something to write in. That will be my notebook at the end. For this paper story, I start with wood.",
+              "audio": "/wke-preview/where-does-my-stuff-come-from-v1/kai-starting-material.mp3"
+            }
+          ]
+        },
+        {
+          "id": "notebook-listen",
+          "title": "Listen and order the notebook pictures",
+          "kind": "sequence",
+          "instruction": "Listen to the four steps. Tap the pictures in order. Listen again if you miss a step.",
+          "items": [
+            {
+              "id": "notebook-order",
+              "name": "the notebook story",
+              "transcript": "First, we start with wood. Next, we separate the tiny wood fibres. Then the wood fibres are used to make paper. Finally, the paper pages are put together in a notebook.",
+              "order": [
+                "wood",
+                "wood-fibres",
+                "paper",
+                "notebook"
+              ],
+              "audio": "/wke-preview/where-does-my-stuff-come-from-v1/notebook-order.mp3"
+            }
+          ]
+        },
+        {
+          "id": "notebook-two-lines",
+          "title": "Say what a page is made of",
+          "kind": "response",
+          "instruction": "Point to a page or picture. Say or write two sentences: what the page is made of and where that material can come from.",
+          "support": {
+            "label": "Try these starters",
+            "text": "A notebook page is made of … . In this picture story, paper comes from … ."
+          },
+          "fields": [
+            [
+              "page-material",
+              "What the notebook page is made of"
+            ],
+            [
+              "paper-source",
+              "Where the paper can come from"
+            ]
+          ],
+          "checks": [
+            "I named paper as the page material.",
+            "I used wood or wood fibres for this example."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotton-story",
+      "title": "From a Plant to a T-Shirt",
+      "minutes": 14,
+      "goal": "I can explain the difference between cotton thread and cloth, and tell the pictured cotton chain.",
+      "evidence": "A four-picture listening sequence and three sequenced sentences.",
+      "activities": [
+        {
+          "id": "cotton-cards",
+          "title": "Spot the plant, thread and cloth",
+          "kind": "study",
+          "instruction": "Study the cotton cards. Say how the thin strand in the thread picture looks different from the flat piece of cloth. Listen to each example.",
+          "cards": [
+            "cotton-plant",
+            "cotton-thread",
+            "cotton-cloth",
+            "cotton-tshirt"
+          ]
+        },
+        {
+          "id": "cotton-meaning",
+          "title": "Which step is the speaker describing?",
+          "kind": "quiz",
+          "instruction": "Use the images and listen for a clue. Think about what comes before and after each stage.",
+          "items": [
+            {
+              "prompt": "Which material is on the spool?",
+              "options": [
+                "cotton plant",
+                "cotton thread",
+                "cotton cloth"
+              ],
+              "correct": "cotton thread",
+              "feedback": "Thread is the long, thin strand on the spool.",
+              "image": "cotton-thread"
+            },
+            {
+              "prompt": "What do you make from the thread in this story?",
+              "options": [
+                "cotton cloth",
+                "a cotton plant",
+                "paper"
+              ],
+              "correct": "cotton cloth",
+              "feedback": "The thread comes before the cloth. The cloth comes before the T-shirt.",
+              "image": "cotton-cloth"
+            },
+            {
+              "prompt": "Which stage does Nia describe as a flat piece?",
+              "options": [
+                "cotton plant",
+                "cotton thread",
+                "cotton cloth"
+              ],
+              "correct": "cotton cloth",
+              "feedback": "Nia describes a flat piece made from thread. That is the cloth.",
+              "transcript": "This stage comes just after the thread. Hold this piece up. It is flat, and we can cut it into shapes for the shirt.",
+              "audio": "/wke-preview/where-does-my-stuff-come-from-v1/nia-flat-piece.mp3"
+            },
+            {
+              "prompt": "What is the finished object in our cotton story?",
+              "options": [
+                "cotton cloth",
+                "a wood fibre",
+                "a cotton T-shirt"
+              ],
+              "correct": "a cotton T-shirt",
+              "feedback": "Here the cotton cloth is used to make a T-shirt. Other T-shirts can use different materials.",
+              "image": "cotton-tshirt"
+            }
+          ]
+        },
+        {
+          "id": "cotton-listen",
+          "title": "Listen and order the cotton pictures",
+          "kind": "sequence",
+          "instruction": "Listen for the starting point and what happens next. Put all four pictures in the order you hear.",
+          "items": [
+            {
+              "id": "cotton-order",
+              "name": "the cotton story",
+              "transcript": "First, cotton fibres grow on a cotton plant. Next, the fibres are made into cotton thread. Then the thread is made into cotton cloth. Finally, the cloth is cut and sewn to make a cotton T-shirt.",
+              "order": [
+                "cotton-plant",
+                "cotton-thread",
+                "cotton-cloth",
+                "cotton-tshirt"
+              ],
+              "audio": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-order.mp3"
+            }
+          ]
+        },
+        {
+          "id": "cotton-linkers",
+          "title": "Connect the cotton steps",
+          "kind": "tiles",
+          "instruction": "Build each sentence. Say the line aloud. Listen for next, then, or finally.",
+          "items": [
+            {
+              "prompt": "Build the line that explains how we get thread.",
+              "order": [
+                "Next,",
+                "cotton fibres",
+                "are made",
+                "into thread."
+              ],
+              "bank": [
+                "are made",
+                "Next,",
+                "into thread.",
+                "cotton fibres"
+              ]
+            },
+            {
+              "prompt": "Build the line that explains how we get cloth.",
+              "order": [
+                "Then",
+                "the thread",
+                "is made",
+                "into cloth."
+              ],
+              "bank": [
+                "into cloth.",
+                "the thread",
+                "Then",
+                "is made"
+              ]
+            },
+            {
+              "prompt": "Build the line about the finished T-shirt.",
+              "order": [
+                "Finally,",
+                "the cloth",
+                "is used",
+                "to make a T-shirt."
+              ],
+              "bank": [
+                "is used",
+                "to make a T-shirt.",
+                "the cloth",
+                "Finally,"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tell-the-story",
+      "title": "Tell a Four-Step Material Story",
+      "minutes": 15,
+      "goal": "I can tell one material story, answer a listener’s question, and improve one step.",
+      "evidence": "A first explanation, a listener’s question and answer, and one revised sentence.",
+      "activities": [
+        {
+          "id": "before-speaking",
+          "title": "Check before you tell it",
+          "kind": "quiz",
+          "instruction": "Pick a precise sentence, a correct next step, or a listener’s helpful question.",
+          "items": [
+            {
+              "prompt": "Which sentence is true for the picture and avoids speaking for every T-shirt?",
+              "options": [
+                "All T-shirts are made of cotton.",
+                "This cotton T-shirt is made of cotton cloth.",
+                "A T-shirt is always made of paper."
+              ],
+              "correct": "This cotton T-shirt is made of cotton cloth.",
+              "feedback": "This sentence describes the pictured example, not all T-shirts.",
+              "image": "cotton-tshirt"
+            },
+            {
+              "prompt": "Your friend says, ‘First, we start with wood. Next, the pages go in a notebook.’ What is the missing next step in this story?",
+              "options": [
+                "Separate the wood fibres.",
+                "Make cotton thread.",
+                "Sew the T-shirt."
+              ],
+              "correct": "Separate the wood fibres.",
+              "feedback": "In this example, the fibres come before the paper and the finished notebook."
+            },
+            {
+              "prompt": "You missed the step between thread and a T-shirt. What could you ask?",
+              "options": [
+                "Where is your classroom?",
+                "What happens to the thread next?",
+                "What colour are the logs?"
+              ],
+              "correct": "What happens to the thread next?",
+              "feedback": "Ask about the step you missed. Your partner can explain how we get the cloth."
+            }
+          ]
+        },
+        {
+          "id": "my-material-plan",
+          "title": "Plan your four pictures",
+          "kind": "response",
+          "instruction": "Choose either the notebook story or the cotton T-shirt story. Pick its four pictures. Use the pictures to say or note what happens first, next, then and finally.",
+          "support": {
+            "label": "See speaking starters",
+            "text": "My object is … . It is made of … . First, … . Next, … . Then … . Finally, … ."
+          },
+          "fields": [
+            [
+              "my-object",
+              "My object and its material"
+            ],
+            [
+              "my-first",
+              "First"
+            ],
+            [
+              "my-next",
+              "Next"
+            ],
+            [
+              "my-then",
+              "Then"
+            ],
+            [
+              "my-finally",
+              "Finally"
+            ]
+          ],
+          "checks": [
+            "All four pictures belong to my one example.",
+            "My material and finished object are different.",
+            "I used sequence words to explain the four steps."
+          ]
+        },
+        {
+          "id": "my-listener",
+          "title": "Explain it to your partner",
+          "kind": "response",
+          "instruction": "Give your explanation without reading every note. Your partner asks about a step or material. Answer and swap. On your own? Write the explanation, then write and answer a question a listener could ask.",
+          "support": {
+            "label": "Question ideas",
+            "text": "What happens next? Where do the fibres come from? What is the page made of?"
+          },
+          "fields": [
+            [
+              "my-first-version",
+              "My first explanation"
+            ],
+            [
+              "listener-question",
+              "The listener’s question"
+            ],
+            [
+              "answer-listener",
+              "My answer"
+            ]
+          ],
+          "checks": [
+            "I explained the four steps in order.",
+            "I answered a question about a step or material."
+          ]
+        },
+        {
+          "id": "my-revision-and-exit",
+          "title": "Revise one step and try the exit check",
+          "kind": "response",
+          "instruction": "Re-say or rewrite one step so your listener can tell what happens and to which material. Then choose either pictured object: name its material and source, and give just its first and final steps.",
+          "support": {
+            "label": "See a clearer example",
+            "text": "Before: ‘Then it changes.’ After: ‘Then the cotton thread is made into cloth.’"
+          },
+          "fields": [
+            [
+              "change-note",
+              "Feedback or my own check"
+            ],
+            [
+              "my-revision",
+              "My clearer step"
+            ],
+            [
+              "my-exit",
+              "My exit: object, material, source, first and final steps"
+            ]
+          ],
+          "checks": [
+            "My revised sentence names the material and the next stage.",
+            "My exit gives the object, the material, its source, and both end steps."
+          ]
+        }
+      ]
+    }
+  ]
+}

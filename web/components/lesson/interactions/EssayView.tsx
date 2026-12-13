@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -48,7 +49,7 @@ export function EssayView({
       {parsed.image_url ? (
         <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-lg border-4 border-kid-ink">
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             className={interactionImageFitClass(parsed.image_fit)}

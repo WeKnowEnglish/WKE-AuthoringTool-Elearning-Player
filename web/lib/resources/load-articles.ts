@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import type { ContentReviewStatus } from "@/lib/seo/content-review";
+import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
 import type { SitemapEntrySource } from "@/lib/seo/sitemap-registry";
 
 const ARTICLES_DIR = path.join(process.cwd(), "content/resources/articles");
@@ -69,7 +70,7 @@ function parseArticleFile(filePath: string): ResourceArticle {
     title: typeof data.title === "string" ? data.title : slug,
     description: typeof data.description === "string" ? data.description : "",
     pathname:
-      typeof data.pathname === "string" ? data.pathname : `/resources/${slug}`,
+      typeof data.pathname === "string" ? data.pathname : `/articles/${slug}`,
     published: data.published === true,
     reviewStatus: isContentReviewStatus(data.reviewStatus)
       ? data.reviewStatus
@@ -154,5 +155,8 @@ export function getResourceSitemapSources(): SitemapEntrySource[] {
     indexable: true,
     lastModified: article.dateModified,
   }));
-  return [hub, ...articles];
+  const teachingPacks = TEACHER_COMPANIONS.map((pack) => ({
+    path: `/resources/${pack.slug}`, published: true, indexable: true,
+  }));
+  return [hub, { path: "/articles", published: true, indexable: true }, { path: "/articles/no-prep-english-games", published: true, indexable: true, lastModified: "2026-12-12" }, ...teachingPacks, ...articles];
 }

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_PLOT_SPRITE,
@@ -24,7 +25,7 @@ import {
 
 describe("SPRITE_ATLAS", () => {
   it("points at the language garden sheet with known dimensions", () => {
-    expect(SPRITE_ATLAS.imageSrc).toBe("/assets/language_garden_sheet.png");
+    expect(SPRITE_ATLAS.imageSrc).toBe(mediaUrl("/assets/language_garden_sheet.png"));
     expect(SPRITE_ATLAS.width).toBe(1536);
     expect(SPRITE_ATLAS.height).toBe(1024);
     expect(SPRITE_SHEET_WIDTH).toBe(1536);

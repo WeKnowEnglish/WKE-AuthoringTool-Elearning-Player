@@ -11,7 +11,8 @@ export function playPathForStudioActivity(
   if (format === "flashcards") return `/pilots/games-flashcards?${q}`;
   if (format === "listen_and_choose") return `/pilots/games-listen-choose?${q}`;
   if (format === "line_match") return `/pilots/games-line-match?${q}`;
-  if (format === "sentence_scramble") return `/pilots/games-sentence-scramble?${q}`;
+  if (format === "sentence_scramble")
+    return `/pilots/games-sentence-scramble?${q}`;
   if (format === "fill_blanks") return `/pilots/games-fill-blanks?${q}`;
   if (format === "true_false") return `/pilots/games-true-false?${q}`;
   if (format === "wordsearch") return `/pilots/games-wordsearch?${q}`;
@@ -60,7 +61,7 @@ export function playPathForStudioActivity(
   return `/pilots?${q}`;
 }
 
-/** Teacher classes surface with bank focus (UI wired in a later slice). */
+/** Canonical private activity workspace; legacy class-bank links redirect here. */
 export function bankPathForStudioActivity(id: string): string {
-  return `/teacher/classes?bank=1&activity=${encodeURIComponent(id)}`;
+  return `/teacher/activities?activity=${encodeURIComponent(id)}`;
 }

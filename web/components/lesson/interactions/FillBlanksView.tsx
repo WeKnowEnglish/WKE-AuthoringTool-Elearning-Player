@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -373,7 +374,7 @@ export function FillBlanksView({
               }
             >
               <Image
-                src={parsed.image_url}
+                src={mediaUrl(parsed.image_url)}
                 alt=""
                 fill
                 sizes="(max-width: 768px) 100vw, 28rem"
@@ -416,7 +417,7 @@ export function FillBlanksView({
           }}
         >
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             className={interactionImageFitClass(parsed.image_fit, vocabImgOpts)}

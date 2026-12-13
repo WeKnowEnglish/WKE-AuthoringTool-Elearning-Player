@@ -25,7 +25,8 @@ type Props = {
 };
 
 type MenuCoords = {
-  top: number;
+  top?: number;
+  bottom?: number;
   left?: number;
   right?: number;
 };
@@ -110,14 +111,18 @@ export function TeacherNavDropdown({
     if (!trigger) return;
     const rect = trigger.getBoundingClientRect();
     const gutter = 8;
+    // Bottom navigation menus open above their trigger, including settings.
+    const vertical = rect.bottom > window.innerHeight / 2
+      ? { bottom: window.innerHeight - rect.top + 4 }
+      : { top: rect.bottom + 4 };
     if (align === "right") {
       setCoords({
-        top: rect.bottom + 4,
+        ...vertical,
         right: Math.max(gutter, window.innerWidth - rect.right),
       });
     } else {
       setCoords({
-        top: rect.bottom + 4,
+        ...vertical,
         left: Math.min(
           Math.max(gutter, rect.left),
           window.innerWidth - gutter - 192,
@@ -162,9 +167,12 @@ export function TeacherNavDropdown({
   const menuStyle: CSSProperties = {
     position: "fixed",
     top: coords.top,
+    bottom: coords.bottom,
     left: coords.left,
     right: coords.right,
     zIndex: 200,
+    maxHeight: "calc(100dvh - 100px)",
+    overflowY: "auto",
   };
 
   const menu = open ? (

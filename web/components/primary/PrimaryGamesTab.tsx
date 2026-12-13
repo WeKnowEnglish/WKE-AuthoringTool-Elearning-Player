@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import { useState } from "react";
@@ -219,7 +220,7 @@ function GardenGamePreview({ locked }: { locked: boolean }) {
 
       <span className="absolute inset-x-0 bottom-3 flex items-end justify-center gap-2 px-4">
         <Image
-          src="/assets/tiles/grass-1.png"
+          src={mediaUrl("/assets/tiles/grass-1.png")}
           alt=""
           width={72}
           height={72}
@@ -227,7 +228,7 @@ function GardenGamePreview({ locked }: { locked: boolean }) {
           unoptimized
         />
         <Image
-          src="/assets/tiles/dirt-sprout.png"
+          src={mediaUrl("/assets/tiles/dirt-sprout.png")}
           alt=""
           width={80}
           height={80}
@@ -235,7 +236,7 @@ function GardenGamePreview({ locked }: { locked: boolean }) {
           unoptimized
         />
         <Image
-          src="/assets/tiles/dirt-sprout-tall.png"
+          src={mediaUrl("/assets/tiles/dirt-sprout-tall.png")}
           alt=""
           width={80}
           height={80}

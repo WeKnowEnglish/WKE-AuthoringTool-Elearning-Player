@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import bakeryListenChoose from "@/content/pilots/games-listen-choose/bakery-listen-choose.json";
@@ -47,17 +48,17 @@ describe("importGamesListenAndChoosePack", () => {
           choices: [
             {
               id: "a",
-              image_url: "/pilots/games-listen-choose/imports/q1-a.png",
+              image_url: mediaUrl("/pilots/games-listen-choose/imports/q1-a.png"),
               label: "A",
             },
             {
               id: "b",
-              image_url: "/pilots/games-listen-choose/imports/q1-b.png",
+              image_url: mediaUrl("/pilots/games-listen-choose/imports/q1-b.png"),
               label: "B",
             },
             {
               id: "c",
-              image_url: "/pilots/games-listen-choose/imports/q1-c.png",
+              image_url: mediaUrl("/pilots/games-listen-choose/imports/q1-c.png"),
               label: "C",
             },
           ],
@@ -118,7 +119,7 @@ describe("importGamesListenAndChoosePack", () => {
             { id: "a", image_url: cloud, label: "A" },
             {
               id: "b",
-              image_url: "/pilots/games-listen-choose/imports/q1-b.png",
+              image_url: mediaUrl("/pilots/games-listen-choose/imports/q1-b.png"),
               label: "B",
             },
             {

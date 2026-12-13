@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { type ReactNode } from "react";
 import { ExploreSceneDpad } from "@/components/lesson/interactions/explore-scene/ExploreSceneDpad";
@@ -49,8 +50,8 @@ const regionStyle = (region: { x: number; y: number; w: number; h: number }) => 
 function SmoothLocalPlayer({ player }: { player: Props["localPlayer"] }) {
   const avatar = resolveLiveGameCharacter(player.avatarId);
   return <div className="pointer-events-none absolute z-30 h-[14%] w-[8%] min-w-12 -translate-y-1/2 will-change-[left,top]" style={{ left: `${player.x / MAP.widthPx * 100}%`, top: `${player.y / MAP.heightPx * 100}%`, filter: player.moving ? "drop-shadow(0 8px 5px #0005)" : "drop-shadow(0 5px 3px #0004)" }}>
-    <Image src={avatar.src} alt={player.name} fill className="object-contain object-bottom" sizes="100px" unoptimized priority />
-    <div className={`absolute -right-[48%] top-[20%] h-[65%] w-[85%] origin-bottom-left transition-transform duration-300 ${player.swinging ? "rotate-[75deg] scale-110" : "-rotate-[18deg]"}`}><Image src={BUG_MARKET_ASSETS.nets} alt="Starter net" width={210} height={140} className="absolute left-0 top-0 h-auto w-[210px] max-w-none -translate-y-3" unoptimized /></div>
+    <Image src={mediaUrl(avatar.src)} alt={player.name} fill className="object-contain object-bottom" sizes="100px" unoptimized priority />
+    <div className={`absolute -right-[48%] top-[20%] h-[65%] w-[85%] origin-bottom-left transition-transform duration-300 ${player.swinging ? "rotate-[75deg] scale-110" : "-rotate-[18deg]"}`}><Image src={mediaUrl(BUG_MARKET_ASSETS.nets)} alt="Starter net" width={210} height={140} className="absolute left-0 top-0 h-auto w-[210px] max-w-none -translate-y-3" unoptimized /></div>
     <span className="absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full bg-emerald-950/85 px-2 py-0.5 text-[10px] font-black">{player.name}</span>
   </div>;
 }
@@ -60,7 +61,7 @@ export function BugMarketMeadowView({ bugs, localPlayer, remotePlayers, inventor
     <div className="absolute inset-0 flex items-center justify-center p-2 sm:p-5">
       <div className="relative aspect-[16/9] w-full max-w-[1280px] overflow-hidden rounded-2xl border-4 border-emerald-950/60 shadow-2xl" style={{ backgroundColor: MAP_DOCUMENT.terrain.backgroundColor, backgroundImage: `url('${MAP_DOCUMENT.terrain.textureUrl}')`, backgroundPosition: "left top", backgroundRepeat: "repeat", backgroundSize: `${MAP_DOCUMENT.terrain.tileSizePx}px ${MAP_DOCUMENT.terrain.tileSizePx}px` }}>
         <div className="absolute rounded-[3rem] border-4 border-dashed border-emerald-900/35 bg-emerald-300/10" style={regionStyle(BUG_REGION.displayBounds)}>
-          {bugs.filter((bug) => bug.state === "available").map((bug) => { const species = BUG_MARKET_SPECIES.find((item) => item.id === bug.speciesId); return species ? <div key={bug.id} className="absolute h-14 w-14 sm:h-20 sm:w-20" style={{ left: `${bug.x / MAP.widthPx * 100}%`, top: `${bug.y / MAP.heightPx * 100}%` }}><Image src={species.assetUrl} alt={species.name} fill className="object-contain drop-shadow-lg" sizes="80px" unoptimized /></div> : null; })}
+          {bugs.filter((bug) => bug.state === "available").map((bug) => { const species = BUG_MARKET_SPECIES.find((item) => item.id === bug.speciesId); return species ? <div key={bug.id} className="absolute h-14 w-14 sm:h-20 sm:w-20" style={{ left: `${bug.x / MAP.widthPx * 100}%`, top: `${bug.y / MAP.heightPx * 100}%` }}><Image src={mediaUrl(species.assetUrl)} alt={species.name} fill className="object-contain drop-shadow-lg" sizes="80px" unoptimized /></div> : null; })}
         </div>
         <div className="absolute rounded-3xl border-4 border-amber-950/35 bg-amber-200/70" style={regionStyle(COUNTER_REGION.displayBounds)}><span className="absolute left-4 top-3 text-xs font-black uppercase tracking-widest text-amber-950/70">{COUNTER_REGION.label}</span></div>
         <div className="absolute flex items-center justify-center rounded-3xl border-4 border-violet-950/40 bg-violet-300/75 text-center text-sm font-black uppercase text-violet-950" style={regionStyle(SHOP_REGION.displayBounds)}>{SHOP_REGION.label}</div>
@@ -74,7 +75,7 @@ export function BugMarketMeadowView({ bugs, localPlayer, remotePlayers, inventor
     </div>
     <section className="pointer-events-none absolute bottom-3 right-3 z-40 w-64 rounded-2xl border-2 border-white/30 bg-black/70 p-3 shadow-xl backdrop-blur sm:bottom-5 sm:right-5">
       <div className="flex items-center justify-between"><h2 className="text-sm font-black">Display case</h2><span className="text-xs font-black">{inventory.length}/{BUG_MARKET_STARTING_CAPACITY}</span></div>
-      <div className="mt-2 grid grid-cols-6 gap-1.5">{Array.from({ length: BUG_MARKET_STARTING_CAPACITY }, (_, index) => { const species = BUG_MARKET_SPECIES.find((item) => item.id === inventory[index]?.speciesId); return <div key={index} className="relative aspect-square rounded-lg border border-white/25 bg-white/10">{species ? <Image src={species.assetUrl} alt={species.name} fill className="object-contain p-0.5" sizes="36px" unoptimized /> : null}</div>; })}</div>
+      <div className="mt-2 grid grid-cols-6 gap-1.5">{Array.from({ length: BUG_MARKET_STARTING_CAPACITY }, (_, index) => { const species = BUG_MARKET_SPECIES.find((item) => item.id === inventory[index]?.speciesId); return <div key={index} className="relative aspect-square rounded-lg border border-white/25 bg-white/10">{species ? <Image src={mediaUrl(species.assetUrl)} alt={species.name} fill className="object-contain p-0.5" sizes="36px" unoptimized /> : null}</div>; })}</div>
     </section>
     {developerOverlay}
     {saleQuestion ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"><section className="w-full max-w-lg rounded-[2rem] border-4 border-emerald-900 bg-white p-6 text-kid-ink shadow-2xl"><p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Customer question</p><h2 className="mt-2 text-2xl font-black">{saleQuestion.prompt}</h2><div className="mt-5 grid gap-3 sm:grid-cols-2">{saleQuestion.options.map((option) => <KidButton key={option} type="button" variant="secondary" disabled={saleBusy} onClick={() => onSaleAnswer(option)}>{option}</KidButton>)}</div><button type="button" className="mt-5 text-sm font-bold text-slate-500 underline" disabled={saleBusy} onClick={onCloseSale}>Keep the bug for now</button></section></div> : null}

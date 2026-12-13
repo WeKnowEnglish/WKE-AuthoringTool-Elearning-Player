@@ -19,7 +19,7 @@ Chapters 1 and 2 are the reference implementations:
 - Chapter 2 bundled manifest: `web/content/comics/chapter-2/index.ts`
 - Validation schema: `web/lib/comic/overlay.ts`
 
-The original flattened pages remain in `web/docs/comic-production/source-pages/chapter-01/` as recovery and comparison references.
+The original flattened pages were removed from the working tree. Recover them with `git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:web/docs/comic-production/source-pages/chapter-01/<file>`. Published art is `/comics/chapter-1/art/`.
 
 ## Overlay fields
 

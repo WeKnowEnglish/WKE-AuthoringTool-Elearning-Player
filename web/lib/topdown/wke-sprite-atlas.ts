@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { SpriteAtlasConfig, SpriteRect } from "@/lib/topdown/types";
 
 /** Column/row origins for the 4×4 path autotile grid (300×300 cells). */
@@ -16,7 +17,7 @@ export function wkePathAutodetectedBounds(row: number, col: number): SpriteRect 
  * Tune sx/sy/sw/sh per tile in this file.
  */
 export const WKE_PATH_SPRITE_ATLAS = {
-  imageSrc: "/assets/wke/dirt-on-grass-path.png",
+  imageSrc: mediaUrl("/assets/wke/dirt-on-grass-path.png"),
   width: 1254,
   height: 1254,
   assets: {
@@ -61,7 +62,7 @@ export function wkeTerrainAutodetectedBounds(row: number, col: number): SpriteRe
 
 /** WKE example environment sheet — left 4×6 terrain grid (autodetected crops). */
 export const WKE_TERRAIN_SPRITE_ATLAS = {
-  imageSrc: "/assets/wke/example-terrain-sheet.png",
+  imageSrc: mediaUrl("/assets/wke/example-terrain-sheet.png"),
   width: 1536,
   height: 1024,
   assets: {

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import { getPlayerLevel } from "@/lib/progress/rewards";
 import { isUnlockAvailable, minLevelForUnlock } from "@/lib/progress/unlock-registry";
@@ -83,7 +84,7 @@ function TopicCard({
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--pl-purple-soft)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={card.imageSrc} alt="" className="h-full w-full object-cover" />
+        <img src={mediaUrl(card.imageSrc)} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="flex items-center justify-between gap-2 px-3 py-3">
         <span className="text-sm font-extrabold text-[var(--pl-ink)]">{card.label}</span>

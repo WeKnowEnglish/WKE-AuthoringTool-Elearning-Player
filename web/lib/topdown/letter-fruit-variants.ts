@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 /** Letter fruit sheet variant — A–Z with two J colorways. */
 export type LetterFruitSlug =
   | "a"
@@ -35,7 +36,7 @@ export type LetterFruitVariantDef = {
   imageFile: string;
 };
 
-const BASE_PATH = "/assets/Letter%20Fruit%20Stages/";
+const BASE_PATH = mediaUrl("/assets/Letter%20Fruit%20Stages/");
 
 function variant(
   slug: LetterFruitSlug,

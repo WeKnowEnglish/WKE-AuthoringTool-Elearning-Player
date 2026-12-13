@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 /**
  * Default payloads for new interaction screens (teacher editor + quiz builder).
  * Kept separate from server actions for easier testing and reuse.
@@ -120,7 +121,7 @@ export function rawInteractionTemplateForSubtype(subtype: string): Record<string
         subtype: "language_in_focus",
         activity_name: "How do we talk about hobbies?",
         scene: {
-          image_url: "/pilots/language-in-focus/hobbies-like-ing-banner-v2.png",
+          image_url: mediaUrl("/pilots/language-in-focus/hobbies-like-ing-banner-v2.png"),
           image_alt: "Mia drawing and Leo reading a space book at a sunny table",
           image_fit: "cover",
           aspect_ratio: "3:1",
@@ -391,7 +392,7 @@ export function rawInteractionTemplateForSubtype(subtype: string): Record<string
       return {
         type: "interaction",
         subtype: "listen_color_write",
-        image_url: "/listen-color-backgrounds/scene-easy.svg",
+        image_url: mediaUrl("/listen-color-backgrounds/scene-easy.svg"),
         body_text: "Listen. Pick a color or word. Tap each target.",
         prompt_audio_url:
           "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3",
@@ -572,10 +573,10 @@ export function rawInteractionTemplateForSubtype(subtype: string): Record<string
         bucket_width_px: 88,
         bucket_height_px: 52,
         choices: [
-          { id: "ball", image_url: "/listen-color-objects/ball.svg", correct: true },
-          { id: "car", image_url: "/listen-color-objects/car.svg", correct: false },
-          { id: "cup", image_url: "/listen-color-objects/cup.svg", correct: false },
-          { id: "bird", image_url: "/listen-color-objects/bird.svg", correct: false },
+          { id: "ball", image_url: mediaUrl("/listen-color-objects/ball.svg"), correct: true },
+          { id: "car", image_url: mediaUrl("/listen-color-objects/car.svg"), correct: false },
+          { id: "cup", image_url: mediaUrl("/listen-color-objects/cup.svg"), correct: false },
+          { id: "bird", image_url: mediaUrl("/listen-color-objects/bird.svg"), correct: false },
         ],
       };
     case "essay":

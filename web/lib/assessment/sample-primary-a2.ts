@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { AssessmentDefinition } from "@/lib/assessment/types";
 
 export const PRIMARY_A2_ASSESSMENT_ID = "primary-a2-exit-pilot" as const;
@@ -27,7 +28,7 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
             audioText:
               "Look at the children at the school open day. The girl singing on the stage is Lucy. The boy dancing in the green hoodie is Oliver. The girl dancing in the pink hoodie is Daisy. The girl at the snack table with the red hoodie is Sally. The boy carrying the blue books is Jack.",
             image: {
-              src: "/assessment/primary-a2/listening-part-1/welcome-back-school-scene-v3.png",
+              src: mediaUrl("/assessment/primary-a2/listening-part-1/welcome-back-school-scene-v3.png"),
               alt: "A school open day with children singing, dancing, eating snacks, painting, and carrying books",
             },
             names: [
@@ -115,13 +116,13 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
           activity: {
             audioText: "The children did different things during the holiday. Mia spent Saturday painting a picture of the sea. Ethan rode his bike with his older brother. Leo stayed inside and read a comic about space. Zara sang in a concert at the town hall. Ben took photos of birds in the park.",
             choices: [
-              { id: "lp3-painting", label: "painted a picture", imageSrc: "/pilots/games-flashcards/hobbies/01-painting.webp" },
-              { id: "lp3-bike", label: "rode a bike", imageSrc: "/pilots/games-flashcards/hobbies/07-riding-a-bike.webp" },
-              { id: "lp3-comic", label: "read a comic", imageSrc: "/pilots/games-flashcards/hobbies/09-reading-comics.webp" },
-              { id: "lp3-singing", label: "sang in a concert", imageSrc: "/pilots/games-flashcards/hobbies/03-singing.webp" },
+              { id: "lp3-painting", label: "painted a picture", imageSrc: mediaUrl("/pilots/games-flashcards/hobbies/01-painting.webp") },
+              { id: "lp3-bike", label: "rode a bike", imageSrc: mediaUrl("/pilots/games-flashcards/hobbies/07-riding-a-bike.webp") },
+              { id: "lp3-comic", label: "read a comic", imageSrc: mediaUrl("/pilots/games-flashcards/hobbies/09-reading-comics.webp") },
+              { id: "lp3-singing", label: "sang in a concert", imageSrc: mediaUrl("/pilots/games-flashcards/hobbies/03-singing.webp") },
               { id: "lp3-photos", label: "took photos" },
-              { id: "lp3-dancing", label: "went dancing", imageSrc: "/pilots/games-flashcards/hobbies/04-dancing.webp" },
-              { id: "lp3-models", label: "built a model", imageSrc: "/pilots/games-flashcards/hobbies/08-building-models.webp" },
+              { id: "lp3-dancing", label: "went dancing", imageSrc: mediaUrl("/pilots/games-flashcards/hobbies/04-dancing.webp") },
+              { id: "lp3-models", label: "built a model", imageSrc: mediaUrl("/pilots/games-flashcards/hobbies/08-building-models.webp") },
             ],
             prompts: [
               { id: "lp3-mia", label: "Mia", correctChoiceId: "lp3-painting" },
@@ -141,29 +142,29 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
           activity: {
             items: [
               { id: "lp4-q1", audioText: "What did Anna do after school? Anna wanted to read, but she finished her picture for the art show instead.", correctChoiceId: "lp4-q1-drawing", choices: [
-                { id: "lp4-q1-dancing", imageSrc: "/pilots/games-listen-choose/hobbies/q1-dancing.webp", imageAlt: "A child dancing", label: "A" },
-                { id: "lp4-q1-drawing", imageSrc: "/pilots/games-listen-choose/hobbies/q1-drawing.webp", imageAlt: "A child drawing", label: "B" },
-                { id: "lp4-q1-reading", imageSrc: "/pilots/games-listen-choose/hobbies/q1-reading.webp", imageAlt: "A child reading", label: "C" },
+                { id: "lp4-q1-dancing", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q1-dancing.webp"), imageAlt: "A child dancing", label: "A" },
+                { id: "lp4-q1-drawing", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q1-drawing.webp"), imageAlt: "A child drawing", label: "B" },
+                { id: "lp4-q1-reading", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q1-reading.webp"), imageAlt: "A child reading", label: "C" },
               ] },
               { id: "lp4-q2", audioText: "Which activity does Ethan like best? He sometimes builds robots, but riding his bike is his favourite thing to do.", correctChoiceId: "lp4-q2-bike", choices: [
-                { id: "lp4-q2-robot", imageSrc: "/pilots/games-listen-choose/hobbies/q2-ethan-building-robot.webp", imageAlt: "Ethan building a robot", label: "A" },
-                { id: "lp4-q2-football", imageSrc: "/pilots/games-listen-choose/hobbies/q2-ethan-playing-football.webp", imageAlt: "Ethan playing football", label: "B" },
-                { id: "lp4-q2-bike", imageSrc: "/pilots/games-listen-choose/hobbies/q2-ethan-riding-bike.webp", imageAlt: "Ethan riding a bike", label: "C" },
+                { id: "lp4-q2-robot", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q2-ethan-building-robot.webp"), imageAlt: "Ethan building a robot", label: "A" },
+                { id: "lp4-q2-football", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q2-ethan-playing-football.webp"), imageAlt: "Ethan playing football", label: "B" },
+                { id: "lp4-q2-bike", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q2-ethan-riding-bike.webp"), imageAlt: "Ethan riding a bike", label: "C" },
               ] },
               { id: "lp4-q3", audioText: "What is Leo doing now? He put down his comic and picked up his guitar to practise a new song.", correctChoiceId: "lp4-q3-guitar", choices: [
-                { id: "lp4-q3-guitar", imageSrc: "/pilots/games-listen-choose/hobbies/q3-leo-playing-guitar.webp", imageAlt: "Leo playing guitar", label: "A" },
-                { id: "lp4-q3-comic", imageSrc: "/pilots/games-listen-choose/hobbies/q3-leo-reading-comic.webp", imageAlt: "Leo reading a comic", label: "B" },
-                { id: "lp4-q3-photos", imageSrc: "/pilots/games-listen-choose/hobbies/q3-leo-taking-photos.webp", imageAlt: "Leo taking photos", label: "C" },
+                { id: "lp4-q3-guitar", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q3-leo-playing-guitar.webp"), imageAlt: "Leo playing guitar", label: "A" },
+                { id: "lp4-q3-comic", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q3-leo-reading-comic.webp"), imageAlt: "Leo reading a comic", label: "B" },
+                { id: "lp4-q3-photos", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q3-leo-taking-photos.webp"), imageAlt: "Leo taking photos", label: "C" },
               ] },
               { id: "lp4-q4", audioText: "What will Zara do at the school show? She was going to paint, but now she is going to sing with her class.", correctChoiceId: "lp4-q4-singing", choices: [
-                { id: "lp4-q4-dancing", imageSrc: "/pilots/games-listen-choose/hobbies/q4-zara-dancing.webp", imageAlt: "Zara dancing", label: "A" },
-                { id: "lp4-q4-painting", imageSrc: "/pilots/games-listen-choose/hobbies/q4-zara-painting.webp", imageAlt: "Zara painting", label: "B" },
-                { id: "lp4-q4-singing", imageSrc: "/pilots/games-listen-choose/hobbies/q4-zara-singing.webp", imageAlt: "Zara singing", label: "C" },
+                { id: "lp4-q4-dancing", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q4-zara-dancing.webp"), imageAlt: "Zara dancing", label: "A" },
+                { id: "lp4-q4-painting", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q4-zara-painting.webp"), imageAlt: "Zara painting", label: "B" },
+                { id: "lp4-q4-singing", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q4-zara-singing.webp"), imageAlt: "Zara singing", label: "C" },
               ] },
               { id: "lp4-q5", audioText: "What did the two girls make together? Mia and Zara recorded a short film about their art project.", correctChoiceId: "lp4-q5-recording", choices: [
-                { id: "lp4-q5-dancing", imageSrc: "/pilots/games-listen-choose/hobbies/q5-mia-reading-zara-dancing.webp", imageAlt: "Two girls reading and dancing", label: "A" },
-                { id: "lp4-q5-recording", imageSrc: "/pilots/games-listen-choose/hobbies/q5-mia-zara-recording-art-project.webp", imageAlt: "Two girls recording an art project", label: "B" },
-                { id: "lp4-q5-bikes", imageSrc: "/pilots/games-listen-choose/hobbies/q5-mia-zara-riding-bikes.webp", imageAlt: "Two girls riding bikes", label: "C" },
+                { id: "lp4-q5-dancing", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q5-mia-reading-zara-dancing.webp"), imageAlt: "Two girls reading and dancing", label: "A" },
+                { id: "lp4-q5-recording", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q5-mia-zara-recording-art-project.webp"), imageAlt: "Two girls recording an art project", label: "B" },
+                { id: "lp4-q5-bikes", imageSrc: mediaUrl("/pilots/games-listen-choose/hobbies/q5-mia-zara-riding-bikes.webp"), imageAlt: "Two girls riding bikes", label: "C" },
               ] },
             ],
           },
@@ -177,7 +178,7 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
           activity: {
             audioText: "Look at the room. Colour the window blue. Now find the table on the left and colour it yellow. Colour the cupboard green. Can you see the toy boat in the middle? Colour the boat purple. Finally, colour the round ball red.",
             image: {
-              src: "/listen-color-backgrounds/scene-easy.svg",
+              src: mediaUrl("/listen-color-backgrounds/scene-easy.svg"),
               alt: "A line drawing of a room with a window, table, cupboard, toy boat, ball and chair",
             },
             palette: [
@@ -234,7 +235,7 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
           instructions: "Look at the picture. Choose yes if the sentence is true or no if it is false.",
           activity: {
             image: {
-              src: "/listen-color-backgrounds/scene-medium.svg",
+              src: mediaUrl("/listen-color-backgrounds/scene-medium.svg"),
               alt: "A room with a table, a ball, a cupboard, a chair, pictures and other objects",
             },
             statements: [
@@ -423,8 +424,8 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
             prompt: "Say four differences. You can use: In picture A… but in picture B…",
             maxDurationSeconds: 90,
             images: [
-              { src: "/listen-color-backgrounds/scene-easy.svg", alt: "Room picture A", label: "Picture A" },
-              { src: "/listen-color-backgrounds/scene-medium.svg", alt: "Room picture B", label: "Picture B" },
+              { src: mediaUrl("/listen-color-backgrounds/scene-easy.svg"), alt: "Room picture A", label: "Picture A" },
+              { src: mediaUrl("/listen-color-backgrounds/scene-medium.svg"), alt: "Room picture B", label: "Picture B" },
             ],
           },
         },
@@ -455,11 +456,11 @@ export const PRIMARY_A2_ASSESSMENT_PILOT: AssessmentDefinition = {
             prompt: "Tell the story in your own words. Try to connect the pictures with words such as first, then, after that, and finally.",
             maxDurationSeconds: 150,
             frames: [
-              { id: "sp3-f1", src: "/pilots/games-listen-choose/hobbies/q1-drawing.webp", alt: "A child making a picture" },
-              { id: "sp3-f2", src: "/pilots/games-listen-choose/hobbies/q2-ethan-riding-bike.webp", alt: "A child travelling by bicycle" },
-              { id: "sp3-f3", src: "/pilots/games-listen-choose/hobbies/q3-leo-taking-photos.webp", alt: "A child taking photographs" },
-              { id: "sp3-f4", src: "/pilots/games-listen-choose/hobbies/q4-zara-singing.webp", alt: "A child singing at a show" },
-              { id: "sp3-f5", src: "/pilots/games-listen-choose/hobbies/q5-mia-zara-recording-art-project.webp", alt: "Friends recording their art project" },
+              { id: "sp3-f1", src: mediaUrl("/pilots/games-listen-choose/hobbies/q1-drawing.webp"), alt: "A child making a picture" },
+              { id: "sp3-f2", src: mediaUrl("/pilots/games-listen-choose/hobbies/q2-ethan-riding-bike.webp"), alt: "A child travelling by bicycle" },
+              { id: "sp3-f3", src: mediaUrl("/pilots/games-listen-choose/hobbies/q3-leo-taking-photos.webp"), alt: "A child taking photographs" },
+              { id: "sp3-f4", src: mediaUrl("/pilots/games-listen-choose/hobbies/q4-zara-singing.webp"), alt: "A child singing at a show" },
+              { id: "sp3-f5", src: mediaUrl("/pilots/games-listen-choose/hobbies/q5-mia-zara-recording-art-project.webp"), alt: "Friends recording their art project" },
             ],
           },
         },

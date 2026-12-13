@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
-import { getAppRole, mustChangePassword } from "@/lib/auth/roles";
+import { getAppRole, isTeacherBeta, mustChangePassword } from "@/lib/auth/roles";
 import { getSupabaseServerEnv } from "@/lib/env/supabase-server";
 
 export const dynamic = "force-dynamic";
@@ -103,6 +103,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       role,
       mustChangePassword: mustChangePassword(data.user),
+      teacherBeta: isTeacherBeta(data.user),
       userId: data.user.id,
       learningBand:
         typeof data.user.user_metadata?.learning_band === "string"

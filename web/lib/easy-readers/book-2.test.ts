@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 
 import { bookTwo } from "@/content/easy-readers/book-2";
@@ -33,7 +34,7 @@ describe("Where Is Milo? easy reader", () => {
       expect(chapter.check.choices).toHaveLength(3);
       expect(chapter.check.answerIndex).toBeGreaterThanOrEqual(0);
       expect(chapter.check.answerIndex).toBeLessThan(chapter.check.choices.length);
-      expect(chapter.illustration).toContain("/easy-readers/book-2/");
+      expect(chapter.illustration).toContain(mediaUrl("/easy-readers/book-2/"));
       expect(chapter.talkPrompt).toContain("?");
     }
   });

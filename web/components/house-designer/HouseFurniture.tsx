@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { ReactNode } from "react";
 import { Box, Cylinder, Sphere } from "../world/campus/campus-primitives";
 import { PlayGltf } from "../world/play/PlayGltf";
@@ -42,7 +43,7 @@ export function HouseFurnitureMesh({
     <group rotation={[0, rot * (Math.PI / 2), 0]}>
       <Clay selected={selected} radius={span}>
         {kind === "fridge" ? (
-          <PlayGltf src={FURNITURE.fridge.src!} position={[0, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={0.62} ground={false} />
+          <PlayGltf src={mediaUrl(FURNITURE.fridge.src!)} position={[0, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={0.62} ground={false} />
         ) : null}
         {kind === "wardrobe" ? (
           <>

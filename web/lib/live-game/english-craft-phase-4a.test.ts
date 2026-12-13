@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import { createLiveGameInitialStorage } from "@/lib/live-game/liveblocks/initial-storage";
 import { resetEnglishCraftGameplayState } from "@/lib/live-game/liveblocks/gameplay-reset";
@@ -137,7 +138,7 @@ describe("english-craft phase 4a carry scale", () => {
 describe("english-craft phase 4a art and dock", () => {
   it("registers hammer, boat, and backpack assets", () => {
     for (const src of [ENGLISH_CRAFT_ART.hammer, ENGLISH_CRAFT_ART.boat, ENGLISH_CRAFT_ART.backpack]) {
-      expect(src.startsWith("/assets/Live%20Games%20Art%20Assets/")).toBe(true);
+      expect(src.startsWith(mediaUrl("/assets/Live%20Games%20Art%20Assets/"))).toBe(true);
     }
   });
 

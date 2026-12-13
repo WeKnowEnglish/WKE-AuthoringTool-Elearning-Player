@@ -87,6 +87,8 @@ export default function TeachEnglishOnlinePage() {
           .
         </p>
 
+        <p>Looking for the tools behind this workflow? Explore the <Link href="/english-teaching-platform">WeKnow English teaching platform</Link>, including live lessons, activity creation, class management and homework.</p>
+
         <h2>What good online English looks like for kids</h2>
         <ul>
           <li>Short activity cycles, not long monologues</li>

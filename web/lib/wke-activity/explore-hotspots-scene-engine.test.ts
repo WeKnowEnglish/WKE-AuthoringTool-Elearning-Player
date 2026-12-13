@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import hobbiesActivity from "@/content/pilots/explore-hotspots/hobbies-listening-hotspots.wkeactivity.json";
 import { parseScreenPayload } from "@/lib/lesson-schemas";
@@ -28,7 +29,7 @@ describe("explore-hotspots scene engine schema", () => {
     assets.push({
       id: "phase-2-image",
       kind: "image",
-      src: "/pilots/explore-hotspots/phase-2.png",
+      src: mediaUrl("/pilots/explore-hotspots/phase-2.png"),
       intrinsicSize: { width: 800, height: 450 },
     });
 

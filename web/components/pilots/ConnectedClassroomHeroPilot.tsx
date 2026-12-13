@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -204,13 +205,13 @@ export function ConnectedClassroomHeroPilot({ embedded = false }: ConnectedClass
                 className="absolute bottom-[12%] left-[2%] h-[66%] w-[36%] transition-[opacity,transform] duration-75 ease-linear sm:bottom-0 sm:left-0 sm:h-[88%] sm:w-[34%]"
                 style={tabletExitStyle(classroomOut, "left")}
               >
-                <Image src={`${ASSET_ROOT}/students-left-transparent.webp`} alt="Two students sharing a tablet in class" fill sizes="34vw" className="object-contain object-bottom" priority />
+                <Image src={mediaUrl(`${ASSET_ROOT}/students-left-transparent.webp`)} alt="Two students sharing a tablet in class" fill sizes="34vw" className="object-contain object-bottom" priority />
               </div>
               <div
                 className="absolute bottom-[12%] right-[2%] h-[66%] w-[36%] transition-[opacity,transform] duration-75 ease-linear sm:bottom-0 sm:right-0 sm:h-[88%] sm:w-[34%]"
                 style={tabletExitStyle(classroomOut, "right")}
               >
-                <Image src={`${ASSET_ROOT}/students-right-transparent.webp`} alt="Two students sharing a tablet in class" fill sizes="34vw" className="object-contain object-bottom" priority />
+                <Image src={mediaUrl(`${ASSET_ROOT}/students-right-transparent.webp`)} alt="Two students sharing a tablet in class" fill sizes="34vw" className="object-contain object-bottom" priority />
               </div>
 
               <div
@@ -221,7 +222,7 @@ export function ConnectedClassroomHeroPilot({ embedded = false }: ConnectedClass
                   width: `${44 - teacherBenefitsIn * 7}%`,
                 }}
               >
-                <Image src={`${ASSET_ROOT}/teacher-transparent.webp`} alt="English teacher guiding the class with a tablet" fill sizes="(max-width: 640px) 38vw, 44vw" className="scale-[0.84] object-contain object-bottom sm:scale-100 sm:object-center" priority />
+                <Image src={mediaUrl(`${ASSET_ROOT}/teacher-transparent.webp`)} alt="English teacher guiding the class with a tablet" fill sizes="(max-width: 640px) 38vw, 44vw" className="scale-[0.84] object-contain object-bottom sm:scale-100 sm:object-center" priority />
               </div>
 
               <svg
@@ -253,7 +254,7 @@ export function ConnectedClassroomHeroPilot({ embedded = false }: ConnectedClass
                       scale: `${1 - onlineStudentsOut * 0.45}`,
                     }}
                   >
-                    <Image src={student.src} alt="Student joining the lesson online" fill sizes="(max-width: 640px) 39vw, 31vw" className="object-contain" />
+                    <Image src={mediaUrl(student.src)} alt="Student joining the lesson online" fill sizes="(max-width: 640px) 39vw, 31vw" className="object-contain" />
                   </div>
                 );
               })}

@@ -1,0 +1,445 @@
+{
+  "id": "caring-for-a-pet-v1",
+  "title": "Caring for a Pet: Pip’s Picture Plan",
+  "subtitle": "Caring for a Pet",
+  "cefr": "A1",
+  "level": "Primary",
+  "intro": "Ask and answer about Pip, a pretend dog. Make a three-card story plan and share it with a listener. This is English practice, not real pet-care advice.",
+  "cards": {
+    "pip": {
+      "label": "Pip",
+      "sentence": "Meet Pip. Pip is a pretend dog.",
+      "image": "/wke-preview/caring-for-a-pet-v1/pip.webp",
+      "audio": "/wke-preview/caring-for-a-pet-v1/say-pip.mp3",
+      "alt": "A smiling tan cartoon dog with floppy ears."
+    },
+    "water": {
+      "label": "water",
+      "sentence": "It needs water.",
+      "image": "/wke-preview/caring-for-a-pet-v1/water.webp",
+      "audio": "/wke-preview/caring-for-a-pet-v1/say-water.mp3",
+      "alt": "A blue bowl with a water drop above it."
+    },
+    "food": {
+      "label": "food",
+      "sentence": "It needs food.",
+      "image": "/wke-preview/caring-for-a-pet-v1/food.webp",
+      "audio": "/wke-preview/caring-for-a-pet-v1/say-food.mp3",
+      "alt": "An orange bowl holding round brown pieces."
+    },
+    "place-to-rest": {
+      "label": "a place to rest",
+      "sentence": "It needs a place to rest.",
+      "image": "/wke-preview/caring-for-a-pet-v1/place-to-rest.webp",
+      "audio": "/wke-preview/caring-for-a-pet-v1/say-place-to-rest.mp3",
+      "alt": "A purple pet bed with two soft cushions."
+    }
+  },
+  "lessons": [
+    {
+      "id": "meet-pip",
+      "title": "Meet Pip and the Story Cards",
+      "minutes": 10,
+      "goal": "I can name the three story cards and say what Pip needs in a picture.",
+      "evidence": "Three picture choices, one listening order, and one It needs sentence.",
+      "activities": [
+        {
+          "id": "pip-picture-deck",
+          "title": "Meet Pip and say the words",
+          "kind": "study",
+          "instruction": "Meet Pip, a pretend dog. Name each story picture, then reveal the sentence. Listen and say it.",
+          "cards": [
+            "pip",
+            "water",
+            "food",
+            "place-to-rest"
+          ]
+        },
+        {
+          "id": "name-the-card",
+          "title": "Name the story cards",
+          "kind": "quiz",
+          "instruction": "Choose the words that match each picture.",
+          "items": [
+            {
+              "prompt": "Which card is this?",
+              "options": [
+                "food",
+                "water",
+                "a place to rest"
+              ],
+              "correct": "water",
+              "feedback": "This is the water card.",
+              "image": "water"
+            },
+            {
+              "prompt": "Which card is this?",
+              "options": [
+                "a place to rest",
+                "water",
+                "food"
+              ],
+              "correct": "food",
+              "feedback": "This is the food card.",
+              "image": "food"
+            },
+            {
+              "prompt": "Which card is this?",
+              "options": [
+                "water",
+                "food",
+                "a place to rest"
+              ],
+              "correct": "a place to rest",
+              "feedback": "This shows a place to rest. You can also name the picture a bed.",
+              "image": "place-to-rest"
+            }
+          ]
+        },
+        {
+          "id": "listen-board-order",
+          "title": "Listen for Maya’s card order",
+          "kind": "sequence",
+          "instruction": "Listen to Maya show her story cards. Tap the pictures in the order you hear. This is just Maya’s display order.",
+          "items": [
+            {
+              "id": "maya-board",
+              "name": "Maya’s story cards",
+              "audio": "/wke-preview/caring-for-a-pet-v1/pip-board.mp3",
+              "transcript": "Maya: I put my story cards on the board. Maya: First, I show a place to rest. Maya: Next, I show water. Maya: Last, I show food.",
+              "order": [
+                "place-to-rest",
+                "water",
+                "food"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say-one-need",
+          "title": "Say one It needs sentence",
+          "kind": "response",
+          "instruction": "Pick a story card. Point to it and say or write what Pip needs in that picture.",
+          "support": {
+            "label": "See a model",
+            "text": "My card is water. It needs water."
+          },
+          "fields": [
+            [
+              "card-label",
+              "My card"
+            ],
+            [
+              "card-need",
+              "My It needs sentence"
+            ]
+          ],
+          "checks": [
+            "I used It needs.",
+            "My sentence matches my story card."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask-and-answer",
+      "title": "What Does It Need?",
+      "minutes": 12,
+      "goal": "I can ask What does it need? and answer It needs … using a story card.",
+      "evidence": "Three listening answers, four sentence builds, and a short question and answer.",
+      "activities": [
+        {
+          "id": "pip-dialogues",
+          "title": "Listen to Maya and Leo",
+          "kind": "quiz",
+          "instruction": "Listen to the question and answer. Choose the card named in the answer.",
+          "items": [
+            {
+              "prompt": "What does the speaker say Pip needs in this picture?",
+              "options": [
+                "a place to rest",
+                "water",
+                "food"
+              ],
+              "correct": "water",
+              "feedback": "Leo says, “It needs water.”",
+              "audio": "/wke-preview/caring-for-a-pet-v1/listen-water.mp3",
+              "transcript": "Maya: Here is Pip in our story. What does it need? Leo: It needs water."
+            },
+            {
+              "prompt": "What does the speaker say Pip needs in this picture?",
+              "options": [
+                "water",
+                "food",
+                "a place to rest"
+              ],
+              "correct": "a place to rest",
+              "feedback": "Maya says, “It needs a place to rest.”",
+              "audio": "/wke-preview/caring-for-a-pet-v1/listen-rest.mp3",
+              "transcript": "Leo: Look at Pip in the next picture. What does it need? Maya: It needs a place to rest."
+            },
+            {
+              "prompt": "What does the speaker say Pip needs in this picture?",
+              "options": [
+                "food",
+                "a place to rest",
+                "water"
+              ],
+              "correct": "food",
+              "feedback": "Leo says, “It needs food.”",
+              "audio": "/wke-preview/caring-for-a-pet-v1/listen-food.mp3",
+              "transcript": "Maya: I have one more story card. What does it need? Leo: It needs food."
+            }
+          ]
+        },
+        {
+          "id": "pip-sentence-tiles",
+          "title": "Build the question and answer",
+          "kind": "tiles",
+          "instruction": "Tap the words in the right order. Then say the full line.",
+          "items": [
+            {
+              "prompt": "Ask what Pip needs.",
+              "bank": [
+                "need?",
+                "it",
+                "What",
+                "does"
+              ],
+              "order": [
+                "What",
+                "does",
+                "it",
+                "need?"
+              ]
+            },
+            {
+              "prompt": "Answer for the water card.",
+              "bank": [
+                "water.",
+                "It",
+                "needs"
+              ],
+              "order": [
+                "It",
+                "needs",
+                "water."
+              ]
+            },
+            {
+              "prompt": "Answer for the rest card.",
+              "bank": [
+                "needs",
+                "a place to rest.",
+                "It"
+              ],
+              "order": [
+                "It",
+                "needs",
+                "a place to rest."
+              ]
+            },
+            {
+              "prompt": "Answer for the food card.",
+              "bank": [
+                "food.",
+                "needs",
+                "It"
+              ],
+              "order": [
+                "It",
+                "needs",
+                "food."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "choose-the-line",
+          "title": "Choose the line that fits",
+          "kind": "quiz",
+          "instruction": "Look at the words or picture. Choose a line that fits our story.",
+          "items": [
+            {
+              "prompt": "You want to ask about Pip’s story card, not its name. What do you say?",
+              "options": [
+                "Where is Pip?",
+                "What does it need?",
+                "What is its name?"
+              ],
+              "correct": "What does it need?",
+              "feedback": "“What does it need?” asks about Pip’s need in the story."
+            },
+            {
+              "prompt": "“What does it need?” Choose an answer for this picture.",
+              "options": [
+                "It needs food.",
+                "It needs water.",
+                "It needs a place to rest."
+              ],
+              "correct": "It needs a place to rest.",
+              "feedback": "This picture shows a place to rest.",
+              "image": "place-to-rest"
+            },
+            {
+              "prompt": "Which word fits? It ___ water.",
+              "options": [
+                "need",
+                "needs",
+                "does"
+              ],
+              "correct": "needs",
+              "feedback": "Say “It needs water.”"
+            }
+          ]
+        },
+        {
+          "id": "one-round",
+          "title": "Make a two-line exchange",
+          "kind": "response",
+          "instruction": "Choose one card for Pip. Ask and answer with a partner, then swap. On your own? Write or say both lines.",
+          "support": {
+            "label": "See a model",
+            "text": "A: What does it need? B: It needs a place to rest."
+          },
+          "fields": [
+            [
+              "pip-question",
+              "My question"
+            ],
+            [
+              "pip-answer",
+              "My answer"
+            ]
+          ],
+          "checks": [
+            "I asked What does it need?",
+            "I answered with It needs and a matching card."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pip-story-plan",
+      "title": "Plan, Share, and Improve",
+      "minutes": 14,
+      "goal": "I can share a three-card story plan, answer a listener’s question, and improve one line.",
+      "evidence": "A three-card plan, one listener question and response, and one revised line.",
+      "activities": [
+        {
+          "id": "plan-and-listen",
+          "title": "Check your plan and listening",
+          "kind": "quiz",
+          "instruction": "Choose a plan and a useful listening question. The card order is up to you.",
+          "items": [
+            {
+              "prompt": "Your story plan needs all three different cards. Which plan has all three?",
+              "options": [
+                "food, food, water",
+                "water, water, a place to rest",
+                "a place to rest, food, water"
+              ],
+              "correct": "a place to rest, food, water",
+              "feedback": "That plan has each card once. Other orders can work too."
+            },
+            {
+              "prompt": "You did not hear the answer. Which question asks your partner to say it again?",
+              "options": [
+                "Can you say that again, please?",
+                "What is your name?",
+                "Is this your book?"
+              ],
+              "correct": "Can you say that again, please?",
+              "feedback": "Ask your partner to say the line again if you missed it."
+            }
+          ]
+        },
+        {
+          "id": "my-three-card-plan",
+          "title": "Make Pip’s three-card story plan",
+          "kind": "response",
+          "instruction": "Put water, food, and a place to rest on a pretend story board. Use any order and each card once. Keep Pip or invent another pretend dog. You do not need a real pet.",
+          "support": {
+            "label": "See a model",
+            "text": "Water → a place to rest → food. This is a picture plan for English, not directions for real pet care."
+          },
+          "fields": [
+            [
+              "pip-plan-first",
+              "My first story card"
+            ],
+            [
+              "pip-plan-next",
+              "My next story card"
+            ],
+            [
+              "pip-plan-last",
+              "My last story card"
+            ]
+          ],
+          "checks": [
+            "My plan has all three different cards.",
+            "I know which card I will show first."
+          ]
+        },
+        {
+          "id": "share-and-listen",
+          "title": "Tell a partner and swap",
+          "kind": "response",
+          "instruction": "Point to the first card and say what Pip needs in that part. Show another card. Your partner asks What does it need? Answer, then share the last card. Swap roles. Alone? Write both voices.",
+          "support": {
+            "label": "See a model",
+            "text": "A: It needs water. B (points to the rest card): What does it need? A: It needs a place to rest. A (shows the last card): It needs food."
+          },
+          "fields": [
+            [
+              "first-version",
+              "My first exchange"
+            ],
+            [
+              "listener-question",
+              "The listener’s question"
+            ],
+            [
+              "listener-answer",
+              "My answer to the listener"
+            ]
+          ],
+          "checks": [
+            "I used It needs to share all three cards.",
+            "I answered one listener question.",
+            "We swapped roles, or I wrote both sides."
+          ]
+        },
+        {
+          "id": "revise-and-exit",
+          "title": "Improve one line, then try the exit check",
+          "kind": "response",
+          "instruction": "Ask which sentence was clear and which could be clearer. Change one line and say it again. Then think of the food card. Without looking at the models, ask the question and give the matching answer.",
+          "support": {
+            "label": "See a model",
+            "text": "Before: It need water. After: It needs water. Notice the s in needs."
+          },
+          "fields": [
+            [
+              "feedback",
+              "My partner’s tip or my own check"
+            ],
+            [
+              "revised",
+              "My improved line"
+            ],
+            [
+              "food-exit",
+              "My final two lines for the food card"
+            ]
+          ],
+          "checks": [
+            "I changed one line after feedback or a self-check.",
+            "My exit has What does it need? and a matching It needs answer."
+          ]
+        }
+      ]
+    }
+  ]
+}

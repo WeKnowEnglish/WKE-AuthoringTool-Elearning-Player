@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { TeacherTier } from "@/lib/auth/roles";
+import type { TeacherAccessProfile, TeacherAccessStatus, TeacherTier } from "@/lib/auth/roles";
 import { requireAdminContext } from "@/lib/admin/admin-context";
 
 export type AccessRequestStatus = "pending" | "approved" | "declined";
@@ -144,7 +144,10 @@ export type AdminTeacherSummary = {
   id: string;
   email: string;
   tier: TeacherTier;
+  accessProfile: TeacherAccessProfile;
+  accessStatus: TeacherAccessStatus;
   isAdmin: boolean;
+  isBetaTestAccount?: boolean;
   mustChangePassword: boolean;
   createdAt: string | null;
 };

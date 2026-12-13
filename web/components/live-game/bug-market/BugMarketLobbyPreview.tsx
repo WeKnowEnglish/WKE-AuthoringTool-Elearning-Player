@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -103,7 +104,7 @@ export function BugMarketLobbyPreview() {
               <div key={id} className="flex flex-col items-center">
                 <div className="relative h-28 w-24 sm:h-36 sm:w-28">
                   <Image
-                    src={resolveLiveGameCharacter(player.avatarId).src}
+                    src={mediaUrl(resolveLiveGameCharacter(player.avatarId).src)}
                     alt=""
                     fill
                     className="object-contain object-bottom drop-shadow-xl"

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Check, ChevronRight, Clock3, Lock, Mic2, Sparkles } from "lucide-react";
@@ -19,7 +20,7 @@ export function Grade4LearningPathsCatalog({ pilotMode = false }: { pilotMode?: 
         <header className="overflow-hidden rounded-[2rem] border border-violet-200 bg-white shadow-sm">
           <div className="relative min-h-56">
             <Image
-              src={GRADE_4_MOVERS_COURSE.coverImage}
+              src={mediaUrl(GRADE_4_MOVERS_COURSE.coverImage)}
               alt="Children sharing their interests at the Grade 4 Welcome Fair"
               fill
               priority
@@ -70,7 +71,7 @@ export function Grade4LearningPathsCatalog({ pilotMode = false }: { pilotMode?: 
               <div className="grid sm:grid-cols-[15rem_minmax(0,1fr)]">
                 <div className="relative min-h-48 sm:min-h-full">
                   <Image
-                    src={GRADE_4_MOVERS_COURSE.coverImage}
+                    src={mediaUrl(GRADE_4_MOVERS_COURSE.coverImage)}
                     alt="The Welcome Fair learning scene"
                     fill
                     className="object-cover"

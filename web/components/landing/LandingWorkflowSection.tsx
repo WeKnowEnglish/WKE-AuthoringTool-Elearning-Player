@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import Image from "next/image";
 import { Lightbulb } from "lucide-react";
@@ -16,7 +17,7 @@ export const HOW_IT_WORKS_NODES = [
     title: "Create",
     body: "Build quizzes, lessons, and learning tracks once — then reuse them across class and home.",
     alt: "Create ESL lessons on the We Know English classroom wall while teaching students in class",
-    src: "/landing/how-it-works-classroom.png",
+    src: mediaUrl("/landing/how-it-works-classroom.png"),
   },
   {
     id: "teach",
@@ -24,7 +25,7 @@ export const HOW_IT_WORKS_NODES = [
     title: "Teach",
     body: "Run live lessons with the same activities, whiteboards, and classroom participation tools.",
     alt: "Teach English online with We Know English live lessons, activities, and video class tools",
-    src: "/landing/how-it-works-teach-online.png",
+    src: mediaUrl("/landing/how-it-works-teach-online.png"),
   },
   {
     id: "assign",
@@ -32,7 +33,7 @@ export const HOW_IT_WORKS_NODES = [
     title: "Assign",
     body: "Send homework and learning paths to rostered students without leaving the platform. Students practise through games, quests, and interactive activities.",
     alt: "Assign ESL homework and learning paths so students can practise English at home with We Know English games and activities",
-    src: "/landing/how-it-works-learn-online.png",
+    src: mediaUrl("/landing/how-it-works-learn-online.png"),
   },
   {
     id: "review",
@@ -40,7 +41,7 @@ export const HOW_IT_WORKS_NODES = [
     title: "Review",
     body: "See progress and mastery evidence so you know what to teach next — and share meaningful reports with families.",
     alt: "Review student progress and mastery on We Know English and share reports with parents",
-    src: "/landing/how-it-works-family-progress.png",
+    src: mediaUrl("/landing/how-it-works-family-progress.png"),
   },
 ] as const;
 
@@ -105,7 +106,7 @@ function MindMapNode({
         }}
       >
         <Image
-          src={src}
+          src={mediaUrl(src)}
           alt={alt}
           fill
           sizes="(max-width: 640px) 46vw, 256px"
@@ -167,7 +168,7 @@ export function LandingWorkflowSection() {
                 title={node.title}
                 body={node.body}
                 alt={node.alt}
-                src={node.src}
+                src={mediaUrl(node.src)}
                 index={index}
               />
             </li>

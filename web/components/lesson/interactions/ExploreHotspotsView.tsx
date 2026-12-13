@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { ExploreHotspotsMediaPlay, type PlayHotspot } from "@wke/explore-hotspots-play";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { playSfx } from "@/lib/audio/sfx";
@@ -1000,7 +1001,7 @@ export function ExploreHotspotsView({
                 {activeCard.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={activeCard.image_url}
+                    src={mediaUrl(activeCard.image_url)}
                     alt=""
                     className="mt-4 max-h-40 rounded-xl object-contain"
                   />

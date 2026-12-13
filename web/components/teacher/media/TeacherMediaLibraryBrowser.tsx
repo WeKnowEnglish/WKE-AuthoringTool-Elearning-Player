@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { MediaAssetRow, MediaKind } from "@/lib/actions/media";
@@ -47,7 +48,7 @@ function Thumb({
   if (kind === "video") {
     return (
       <video
-        src={url}
+        src={mediaUrl(url)}
         className={`h-full w-full ${className}`}
         muted
         playsInline
@@ -77,7 +78,7 @@ function Thumb({
   }
   return (
     <Image
-      src={url}
+      src={mediaUrl(url)}
       alt={alt}
       fill
       sizes="120px"

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useId, useState } from "react";
 import { Expand, X } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -46,7 +47,7 @@ export function PictureStoryFrameImage({ src, alt, className }: Props) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={src}
+          src={mediaUrl(src)}
           alt=""
           className={className ?? "max-h-80 w-full object-cover object-top"}
         />
@@ -82,7 +83,7 @@ export function PictureStoryFrameImage({ src, alt, className }: Props) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={src}
+              src={mediaUrl(src)}
               alt=""
               className="max-h-full max-w-full object-contain"
             />

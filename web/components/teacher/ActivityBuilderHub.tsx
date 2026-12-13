@@ -8,6 +8,7 @@ import {
 } from "@/lib/activity-builder/catalog";
 import { adminTeacherPreviewStore } from "@/lib/admin-teacher-preview";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
+import { AuthoringFlowStepper } from "@/components/teacher/activity-builder/AuthoringFlowStepper";
 
 type Props = {
   studioOrigin: string | null;
@@ -17,7 +18,7 @@ type Props = {
 
 function statusLabel(card: ActivityBuilderCard): string {
   if (card.status === "authoring_ready") return "Open in Lesson Player";
-  if (card.status === "play_in_bank") return "Play in Activity Bank";
+  if (card.status === "play_in_bank") return "Play from My Activities";
   if (card.status === "studio_interim") return "Author in EDU Studio";
   return "Authoring soon";
 }
@@ -63,9 +64,9 @@ function ActivityCard({
           {card.lpPath === "/vocabulary-lists" && card.bankFormats?.length
             ? "Compile from Vocabulary lists in Lesson Player."
             : card.lpPath === "/quizzes"
-              ? "Generate from a list, edit questions, save to Activity Bank."
+              ? "Create from a word list, edit the questions, then save to My Activities."
             : card.lpPath === "/hotspots"
-              ? "Author here, save to Activity Bank, use in the track compiler."
+              ? "Build it here, save to My Activities, and add it to any track."
               : card.lpPath === "/library"
                 ? "Browse curated templates, then copy into your private bank."
               : "Authoring lives in Lesson Player."}
@@ -155,17 +156,19 @@ export function ActivityBuilderHub({
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-stone-600">
             {effectiveIsAdmin
-              ? "Build activities for your Activity Bank and Classroom Wall. Vocabulary lists, Explore hotspots, the Learning Track Compiler, and individual format workspaces author here; some scene/quiz tools still open in EDU Studio."
-              : "Build activities for your Activity Bank and Classroom Wall. Start from Vocabulary lists, Quiz builder, Explore hotspots, the Learning Track Compiler, or the WKE Library."}
+              ? "Make activities for your classes and save them to My Activities. Start with a word list, then add quizzes, Explore scenes, or a Track (several activities in order). Some scene and quiz tools still open in EDU Studio."
+              : "Make activities for your classes and save them to My Activities. Start with a word list, the Quiz builder, Explore scenes, the Track Builder, or the WKE Library."}
           </p>
         </div>
         <Link
           href="/teacher/classes?bank=1"
           className="shrink-0 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50 sm:text-sm"
         >
-          My Activity Bank
+          My Activities
         </Link>
       </header>
+
+      <AuthoringFlowStepper current={null} />
 
       {effectiveIsAdmin && !studioOrigin ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">

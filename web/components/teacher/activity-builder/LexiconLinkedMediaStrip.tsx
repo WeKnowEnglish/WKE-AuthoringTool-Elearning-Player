@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useState } from "react";
 import {
   listLexiconMediaLinks,
@@ -69,7 +70,7 @@ export function LexiconLinkedMediaStrip({ lexiconId, refreshKey }: Props) {
                 {isImage ? (
                   // eslint-disable-next-line @next/next/no-img-element -- teacher media URLs
                   <img
-                    src={link.publicUrl}
+                    src={mediaUrl(link.publicUrl)}
                     alt=""
                     className="h-10 w-10 rounded object-cover"
                   />

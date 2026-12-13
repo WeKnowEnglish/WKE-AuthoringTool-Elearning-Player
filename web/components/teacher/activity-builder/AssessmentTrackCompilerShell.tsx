@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmAction } from "@/components/teacher/ui/ConfirmActionModal";
+
 import Link from "next/link";
 import {
   useCallback,
@@ -95,6 +97,7 @@ export function AssessmentTrackCompilerShell({
   classLoadError = false,
 }: Props) {
   const [saveFlash, setSaveFlash] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmAction();
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [selection, setSelection] = useState<Selection>({ type: "track" });
   const [assignOpen, setAssignOpen] = useState(false);
@@ -349,12 +352,15 @@ export function AssessmentTrackCompilerShell({
     });
   };
 
-  const handleModeChange = (nextMode: ActivityTrackMode) => {
+  const handleModeChange = async (nextMode: ActivityTrackMode) => {
     if (nextMode === doc.mode) return;
     if (nextMode === "practice") {
-      const ok = window.confirm(
-        "Switch to Practice? This loads the Learning Track compiler. Assessment content will be cleared.",
-      );
+      const ok = await confirm({
+        title: "Switch to Practice?",
+        message: "This loads the Learning Track compiler. Assessment content will be cleared.",
+        confirmLabel: "Switch to Practice",
+        tone: "danger",
+      });
       if (!ok) return;
       const composition = seedPracticeComposition({
         trackId: doc.id,
@@ -375,9 +381,12 @@ export function AssessmentTrackCompilerShell({
       return;
     }
     if (nextMode === "graded") {
-      const ok = window.confirm(
-        "Switch to Graded? This clones Primary Homework Template One. Assessment content will be cleared.",
-      );
+      const ok = await confirm({
+        title: "Switch to Graded?",
+        message: "This clones Primary Homework Template One. Assessment content will be cleared.",
+        confirmLabel: "Switch to Graded",
+        tone: "danger",
+      });
       if (!ok) return;
       const graded = seedGradedFromTemplate({
         trackId: doc.id,
@@ -501,7 +510,7 @@ export function AssessmentTrackCompilerShell({
                   <button
                     key={mode}
                     type="button"
-                    onClick={() => handleModeChange(mode)}
+                    onClick={() => void handleModeChange(mode)}
                     className={`rounded-lg px-2 py-2 text-left text-xs font-bold ${
                       doc.mode === mode
                         ? mode === "assessment"
@@ -538,15 +547,16 @@ export function AssessmentTrackCompilerShell({
               <button
                 type="button"
                 onClick={() => {
-                  if (
-                    !window.confirm(
-                      "Reset all assessment content from the Primary A2 template? Edits will be lost.",
-                    )
-                  ) {
-                    return;
-                  }
-                  persist(resetAssessmentFromOrigin(doc));
-                  setSelection({ type: "track" });
+                  void confirm({
+                    title: "Reset all assessment content from the Primary A2 template?",
+                    message: "Edits will be lost.",
+                    confirmLabel: "Reset content",
+                    tone: "danger",
+                  }).then((ok) => {
+                    if (!ok) return;
+                    persist(resetAssessmentFromOrigin(doc));
+                    setSelection({ type: "track" });
+                  });
                 }}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
               >
@@ -813,6 +823,7 @@ export function AssessmentTrackCompilerShell({
           );
         }}
       />
+      {confirmDialog}
     </div>
   );
 }

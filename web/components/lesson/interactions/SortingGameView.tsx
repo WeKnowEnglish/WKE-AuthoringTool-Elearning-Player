@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export function SortingGameView({
             >
               {showObjectImage(o) ? (
                 <Image
-                  src={o.display.image_url!}
+                  src={mediaUrl(o.display.image_url!)}
                   alt=""
                   width={28}
                   height={28}
@@ -175,7 +176,7 @@ export function SortingGameView({
                 ) : null}
                 {showContainerImage(c) ? (
                   <Image
-                    src={c.display.image_url!}
+                    src={mediaUrl(c.display.image_url!)}
                     alt=""
                     width={42}
                     height={42}

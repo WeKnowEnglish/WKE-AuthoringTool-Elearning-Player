@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireWhiteboardTeacher } from "@/lib/whiteboard/product/access";
@@ -66,7 +67,7 @@ export default async function WhiteboardReviewPage({ params }: Props) {
               >
                 {src ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt="" className="aspect-video w-full object-contain bg-slate-50" />
+                  <img src={mediaUrl(src)} alt="" className="aspect-video w-full object-contain bg-slate-50" />
                 ) : (
                   <div className="flex aspect-video items-center justify-center bg-slate-50 text-sm text-slate-500">
                     No preview

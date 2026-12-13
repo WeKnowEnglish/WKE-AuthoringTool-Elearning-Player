@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import {
@@ -79,7 +80,7 @@ export function GuideBlock({
       {guide.image_url ? (
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border-2 border-kid-ink">
           <Image
-            src={guide.image_url}
+            src={mediaUrl(guide.image_url)}
             alt="Guide"
             width={80}
             height={80}

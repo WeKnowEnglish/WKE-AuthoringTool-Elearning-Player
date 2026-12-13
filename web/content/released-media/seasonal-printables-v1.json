@@ -1,0 +1,35 @@
+{
+  "releasePrefix": "assets/seasonal-printables/20261213-v1",
+  "files": [
+    {
+      "filename": "WeKnow-English-Christmas-and-Cosy-Winter-Colouring-Book.pdf",
+      "bytes": 6641439,
+      "sha256": "7ced6686df508c9c52badbe5b0f5c6d37a31f7f23ab92ff82544a03b2df2120f",
+      "contentType": "application/pdf"
+    },
+    {
+      "filename": "WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf",
+      "bytes": 3772580,
+      "sha256": "f4eddf043f289b14cc5ada8e730e1ff2dc02272b3f7012c3ab21c1846970a11c",
+      "contentType": "application/pdf"
+    },
+    {
+      "filename": "WeKnow-English-Christmas-and-Cosy-Winter-KS2.pdf",
+      "bytes": 6195097,
+      "sha256": "88bcb82539471ab1547d6a8bc6b3c23aa11f2a8538de7935b9dacf08db12c217",
+      "contentType": "application/pdf"
+    },
+    {
+      "filename": "WeKnow-English-Christmas-and-Cosy-Winter-Maths-Activity-Book.pdf",
+      "bytes": 5062386,
+      "sha256": "9d2e02d493a02496659be0a021db7c6a772b9f178f61908076db7f89abefd5e6",
+      "contentType": "application/pdf"
+    },
+    {
+      "filename": "WeKnow-English-Winter-Science-Lab-KS1-KS2.pdf",
+      "bytes": 6004323,
+      "sha256": "c9a330727cdccde4a9bf986110963822275d20cba7954083535291eecfb287a4",
+      "contentType": "application/pdf"
+    }
+  ]
+}

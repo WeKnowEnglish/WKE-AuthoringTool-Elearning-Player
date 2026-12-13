@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import type { HomeworkCollectionCreativePresentationPart } from "@/lib/homework-collections";
@@ -38,7 +39,7 @@ export function CreativePresentationViewer({
         {slide === 0 ? (
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             <p className="whitespace-pre-wrap rounded-2xl bg-white/10 p-5 text-lg font-semibold leading-8">{answers[part.idea.textId] || "No answer yet."}</p>
-            <PresentationImage src={answers[part.idea.mediaId]} label="VLOG cover" />
+            <PresentationImage src={mediaUrl(answers[part.idea.mediaId])} label="VLOG cover" />
           </div>
         ) : null}
 
@@ -58,7 +59,7 @@ export function CreativePresentationViewer({
             {part.story.frames.map((frame) => (
               <div key={frame.id}>
                 <p className="mb-2 text-center text-sm font-extrabold text-teal-200">{frame.label}</p>
-                <PresentationImage src={answers[frame.id]} label={frame.label} />
+                <PresentationImage src={mediaUrl(answers[frame.id])} label={frame.label} />
               </div>
             ))}
           </div>
@@ -85,7 +86,7 @@ export function CreativePresentationViewer({
 function PresentationImage({ src, label }: { src?: string; label: string }) {
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element -- authenticated homework media route
-    <img src={src} alt={label} className="aspect-video w-full rounded-2xl bg-white object-contain" />
+    <img src={mediaUrl(src)} alt={label} className="aspect-video w-full rounded-2xl bg-white object-contain" />
   ) : (
     <div className="grid aspect-video place-items-center rounded-2xl border border-dashed border-white/30 bg-white/5 text-sm font-semibold text-white/60">No picture yet</div>
   );

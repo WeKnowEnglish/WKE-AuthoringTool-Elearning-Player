@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -84,7 +85,7 @@ function ResourceCell({
       <p className="flex items-center gap-1 text-sm font-extrabold leading-tight text-amber-50">
         <span className="relative inline-block h-5 w-5 shrink-0">
           <Image
-            src={icon}
+            src={mediaUrl(icon)}
             alt=""
             fill
             className="object-contain"
@@ -251,7 +252,7 @@ export function LiveGameTeamResourceHud({
         >
           <span className="relative inline-block h-4 w-4 shrink-0">
             <Image
-              src={ENGLISH_CRAFT_ART.hammer}
+              src={mediaUrl(ENGLISH_CRAFT_ART.hammer)}
               alt=""
               fill
               className="object-contain"
@@ -273,7 +274,7 @@ export function LiveGameTeamResourceHud({
             style={{ width: ENGLISH_CRAFT_CARRY_HUD_ICON_PX, height: ENGLISH_CRAFT_CARRY_HUD_ICON_PX }}
           >
             <Image
-              src={resolveCarryArt(carriedResourceType)}
+              src={mediaUrl(resolveCarryArt(carriedResourceType))}
               alt=""
               fill
               className="object-contain"

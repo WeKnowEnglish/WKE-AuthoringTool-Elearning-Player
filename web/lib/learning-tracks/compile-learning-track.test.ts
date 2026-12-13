@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import { compileLearningTrack } from "@/lib/learning-tracks/compile-learning-track";
 import {
@@ -64,7 +65,7 @@ describe("LTC presentation activity", () => {
               id: "slide-one",
               title: "Use please",
               bodyText: "Say please when you ask for something.",
-              backgroundImageUrl: "/media/polite-request.png",
+              backgroundImageUrl: mediaUrl("/media/polite-request.png"),
               backgroundColor: "#fef3c7",
               imageFit: "contain",
             },

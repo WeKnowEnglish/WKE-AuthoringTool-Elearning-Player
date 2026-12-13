@@ -6,9 +6,9 @@ const LABELS: Record<string, string> = {
   "/teach-english-online": "How to teach English online",
   "/esl-activities-for-kids": "ESL activities for kids",
   "/english-learning-for-kids-at-home": "English learning for kids at home",
-  "/resources": "Resources hub",
-  "/resources/what-is-edtech": "What is EdTech?",
-  "/resources/how-is-technology-changing-education":
+  "/resources": "Free teaching resources",
+  "/articles/what-is-edtech": "What is EdTech?",
+  "/articles/how-is-technology-changing-education":
     "How is technology changing education?",
 };
 

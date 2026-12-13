@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { HeadPlateView } from "./kit-types";
 
 export const HEAD_PLATE_YAW: Record<HeadPlateView, number> = {
@@ -12,7 +13,7 @@ export const HEAD_PLATE_LABEL: Record<HeadPlateView, string> = {
   side: "Side",
 };
 
-export const SEED_HEAD_GHOST_SRC = "/characters/heroes/seed_boy_head.glb?v=16";
+export const SEED_HEAD_GHOST_SRC = mediaUrl("/characters/heroes/seed_boy_head.glb?v=16");
 /** GLB-space chin-to-crown of the hair-dropped reconstruction (character:fit-skull). */
 export const SEED_HEAD_SKULL_SPAN = 1.347;
 /** Toy cage height the fitted rings are normalized to. */

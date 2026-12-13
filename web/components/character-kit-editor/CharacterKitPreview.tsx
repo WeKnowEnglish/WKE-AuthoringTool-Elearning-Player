@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, type Ref } from "react";
 import { Mesh, Vector3, type Group } from "three";
@@ -130,7 +131,7 @@ export function CharacterKitPreview({
       {onStamp ? <SkullOnlyHits enabled revision={`${kit.id}:${(kit.sculpts ?? []).length}:${showHair}`} /> : null}
       {showPlate ? (
         <Suspense fallback={null}>
-          <HeadReferencePlate src={plate} opacity={plateOpacity} />
+          <HeadReferencePlate src={mediaUrl(plate)} opacity={plateOpacity} />
         </Suspense>
       ) : null}
       <CharacterTurntable

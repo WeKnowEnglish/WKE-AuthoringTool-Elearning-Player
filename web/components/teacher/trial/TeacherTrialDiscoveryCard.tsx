@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import type { TrialStudentDiscovery } from "@/lib/class-schedule/trial-types";
 
 export function TeacherTrialDiscoveryCard({
@@ -5,8 +8,17 @@ export function TeacherTrialDiscoveryCard({
 }: {
   discovery: TrialStudentDiscovery | null;
 }) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 12000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!visible) return null;
+
   return (
-    <section className="rounded-xl border border-violet-200 bg-violet-50 p-4">
+    <section role="status" className="relative rounded-xl border border-violet-200 bg-violet-50 p-3 pr-10">
+      <button type="button" aria-label="Dismiss student discovery" onClick={() => setVisible(false)} className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-lg text-xl text-violet-700 hover:bg-violet-100">×</button>
       <p className="text-xs font-black uppercase tracking-wide text-violet-700">
         Student discovery
       </p>

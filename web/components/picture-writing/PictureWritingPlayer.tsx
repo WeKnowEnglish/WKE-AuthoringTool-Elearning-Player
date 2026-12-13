@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { CircleCheck, CircleDashed, PencilLine } from "lucide-react";
@@ -131,7 +132,7 @@ export function PictureWritingPlayer({
             <div className="grid md:grid-cols-[18rem_minmax(0,1fr)]">
               <Image
                 unoptimized
-                src={prompt.imageUrl}
+                src={mediaUrl(prompt.imageUrl)}
                 alt={prompt.imageAlt}
                 width={640}
                 height={400}

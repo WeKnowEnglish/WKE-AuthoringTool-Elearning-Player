@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import {
   useCallback,
@@ -252,7 +253,7 @@ export function PuppetSkeletonGraphModal({
             {PUPPET_PART_KEYS.map((part) => (
               <div key={part} className="absolute inset-0">
                 <Image
-                  src={puppet.parts[part].src}
+                  src={mediaUrl(puppet.parts[part].src)}
                   alt=""
                   fill
                   className="pointer-events-none object-contain opacity-35"

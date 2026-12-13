@@ -5,6 +5,10 @@ import { revalidatePath } from "next/cache";
 import { parse } from "csv-parse/sync";
 import { Jimp, intToRGBA } from "jimp";
 import { requireTeacher } from "@/lib/actions/teacher";
+import {
+  canDeleteMediaAsset,
+  SHARED_MEDIA_DELETE_ERROR,
+} from "@/lib/media/media-delete-permission";
 
 const BUCKET = "lesson_media";
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -1017,15 +1021,22 @@ export async function deleteTeacherMedia(assetId: string): Promise<void> {
     .single();
   if (rowErr) throw new Error(rowErr.message);
   if (!row) throw new Error("Media not found");
-  if ((row.uploaded_by as string) !== user.id) {
-    throw new Error("You can only delete your own media.");
+  if (!canDeleteMediaAsset(
+      { uploaded_by: row.uploaded_by as string | null, storage_path: row.storage_path as string | null },
+      user.id,
+    )) {
+    throw new Error(SHARED_MEDIA_DELETE_ERROR);
   }
 
   const storagePath = row.storage_path as string;
   const { error: storageErr } = await supabase.storage.from(BUCKET).remove([storagePath]);
   if (storageErr) throw new Error(storageErr.message);
 
-  const { error: delErr } = await supabase.from("media_assets").delete().eq("id", assetId);
+  const { error: delErr } = await supabase
+    .from("media_assets")
+    .delete()
+    .eq("id", assetId)
+    .eq("uploaded_by", user.id);
   if (delErr) throw new Error(delErr.message);
 
   revalidatePath("/teacher/media");

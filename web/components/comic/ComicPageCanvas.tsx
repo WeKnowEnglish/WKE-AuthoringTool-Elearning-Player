@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { ComicLetteringElement, ComicSpeakerId } from "@/lib/comic/overlay";
@@ -129,7 +130,7 @@ export function ComicPageCanvas({
       style={{ aspectRatio: `${width} / ${height}`, containerType: "inline-size" }}
     >
       <Image
-        src={page.publicUrl}
+        src={mediaUrl(page.publicUrl)}
         alt={overlay?.altText ?? `Comic page ${page.pageIndex}`}
         fill
         priority

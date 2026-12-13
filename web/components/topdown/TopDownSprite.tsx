@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import { useEffect, useState, type CSSProperties } from "react";
 import { GARDEN_SPRITE_ATLAS } from "@/lib/topdown/garden-sprite-atlas";
@@ -85,7 +86,7 @@ function GutterKeyedSpriteLayer({
   return (
     // eslint-disable-next-line @next/next/no-img-element -- canvas-derived transparent crop
     <img
-      src={src}
+      src={mediaUrl(src)}
       alt=""
       draggable={false}
       className="absolute left-0 top-0 max-w-none"

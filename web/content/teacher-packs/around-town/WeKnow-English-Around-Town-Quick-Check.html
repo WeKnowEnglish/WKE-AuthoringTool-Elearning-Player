@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A printable-pack companion from WeKnow English. One short classroom picture check.">
+<title>Around Town | WeKnow English</title>
+<style>
+:root{color-scheme:light;--ink:#181434;--paper:#f8f7ff;--purple:#6d28d9;--violet:#eadfff;--teal:#0f766e;--mint:#dff5ee;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.42}
+header{color:white;background:var(--ink);padding:clamp(1.25rem,4vw,2.5rem) max(1rem,calc((100vw - 52rem)/2));padding-bottom:1.35rem}
+.brand{font-size:.82rem;text-transform:uppercase;letter-spacing:.105em;font-weight:800;color:#e1d5ff;margin:0 0 .35rem}
+h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.1;margin:0;letter-spacing:-.025em}
+header p:last-child{font-size:clamp(1rem,3vw,1.18rem);margin:.55rem 0 .15rem;color:#f5f0ff}
+main{max-width:54rem;margin:0 auto;padding:clamp(.75rem,3vw,1.25rem)}
+.quiz{background:#fff;border:1px solid #d9c9f7;border-radius:1.25rem;padding:clamp(.9rem,3.8vw,1.7rem);box-shadow:0 8px 26px #1814340c}
+.counter{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#5b21b6;margin:0 0 .28rem}
+h2{font-size:clamp(1.34rem,4.6vw,2.16rem);line-height:1.2;margin:0;letter-spacing:-.015em}
+h2:focus{outline:none}
+.scene{margin:.85rem 0 0;background:#f6f3ff;border:1px solid #e3d8f9;border-radius:.85rem;display:flex;justify-content:center;align-items:center;min-height:6rem;padding:.55rem}
+.scene img{display:block;width:100%;max-width:30rem;height:auto;object-fit:contain}
+.scene.weather img{width:6rem}
+.choices{display:grid;gap:.58rem;margin:1rem 0 0;grid-template-columns:1fr}
+.choices.pictures{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.option{border:1.5px solid #cabade;border-radius:.83rem;min-height:3.2rem;background:var(--paper);font-size:clamp(1rem,3.4vw,1.18rem);font-weight:720;padding:.62rem .65rem;text-align:left}
+.option:hover{border-color:var(--purple);background:#f2edff}
+.option.wrong{color:#723d0b;border-color:#b66a22;background:#fff5de}
+.option.right{color:#064842;background:var(--mint);border-color:var(--teal)}
+.option[aria-disabled="true"]{cursor:default}
+.option:not(.right)[aria-disabled="true"]{opacity:.72}
+.pictures .option{min-width:0;min-height:5rem;padding:.45rem .25rem;text-align:center}
+.art{min-width:0;min-height:2rem;display:flex;justify-content:center;align-items:center;gap:.1rem;margin:0 auto}
+.art img{min-width:0;width:min(33%,3.4rem);height:auto;aspect-ratio:1;object-fit:contain}
+.art img:only-child{width:min(100%,5.1rem);height:auto}
+.counting .art img{width:min(30%,3.4rem)}
+.caption{display:block;margin:.4rem auto 0;font-size:clamp(.77rem,2.45vw,1rem)}
+.status{min-height:1.55em;margin:.85rem 0 .3rem;font-weight:780;color:#075e55}
+.status.try{color:#713e0c}
+.actions{margin:.7rem 0 0;display:flex;justify-content:flex-start}
+.next{background:var(--purple);border:0;color:white;padding:.55rem 1.03rem;min-height:3rem;font-weight:800;border-radius:.78rem}
+.next:hover{background:#571bb3}
+.lead{font-size:1.1rem;margin:.8rem 0 1rem}
+footer{margin:0 auto;max-width:54rem;padding:0 clamp(.75rem,3vw,1.25rem) 1.3rem;color:#4b456b;font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><p class="brand">WeKnow English · A1 classroom practice</p><h1>Around Town</h1><p>Read the map. Choose the place that completes the answer.</p></header>
+<main>
+<section class="quiz" aria-labelledby="question">
+<p id="counter" class="counter"></p>
+<h2 id="question" tabindex="-1">Picture check</h2>
+<div id="scene" class="scene" hidden></div>
+<div id="choices" class="choices" role="group" aria-label="Answer choices"></div>
+<p id="status" class="status" role="status" aria-atomic="true"></p>
+<p id="final" class="lead" hidden></p>
+<div class="actions"><button type="button" id="next" class="next" hidden>Next question</button></div>
+<noscript><p>This quick check needs JavaScript. You can also use the practice slides in the PowerPoint.</p></noscript>
+</section>
+</main>
+<footer>Works offline. No sign-in. Answers aren’t saved.</footer>
+<script id="content" type="application/json">{"title":"Around Town","intro":"Read the map. Choose the place that completes the answer.","takeaway":"Point to a new place on the map. Ask your partner, “Where’s the _____?” Answer with “next to” or “across from.”","questions":[{"text":"Where’s the library? It’s next to the …","scene":{"key":"town","alt":"Town map. Top row, left to right: library, park, school. Bottom row across Main Street, left to right: cafe, supermarket, hospital."},"options":[{"label":"school"},{"label":"park"},{"label":"cafe"}],"correct":1,"retry":"Next to means beside it on the same side of Main Street.","feedback":"Yes. It’s next to the park."},{"text":"Where’s the school? It’s across from the …","scene":{"key":"town","alt":"Town map. Top row, left to right: library, park, school. Bottom row across Main Street, left to right: cafe, supermarket, hospital."},"options":[{"label":"supermarket"},{"label":"hospital"},{"label":"library"}],"correct":1,"retry":"Look right across Main Street from the school, in the same column.","feedback":"Yes. It’s across from the hospital."},{"text":"Where’s the supermarket? It’s across from the …","scene":{"key":"town","alt":"Town map. Top row, left to right: library, park, school. Bottom row across Main Street, left to right: cafe, supermarket, hospital."},"options":[{"label":"park"},{"label":"cafe"},{"label":"school"}],"correct":0,"retry":"Trace straight across Main Street from the supermarket.","feedback":"Yes. It’s across from the park."}],"images":{"town":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NDAiIGhlaWdodD0iMjgwIiB2aWV3Qm94PSIwIDAgNTQwIDI4MCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiPjxyZWN0IHg9IjEzIiB5PSIxMjQiIHdpZHRoPSI1MTQiIGhlaWdodD0iMzIiIHJ4PSI5IiBmaWxsPSIjMzEyNjUwIi8+PHRleHQgeD0iMjcwIiB5PSIxNDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIzIj5NYWluIFN0cmVldDwvdGV4dD48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMyw5KSI+PHJlY3Qgd2lkdGg9IjE3MCIgaGVpZ2h0PSIxMDgiIHJ4PSIxMiIgZmlsbD0iI2VmZTVmZiIgc3Ryb2tlPSIjYjlhYWQ3IiBzdHJva2Utd2lkdGg9IjIiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NSwzNikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM3MjY1MyIgc3Ryb2tlLXdpZHRoPSIzLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTS0yMS0xN2gxN2M0IDAgNCA0IDQgNHMwLTQgNC00aDE3djI3SDVjLTMgMC01IDMtNSAzcy0yLTMtNS0zaC0xNnpNMC0xMnYyMiIvPjwvZz48dGV4dCB4PSI4NSIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtd2VpZ2h0PSI3NTAiIGZpbGw9IiMxODE0MzQiPkxpYnJhcnk8L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4NSw5KSI+PHJlY3Qgd2lkdGg9IjE3MCIgaGVpZ2h0PSIxMDgiIHJ4PSIxMiIgZmlsbD0iI2RlZjZlYiIgc3Ryb2tlPSIjYjlhYWQ3IiBzdHJva2Utd2lkdGg9IjIiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NSwzNikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM3MjY1MyIgc3Ryb2tlLXdpZHRoPSIzLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTAtMjAgMTggOEgtMTh6TTAgOHYxME0tMTEgMThoMjIiLz48L2c+PHRleHQgeD0iODUiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNzUwIiBmaWxsPSIjMTgxNDM0Ij5QYXJrPC90ZXh0PjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTcsOSkiPjxyZWN0IHdpZHRoPSIxNzAiIGhlaWdodD0iMTA4IiByeD0iMTIiIGZpbGw9IiNmZmYzZDgiIHN0cm9rZT0iI2I5YWFkNyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODUsMzYpIiBmaWxsPSJub25lIiBzdHJva2U9IiMzNzI2NTMiIHN0cm9rZS13aWR0aD0iMy43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0tMjEtMiAwLTE5IDIxLTJ2MjBoLTQyek0tNiAxOFY1SDZ2MTNNLTE0IDN2N20yOC03djciLz48L2c+PHRleHQgeD0iODUiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNzUwIiBmaWxsPSIjMTgxNDM0Ij5TY2hvb2w8L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzLDE2MykiPjxyZWN0IHdpZHRoPSIxNzAiIGhlaWdodD0iMTA4IiByeD0iMTIiIGZpbGw9IiNmZmYxZGEiIHN0cm9rZT0iI2I5YWFkNyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODUsMzYpIiBmaWxsPSJub25lIiBzdHJva2U9IiMzNzI2NTMiIHN0cm9rZS13aWR0aD0iMy43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0tMTctMTBoMjlWM2MwIDYtNiAxMS0xNCAxMVMtMTcgOS0xNyAzek0xMi03aDZhNiA2IDAgMCAxIDAgMTJoLTZNLTIyIDE4aDQzIi8+PC9nPjx0ZXh0IHg9Ijg1IiB5PSI4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9Ijc1MCIgZmlsbD0iIzE4MTQzNCI+Q2FmZTwvdGV4dD48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTg1LDE2MykiPjxyZWN0IHdpZHRoPSIxNzAiIGhlaWdodD0iMTA4IiByeD0iMTIiIGZpbGw9IiNlOGU0ZmMiIHN0cm9rZT0iI2I5YWFkNyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODUsMzYpIiBmaWxsPSJub25lIiBzdHJva2U9IiMzNzI2NTMiIHN0cm9rZS13aWR0aD0iMy43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0tMjItMTZoNmw0IDIyaDIzbDYtMTRoLTMwbTIgMTQtMSA2aDI0TS05IDE4aDFtMTggMGgxIi8+PC9nPjx0ZXh0IHg9Ijg1IiB5PSI4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9Ijc1MCIgZmlsbD0iIzE4MTQzNCI+U3VwZXJtYXJrZXQ8L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1NywxNjMpIj48cmVjdCB3aWR0aD0iMTcwIiBoZWlnaHQ9IjEwOCIgcng9IjEyIiBmaWxsPSIjZTBmNWVmIiBzdHJva2U9IiNiOWFhZDciIHN0cm9rZS13aWR0aD0iMiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg1LDM2KSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzcyNjUzIiBzdHJva2Utd2lkdGg9IjMuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNLTIwLTE5aDQwdjM5aC00MHpNLTUtMTJINXY4aDhWNkg1djhILTVWNmgtOFYtNGg4eiIvPjwvZz48dGV4dCB4PSI4NSIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtd2VpZ2h0PSI3NTAiIGZpbGw9IiMxODE0MzQiPkhvc3BpdGFsPC90ZXh0PjwvZz48L3N2Zz4="}}</script>
+<script>
+"use strict";
+const lesson=JSON.parse(document.querySelector("#content").textContent);
+const get=(name)=>document.getElementById(name);
+const counter=get("counter"), question=get("question"), scene=get("scene"), choices=get("choices"), status=get("status"), next=get("next"), final=get("final");
+let index=0, answered=false;
+function image(key,alt){
+  const img=document.createElement("img");
+  img.src=lesson.images[key];img.alt=alt;img.decoding="async";
+  return img;
+}
+function show(moveFocus=false){
+  answered=false;
+  status.textContent="";status.className="status";choices.replaceChildren();scene.replaceChildren();
+  scene.hidden=true;final.hidden=true;next.hidden=true;
+  if(index===lesson.questions.length){
+    counter.textContent="All done";question.textContent="Quick check complete";
+    final.textContent=lesson.takeaway;final.hidden=false;next.textContent="Play again";next.hidden=false;
+  }else{
+    const current=lesson.questions[index];
+    counter.textContent="Question "+(index+1)+" of "+lesson.questions.length;
+    question.textContent=current.text;
+    if(current.scene){
+      scene.className="scene "+(current.scene.style||"");
+      scene.append(image(current.scene.key,current.scene.alt));scene.hidden=false;
+    }
+    choices.className="choices"+(current.options.some(o=>o.images)?" pictures":"")+(lesson.counting?" counting":"");
+    for(const [i,option] of current.options.entries()){
+      const button=document.createElement("button");
+      button.type="button";button.className="option";button.setAttribute("aria-label",option.label);
+      if(option.images){
+        const art=document.createElement("span");art.className="art";art.setAttribute("aria-hidden","true");
+        for(const key of option.images)art.append(image(key,""));
+        button.append(art);
+        if(option.caption){
+          const cap=document.createElement("span");cap.className="caption";cap.textContent=option.label;button.append(cap);
+        }
+      }else button.textContent=option.label;
+      button.addEventListener("click",()=>choose(current,i,button));
+      choices.append(button);
+    }
+  }
+  if(moveFocus) question.focus();
+}
+function choose(current,i,button){
+  if(answered)return;
+  for(const item of choices.children)item.classList.remove("wrong");
+  if(i!==current.correct){
+    status.textContent=current.retry;status.className="status try";button.classList.add("wrong");return;
+  }
+  answered=true;button.classList.add("right");
+  status.textContent=current.feedback;status.className="status";
+  for(const item of choices.children){item.setAttribute("aria-disabled","true");if(item!==button)item.tabIndex=-1}
+  next.textContent=index===lesson.questions.length-1?"Finish check":"Next question";
+  next.hidden=false;
+}
+next.addEventListener("click",()=>{
+  if(index===lesson.questions.length)index=0;else if(answered)index++;
+  else return;
+  show(true);
+});
+show();
+</script>
+</body>
+</html>

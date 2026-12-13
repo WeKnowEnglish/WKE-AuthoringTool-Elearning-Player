@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import { LandingIcon } from "@/components/landing/LandingIcon";
 import { LandingPathCharacter } from "@/components/landing/LandingPathCharacter";
@@ -107,7 +108,7 @@ export function LandingPathCard({ config, characterSrc, onEnter }: Props) {
     );
   }
 
-  const character = <LandingPathCharacter variant={variant} src={characterSrc} />;
+  const character = <LandingPathCharacter variant={variant} src={mediaUrl(characterSrc)} />;
 
   const characterColumn = (
     <div

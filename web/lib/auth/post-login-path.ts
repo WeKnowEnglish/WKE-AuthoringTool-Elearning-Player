@@ -1,5 +1,6 @@
 import {
   getAppRole,
+  isTeacherBeta,
   LOGIN_PATH,
   mustChangePassword,
   STUDENT_DEFAULT_PATH,
@@ -58,6 +59,7 @@ export function resolvePostLoginPath(opts: {
   next?: string | null;
   /** Teachers with first-login induction must set a password before the portal. */
   mustChangePassword?: boolean;
+  teacherBeta?: boolean;
 }): string {
   if (opts.role === "teacher" && opts.mustChangePassword) {
     return TEACHER_SET_PASSWORD_PATH;
@@ -65,7 +67,7 @@ export function resolvePostLoginPath(opts: {
 
   const fallback =
     opts.role === "teacher"
-      ? TEACHER_DEFAULT_PATH
+      ? opts.teacherBeta ? "/teacher/beta" : TEACHER_DEFAULT_PATH
       : isSecondaryEligibleBand(opts.learningBand)
         ? STUDENT_SECONDARY_DEFAULT_PATH
         : STUDENT_DEFAULT_PATH;
@@ -74,7 +76,7 @@ export function resolvePostLoginPath(opts: {
 
   const safe = migrateLegacyStudentPath(safeInternalPath(next, fallback));
   if (opts.role === "teacher") {
-    if (!isTeacherOnlyPath(safe)) return TEACHER_DEFAULT_PATH;
+    if (!isTeacherOnlyPath(safe)) return fallback;
     // Never honor a deep link that skips password induction (flag handled above).
     if (safe === TEACHER_SET_PASSWORD_PATH || safe.startsWith(`${TEACHER_SET_PASSWORD_PATH}?`)) {
       return TEACHER_SET_PASSWORD_PATH;
@@ -93,7 +95,7 @@ export function resolveLandingRedirectPath(user: {
   const role = getAppRole(user);
   if (role === "teacher") {
     if (mustChangePassword(user)) return TEACHER_SET_PASSWORD_PATH;
-    return TEACHER_DEFAULT_PATH;
+    return isTeacherBeta(user) ? "/teacher/beta" : TEACHER_DEFAULT_PATH;
   }
   if (role === "student") {
     const learningBand =

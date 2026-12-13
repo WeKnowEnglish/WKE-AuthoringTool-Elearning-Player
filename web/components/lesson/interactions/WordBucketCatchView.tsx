@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useMemo } from "react";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
@@ -43,7 +44,7 @@ export function WordBucketCatchView({
             style={{ aspectRatio: "16 / 9" }}
           >
             <Image
-              src={parsed.image_url}
+              src={mediaUrl(parsed.image_url)}
               alt=""
               fill
               className={interactionImageFitClass(parsed.image_fit)}

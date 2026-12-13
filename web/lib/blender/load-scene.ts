@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { rigDocumentSchema, type RigDocument, type RigScene } from "./rig-types";
 import {
   blenderDocumentSchema,
@@ -5,10 +6,10 @@ import {
   type BlenderScene,
 } from "./types";
 
-export const BLENDER_SCENE_URL = "/pet/blender-scene.json";
+export const BLENDER_SCENE_URL = mediaUrl("/pet/blender-scene.json");
 /** Bump when public/pet/dog-poses.json changes so browsers refetch after sync. */
 export const DOG_POSES_CACHE_VERSION = "4";
-export const DOG_POSES_URL = `/pet/dog-poses.json?v=${DOG_POSES_CACHE_VERSION}`;
+export const DOG_POSES_URL = `${mediaUrl("/pet/dog-poses.json")}?v=${DOG_POSES_CACHE_VERSION}`;
 
 export function parseBlenderDocument(data: unknown): BlenderDocument {
   return blenderDocumentSchema.parse(data);

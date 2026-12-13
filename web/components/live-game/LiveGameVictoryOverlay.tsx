@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -43,7 +44,7 @@ function ResourceStatRow({
       <dt className="flex items-center gap-1.5 font-bold text-kid-ink/70">
         <span className="relative inline-block h-4 w-4 shrink-0">
           <Image
-            src={icon}
+            src={mediaUrl(icon)}
             alt=""
             fill
             className="object-contain"

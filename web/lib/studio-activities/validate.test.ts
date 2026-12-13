@@ -49,7 +49,10 @@ describe("studio-activities validate", () => {
   });
 
   it("validates MCQ packs and derives title", () => {
-    const result = validateStudioActivityPack("multiple_choice", bakeryQuickCheck);
+    const result = validateStudioActivityPack(
+      "multiple_choice",
+      bakeryQuickCheck,
+    );
     expect(result.defaultTitle).toBeTruthy();
     expect(result.pack.format).toBe("multiple_choice");
   });
@@ -84,7 +87,7 @@ describe("studio-activities paths", () => {
       "/pilots/games-memory?",
     );
     expect(bankPathForStudioActivity(id)).toBe(
-      `/teacher/classes?bank=1&activity=${encodeURIComponent(id)}`,
+      `/teacher/activities?activity=${encodeURIComponent(id)}`,
     );
   });
 });

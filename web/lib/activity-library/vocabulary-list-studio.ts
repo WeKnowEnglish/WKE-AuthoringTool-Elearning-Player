@@ -60,7 +60,7 @@ export async function listStudioVocabularyLists(): Promise<StudioVocabularyListR
 
 export async function getStudioVocabularyList(
   activityId: string,
-): Promise<{ id: string; document: VocabularyListDocument }> {
+): Promise<{ id: string; document: VocabularyListDocument; revision: string | null }> {
   const response = await fetch(`/api/studio/activities/${encodeURIComponent(activityId)}`, {
     method: "GET",
     credentials: "same-origin",
@@ -71,6 +71,7 @@ export async function getStudioVocabularyList(
     format?: string;
     authoring?: unknown;
     pack?: unknown;
+    source?: { studioRevision?: unknown };
     error?: string;
   } | null;
   if (!response.ok || !payload?.ok || !payload.id) {
@@ -90,7 +91,7 @@ export async function getStudioVocabularyList(
         ? (payload.pack as { list: unknown }).list
         : payload.pack),
   );
-  return { id: payload.id, document };
+  return { id: payload.id, document, revision: typeof payload.source?.studioRevision === "string" ? payload.source.studioRevision : null };
 }
 
 /**
@@ -99,8 +100,10 @@ export async function getStudioVocabularyList(
  */
 export async function saveVocabularyListToStudio(input: {
   activityId: string | null;
+  creationKey?: string;
+  expectedRevision?: string | null;
   document: VocabularyListDocument;
-}): Promise<StudioVocabularyListRef & { document: VocabularyListDocument }> {
+}): Promise<StudioVocabularyListRef & { document: VocabularyListDocument; revision: string | null }> {
   let document = validateVocabularyListDocument(input.document);
 
   const localBefore = countLocalVocabMedia(document);
@@ -122,6 +125,8 @@ export async function saveVocabularyListToStudio(input: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       id: input.activityId,
+      ...(input.expectedRevision !== undefined ? { expected_revision: input.expectedRevision } : {}),
+      ...(!input.activityId && input.creationKey ? { creation_key: input.creationKey } : {}),
       format: "vocabulary_list",
       pack,
       authoring: document,
@@ -139,6 +144,8 @@ export async function saveVocabularyListToStudio(input: {
     id?: string;
     title?: string;
     created_at?: string;
+    updated_at?: string;
+    revision?: unknown;
     error?: string;
   } | null;
 
@@ -152,7 +159,8 @@ export async function saveVocabularyListToStudio(input: {
   return {
     id: payload.id,
     name: payload.title ?? document.name,
-    updatedAt: payload.created_at ?? new Date().toISOString(),
+    updatedAt: payload.updated_at ?? payload.created_at ?? new Date().toISOString(),
+    revision: typeof payload.revision === "string" ? payload.revision : null,
     document,
   };
 }

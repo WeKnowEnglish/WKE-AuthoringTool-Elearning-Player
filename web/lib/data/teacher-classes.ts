@@ -6,6 +6,7 @@ import {
 } from "@/lib/class-schedule/class-kind";
 import { createClient } from "@/lib/supabase/server";
 import { cache } from "react";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 
 export type TeacherClassRow = {
   id: string;
@@ -42,53 +43,68 @@ export type TeacherClassSummary = TeacherClassRow & {
 };
 
 async function requireTeacherUserId(): Promise<string> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user)) {
     throw new Error("Teacher authentication required.");
   }
   return user.id;
 }
 
-export const listTeacherClasses = cache(async function listTeacherClasses(): Promise<
-  TeacherClassSummary[]
-> {
-  noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
-
-  const { data: classes, error } = await supabase
+/** Assignment pickers need class names, not roster counts or student records. */
+export const listTeacherClassOptions = cache(async () => {
+  const teacherId = await requireTeacherUserId();
+  const { supabase } = await getRequestAuth();
+  const { data, error } = await supabase
     .from("teacher_classes")
-    .select("*")
-    .order("created_at", { ascending: false });
-
+    .select("id,title")
+    .eq("teacher_id", teacherId)
+    .is("archived_at", null)
+    .order("title");
   if (error) throw error;
-  const rows = ((classes ?? []) as TeacherClassRow[]).map(normalizeTeacherClassRow);
-  if (!rows.length) return [];
-
-  const classIds = rows.map((row) => row.id);
-  const { data: enrollments, error: enrollmentError } = await supabase
-    .from("class_enrollments")
-    .select("class_id")
-    .in("class_id", classIds);
-
-  if (enrollmentError) throw enrollmentError;
-
-  const counts = new Map<string, number>();
-  for (const row of enrollments ?? []) {
-    const classId = row.class_id as string;
-    counts.set(classId, (counts.get(classId) ?? 0) + 1);
-  }
-
-  return rows.map((row) => ({
-    ...row,
-    enrollmentCount: counts.get(row.id) ?? 0,
-  }));
+  return (data ?? []) as { id: string; title: string }[];
 });
 
-export async function getTeacherClass(classId: string): Promise<TeacherClassRow | null> {
+export const listTeacherClasses = cache(
+  async function listTeacherClasses(): Promise<TeacherClassSummary[]> {
+    noStore();
+    await requireTeacherUserId();
+    const supabase = await createClient();
+
+    const { data: classes, error } = await supabase
+      .from("teacher_classes")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    const rows = ((classes ?? []) as TeacherClassRow[]).map(
+      normalizeTeacherClassRow,
+    );
+    if (!rows.length) return [];
+
+    const classIds = rows.map((row) => row.id);
+    const { data: enrollments, error: enrollmentError } = await supabase
+      .from("class_enrollments")
+      .select("class_id")
+      .in("class_id", classIds);
+
+    if (enrollmentError) throw enrollmentError;
+
+    const counts = new Map<string, number>();
+    for (const row of enrollments ?? []) {
+      const classId = row.class_id as string;
+      counts.set(classId, (counts.get(classId) ?? 0) + 1);
+    }
+
+    return rows.map((row) => ({
+      ...row,
+      enrollmentCount: counts.get(row.id) ?? 0,
+    }));
+  },
+);
+
+export async function getTeacherClass(
+  classId: string,
+): Promise<TeacherClassRow | null> {
   noStore();
   await requireTeacherUserId();
   const supabase = await createClient();
@@ -114,12 +130,16 @@ function normalizeTeacherClassRow(row: TeacherClassRow): TeacherClassRow {
         .preference_collection_open,
     ),
     student_tab_schedule_enabled: Boolean(row.student_tab_schedule_enabled),
-    student_tab_noticeboard_enabled: Boolean(row.student_tab_noticeboard_enabled),
+    student_tab_noticeboard_enabled: Boolean(
+      row.student_tab_noticeboard_enabled,
+    ),
     student_tab_materials_enabled: Boolean(row.student_tab_materials_enabled),
   };
 }
 
-export async function getClassRoster(classId: string): Promise<ClassRosterStudent[]> {
+export async function getClassRoster(
+  classId: string,
+): Promise<ClassRosterStudent[]> {
   noStore();
   await requireTeacherUserId();
   const supabase = await createClient();
@@ -131,7 +151,10 @@ export async function getClassRoster(classId: string): Promise<ClassRosterStuden
     .order("enrolled_at", { ascending: true });
 
   if (error) throw error;
-  const rows = (enrollments ?? []) as Pick<ClassEnrollmentRow, "student_id" | "enrolled_at">[];
+  const rows = (enrollments ?? []) as Pick<
+    ClassEnrollmentRow,
+    "student_id" | "enrolled_at"
+  >[];
   if (!rows.length) return [];
 
   const studentIds = rows.map((row) => row.student_id);

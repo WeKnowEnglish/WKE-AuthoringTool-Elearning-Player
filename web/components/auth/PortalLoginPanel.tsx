@@ -27,7 +27,7 @@ import {
 import { writeLearningBandCookie } from "@/lib/learning-band-cookie";
 import { setLearningBand } from "@/lib/progress/local-storage";
 import { createClient } from "@/lib/supabase/client";
-import { TeacherAccessRequestForm } from "@/components/auth/TeacherAccessRequestForm";
+import { TeacherSignupForm } from "@/components/auth/TeacherSignupForm";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 
@@ -42,6 +42,7 @@ type Props = {
   /** When true, hide teacher tab (Secondary student portal). */
   studentOnly?: boolean;
   defaultPortal?: PortalKind;
+  initialTeacherMode?: "sign_in" | "sign_up";
   nextPath?: string;
   initialError?: string;
   initialMessage?: string;
@@ -61,6 +62,7 @@ export function PortalLoginPanel({
   learningBand,
   studentOnly = false,
   defaultPortal = "student",
+  initialTeacherMode,
   nextPath,
   initialError,
   initialMessage,
@@ -70,6 +72,7 @@ export function PortalLoginPanel({
   const studentSelfRegistrationEnabled = isStudentSelfRegistrationEnabled();
   const [portal, setPortal] = useState<PortalKind>(studentOnly ? "student" : defaultPortal);
   const [studentMode, setStudentMode] = useState<"sign_in" | "sign_up">("sign_in");
+  const [signupBand, setSignupBand] = useState<LearningBand | null>(learningBand ?? null);
 
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
@@ -84,7 +87,9 @@ export function PortalLoginPanel({
   );
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
-  const [requestingTeacherAccess, setRequestingTeacherAccess] = useState(false);
+  const [teacherMode, setTeacherMode] = useState<"sign_in" | "sign_up">(
+    initialTeacherMode ?? (initialError || initialMessage || nextPath ? "sign_in" : "sign_up"),
+  );
 
   async function finishStudentSession(
     band: LearningBand,
@@ -129,6 +134,10 @@ export function PortalLoginPanel({
       setMessage("Secret code must be 4–6 numbers.");
       return;
     }
+    if (studentMode === "sign_up" && pin.trim().length !== 6) {
+      setMessage("Choose a secret code with 6 numbers.");
+      return;
+    }
 
     setLoading(true);
     recordAppDiagnostic("student", "authentication", "login_submitted", {
@@ -140,11 +149,11 @@ export function PortalLoginPanel({
       const normalized = normalizeUsername(username);
       const email = usernameToStudentEmail(normalized);
       const pinValue = pin.trim();
-      const doorBand = learningBand ?? null;
+      const doorBand = learningBand ?? signupBand;
 
       if (studentMode === "sign_up") {
         if (!doorBand) {
-          setMessage("Pick Primary or Secondary on the home screen first.");
+          setMessage("Choose Primary or Secondary for your new account.");
           return;
         }
         const registered = await registerStudentAccount({
@@ -266,6 +275,7 @@ export function PortalLoginPanel({
         ok?: boolean;
         error?: string;
         mustChangePassword?: boolean;
+        teacherBeta?: boolean;
       } | null;
       if (!response.ok || !result?.ok) {
         recordAppDiagnostic("teacher", "authentication", "login_failed", {
@@ -279,6 +289,7 @@ export function PortalLoginPanel({
         role: "teacher",
         next: nextPath,
         mustChangePassword: result.mustChangePassword === true,
+        teacherBeta: result.teacherBeta === true,
       });
       recordAppDiagnostic("teacher", "authentication", "login_succeeded", {
         portal: "teacher",
@@ -334,7 +345,7 @@ export function PortalLoginPanel({
       {!studentOnly ?
         <div
           role="tablist"
-          aria-label="Sign in as"
+          aria-label="Account type"
           className="flex rounded-xl border-2 border-kid-ink bg-white p-1"
         >
           {(["student", "teacher"] as const).map((kind) => (
@@ -360,6 +371,18 @@ export function PortalLoginPanel({
           ))}
         </div>
       : null}
+
+      {portal === "teacher" ? (
+        <div className="grid grid-cols-2 gap-2" aria-label="Teacher account options">
+          {(["sign_up", "sign_in"] as const).map((mode) => (
+            <button key={mode} type="button" aria-pressed={teacherMode === mode}
+              onClick={() => { setTeacherMode(mode); setMessage(""); setInfo(""); }}
+              className={clsx("min-h-11 rounded-lg border-2 px-3 py-2 text-sm font-bold",
+                teacherMode === mode ? "border-teal-800 bg-teal-800 text-white" : "border-neutral-300 bg-white text-neutral-800")}
+            >{mode === "sign_up" ? "Teacher sign up" : "Teacher sign in"}</button>
+          ))}
+        </div>
+      ) : null}
 
       {portal === "student" ?
         <>
@@ -410,6 +433,18 @@ export function PortalLoginPanel({
             data-login-ready={hydrated ? "true" : "false"}
             noValidate
           >
+            {studentMode === "sign_up" && !learningBand ? (
+              <div>
+                <label className="block text-sm font-bold" htmlFor="signup-learning-space">Learning space</label>
+                <select id="signup-learning-space" value={signupBand ?? ""} disabled={!hydrated || loading}
+                  onChange={(event) => setSignupBand(event.target.value === "a1" || event.target.value === "a2" ? event.target.value : null)}
+                  className={inputClass}>
+                  <option value="">Choose Primary or Secondary</option>
+                  <option value="a1">Primary</option>
+                  <option value="a2">Secondary</option>
+                </select>
+              </div>
+            ) : null}
             <div>
               <label className="block text-sm font-bold" htmlFor="portal-username">
                 Username
@@ -437,12 +472,12 @@ export function PortalLoginPanel({
                 inputMode="numeric"
                 autoComplete={studentMode === "sign_up" ? "new-password" : "current-password"}
                 disabled={!hydrated || loading}
-                pattern="\d{4,6}"
+                pattern={studentMode === "sign_up" ? "\\d{6}" : "\\d{4,6}"}
                 maxLength={6}
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 className={inputClass}
-                placeholder="4–6 numbers"
+                placeholder={studentMode === "sign_up" ? "6 numbers" : "4–6 numbers"}
               />
             </div>
             {message ?
@@ -464,8 +499,8 @@ export function PortalLoginPanel({
             </KidButton>
           </form>
         </>
-      : requestingTeacherAccess ?
-        <TeacherAccessRequestForm onCancel={() => setRequestingTeacherAccess(false)} />
+      : teacherMode === "sign_up" ?
+        <TeacherSignupForm onCancel={() => setTeacherMode("sign_in")} />
       : <form
           onSubmit={onTeacherSubmit}
           className="space-y-3"
@@ -530,24 +565,15 @@ export function PortalLoginPanel({
             >
               {resetLoading ? "Sending…" : "Forgot password (email reset)"}
             </button>
-            <p className="mt-3 text-center text-xs text-neutral-600">
-              Teacher accounts are approved by an administrator.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setRequestingTeacherAccess(true);
-                setMessage("");
-                setInfo("");
-              }}
-              className="mt-2 w-full rounded border border-neutral-300 bg-white py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
-            >
-              Request teacher access
-            </button>
           </div>
         </form>
       }
 
+      {portal === "student" && !studentOnly ? (
+        <Link href="/teacher/signup" className="block rounded-lg border-2 border-teal-800 bg-teal-50 px-3 py-3 text-center text-sm font-bold text-teal-950">
+          Teacher sign up · automatic Beta access
+        </Link>
+      ) : null}
       <p className="text-center text-xs text-kid-ink/70">
         <Link href="/" className="font-semibold underline">
           Back to path picker

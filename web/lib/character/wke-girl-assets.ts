@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { CharacterSwatch } from "./character-types";
 
 export const WKE_GIRL_SKELETON_ID = "tripo-mixamo-v1" as const;
@@ -17,7 +18,7 @@ export const WKE_GIRL_BASES = [
   {
     id: "wke_girl_v1",
     name: "WKE Girl",
-    src: "/characters/wke-girl/wke-girl-base-v1.glb",
+    src: mediaUrl("/characters/wke-girl/wke-girl-base-v1.glb"),
     meshName: "f088de69_1334_475d_9d9a_e94b73a09c04",
     skeletonRoot: "mixamorig:Hips",
     skeleton: WKE_GIRL_SKELETON_ID,

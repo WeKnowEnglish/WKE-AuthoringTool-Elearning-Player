@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useMemo } from "react";
 import { unopt } from "@/components/lesson/interactions/shared";
@@ -37,7 +38,7 @@ type SkeletonContext = {
 function PuppetPartImage({ src, alt }: { src: string; alt: string }) {
   return (
     <Image
-      src={src}
+      src={mediaUrl(src)}
       alt={alt}
       fill
       className="pointer-events-none object-contain"
@@ -83,7 +84,7 @@ function SkeletonBone({
       showPivotMarker={ctx.showPivotMarkers}
       isRigPreviewPart={isRigPreviewPart}
     >
-      <PuppetPartImage src={asset.src} alt={`${ctx.puppet.label} ${part}`} />
+      <PuppetPartImage src={mediaUrl(asset.src)} alt={`${ctx.puppet.label} ${part}`} />
       {(node.children ?? []).map((child) => (
         <SkeletonBone key={child.part} node={child} ctx={ctx} />
       ))}

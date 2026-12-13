@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import {
   ClassroomFormatIcon,
@@ -23,7 +24,7 @@ export function ClassroomActivityTile({ item, compact = false }: Props) {
         {item.cover_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={item.cover_image_url}
+            src={mediaUrl(item.cover_image_url)}
             alt=""
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />

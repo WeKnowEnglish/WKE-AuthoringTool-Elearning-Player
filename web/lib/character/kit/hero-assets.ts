@@ -1,6 +1,7 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { CHIBI_BUST_HERO_ID, TOY_HEAD_HERO_ID } from "./kit-types";
 
-export const HERO_PUBLIC_ROOT = "/characters/heroes";
+export const HERO_PUBLIC_ROOT = mediaUrl("/characters/heroes");
 
 export type CharacterHeroKind = "procedural" | "glb";
 

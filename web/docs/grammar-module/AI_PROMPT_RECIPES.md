@@ -7,7 +7,7 @@ Copy-paste these prompts into Cursor when generating or reviewing grammar module
 - [`SOURCE_OF_TRUTH_UI_GUIDE.md`](SOURCE_OF_TRUTH_UI_GUIDE.md)
 - [`grammar-module.schema.json`](grammar-module.schema.json)
 - [`theme-tokens.json`](theme-tokens.json)
-- A reference JPG from `Project Plans/Grammar Module AI Example References/` (see [`reference-index.md`](reference-index.md))
+- A reference JPG formerly in `Project Plans/Grammar Module AI Example References/` (see [`reference-index.md`](reference-index.md)). Those images were removed from the working tree; recover one with `git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:"Project Plans/Grammar Module AI Example References/<file>"`.
 
 ---
 

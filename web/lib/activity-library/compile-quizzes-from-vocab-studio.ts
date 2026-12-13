@@ -1,3 +1,4 @@
+import { vocabularyFingerprint } from "@/lib/activity-builder/vocabulary-list/fingerprint";
 import {
   compileQuizzesFromVocabList,
   type CompileQuizzesFromVocabListInput,
@@ -45,6 +46,7 @@ export type PublishedVocabQuiz = {
 };
 
 export type VocabActivityGenerationRecipe = {
+  sourceFingerprint?: string;
   kind: "vocabulary_list";
   version: 1;
   vocabListId: string;
@@ -52,6 +54,7 @@ export type VocabActivityGenerationRecipe = {
   selectedEntryIds?: string[];
   settings?: {
     mcMasterQuestion?: string;
+    mcPromptMode?: "definition";
     mcOptionCount?: number;
     mcShuffleOptions?: boolean;
     mcStableItems?: boolean;
@@ -77,6 +80,7 @@ export type LinkedVocabActivity = PublishedVocabQuiz & {
 };
 
 export function vocabActivityGenerationRecipe(input: {
+  sourceFingerprint?: string;
   vocabListId: string;
   format: VocabCompileFormat;
   selectedEntryIds?: string[];
@@ -85,6 +89,7 @@ export function vocabActivityGenerationRecipe(input: {
   return {
     kind: "vocabulary_list",
     version: 1,
+    ...(input.sourceFingerprint ? { sourceFingerprint: input.sourceFingerprint } : {}),
     vocabListId: input.vocabListId,
     format: input.format,
     ...(input.selectedEntryIds?.length
@@ -153,6 +158,8 @@ async function publishOneQuizPack(input: {
   vocabListId?: string | null;
   skippedCount: number;
   activityId?: string | null;
+  creationKey?: string;
+  expectedRevision?: string | null;
   title?: string | null;
   existingSource?: Record<string, unknown>;
   recipe?: VocabActivityGenerationRecipe;
@@ -163,6 +170,8 @@ async function publishOneQuizPack(input: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       ...(input.activityId ? { id: input.activityId } : {}),
+      ...(input.creationKey ? { creation_key: input.creationKey } : {}),
+      ...(input.expectedRevision !== undefined ? { expected_revision: input.expectedRevision } : {}),
       format: input.built.format as StudioActivityFormat,
       pack: input.built.pack,
       authoring: input.built.authoring,
@@ -220,7 +229,10 @@ export async function compileAndPublishQuizzesFromVocabList(input: {
   formats: VocabCompileFormat[];
   selectedEntryIds?: string[];
   vocabListId?: string | null;
+  sourceFingerprint?: string;
+  creationKeyPrefix?: string;
   mcMasterQuestion?: string;
+    mcPromptMode?: "definition";
   mcOptionCount?: number;
   letterPrompt?: string;
 }): Promise<{
@@ -255,6 +267,7 @@ export async function compileAndPublishQuizzesFromVocabList(input: {
     formats: input.formats,
     selectedEntryIds: input.selectedEntryIds,
     mcMasterQuestion: input.mcMasterQuestion,
+    mcPromptMode: input.mcPromptMode,
     mcOptionCount: input.mcOptionCount,
     letterPrompt: input.letterPrompt,
   });
@@ -268,10 +281,12 @@ export async function compileAndPublishQuizzesFromVocabList(input: {
     const recipe = input.vocabListId
       ? vocabActivityGenerationRecipe({
           vocabListId: input.vocabListId,
+          sourceFingerprint: input.sourceFingerprint ? await vocabularyFingerprint(list) : undefined,
           format: pack.format,
           selectedEntryIds: input.selectedEntryIds,
           settings: {
             mcMasterQuestion: input.mcMasterQuestion,
+    mcPromptMode: input.mcPromptMode,
             mcOptionCount: input.mcOptionCount,
             letterPrompt: input.letterPrompt,
           },
@@ -280,6 +295,7 @@ export async function compileAndPublishQuizzesFromVocabList(input: {
     published.push(
       await publishOneQuizPack({
         built: pack,
+        creationKey: input.creationKeyPrefix ? `${input.creationKeyPrefix}:${pack.format}` : undefined,
         vocabListId: input.vocabListId,
         skippedCount: built.skipped.filter((row) => row.format === pack.format)
           .length,
@@ -346,6 +362,7 @@ export async function refreshActivitiesFromVocabList(input: {
   list: VocabularyListDocument;
   vocabListId: string;
   activities: LinkedVocabActivity[];
+  guardRevisions?: boolean;
 }): Promise<{
   list: VocabularyListDocument;
   refreshed: PublishedVocabQuiz[];
@@ -366,10 +383,11 @@ export async function refreshActivitiesFromVocabList(input: {
   const refreshed: PublishedVocabQuiz[] = [];
   const skipped: VocabCompileSkipped[] = [];
   for (const activity of input.activities) {
-    const recipe = activity.recipe ?? vocabActivityGenerationRecipe({
+    let recipe = activity.recipe ?? vocabActivityGenerationRecipe({
       vocabListId: input.vocabListId,
       format: activity.format,
     });
+    if (recipe.sourceFingerprint) recipe = {...recipe, sourceFingerprint: await vocabularyFingerprint(list)};
     const built = buildQuizPacksFromVocabList({
       list,
       formats: [activity.format],
@@ -382,6 +400,7 @@ export async function refreshActivitiesFromVocabList(input: {
     refreshed.push(await publishOneQuizPack({
       built: pack,
       activityId: activity.id,
+      ...(input.guardRevisions ? { expectedRevision: typeof activity.source.studioRevision === "string" ? activity.source.studioRevision : null } : {}),
       title: activity.title,
       vocabListId: input.vocabListId,
       skippedCount: built.skipped.length,

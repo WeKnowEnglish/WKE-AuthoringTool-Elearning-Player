@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import type { IndividualTileDef } from "@/lib/topdown/individual-tiles";
@@ -40,7 +41,7 @@ export function TopDownIndividualTile({
       style={{ width: displayWidthPx, height: displayH }}
     >
       <Image
-        src={tile.imageSrc}
+        src={mediaUrl(tile.imageSrc)}
         alt={alt ?? tile.label}
         width={displayWidthPx}
         height={displayH}
@@ -104,7 +105,7 @@ export function TopDownStackedIndividualTile({
       style={{ width: layout.logicalTilePx, height: layout.logicalTilePx }}
     >
       <Image
-        src={tile.imageSrc}
+        src={mediaUrl(tile.imageSrc)}
         alt=""
         width={placement.displayW}
         height={placement.displayH}

@@ -16,7 +16,7 @@ This report records the condition of the original submitted pages. Its hold deci
 - Canon record: `docs/comic-production/canon/chapter-02.md`
 - Clean art: `public/comics/chapter-2/art/`
 - Editable overlays and learning supports: `content/comics/chapter-2/overlays/`
-- Preserved originals and duplicate: `docs/comic-production/source-pages/chapter-02/submitted-2026-08-03/`
+- Preserved originals were removed from the working tree. Recover them with `git show 04ce085b732f835b5216a0b2b930cfe971d7fe1c:web/docs/comic-production/source-pages/chapter-02/submitted-2026-08-03/<file>`.
 
 The replacement package restores the Chapter 1 lineup and crash-site axis, uses one wooden treehouse, gives Grandpa Minh the trusted-adult role, locks supply ownership and the two blankets, localizes Keelan's magic, replaces feather/three-toed evidence, standardizes the six-page reader package, and removes flattened lettering from the maintained art masters.
 

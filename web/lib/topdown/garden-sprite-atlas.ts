@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { CropGrowthStage, GardenItemId } from "@/lib/garden/types";
 import type {
   SpriteAtlasConfig,
@@ -8,7 +9,7 @@ import type {
 } from "@/lib/topdown/types";
 
 export const GARDEN_SPRITE_ATLAS = {
-  imageSrc: "/assets/language_garden_sheet.png",
+  imageSrc: mediaUrl("/assets/language_garden_sheet.png"),
   width: 1536,
   height: 1024,
   assets: {

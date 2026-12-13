@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import {
@@ -34,7 +35,7 @@ export function LadderStackView({ tileIds, tiles, className }: Props) {
       )}
     >
       <Image
-        src={EXERCISE_GROUND_URL}
+        src={mediaUrl(EXERCISE_GROUND_URL)}
         alt=""
         width={240}
         height={24}
@@ -45,7 +46,7 @@ export function LadderStackView({ tileIds, tiles, className }: Props) {
 
       <div className="relative z-10 flex h-[88%] w-full items-end justify-center gap-1 pb-6">
         <Image
-          src={EXERCISE_LADDER_URL}
+          src={mediaUrl(EXERCISE_LADDER_URL)}
           alt=""
           width={80}
           height={320}
@@ -73,7 +74,7 @@ export function LadderStackView({ tileIds, tiles, className }: Props) {
               >
                 <div className="relative mx-auto w-full max-w-[7.5rem]">
                   <Image
-                    src={EXERCISE_TILE_PLACEHOLDER_URL}
+                    src={mediaUrl(EXERCISE_TILE_PLACEHOLDER_URL)}
                     alt=""
                     width={120}
                     height={56}

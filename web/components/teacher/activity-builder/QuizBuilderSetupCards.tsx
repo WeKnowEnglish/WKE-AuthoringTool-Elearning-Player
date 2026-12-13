@@ -1,5 +1,7 @@
 "use client";
 
+import { groupQuizFormats, quizTypeDescription } from "@/lib/teacher-ui/quiz-type-picker";
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import type { VocabCompileFormat } from "@/lib/activity-builder/games/compile-from-vocab-list";
 import {
@@ -145,6 +147,76 @@ type Props = {
   onLoadList: (cardId: string, listId: string) => void;
 };
 
+function QuizTypeButton({
+  row,
+  recommended,
+  onAdd,
+}: {
+  row: FormatMeta;
+  recommended: boolean;
+  onAdd: (format: VocabCompileFormat) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onAdd(row.format)}
+      data-recommended={recommended ? "true" : undefined}
+      className={
+        "flex min-h-[64px] w-full flex-col items-start rounded-xl border px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-500 hover:bg-amber-50 " +
+        (recommended ? "border-amber-400 bg-amber-50/70" : "border-stone-300 bg-white")
+      }
+    >
+      <span className="flex items-center gap-2 text-sm font-semibold text-stone-900">
+        <span aria-hidden className="text-amber-700">+</span>
+        {row.label}
+        {recommended ? (
+          <span className="rounded-full bg-amber-600 px-2 py-0.5 text-xs font-semibold text-white">
+            Recommended
+          </span>
+        ) : null}
+      </span>
+      <span className="mt-1 text-sm text-stone-700">
+        {quizTypeDescription(row.format, row.hint)}
+      </span>
+    </button>
+  );
+}
+
+function QuizTypePicker({
+  formats,
+  onAdd,
+}: {
+  formats: FormatMeta[];
+  onAdd: (format: VocabCompileFormat) => void;
+}) {
+  const { recommended, more } = groupQuizFormats(formats);
+  return (
+    <div className="w-full max-w-4xl space-y-4" aria-label="Choose a quiz type">
+      <div>
+        <h2 className="text-sm font-bold text-stone-900">1. Choose a quiz type</h2>
+        <p className="mt-0.5 text-sm text-stone-700">
+          Not sure? Start with a recommended type. You can add more than one.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {recommended.map((row) => (
+          <QuizTypeButton key={row.format} row={row} recommended onAdd={onAdd} />
+        ))}
+      </div>
+      {more.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-semibold text-stone-800">More quiz types and games</h3>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map((row) => (
+              <QuizTypeButton key={row.format} row={row} recommended={false} onAdd={onAdd} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function QuizBuilderSetupCards({
   formats,
   cards,
@@ -157,18 +229,7 @@ export function QuizBuilderSetupCards({
 }: Props) {
   return (
     <div className="flex w-full max-w-[90rem] flex-col items-center gap-6">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {formats.map((row) => (
-          <button
-            key={row.format}
-            type="button"
-            onClick={() => onAdd(row.format)}
-            className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-50"
-          >
-            <span className="text-amber-700">+</span> {row.label}
-          </button>
-        ))}
-      </div>
+      <QuizTypePicker formats={formats} onAdd={onAdd} />
 
       {cards.length === 0 ? (
         <p className="max-w-md text-center text-sm text-stone-500">
@@ -339,7 +400,7 @@ export function QuizBuilderSetupCards({
                                     {entry.imageUrl ? (
                                       // eslint-disable-next-line @next/next/no-img-element
                                       <img
-                                        src={entry.imageUrl}
+                                        src={mediaUrl(entry.imageUrl)}
                                         alt=""
                                         className="h-6 w-6 rounded object-cover"
                                       />

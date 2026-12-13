@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useRef, useState } from "react";
 import {
   contoursToSvgPath,
@@ -428,7 +429,7 @@ export function HotspotMediaCanvas({ media, hotspots, spriteSources = {}, sprite
     >
       {/* Dynamic authoring assets may be data URLs, so the shared canvas intentionally uses a native image element. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={media.src} alt={media.alt ?? "Activity image"} className="absolute inset-0 h-full w-full select-none object-contain" draggable={false} />
+      <img src={mediaUrl(media.src)} alt={media.alt ?? "Activity image"} className="absolute inset-0 h-full w-full select-none object-contain" draggable={false} />
 
       <svg
         ref={svgRef}
@@ -564,7 +565,7 @@ export function HotspotMediaCanvas({ media, hotspots, spriteSources = {}, sprite
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={spriteSrc}
+                  src={mediaUrl(spriteSrc)}
                   alt=""
                   draggable={false}
                   className="pointer-events-none h-full w-full select-none object-contain"

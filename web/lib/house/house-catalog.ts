@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { FURNITURE_IDS, type HouseFloorId, type HouseFurnitureId, type HouseWallId } from "./house-types";
 
 export const HOUSE_GRID = 0.5;
@@ -34,7 +35,7 @@ export type FurnitureDef = {
 };
 
 export const FURNITURE: Record<HouseFurnitureId, FurnitureDef> = {
-  fridge: { id: "fridge", label: "Fridge", footprint: [1, 1.2], collide: true, src: "/world/props/kitchen/fridge.gltf" },
+  fridge: { id: "fridge", label: "Fridge", footprint: [1, 1.2], collide: true, src: mediaUrl("/world/props/kitchen/fridge.gltf") },
   wardrobe: { id: "wardrobe", label: "Wardrobe", footprint: [1.5, 0.6], collide: true },
   bed: { id: "bed", label: "Bed", footprint: [2, 2.5], collide: true },
   table: { id: "table", label: "Table", footprint: [1.5, 1.5], collide: true },

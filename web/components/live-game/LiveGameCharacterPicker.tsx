@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import {
@@ -94,7 +95,7 @@ function CharacterOption({ character, selected, taken, compact, onSelect }: Char
       )}
     >
       <Image
-        src={character.src}
+        src={mediaUrl(character.src)}
         alt=""
         fill
         className="object-contain object-bottom"

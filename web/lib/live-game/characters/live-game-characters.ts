@@ -1,6 +1,7 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 /** Live Game player sprites — Characters Live Games pack (1254×1254). */
 
-const CHARACTER_ASSET_BASE = "/assets/Characters%20Live%20Games";
+const CHARACTER_ASSET_BASE = mediaUrl("/assets/Characters%20Live%20Games");
 
 export type LiveGameCharacterId =
   | "boy-1"

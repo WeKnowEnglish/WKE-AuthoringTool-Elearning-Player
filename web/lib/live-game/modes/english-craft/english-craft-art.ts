@@ -1,6 +1,7 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 /** English Craft map art — Live Games Art Assets pack (1254×1254). */
 
-const ASSET_BASE = "/assets/Live%20Games%20Art%20Assets";
+const ASSET_BASE = mediaUrl("/assets/Live%20Games%20Art%20Assets");
 
 function assetSrc(filename: string): string {
   return `${ASSET_BASE}/${encodeURIComponent(filename)}`;

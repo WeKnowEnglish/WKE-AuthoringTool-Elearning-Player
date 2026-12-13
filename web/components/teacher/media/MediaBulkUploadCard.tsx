@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -377,7 +378,7 @@ export function MediaBulkUploadCard({ inspectDuplicatesAction, uploadSingleActio
                       <p className="text-xs font-semibold text-neutral-700">New upload</p>
                       {previewUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={previewUrl} alt="" className="mt-2 h-28 w-full rounded object-contain" />
+                        <img src={mediaUrl(previewUrl)} alt="" className="mt-2 h-28 w-full rounded object-contain" />
                       ) : (
                         <p className="mt-2 text-xs text-neutral-500">Preview unavailable</p>
                       )}
@@ -385,7 +386,7 @@ export function MediaBulkUploadCard({ inspectDuplicatesAction, uploadSingleActio
                     <div className="rounded border border-neutral-200 p-2">
                       <p className="text-xs font-semibold text-neutral-700">Existing in library</p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={issue.existing_url} alt="" className="mt-2 h-28 w-full rounded object-contain" />
+                      <img src={mediaUrl(issue.existing_url)} alt="" className="mt-2 h-28 w-full rounded object-contain" />
                       <p className="mt-1 text-xs text-neutral-500">{issue.existing_filename}</p>
                     </div>
                   </div>

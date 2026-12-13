@@ -1,0 +1,4 @@
+# Keep internal prose and generated audit reports in Git, outside hosting archives.
+# Runtime JSON fixtures and build-time grammar tests remain included.
+/web/docs/**/*.md export-ignore
+/web/quiz-eligibility-snapshot.csv export-ignore

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useState } from "react";
 import { MediaUrlControls } from "@/components/teacher/media/MediaUrlControls";
 import {
@@ -216,7 +217,7 @@ export function VirtualClassroomPresentationStage({
             <iframe
               key={`${presentation.url}:${presentedPdfPage}`}
               title={presentation.title}
-              src={classroomPdfPageUrl(presentation.url, presentedPdfPage)}
+              src={mediaUrl(classroomPdfPageUrl(presentation.url, presentedPdfPage))}
               className="min-h-0 w-full flex-1 border-0"
             />
           </div>
@@ -227,7 +228,7 @@ export function VirtualClassroomPresentationStage({
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- teacher library URLs are dynamic */}
             <img
-              src={presentation.url}
+              src={mediaUrl(presentation.url)}
               alt={presentation.title}
               className="min-h-0 w-full flex-1 object-contain"
             />

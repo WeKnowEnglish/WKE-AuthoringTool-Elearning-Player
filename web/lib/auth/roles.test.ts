@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canHostLive,
   getTeacherTier,
+  getAppRole,
   isAdmin,
   isCurriculumReviewer,
   isTeacher,
@@ -55,12 +56,57 @@ describe("isAdmin", () => {
 });
 
 describe("teacher tier", () => {
-  it("defaults unset tier to plus for existing teachers", () => {
+  it("does not grant teacher or admin access from user-editable metadata", () => {
+    const user = {
+      email: "student@example.test",
+      app_metadata: { role: "student" },
+      user_metadata: { role: "teacher", admin: true, teacher_tier: "plus", teacher_access_status: "approved" },
+    };
+    expect(getAppRole(user)).toBe("student");
+    expect(isTeacher(user)).toBe(false); expect(isAdmin(user)).toBe(false);
+    expect(canHostLive(user)).toBe(false);
+  });
+  it("does not upgrade a Light teacher from user-editable metadata", () => {
+    const user = {
+      email: "teacher@example.test",
+      app_metadata: { role: "teacher", teacher_access_status: "approved", teacher_tier: "light" },
+      user_metadata: { teacher_tier: "plus", admin: true },
+    };
+    expect(getTeacherTier(user)).toBe("light");
+    expect(canHostLive(user)).toBe(false); expect(isAdmin(user)).toBe(false);
+  });
+  it("does not approve a pending teacher from user-editable metadata", () => {
+    const user = {
+      email: "teacher@example.test",
+      app_metadata: { role: "teacher", teacher_access_status: "pending", teacher_tier: "light" },
+      user_metadata: { teacher_access_status: "approved", teacher_tier: "plus" },
+    };
+    expect(getAppRole(user)).toBeNull();
+    expect(canHostLive(user)).toBe(false);
+  });
+  it("defaults unspecified tier to Light without granting live hosting", () => {
     const teacher = { email: "t@school.com", app_metadata: { role: "teacher" } };
-    expect(getTeacherTier(teacher)).toBe("plus");
-    expect(isTeacherPlus(teacher)).toBe(true);
-    expect(isTeacherLight(teacher)).toBe(false);
-    expect(canHostLive(teacher)).toBe(true);
+    expect(getTeacherTier(teacher)).toBe("light");
+    expect(isTeacherPlus(teacher)).toBe(false);
+    expect(isTeacherLight(teacher)).toBe(true);
+    expect(canHostLive(teacher)).toBe(false);
+  });
+
+  it.each(["pending", "suspended", "unexpected", ""])("denies %s accounts across teacher, admin and live capabilities", (status) => {
+    const user = { email: "teacher@example.test", app_metadata: {
+      role: "teacher", admin: true, teacher_tier: "plus", teacher_access_status: status,
+    } };
+    expect(getAppRole(user)).toBeNull();
+    expect(isTeacher(user)).toBe(false);
+    expect(isAdmin(user)).toBe(false);
+    expect(getTeacherTier(user)).toBeNull();
+    expect(canHostLive(user)).toBe(false);
+  });
+
+  it("requires an explicit Plus grant", () => {
+    const user = { app_metadata: { role: "teacher", teacher_access_status: "approved", teacher_tier: "plus" } };
+    expect(canHostLive(user)).toBe(true);
+    expect(canHostLive({ app_metadata: { ...user.app_metadata, teacher_tier: "unknown" } })).toBe(false);
   });
 
   it("reads light tier and blocks live hosting", () => {

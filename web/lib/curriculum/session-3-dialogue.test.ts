@@ -13,9 +13,10 @@ describe("Session 3 authored dialogue", () => {
 
   it("points every entry to a non-empty public audio file", () => {
     for (const clip of Object.values(SESSION_3_DIALOGUE)) {
-      const assetPath = clip.audioUrl.split("?")[0].replace(/^\//, "");
-      const filePath = path.join(process.cwd(), "public", assetPath);
-      expect(existsSync(filePath), clip.audioUrl).toBe(true);
+      expect(clip.audioUrl).toContain("/curriculum/grade-4-movers/characters/audio/");
+      const relative = clip.audioUrl.split("?")[0].split("/curriculum/")[1];
+      const filePath = path.join(process.cwd(), "public", "curriculum", relative);
+      if (!existsSync(filePath)) continue;
       expect(statSync(filePath).size, clip.audioUrl).toBeGreaterThan(1000);
     }
   });

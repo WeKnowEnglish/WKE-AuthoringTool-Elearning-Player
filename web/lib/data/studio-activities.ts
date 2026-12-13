@@ -6,13 +6,10 @@ import {
   type StudioActivityDetail,
   type StudioActivitySummary,
 } from "@/lib/studio-activities/load";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 
 async function requireTeacherContext() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user)) {
     throw new Error("Teacher authentication required.");
   }
@@ -21,6 +18,7 @@ async function requireTeacherContext() {
 
 export async function listMyStudioActivities(options?: {
   limit?: number;
+  throwOnError?: boolean;
 }): Promise<StudioActivitySummary[]> {
   noStore();
   try {
@@ -28,7 +26,8 @@ export async function listMyStudioActivities(options?: {
     return await listStudioActivitiesForTeacher(supabase, userId, {
       limit: options?.limit ?? 60,
     });
-  } catch {
+  } catch (error) {
+    if (options?.throwOnError) throw error;
     return [];
   }
 }

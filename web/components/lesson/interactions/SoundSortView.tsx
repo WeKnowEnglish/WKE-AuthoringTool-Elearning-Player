@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -55,7 +56,7 @@ export function SoundSortView({
 
   return (
     <div className={interactionNavReservePaddingClass}>
-      <audio ref={audioRef} src={parsed.prompt_audio_url} preload="auto" className="hidden" />
+      <audio ref={audioRef} src={mediaUrl(parsed.prompt_audio_url)} preload="auto" className="hidden" />
       <KidPanel>
         {parsed.body_text ? (
           <p className="mb-4 text-xl font-semibold text-kid-ink">{parsed.body_text}</p>
@@ -79,7 +80,7 @@ export function SoundSortView({
               )}
             >
               <Image
-                src={c.image_url}
+                src={mediaUrl(c.image_url)}
                 alt={c.label ?? ""}
                 fill
                 className={interactionImageFitClass(parsed.image_fit)}

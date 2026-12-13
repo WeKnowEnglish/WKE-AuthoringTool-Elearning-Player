@@ -1,8 +1,9 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { SuperlativeScale } from "@/lib/exercise/superlative-scales";
 
-export const EXERCISE_LADDER_URL = "/pet/exercise/ladder.svg";
-export const EXERCISE_TILE_PLACEHOLDER_URL = "/pet/exercise/tile-placeholder.svg";
-export const EXERCISE_GROUND_URL = "/pet/exercise/ground.svg";
+export const EXERCISE_LADDER_URL = mediaUrl("/pet/exercise/ladder.svg");
+export const EXERCISE_TILE_PLACEHOLDER_URL = mediaUrl("/pet/exercise/tile-placeholder.svg");
+export const EXERCISE_GROUND_URL = mediaUrl("/pet/exercise/ground.svg");
 
 export const EXERCISE_PRELOAD_URLS = [
   EXERCISE_LADDER_URL,

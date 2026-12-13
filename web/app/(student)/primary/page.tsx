@@ -8,6 +8,7 @@ import { listAssignedHomeworkForStudent } from "@/lib/data/class-homework";
 import { listActiveLiveSessionsForStudent } from "@/lib/data/student-live";
 import { getStudentClassMemberships } from "@/lib/data/student-classes";
 import { createClient } from "@/lib/supabase/server";
+import { isStudentWorldEnabled } from "@/lib/world/student-world-access";
 
 export const metadata: Metadata = {
   title: "Primary Learning | We Know English",
@@ -59,6 +60,7 @@ export default async function PrimaryDashboardPage({ searchParams }: Props) {
       initialNav={params.nav ?? null}
       initialSetId={params.set ?? null}
       initialMessage={params.message ?? null}
+      showWorldMap={isStudentWorldEnabled()}
       />
     </>
   );

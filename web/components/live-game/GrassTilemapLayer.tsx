@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import { memo } from "react";
 import Image from "next/image";
@@ -19,7 +20,7 @@ function GrassTilemapLayerInner({ className }: Props) {
       aria-hidden
     >
       <Image
-        src="/assets/live-game/english-craft-ground-v1.webp"
+        src={mediaUrl("/assets/live-game/english-craft-ground-v1.webp")}
         alt=""
         fill
         className="object-fill"

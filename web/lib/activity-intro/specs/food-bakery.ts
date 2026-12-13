@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { BREAKFAST_FOOD_MEDIA_URLS } from "@/lib/vocabulary-templates/sets/food-media";
 import type { ActivityIntroItemSpec, ActivityIntroSpec } from "@/lib/activity-intro/types";
 
@@ -15,7 +16,7 @@ export const FOOD_BAKERY_STAGE_COLOR = "#7dd3fc";
  * Primary portal mascot (transparent PNG, waving).
  * Prefer `/landing/primary-mascot.png` over `/assets/Mascot girl…` (white studio BG).
  */
-export const FOOD_BAKERY_HOST_CHARACTER_URL = "/landing/primary-mascot.png";
+export const FOOD_BAKERY_HOST_CHARACTER_URL = mediaUrl("/landing/primary-mascot.png");
 
 const bread = BREAKFAST_FOOD_MEDIA_URLS.bread!;
 const milk = BREAKFAST_FOOD_MEDIA_URLS.milk!;

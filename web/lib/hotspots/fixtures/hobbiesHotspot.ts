@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { ExploreHotspotsDocument, HotspotElement } from "@/lib/hotspots/types";
 
 const hotspot = (
@@ -38,7 +39,7 @@ export const HOBBIES_HOTSPOT_ACTIVITY: ExploreHotspotsDocument = {
     {
       id: "hobbies-classroom-image",
       kind: "image",
-      src: "/pilots/explore-hotspots/hobbies-and-likes-classroom.png",
+      src: mediaUrl("/pilots/explore-hotspots/hobbies-and-likes-classroom.png"),
       mimeType: "image/png",
       intrinsicSize: { width: 1672, height: 939 },
       alt: "Four children drawing, reading a comic, preparing to ride a bicycle, and taking a photograph in a bright classroom.",

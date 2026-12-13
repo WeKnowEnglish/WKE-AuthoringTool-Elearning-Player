@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import { LANDING_CHARACTER_DISPLAY } from "@/lib/landing/landing-assets";
@@ -15,7 +16,7 @@ export function LandingPathCharacter({ variant, src }: Props) {
     return (
       <div className="flex h-full w-full min-w-[5rem] items-end justify-center sm:min-w-[6rem]">
         <Image
-          src={src}
+          src={mediaUrl(src)}
           alt=""
           width={display.height}
           height={display.height}

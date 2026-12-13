@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -502,7 +503,7 @@ export function LineMatchView({
       >
         {zoneImageUrl ? (
           <Image
-            src={zoneImageUrl}
+            src={mediaUrl(zoneImageUrl)}
             alt={z.label ?? ""}
             fill
             className={interactionImageFitClass("contain")}
@@ -527,7 +528,7 @@ export function LineMatchView({
           }
         >
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             className={interactionImageFitClass("contain")}

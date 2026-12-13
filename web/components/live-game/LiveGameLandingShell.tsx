@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -59,7 +60,7 @@ export function LiveGameLandingShell({
             </p>
           </div>
           <Image
-            src="/landing/primary-mascot.png"
+            src={mediaUrl("/landing/primary-mascot.png")}
             alt="We Know English learning companion waving"
             width={401}
             height={633}

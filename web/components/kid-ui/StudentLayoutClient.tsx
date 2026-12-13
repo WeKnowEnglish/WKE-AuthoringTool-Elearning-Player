@@ -30,9 +30,12 @@ export function StudentLayoutClient({
     pathname === "/child-safety" ||
     pathname === "/esl-activities-for-kids" ||
     pathname === "/teach-english-online" ||
+    pathname === "/english-teaching-platform" ||
     pathname === "/english-learning-for-kids-at-home" ||
     pathname === "/resources" ||
     pathname.startsWith("/resources/") ||
+    pathname === "/articles" ||
+    pathname.startsWith("/articles/") ||
     pathname === "/parents" ||
     pathname.startsWith("/parents/");
   const onSecondaryPortal =

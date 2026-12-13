@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import {
   parsePictureClozeAuthoringSection,
@@ -26,7 +27,7 @@ function splitCsv(value: string): string[] {
 function emptyItem(): PictureClozeSection["items"][number] {
   return {
     id: `cloze-${crypto.randomUUID().slice(0, 8)}`,
-    imageUrl: "/pilots/homework-template-one/part-1-q1.jpg",
+    imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q1.jpg"),
     imageAlt: "New picture",
     prompt: "Which word fits?",
     sentenceBefore: "It is a ",

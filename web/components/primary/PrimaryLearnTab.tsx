@@ -1,4 +1,5 @@
 "use client";
+import { mediaUrl } from "@/lib/media/public-media-url";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import NextImage from "next/image";
@@ -184,7 +185,7 @@ export function PrimaryLearnTab({
         >
           <span className="relative aspect-[16/9] w-full overflow-hidden bg-sky-100">
             <NextImage
-              src="/curriculum/grade-4-movers/unit-1/welcome-fair.png"
+              src={mediaUrl("/curriculum/grade-4-movers/unit-1/welcome-fair.png")}
               alt="A lively school welcome fair with activity stations"
               fill
               draggable={false}
@@ -225,7 +226,7 @@ export function PrimaryLearnTab({
         >
           <span className="relative aspect-[3/4] w-full overflow-hidden bg-sky-100">
             <NextImage
-              src="/easy-readers/book-1/cover.png"
+              src={mediaUrl("/easy-readers/book-1/cover.png")}
               alt="Cover of The New Student"
               fill
               draggable={false}
@@ -259,7 +260,7 @@ export function PrimaryLearnTab({
         >
           <span className="relative aspect-[3/4] w-full overflow-hidden bg-green-100">
             <NextImage
-              src="/easy-readers/book-2/cover.png"
+              src={mediaUrl("/easy-readers/book-2/cover.png")}
               alt="Cover of Where Is Milo?"
               fill
               draggable={false}
@@ -308,7 +309,7 @@ export function PrimaryLearnTab({
         >
           <span className="relative aspect-[16/10] w-full overflow-hidden bg-sky-100">
             <NextImage
-              src="/comics/chapter-1/art/cover-art-v1.png"
+              src={mediaUrl("/comics/chapter-1/art/cover-art-v1.png")}
               alt="Mia, Zara, Ethan, and Leo in A New Friend Arrives"
               fill
               draggable={false}
@@ -339,7 +340,7 @@ export function PrimaryLearnTab({
         >
           <span className="relative aspect-[16/10] w-full overflow-hidden bg-sky-100">
             <NextImage
-              src="/comics/chapter-2/art/page-01-art-v1.png"
+              src={mediaUrl("/comics/chapter-2/art/page-01-art-v1.png")}
               alt="The four friends meet Keelan in Chapter 2"
               fill
               draggable={false}
@@ -607,7 +608,7 @@ function ShelfCard({
     >
       <span className="relative aspect-[16/10] w-full bg-[var(--pl-purple-soft)]">
         <NextImage
-          src={imageSrc}
+          src={mediaUrl(imageSrc)}
           alt=""
           fill
           draggable={false}

@@ -1,13 +1,10 @@
 /** Curated WKE Library catalog (public templates → fork into private Activity Bank). */
 
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
+import type { WkeCatalogMetadata } from "./collections";
 
 export type WkeLibraryItemStatus =
-  | "draft"
-  | "pending"
-  | "published"
-  | "rejected"
-  | "retired";
+  "draft" | "pending" | "published" | "rejected" | "retired";
 
 export type WkeLibraryItemSummary = {
   id: string;
@@ -18,6 +15,7 @@ export type WkeLibraryItemSummary = {
   cefr: string | null;
   tags: string[];
   status: WkeLibraryItemStatus;
+  betaAvailable?: boolean;
   coverImageUrl: string | null;
   sortOrder: number;
   updatedAt: string;
@@ -27,6 +25,7 @@ export type WkeLibraryItemSummary = {
   submittedFromStudioActivityId: string | null;
   reviewedAt: string | null;
   createdBy: string | null;
+  catalog?: WkeCatalogMetadata | null;
 };
 
 export type WkeLibraryItemDetail = WkeLibraryItemSummary & {

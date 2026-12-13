@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import { defaultAtlasTileStackPreset } from "@/lib/topdown/atlas-tile-layout";
 import {
@@ -40,7 +41,7 @@ describe("letter-fruit-picks-sync", () => {
 
     const atlasSource = patchLetterFruitAtlasAssets(
       `export const LETTER_A_FRUIT_ATLAS = {
-  imageSrc: "/assets/Letter%20Fruit%20Stages/Letter%20A%20Stages.png",
+  imageSrc: mediaUrl("/assets/Letter%20Fruit%20Stages/Letter%20A%20Stages.png"),
   width: 1536,
   height: 1024,
   assets: {

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { describe, expect, it } from "vitest";
 import { WKE_PATH_SPRITE_ATLAS } from "@/lib/topdown/wke-sprite-atlas";
 import { buildWkePathFullCropPreset } from "@/lib/topdown/wke-path-tile-presets";
@@ -33,7 +34,7 @@ describe("wke-path-picks-sync", () => {
 
     const atlasSource = patchWkeSpriteAtlasPathAssets(
       `export const WKE_PATH_SPRITE_ATLAS = {
-  imageSrc: "/assets/wke/dirt-on-grass-path.png",
+  imageSrc: mediaUrl("/assets/wke/dirt-on-grass-path.png"),
   width: 1254,
   height: 1254,
   assets: {

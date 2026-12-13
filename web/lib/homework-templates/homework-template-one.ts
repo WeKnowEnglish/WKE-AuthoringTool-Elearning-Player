@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { z } from "zod";
 import {
   isPictureClozeAnswerCorrect as scorePictureClozeAnswer,
@@ -525,10 +526,10 @@ export const HOMEWORK_TEMPLATE_ONE: HomeworkTemplateOne = {
       instructions: "Look at each picture. Choose a word from the bank and complete the sentence.",
       wordBank: ["hammer", "tape measure", "paint roller", "saw", "drill", "screwdriver"],
       items: [
-        { id: "cloze-1", imageUrl: "/pilots/homework-template-one/part-1-q1.jpg", imageAlt: "A boy building with wood and thinking about a hammer", prompt: "Which tool does he need?", sentenceBefore: "He needs a ", sentenceAfter: ".", acceptedAnswers: ["hammer"] },
-        { id: "cloze-2", imageUrl: "/pilots/homework-template-one/part-1-q2.jpg", imageAlt: "Three girls measuring fabric and thinking about a tape measure", prompt: "Which tool do they need?", sentenceBefore: "They need a ", sentenceAfter: ".", acceptedAnswers: ["tape measure"] },
-        { id: "cloze-3", imageUrl: "/pilots/homework-template-one/part-1-q3.jpg", imageAlt: "A woman holding paint and thinking about a paint roller", prompt: "Which tool does she need?", sentenceBefore: "She needs a ", sentenceAfter: ".", acceptedAnswers: ["paint roller"] },
-        { id: "cloze-4", imageUrl: "/pilots/homework-template-one/part-1-q4.jpg", imageAlt: "A boy working with wood and thinking about a saw", prompt: "Which tool does he need?", sentenceBefore: "He needs a ", sentenceAfter: ".", acceptedAnswers: ["saw"] },
+        { id: "cloze-1", imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q1.jpg"), imageAlt: "A boy building with wood and thinking about a hammer", prompt: "Which tool does he need?", sentenceBefore: "He needs a ", sentenceAfter: ".", acceptedAnswers: ["hammer"] },
+        { id: "cloze-2", imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q2.jpg"), imageAlt: "Three girls measuring fabric and thinking about a tape measure", prompt: "Which tool do they need?", sentenceBefore: "They need a ", sentenceAfter: ".", acceptedAnswers: ["tape measure"] },
+        { id: "cloze-3", imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q3.jpg"), imageAlt: "A woman holding paint and thinking about a paint roller", prompt: "Which tool does she need?", sentenceBefore: "She needs a ", sentenceAfter: ".", acceptedAnswers: ["paint roller"] },
+        { id: "cloze-4", imageUrl: mediaUrl("/pilots/homework-template-one/part-1-q4.jpg"), imageAlt: "A boy working with wood and thinking about a saw", prompt: "Which tool does he need?", sentenceBefore: "He needs a ", sentenceAfter: ".", acceptedAnswers: ["saw"] },
       ],
     },
     {
@@ -575,10 +576,10 @@ export const HOMEWORK_TEMPLATE_ONE: HomeworkTemplateOne = {
       id: "picture-writing", order: 5, title: "Write from a picture", skill: "writing", kind: "picture_writing", status: "ready",
       instructions: "Look carefully at each picture. Use the prompt words to write one complete sentence.",
       prompts: [
-        { id: "write-mountain", imageUrl: "/pilots/homework-template-one/part-5-q1.jpg", imageAlt: "Two visitors looking at a snowy mountain and a village", question: "What did the visitors see?", promptWords: ["visitors", "saw", "snowy", "mountain"], requiredWords: ["visitors", "mountain"], sentenceStarter: "The visitors", minWords: 6 },
-        { id: "write-garage", imageUrl: "/pilots/homework-template-one/part-5-q2.jpg", imageAlt: "A man looking at a very messy garage", question: "What did the man find?", promptWords: ["man", "garage", "messy", "found"], requiredWords: ["man", "garage"], sentenceStarter: "The man", minWords: 6 },
-        { id: "write-television", imageUrl: "/pilots/homework-template-one/part-5-q3.jpg", imageAlt: "A child and an older man watching television together", question: "What did they do together?", promptWords: ["child", "grandfather", "watched", "television"], requiredWords: ["child", "television"], sentenceStarter: "The child", minWords: 7 },
-        { id: "write-craft", imageUrl: "/pilots/homework-template-one/part-5-q5.jpg", imageAlt: "Three girls making models and crafts at a table", question: "What did the girls make?", promptWords: ["girls", "made", "models", "together"], requiredWords: ["girls", "models"], sentenceStarter: "The girls", minWords: 6 },
+        { id: "write-mountain", imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q1.jpg"), imageAlt: "Two visitors looking at a snowy mountain and a village", question: "What did the visitors see?", promptWords: ["visitors", "saw", "snowy", "mountain"], requiredWords: ["visitors", "mountain"], sentenceStarter: "The visitors", minWords: 6 },
+        { id: "write-garage", imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q2.jpg"), imageAlt: "A man looking at a very messy garage", question: "What did the man find?", promptWords: ["man", "garage", "messy", "found"], requiredWords: ["man", "garage"], sentenceStarter: "The man", minWords: 6 },
+        { id: "write-television", imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q3.jpg"), imageAlt: "A child and an older man watching television together", question: "What did they do together?", promptWords: ["child", "grandfather", "watched", "television"], requiredWords: ["child", "television"], sentenceStarter: "The child", minWords: 7 },
+        { id: "write-craft", imageUrl: mediaUrl("/pilots/homework-template-one/part-5-q5.jpg"), imageAlt: "Three girls making models and crafts at a table", question: "What did the girls make?", promptWords: ["girls", "made", "models", "together"], requiredWords: ["girls", "models"], sentenceStarter: "The girls", minWords: 6 },
       ],
     },
     {

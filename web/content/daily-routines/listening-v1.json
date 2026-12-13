@@ -1,0 +1,24 @@
+{
+  "title": "Daily Routines: Listen to Two Mornings",
+  "cards": [
+    {"id": "wake-up", "label": "Wake up", "line": "I wake up.", "image": "/wke-preview/daily-routines/wake-up.webp"},
+    {"id": "brush-my-teeth", "label": "Brush my teeth", "line": "I brush my teeth.", "image": "/wke-preview/daily-routines/brush-my-teeth.webp"},
+    {"id": "eat-breakfast", "label": "Eat breakfast", "line": "I eat breakfast.", "image": "/wke-preview/daily-routines/eat-breakfast.webp"}
+  ],
+  "stories": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "audio": "/wke-preview/daily-routines/alex-morning-v1.mp3",
+      "intro": "Hi! I'm Alex.",
+      "order": ["wake-up", "brush-my-teeth", "eat-breakfast"]
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "audio": "/wke-preview/daily-routines/sam-morning-v1.mp3",
+      "intro": "Hi! I'm Sam.",
+      "order": ["wake-up", "eat-breakfast", "brush-my-teeth"]
+    }
+  ]
+}

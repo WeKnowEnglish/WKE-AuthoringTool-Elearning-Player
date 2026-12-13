@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { BookOpen, Mic, Quote, Type } from "lucide-react";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -150,7 +151,7 @@ function ReviewFlipCard({
           <div className="relative min-h-0 flex-1 bg-stone-50">
             {picture ? (
               // eslint-disable-next-line @next/next/no-img-element -- pack URLs may be remote or relative
-              <img src={picture} alt="" className="h-full w-full object-contain p-1.5" />
+              <img src={mediaUrl(picture)} alt="" className="h-full w-full object-contain p-1.5" />
             ) : (
               <div className="flex h-full items-center justify-center px-1 text-center text-[10px] font-extrabold capitalize leading-tight text-kid-ink/50 sm:px-1.5 sm:text-xs">
                 {word}
@@ -527,7 +528,7 @@ export function FlashcardsView({
                         {current.faces.pictureUrl?.trim() ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={current.faces.pictureUrl}
+                            src={mediaUrl(current.faces.pictureUrl)}
                             alt=""
                             className="max-h-[min(40vh,20rem)] w-full max-w-xl rounded-2xl object-contain"
                           />

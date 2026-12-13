@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeworkTemplateReviewForm } from "@/components/teacher/homework/HomeworkTemplateReviewForm";
@@ -175,7 +176,7 @@ export default async function HomeworkTemplateResultsPage({
                           <audio
                             controls
                             preload="metadata"
-                            src={recording.url}
+                            src={mediaUrl(recording.url)}
                             className="mt-3 w-full"
                             aria-label={`${part.label} recording`}
                           />

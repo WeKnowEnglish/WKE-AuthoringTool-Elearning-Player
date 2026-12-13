@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
@@ -581,7 +582,7 @@ export function SpriteSheetCropCanvas({
           onPointerDown={onCanvasPointerDown}
         >
           <Image
-            src={atlas.imageSrc}
+            src={mediaUrl(atlas.imageSrc)}
             alt="Sprite sheet"
             width={atlas.width}
             height={atlas.height}

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -80,7 +81,7 @@ export function MediaLexiconMatchQueuePanel({ rows, total }: Props) {
                 {isImage && row.media?.public_url ?
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={row.media.public_url}
+                    src={mediaUrl(row.media.public_url)}
                     alt={row.queried_surface}
                     className="h-full w-full object-contain"
                   />

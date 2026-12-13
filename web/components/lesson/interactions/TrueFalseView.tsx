@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -265,7 +266,7 @@ export function TrueFalseView({
           }}
         >
           <Image
-            src={parsed.image_url}
+            src={mediaUrl(parsed.image_url)}
             alt=""
             fill
             sizes="(max-width: 768px) 100vw, 42rem"
@@ -278,7 +279,7 @@ export function TrueFalseView({
               aria-hidden
             >
               <Image
-                src={vocabTfThumbImageUrl(parsed.thumb_cue)}
+                src={mediaUrl(vocabTfThumbImageUrl(parsed.thumb_cue))}
                 alt=""
                 width={80}
                 height={80}

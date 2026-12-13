@@ -1,10 +1,11 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type {
   AssessmentDefinition,
   AssessmentPart,
 } from "@/lib/assessment/types";
 
 const DEFAULT_CHARACTER_MATCH_SCENE = {
-  src: "/assessment/primary-a2/listening-part-1/welcome-back-school-scene-v3.png",
+  src: mediaUrl("/assessment/primary-a2/listening-part-1/welcome-back-school-scene-v3.png"),
   alt: "A school open day scene with children and adults",
 } as const;
 

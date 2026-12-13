@@ -19,13 +19,14 @@ describe("student registration security contract", () => {
     expect(serviceRoleUse).toBeGreaterThan(policyGate);
   });
 
-  it("requires shared production rate limiting before service-role account creation", () => {
-    const sharedLimiterGate = registrationBody.indexOf("!isUpstashRateLimitConfigured()");
-    const rateLimitUse = registrationBody.indexOf("rateLimitAllow(");
-    const serviceRoleUse = registrationBody.indexOf("createServiceRoleSupabase()");
-    expect(sharedLimiterGate).toBeGreaterThanOrEqual(0);
-    expect(rateLimitUse).toBeGreaterThan(sharedLimiterGate);
-    expect(serviceRoleUse).toBeGreaterThan(rateLimitUse);
+  it("requires shared database rate limiting before account lookup or creation", () => {
+    const rateLimitUse = registrationBody.indexOf('admin.rpc("consume_student_registration_limits"');
+    const accountLookup = registrationBody.indexOf('.from("student_profiles")');
+    const accountCreation = registrationBody.indexOf("admin.auth.admin.createUser(");
+    expect(rateLimitUse).toBeGreaterThanOrEqual(0);
+    expect(accountLookup).toBeGreaterThan(rateLimitUse);
+    expect(accountCreation).toBeGreaterThan(rateLimitUse);
+    expect(registrationBody).not.toContain("rateLimitAllowMemory");
   });
 
   it("does not expose raw network addresses or usernames in rate-limit keys", () => {

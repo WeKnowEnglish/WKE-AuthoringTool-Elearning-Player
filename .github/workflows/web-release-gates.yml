@@ -3,6 +3,8 @@ name: Web release gates
 on:
   pull_request:
     paths:
+      - "package.json"
+      - "package-lock.json"
       - "web/**"
       - "packages/**"
       - ".github/workflows/web-release-gates.yml"
@@ -10,6 +12,8 @@ on:
     branches:
       - main
     paths:
+      - "package.json"
+      - "package-lock.json"
       - "web/**"
       - "packages/**"
       - ".github/workflows/web-release-gates.yml"
@@ -44,13 +48,17 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
+        working-directory: .
         run: npm ci
 
       - name: Audit production dependencies
         run: npm run audit:production
+
+      - name: Audit standalone production dependencies
+        run: npm audit --package-lock-only --workspaces=false --omit=dev --audit-level=high
 
       - name: Lint
         run: npm run lint -- --quiet
@@ -73,5 +81,6 @@ jobs:
       - name: Browser safety checks
         run: npm run test:e2e
 
-      - name: Build
+      - name: Build Hostinger standalone package
+        working-directory: .
         run: npm run build

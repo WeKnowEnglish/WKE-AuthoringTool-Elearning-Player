@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { Suspense } from "react";
 import type { CharacterHeroDef } from "@/lib/character/kit/hero-assets";
 import { CharacterStudioPart, StudioPartBoundary } from "../CharacterStudioPart";
@@ -42,7 +43,7 @@ export function CharacterKitHero({
       <Suspense fallback={fallback}>
         <group scale={hero.previewScale ?? 1}>
           <CharacterStudioPart
-            src={hero.src}
+            src={mediaUrl(hero.src)}
             tint={hero.tintSkin ? kit.skinColor : undefined}
             namedTints={{
               ...(hero.tintHair ? { Hair: kit.hairColor } : {}),

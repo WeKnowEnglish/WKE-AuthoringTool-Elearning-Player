@@ -1,0 +1,544 @@
+{
+  "id": "animals-v1",
+  "title": "Animals: Describe and Guess",
+  "subtitle": "Animals",
+  "cefr": "A1",
+  "level": "Ages 6–11",
+  "intro": "Name eight animals, listen to mystery clues, and help a partner guess your secret animal.",
+  "cards": {
+    "cat": {
+      "label": "cat",
+      "sentence": "It is a cat. It can climb.",
+      "image": "/wke-preview/animals-v1/cat.webp",
+      "audio": "/wke-preview/animals-v1/say-cat.mp3",
+      "alt": "A light animal with pointed ears, a curled tail and dark glasses."
+    },
+    "dog": {
+      "label": "dog",
+      "sentence": "It is a dog. It can bark.",
+      "image": "/wke-preview/animals-v1/dog.webp",
+      "audio": "/wke-preview/animals-v1/say-dog.mp3",
+      "alt": "A golden animal with floppy ears, a dark nose and a curled tail."
+    },
+    "duck": {
+      "label": "duck",
+      "sentence": "It is a duck. It can swim.",
+      "image": "/wke-preview/animals-v1/duck.webp",
+      "audio": "/wke-preview/animals-v1/say-duck.mp3",
+      "alt": "A brown bird with a green head, a flat bill and orange feet."
+    },
+    "hamster": {
+      "label": "hamster",
+      "sentence": "It is a hamster. It has round cheeks.",
+      "image": "/wke-preview/animals-v1/hamster.webp",
+      "audio": "/wke-preview/animals-v1/say-hamster.mp3",
+      "alt": "A small golden animal with round ears and full cheeks."
+    },
+    "snake": {
+      "label": "snake",
+      "sentence": "It is a snake. It has no legs.",
+      "image": "/wke-preview/animals-v1/snake.webp",
+      "audio": "/wke-preview/animals-v1/say-snake.mp3",
+      "alt": "A long green animal curled into loops, with no legs."
+    },
+    "lizard": {
+      "label": "lizard",
+      "sentence": "It is a lizard. It has four legs.",
+      "image": "/wke-preview/animals-v1/lizard.webp",
+      "audio": "/wke-preview/animals-v1/say-lizard.mp3",
+      "alt": "A spotted yellow animal with four short legs and a long tail."
+    },
+    "lion": {
+      "label": "lion",
+      "sentence": "It is a lion. It can roar.",
+      "image": "/wke-preview/animals-v1/lion.webp",
+      "audio": "/wke-preview/animals-v1/say-lion.mp3",
+      "alt": "A golden animal with a thick mane around its head."
+    },
+    "giraffe": {
+      "label": "giraffe",
+      "sentence": "It is a giraffe. It has a long neck.",
+      "image": "/wke-preview/animals-v1/giraffe.webp",
+      "audio": "/wke-preview/animals-v1/say-giraffe.mp3",
+      "alt": "A tall, spotted animal with a long neck and long legs."
+    }
+  },
+  "lessons": [
+    {
+      "id": "meet-animals",
+      "title": "Meet the Eight Animals",
+      "minutes": 12,
+      "goal": "I can name the eight animals and say one clue about a picture.",
+      "evidence": "Eight picture choices, a three-photo listening order, and two simple animal sentences.",
+      "activities": [
+        {
+          "id": "animal-deck",
+          "title": "Look, reveal, and say",
+          "kind": "study",
+          "cards": [
+            "cat",
+            "dog",
+            "duck",
+            "hamster",
+            "snake",
+            "lizard",
+            "lion",
+            "giraffe"
+          ],
+          "instruction": "Name the animal before you reveal the sentence. Listen, then say the sentence. Look at the animal, not its glasses or other extras."
+        },
+        {
+          "id": "animal-picture-check",
+          "title": "Name the eight animals",
+          "kind": "quiz",
+          "instruction": "Choose each animal's name. On your first try, aim for six correct. Keep trying until you finish all eight.",
+          "items": [
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "dog",
+                "cat",
+                "lion"
+              ],
+              "correct": "cat",
+              "feedback": "It is a cat. The glasses are just for fun!",
+              "image": "cat"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "hamster",
+                "lion",
+                "dog"
+              ],
+              "correct": "dog",
+              "feedback": "It is a dog. Look at its floppy ears.",
+              "image": "dog"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "duck",
+                "lizard",
+                "cat"
+              ],
+              "correct": "duck",
+              "feedback": "It is a duck. Look at its flat bill.",
+              "image": "duck"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "dog",
+                "hamster",
+                "lion"
+              ],
+              "correct": "hamster",
+              "feedback": "It is a hamster. Look at its round cheeks.",
+              "image": "hamster"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "lizard",
+                "duck",
+                "snake"
+              ],
+              "correct": "snake",
+              "feedback": "It is a snake. It has no legs.",
+              "image": "snake"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "lizard",
+                "snake",
+                "cat"
+              ],
+              "correct": "lizard",
+              "feedback": "It is a lizard. Look at its four legs and long tail.",
+              "image": "lizard"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "cat",
+                "lion",
+                "giraffe"
+              ],
+              "correct": "lion",
+              "feedback": "It is a lion. This lion has a mane.",
+              "image": "lion"
+            },
+            {
+              "prompt": "What animal is this?",
+              "options": [
+                "giraffe",
+                "lion",
+                "hamster"
+              ],
+              "correct": "giraffe",
+              "feedback": "It is a giraffe. It has a long neck.",
+              "image": "giraffe"
+            }
+          ]
+        },
+        {
+          "id": "photo-sequence",
+          "title": "Listen and order the animal photos",
+          "kind": "sequence",
+          "instruction": "Listen to Maya name three photos. Tap the animals in the order you hear them.",
+          "items": [
+            {
+              "id": "maya-photos",
+              "name": "Maya’s animal photos",
+              "audio": "/wke-preview/animals-v1/animal-photo-order.mp3",
+              "transcript": "Maya: Look at my three animal photos. First, I see a duck. Next, I see a hamster. Last, I see a giraffe.",
+              "order": [
+                "duck",
+                "hamster",
+                "giraffe"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "animal-two-sentences",
+          "title": "Name it and give one clue",
+          "kind": "response",
+          "instruction": "Choose one animal from the deck. Name it and say one true clue. You can type the sentences or say them to a partner.",
+          "support": {
+            "label": "Show a little help",
+            "text": "It is a dog. It can bark. Or: It is a giraffe. It has a long neck."
+          },
+          "fields": [
+            [
+              "named-animal",
+              "My animal sentence"
+            ],
+            [
+              "one-true-clue",
+              "My clue sentence"
+            ]
+          ],
+          "checks": [
+            "I named an animal from the deck.",
+            "I used It has or It can for one true clue."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listen-for-clues",
+      "title": "Listen for Animal Clues",
+      "minutes": 15,
+      "goal": "I can use two clues to work out an animal and make my own clue sentences.",
+      "evidence": "Four audio guesses, three picture clues, four sentence builds, and two rehearsed clues.",
+      "activities": [
+        {
+          "id": "clue-listening",
+          "title": "Listen to Maya and Leo",
+          "kind": "quiz",
+          "instruction": "Play each mystery conversation. Listen for what the animal has or can do. Choose the best answer.",
+          "items": [
+            {
+              "prompt": "Which animal fits both clues?",
+              "options": [
+                "dog",
+                "duck",
+                "lizard"
+              ],
+              "correct": "duck",
+              "feedback": "A duck has feathers and can swim.",
+              "audio": "/wke-preview/animals-v1/clues-duck.mp3",
+              "transcript": "Maya: It has feathers. Leo: Can it swim? Maya: Yes, it can."
+            },
+            {
+              "prompt": "Which animal fits both clues?",
+              "options": [
+                "snake",
+                "hamster",
+                "lizard"
+              ],
+              "correct": "snake",
+              "feedback": "A snake has no legs. It moves on its belly.",
+              "audio": "/wke-preview/animals-v1/clues-snake.mp3",
+              "transcript": "Leo: It has no legs. Maya: Can it walk? Leo: No. It moves on its belly."
+            },
+            {
+              "prompt": "Which animal fits both clues?",
+              "options": [
+                "lion",
+                "dog",
+                "giraffe"
+              ],
+              "correct": "giraffe",
+              "feedback": "A giraffe's long neck helps it reach leaves.",
+              "audio": "/wke-preview/animals-v1/clues-giraffe.mp3",
+              "transcript": "Maya: It has a very long neck. Leo: Can it eat leaves from tall trees? Maya: Yes, it can."
+            },
+            {
+              "prompt": "Which animal fits both clues?",
+              "options": [
+                "hamster",
+                "lion",
+                "duck"
+              ],
+              "correct": "lion",
+              "feedback": "This lion has a mane. Lions can roar.",
+              "audio": "/wke-preview/animals-v1/clues-lion.mp3",
+              "transcript": "Leo: This animal has a mane. Maya: Can it roar? Leo: Yes, it can."
+            }
+          ]
+        },
+        {
+          "id": "picture-clue-check",
+          "title": "Choose the clue that fits",
+          "kind": "quiz",
+          "instruction": "Look at the picture. Choose a true clue about the animal, not its accessories.",
+          "items": [
+            {
+              "prompt": "Which clue fits this animal?",
+              "options": [
+                "It has no legs.",
+                "It has feathers.",
+                "It has round cheeks."
+              ],
+              "correct": "It has round cheeks.",
+              "feedback": "A hamster has round cheeks.",
+              "image": "hamster"
+            },
+            {
+              "prompt": "Which clue fits this animal?",
+              "options": [
+                "It has four legs and a long tail.",
+                "It has feathers.",
+                "It has no legs."
+              ],
+              "correct": "It has four legs and a long tail.",
+              "feedback": "Look at this lizard's four legs and long tail.",
+              "image": "lizard"
+            },
+            {
+              "prompt": "Which clue fits this animal?",
+              "options": [
+                "It has no legs.",
+                "It can bark.",
+                "It has feathers."
+              ],
+              "correct": "It can bark.",
+              "feedback": "A dog can bark.",
+              "image": "dog"
+            }
+          ]
+        },
+        {
+          "id": "clue-tiles",
+          "title": "Put the clues in order",
+          "kind": "tiles",
+          "instruction": "Tap the chunks to build each clue or guessing question. Then say the full line.",
+          "items": [
+            {
+              "prompt": "Tell us about the giraffe’s neck.",
+              "bank": [
+                "long neck.",
+                "It",
+                "a",
+                "has"
+              ],
+              "order": [
+                "It",
+                "has",
+                "a",
+                "long neck."
+              ]
+            },
+            {
+              "prompt": "Tell us what a duck can do.",
+              "bank": [
+                "swim.",
+                "can",
+                "It"
+              ],
+              "order": [
+                "It",
+                "can",
+                "swim."
+              ]
+            },
+            {
+              "prompt": "Tell us about the snake’s legs.",
+              "bank": [
+                "no legs.",
+                "has",
+                "It"
+              ],
+              "order": [
+                "It",
+                "has",
+                "no legs."
+              ]
+            },
+            {
+              "prompt": "Ask if the animal is a hamster.",
+              "bank": [
+                "a hamster?",
+                "it",
+                "Is"
+              ],
+              "order": [
+                "Is",
+                "it",
+                "a hamster?"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two-clue-rehearsal",
+          "title": "Try two true clues",
+          "kind": "response",
+          "instruction": "Make two clues for a lizard. Give one clue about its body and one about something this lizard can do.",
+          "support": {
+            "label": "Show a little help",
+            "text": "It has four legs. It can walk. You may use another true clue."
+          },
+          "fields": [
+            [
+              "lizard-has",
+              "My It has clue"
+            ],
+            [
+              "lizard-can",
+              "My It can clue"
+            ]
+          ],
+          "checks": [
+            "I used It has for a body clue.",
+            "I used It can for something the lizard can do."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mystery-challenge",
+      "title": "Describe, Guess, and Revise",
+      "minutes": 15,
+      "goal": "I can give two clues, ask a follow-up, and make a clue clearer after feedback.",
+      "evidence": "A short guessing round with a partner, or a written rehearsal, and one improved clue.",
+      "activities": [
+        {
+          "id": "follow-up-choices",
+          "title": "Ask, guess, or answer",
+          "kind": "quiz",
+          "instruction": "Choose what the speaker should say next.",
+          "items": [
+            {
+              "prompt": "You hear “It can run,” but you are not sure. Ask for another clue.",
+              "options": [
+                "Is it a giraffe?",
+                "Can you give me another clue?",
+                "Yes, it is."
+              ],
+              "correct": "Can you give me another clue?",
+              "feedback": "This asks your partner for more information."
+            },
+            {
+              "prompt": "You think the secret animal is a duck. Make a guess.",
+              "options": [
+                "It has legs.",
+                "Can it swim?",
+                "Is it a duck?"
+              ],
+              "correct": "Is it a duck?",
+              "feedback": "Use Is it a …? to guess the animal."
+            },
+            {
+              "prompt": "Your animal is a hamster. Your partner asks, “Is it a lion?” What do you say?",
+              "options": [
+                "No, it isn’t.",
+                "Yes, it is.",
+                "Can it swim?"
+              ],
+              "correct": "No, it isn’t.",
+              "feedback": "Give a short, kind answer when the guess is wrong."
+            }
+          ]
+        },
+        {
+          "id": "plan-mystery",
+          "title": "Make a secret animal card",
+          "kind": "response",
+          "instruction": "Choose one of the eight animals. Keep its name secret. Write or rehearse two true clues. Make at least one clue more useful than ‘It has eyes’ or ‘It can move.’",
+          "support": {
+            "label": "Show a little help",
+            "text": "Word bank: cat, dog, duck, hamster, snake, lizard, lion, giraffe. Try: It has … / It can … / It is big or small. Say only the clues aloud."
+          },
+          "fields": [
+            [
+              "secret-choice",
+              "My secret animal"
+            ],
+            [
+              "secret-clue-one",
+              "Clue 1"
+            ],
+            [
+              "secret-clue-two",
+              "Clue 2"
+            ]
+          ],
+          "checks": [
+            "Both clues are true.",
+            "One clue helps tell my animal from the others."
+          ]
+        },
+        {
+          "id": "play-mystery",
+          "title": "Play one round, then switch",
+          "kind": "response",
+          "instruction": "A gives two clues without saying the name. B asks one follow-up and then guesses. A answers yes or no. If you are working alone, write both sides of the conversation. Switch roles when working with a partner.",
+          "support": {
+            "label": "Show a little help",
+            "text": "A: It has feathers. It has a flat bill. B: Can it swim? A: Yes, it can. B: Is it a duck? A: Yes, it is."
+          },
+          "fields": [
+            [
+              "first-version",
+              "My first guessing conversation"
+            ]
+          ],
+          "checks": [
+            "I gave two clues without the name.",
+            "The guesser asked a follow-up and used Is it a …?",
+            "The clue giver answered yes or no."
+          ]
+        },
+        {
+          "id": "revise-mystery",
+          "title": "Improve one clue",
+          "kind": "response",
+          "instruction": "Ask which clue helped and which could be clearer. Change one clue and try again. Alone? Check if your clue could fit many animals, then make it more specific.",
+          "support": {
+            "label": "Show a little help",
+            "text": "Before: It has legs. After: It has a very long neck. The new clue helps my partner guess a giraffe."
+          },
+          "fields": [
+            [
+              "feedback",
+              "Which clue helped, and why?"
+            ],
+            [
+              "revised",
+              "My clearer clue"
+            ]
+          ],
+          "checks": [
+            "I kept the new clue true.",
+            "My improved clue tells the listener something more specific."
+          ]
+        }
+      ]
+    }
+  ]
+}

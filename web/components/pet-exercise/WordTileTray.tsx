@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { clsx } from "clsx";
 import Image from "next/image";
 import {
@@ -171,7 +172,7 @@ export function WordTileTray({
               aria-label={`${item.label}, drag to ladder`}
             >
               <Image
-                src={item.imageUrl}
+                src={mediaUrl(item.imageUrl)}
                 alt=""
                 width={120}
                 height={56}
@@ -198,7 +199,7 @@ export function WordTileTray({
           }}
         >
           <Image
-            src={ghost.imageUrl}
+            src={mediaUrl(ghost.imageUrl)}
             alt=""
             width={120}
             height={56}

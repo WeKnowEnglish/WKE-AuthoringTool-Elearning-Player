@@ -1,0 +1,502 @@
+{
+  "id": "market-v1",
+  "title": "At the Market: Ask and Choose",
+  "subtitle": "At the Market",
+  "cefr": "A1",
+  "level": "Grades 3–4",
+  "intro": "Name six foods, ask for a number politely, and choose something else when the stall runs out.",
+  "cards": {
+    "apple": {
+      "label": "apple",
+      "sentence": "One apple. Two apples.",
+      "image": "/wke-preview/market-v1/apple.webp",
+      "audio": "/wke-preview/market-v1/say-apple.mp3",
+      "alt": "A red, rounded fruit with a dimple, a brown stem, and a green leaf."
+    },
+    "banana": {
+      "label": "banana",
+      "sentence": "One banana. Two bananas.",
+      "image": "/wke-preview/market-v1/banana.webp",
+      "audio": "/wke-preview/market-v1/say-banana.mp3",
+      "alt": "A long yellow fruit curving upwards, with a small brown tip."
+    },
+    "orange": {
+      "label": "orange",
+      "sentence": "One orange. Two oranges.",
+      "image": "/wke-preview/market-v1/orange.webp",
+      "audio": "/wke-preview/market-v1/say-orange.mp3",
+      "alt": "A round orange-colored fruit with lightly dimpled skin and a small leaf."
+    },
+    "carrot": {
+      "label": "carrot",
+      "sentence": "One carrot. Two carrots.",
+      "image": "/wke-preview/market-v1/carrot.webp",
+      "audio": "/wke-preview/market-v1/say-carrot.mp3",
+      "alt": "A long, pointed orange vegetable with green leaves at its wide end."
+    },
+    "tomato": {
+      "label": "tomato",
+      "sentence": "One tomato. Two tomatoes.",
+      "image": "/wke-preview/market-v1/tomato.webp",
+      "audio": "/wke-preview/market-v1/say-tomato.mp3",
+      "alt": "A round, slightly flattened red fruit with a green star-shaped top."
+    },
+    "potato": {
+      "label": "potato",
+      "sentence": "One potato. Two potatoes.",
+      "image": "/wke-preview/market-v1/potato.webp",
+      "audio": "/wke-preview/market-v1/say-potato.mp3",
+      "alt": "An irregular oval vegetable with brown skin and small round dents."
+    }
+  },
+  "lessons": [
+    {
+      "id": "name-and-count",
+      "title": "Name and Count the Food",
+      "minutes": 12,
+      "goal": "I can name fruit and vegetables and say how many.",
+      "evidence": "Six picture choices and two phrases with a number and a food.",
+      "activities": [
+        {
+          "id": "market-picture-bank",
+          "title": "Look, listen, and count",
+          "kind": "study",
+          "instruction": "Say the food name before you reveal it. Listen and repeat one and two: one apple, two apples.",
+          "cards": [
+            "apple",
+            "banana",
+            "orange",
+            "carrot",
+            "tomato",
+            "potato"
+          ]
+        },
+        {
+          "id": "name-the-food",
+          "title": "Name the six foods",
+          "kind": "quiz",
+          "instruction": "Choose the name for each picture.",
+          "items": [
+            {
+              "prompt": "What is this?",
+              "options": [
+                "tomato",
+                "apple",
+                "orange"
+              ],
+              "correct": "apple",
+              "feedback": "Apple. One apple, two apples.",
+              "image": "apple"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "banana",
+                "orange",
+                "potato"
+              ],
+              "correct": "banana",
+              "feedback": "Banana. One banana, two bananas.",
+              "image": "banana"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "apple",
+                "tomato",
+                "orange"
+              ],
+              "correct": "orange",
+              "feedback": "Orange. One orange, two oranges.",
+              "image": "orange"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "potato",
+                "carrot",
+                "banana"
+              ],
+              "correct": "carrot",
+              "feedback": "Carrot. One carrot, two carrots.",
+              "image": "carrot"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "tomato",
+                "carrot",
+                "apple"
+              ],
+              "correct": "tomato",
+              "feedback": "Tomato. One tomato, two tomatoes.",
+              "image": "tomato"
+            },
+            {
+              "prompt": "What is this?",
+              "options": [
+                "tomato",
+                "orange",
+                "potato"
+              ],
+              "correct": "potato",
+              "feedback": "Potato. One potato, two potatoes.",
+              "image": "potato"
+            }
+          ]
+        },
+        {
+          "id": "market-bag",
+          "title": "Listen and pack the bag",
+          "kind": "sequence",
+          "instruction": "Listen to the shopper. Tap the three foods in the order you hear them.",
+          "items": [
+            {
+              "id": "bag-list",
+              "name": "the shopping list",
+              "audio": "/wke-preview/market-v1/market-bag-order.mp3",
+              "transcript": "I'm putting three things in my bag. First, an orange. Next, a carrot. Last, a potato.",
+              "order": [
+                "orange",
+                "carrot",
+                "potato"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two-foods",
+          "title": "Make a mini shopping list",
+          "kind": "response",
+          "instruction": "Pick two different foods. Say or write a number and a food for each one. Use one, two, or three.",
+          "support": {
+            "label": "Show some examples",
+            "text": "One banana. Two apples. Three carrots. Two tomatoes. Three potatoes."
+          },
+          "fields": [
+            [
+              "first-food",
+              "My first number and food"
+            ],
+            [
+              "second-food",
+              "My second number and food"
+            ]
+          ],
+          "checks": [
+            "I named two different foods.",
+            "I used a number with each food."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopper-and-stallholder",
+      "title": "Ask at the Stall",
+      "minutes": 14,
+      "goal": "I can ask for food politely and answer a shopper.",
+      "evidence": "A food and quantity request with a polite stallholder reply.",
+      "activities": [
+        {
+          "id": "listen-at-the-stall",
+          "title": "Listen for the food and number",
+          "kind": "quiz",
+          "instruction": "Listen to the shopper and stallholder. Choose the food, number, or reply you hear.",
+          "items": [
+            {
+              "prompt": "What does the shopper ask for?",
+              "options": [
+                "Three apples.",
+                "Two oranges.",
+                "Two apples."
+              ],
+              "correct": "Two apples.",
+              "feedback": "The shopper asks for two apples.",
+              "audio": "/wke-preview/market-v1/two-apples.mp3",
+              "transcript": "Shopper: Can I have two apples, please? Stallholder: Yes, here you are. Shopper: Thank you."
+            },
+            {
+              "prompt": "What does the stallholder say?",
+              "options": [
+                "“Yes, here you are.”",
+                "“Sorry, no apples today.”",
+                "“Can I have two apples?”"
+              ],
+              "correct": "“Yes, here you are.”",
+              "feedback": "The stallholder says yes and gives the apples.",
+              "audio": "/wke-preview/market-v1/two-apples.mp3",
+              "transcript": "Shopper: Can I have two apples, please? Stallholder: Yes, here you are. Shopper: Thank you."
+            },
+            {
+              "prompt": "How many carrots does the shopper ask for?",
+              "options": [
+                "One carrot.",
+                "Three carrots.",
+                "Two carrots."
+              ],
+              "correct": "Three carrots.",
+              "feedback": "The shopper asks for three carrots.",
+              "audio": "/wke-preview/market-v1/three-carrots.mp3",
+              "transcript": "Stallholder: Hello! Shopper: Can I have three carrots, please? Stallholder: Yes, here you are."
+            },
+            {
+              "prompt": "What is not at this stall today?",
+              "options": [
+                "Bananas.",
+                "Carrots.",
+                "Oranges."
+              ],
+              "correct": "Oranges.",
+              "feedback": "There are no oranges today.",
+              "audio": "/wke-preview/market-v1/no-oranges.mp3",
+              "transcript": "Shopper: Can I have two oranges, please? Stallholder: Sorry, no oranges today. We have bananas. Shopper: Okay. Can I have two bananas, please? Stallholder: Yes, here you are. Shopper: Thank you."
+            },
+            {
+              "prompt": "What does the shopper ask for instead?",
+              "options": [
+                "Two bananas.",
+                "Two oranges.",
+                "Three bananas."
+              ],
+              "correct": "Two bananas.",
+              "feedback": "The shopper asks for two bananas instead.",
+              "audio": "/wke-preview/market-v1/no-oranges.mp3",
+              "transcript": "Shopper: Can I have two oranges, please? Stallholder: Sorry, no oranges today. We have bananas. Shopper: Okay. Can I have two bananas, please? Stallholder: Yes, here you are. Shopper: Thank you."
+            }
+          ]
+        },
+        {
+          "id": "make-a-request",
+          "title": "Put the request in order",
+          "kind": "tiles",
+          "instruction": "Tap the chunks to make a full request or reply.",
+          "items": [
+            {
+              "prompt": "Ask for two apples.",
+              "bank": [
+                "two apples,",
+                "Can I",
+                "please?",
+                "have"
+              ],
+              "order": [
+                "Can I",
+                "have",
+                "two apples,",
+                "please?"
+              ]
+            },
+            {
+              "prompt": "Ask for three carrots.",
+              "bank": [
+                "please?",
+                "have",
+                "three carrots,",
+                "Can I"
+              ],
+              "order": [
+                "Can I",
+                "have",
+                "three carrots,",
+                "please?"
+              ]
+            },
+            {
+              "prompt": "Say yes and give the food.",
+              "bank": [
+                "you",
+                "are.",
+                "Yes,",
+                "here"
+              ],
+              "order": [
+                "Yes,",
+                "here",
+                "you",
+                "are."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "choose-the-stall-reply",
+          "title": "Choose a reply that fits",
+          "kind": "quiz",
+          "instruction": "Read the situation and choose a polite answer.",
+          "items": [
+            {
+              "prompt": "The shopper asks for two tomatoes. You have tomatoes. What do you say?",
+              "options": [
+                "“Sorry, no tomatoes today.”",
+                "“Yes, here you are.”",
+                "“Can I have two tomatoes?”"
+              ],
+              "correct": "“Yes, here you are.”",
+              "feedback": "Here you are means you are giving them the food."
+            },
+            {
+              "prompt": "The shopper asks for carrots. You have no carrots. What do you say?",
+              "options": [
+                "“Two carrots, please.”",
+                "“Yes, here are your carrots.”",
+                "“Sorry, no carrots today.”"
+              ],
+              "correct": "“Sorry, no carrots today.”",
+              "feedback": "Say sorry and name the food you do not have."
+            },
+            {
+              "prompt": "The stallholder gives you the food. What do you say?",
+              "options": [
+                "“Thank you.”",
+                "“Sorry, no carrots.”",
+                "“Here is your stall.”"
+              ],
+              "correct": "“Thank you.”",
+              "feedback": "Say thank you when you get the food."
+            }
+          ]
+        },
+        {
+          "id": "practice-both-roles",
+          "title": "Shop, then swap",
+          "kind": "response",
+          "instruction": "Use List A to ask for two foods. Your partner is the stallholder. Then swap roles and use List B. If you are on your own, write both sides of one exchange.",
+          "support": {
+            "label": "Open shopping lists and sentence starters",
+            "text": "List A: two apples, three carrots. List B: two oranges, three potatoes. Shopper: Can I have …, please? Stallholder: Yes, here you are. Shopper: Thank you."
+          },
+          "fields": [
+            [
+              "shopper-line",
+              "One line as the shopper"
+            ],
+            [
+              "stallholder-line",
+              "One line as the stallholder"
+            ]
+          ],
+          "checks": [
+            "I asked for a number and a food.",
+            "I used please and a reply that fit."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sold-out-switch",
+      "title": "When an Item Is Sold Out",
+      "minutes": 15,
+      "goal": "I can choose another food and keep the conversation going.",
+      "evidence": "A short role-play with a new request and one better line.",
+      "activities": [
+        {
+          "id": "at-the-stall-fixes",
+          "title": "Fix the market mix-up",
+          "kind": "quiz",
+          "instruction": "Choose the next thing to say.",
+          "items": [
+            {
+              "prompt": "You want two tomatoes. Which is the full polite request?",
+              "options": [
+                "“Can I have two tomato, please?”",
+                "“Can I have two tomatoes, please?”",
+                "“Two tomatoes now.”"
+              ],
+              "correct": "“Can I have two tomatoes, please?”",
+              "feedback": "After two, use tomatoes. Add please."
+            },
+            {
+              "prompt": "There are no carrots, but there are potatoes. Which request will work?",
+              "options": [
+                "“Yes, here you are.”",
+                "“Can I have carrots again?”",
+                "“Okay. Can I have three potatoes, please?”"
+              ],
+              "correct": "“Okay. Can I have three potatoes, please?”",
+              "feedback": "Choose a food the stall has and make a new request."
+            },
+            {
+              "prompt": "You have only one orange. The shopper asks for two. What can you say?",
+              "options": [
+                "“Sorry, I only have one orange.”",
+                "“Yes, here are two oranges.”",
+                "“I have three oranges.”"
+              ],
+              "correct": "“Sorry, I only have one orange.”",
+              "feedback": "Say how many you really have."
+            }
+          ]
+        },
+        {
+          "id": "market-role-cards",
+          "title": "Plan the market challenge",
+          "kind": "response",
+          "instruction": "Choose a role. Read your card below. Plan what to say, but do not show your notes to your partner.",
+          "support": {
+            "label": "Open the role cards",
+            "text": "SHOPPER: You need two apples and three carrots. If there are no carrots, ask for three potatoes instead. STALLHOLDER: You have apples and potatoes. You have no carrots. Offer potatoes when the shopper asks for carrots."
+          },
+          "fields": [
+            [
+              "role",
+              "My role"
+            ],
+            [
+              "dialogue-plan",
+              "Food, number, and one line I can say"
+            ]
+          ],
+          "checks": [
+            "I know my food and number.",
+            "I have one polite line ready."
+          ]
+        },
+        {
+          "id": "market-dialogue",
+          "title": "Act it out, then swap",
+          "kind": "response",
+          "instruction": "Do the challenge with a partner or write both sides. Ask for two things. When the stall has none of one food, ask for something else. Say thank you. Swap roles if you have time.",
+          "fields": [
+            [
+              "first-conversation",
+              "My first try (spoken lines or written dialogue)"
+            ]
+          ],
+          "checks": [
+            "We asked for a food and a number.",
+            "We handled a food that was not there.",
+            "We chose another food and ended politely."
+          ]
+        },
+        {
+          "id": "market-revision",
+          "title": "Improve one market line",
+          "kind": "response",
+          "instruction": "Ask your partner or teacher what they understood. Fix one line to make the food, number, or request clearer. Say the line again.",
+          "support": {
+            "label": "Show a revision example",
+            "text": "First try: “Potato?” Better: “Can I have three potatoes, please?” Now the stallholder knows what and how many I want."
+          },
+          "fields": [
+            [
+              "feedback",
+              "One thing that was clear and one change"
+            ],
+            [
+              "revision",
+              "My better line"
+            ],
+            [
+              "reason",
+              "Why it is clearer"
+            ]
+          ],
+          "checks": [
+            "I kept my first try.",
+            "I changed and repeated one line."
+          ]
+        }
+      ]
+    }
+  ]
+}

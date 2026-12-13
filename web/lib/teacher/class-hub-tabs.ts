@@ -20,7 +20,8 @@ const LIGHT_CLASS_HUB_TABS: readonly ClassHubTab[] = [
 ];
 
 /** Tabs visible for a teacher tier. Light teachers skip Teach. */
-export function classHubTabsForTier(tier: TeacherTier): readonly ClassHubTab[] {
+export function classHubTabsForTier(tier: TeacherTier, betaMode = false): readonly ClassHubTab[] {
+  if (tier === "light" && betaMode) return ["lesson", "students", "settings"];
   return tier === "light" ? LIGHT_CLASS_HUB_TABS : CLASS_HUB_TABS;
 }
 
@@ -31,8 +32,9 @@ export function defaultClassHubTab(tier: TeacherTier): ClassHubTab {
 export function parseClassHubTab(
   value: string | null | undefined,
   tier: TeacherTier = "plus",
+  betaMode = false,
 ): ClassHubTab {
-  const allowed = classHubTabsForTier(tier);
+  const allowed = classHubTabsForTier(tier, betaMode);
   if (
     value === "lesson" ||
     value === "students" ||

@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useState } from "react";
 import { clsx } from "clsx";
 
@@ -18,7 +19,7 @@ export function PosterGraphic({ emoji, imageUrl, className, imgClassName }: Prop
     return (
       // eslint-disable-next-line @next/next/no-img-element -- author-supplied poster asset URLs
       <img
-        src={imageUrl}
+        src={mediaUrl(imageUrl)}
         alt=""
         className={clsx("max-h-full max-w-full object-contain", imgClassName)}
         onError={() => setFailed(true)}

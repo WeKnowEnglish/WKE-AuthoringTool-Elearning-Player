@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -77,7 +78,7 @@ export default function StudentsLandingPage() {
               </span>
             </div>
             <Image
-              src="/landing/primary-mascot.png"
+              src={mediaUrl("/landing/primary-mascot.png")}
               alt=""
               fill
               priority
@@ -106,7 +107,7 @@ export default function StudentsLandingPage() {
               </span>
             </div>
             <Image
-              src="/landing/secondary-mascot.png"
+              src={mediaUrl("/landing/secondary-mascot.png")}
               alt=""
               fill
               priority

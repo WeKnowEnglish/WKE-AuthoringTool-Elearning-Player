@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useState } from "react";
@@ -68,7 +69,7 @@ function GardenTilesTab() {
               View garden source sheet
             </summary>
             <Image
-              src={GARDEN_SPRITE_ATLAS.imageSrc}
+              src={mediaUrl(GARDEN_SPRITE_ATLAS.imageSrc)}
               alt="Language Garden sprite sheet"
               width={GARDEN_SPRITE_ATLAS.width}
               height={GARDEN_SPRITE_ATLAS.height}
@@ -87,8 +88,9 @@ function GardenTilesTab() {
           <GardenDesignPreview />
 
           <footer className="border-t-2 border-kid-ink/15 pt-4 text-center text-xs font-semibold text-kid-ink/60">
-            Plot tiles: add a PNG to public/assets/tiles/, preset in tile-presets/, register in
-            individual-tiles.ts. Letter fruit: stage sheets in public/assets/Letter Fruit Stages/,
+            Plot tiles and letter-fruit sheets now load through mediaUrl() from the
+            site_media bucket. See web/docs/site-media.md. Register new tiles in
+            tile-presets/ and individual-tiles.ts.
             rects in lib/topdown/letter-fruit-atlas.ts. Tools &amp; weed: garden-sprite-atlas.ts.
           </footer>
         </div>

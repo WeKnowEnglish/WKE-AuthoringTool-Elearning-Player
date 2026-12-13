@@ -1,6 +1,9 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Link from "next/link";
+import { useVocabularyDraftLocation } from "@/components/teacher/beta/useVocabularyDraftLocation";
+import { BetaActivityPreview } from "@/components/teacher/beta/BetaActivityPreview";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -128,17 +131,20 @@ function focusWordInput(entryId: string): void {
 }
 
 type Props = {
+  guidedBeta?: boolean;
   studioOrigin?: string | null;
   /**
    * `page` — full Activity Builder surface (picker + editor).
    * `overlay` — editor-only for Learning Track Compiler embed.
    */
   variant?: "page" | "overlay";
-  /** Edit an existing library list (overlay). */
+  /** Edit an existing library list, including a deep link from Course map. */
   openLibraryId?: string | null;
   /** Start a blank list (overlay create). */
   startBlank?: boolean;
   onClose?: () => void;
+  /** Planner embeds must flush valid edits before returning to the lesson. */
+  saveOnClose?: boolean;
   /** Fired after a successful Activity Bank save (overlay uses this to set track source). */
   onSaved?: (entry: StudioVocabularyListRef) => void;
   /** Platform + Primary search pool (SSR). Falls back to static Primary index. */
@@ -149,17 +155,21 @@ type Props = {
 };
 
 export function VocabularyListWorkspace({
+  guidedBeta = false,
   studioOrigin = null,
   variant = "page",
   openLibraryId = null,
   startBlank = false,
   onClose,
+  saveOnClose = false,
   onSaved,
   initialPlatformEntries,
   initialTeacherLexicon = [],
   showLexiconReviewLink = true,
 }: Props) {
   const isOverlay = variant === "overlay";
+  const [betaPreviewId, setBetaPreviewId] = useState<string | null>(null);
+  const [betaBuiltSource, setBetaBuiltSource] = useState<string | null>(null);
   const [screen, setScreen] = useState<"picker" | "editor">(
     isOverlay ? "editor" : "picker",
   );
@@ -173,6 +183,7 @@ export function VocabularyListWorkspace({
   const [fileLabel, setFileLabel] = useState<string | null>(null);
   const [uploadingAllLocal, setUploadingAllLocal] = useState(false);
   const [libraryId, setLibraryId] = useState<string | null>(openLibraryId);
+  useVocabularyDraftLocation(libraryId, guidedBeta && !isOverlay);
   const [libraryEntries, setLibraryEntries] = useState<StudioVocabularyListRef[]>([]);
   const [libraryBusy, setLibraryBusy] = useState(false);
   const [compiling, setCompiling] = useState(false);
@@ -301,7 +312,7 @@ export function VocabularyListWorkspace({
 
   // Overlay: boot into create (blank) or edit (library id).
   useEffect(() => {
-    if (!isOverlay) return;
+    if (!isOverlay && !openLibraryId) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -424,6 +435,7 @@ export function VocabularyListWorkspace({
   const patchDocument = (
     updater: (current: VocabularyListDocument) => VocabularyListDocument,
   ) => {
+    setBetaPreviewId(null);
     setDocument((current) => updater(current));
   };
 
@@ -658,6 +670,7 @@ export function VocabularyListWorkspace({
         vocabListId,
       });
       setDocument(cloneDocument(result.list));
+      setBetaBuiltSource(JSON.stringify(result.list));
       dirtySeqRef.current = 0;
       lastSavedJsonRef.current = JSON.stringify(result.list);
       setSaveStatus("saved");
@@ -708,6 +721,7 @@ export function VocabularyListWorkspace({
         document: result.list,
       });
       setDocument(cloneDocument(finalList.document));
+      setBetaBuiltSource(JSON.stringify(finalList.document));
       documentRef.current = finalList.document;
       dirtySeqRef.current = 0;
       lastSavedJsonRef.current = JSON.stringify(finalList.document);
@@ -816,7 +830,7 @@ export function VocabularyListWorkspace({
 
   if (screen === "picker") {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-5">
+      <div className="mx-auto min-h-0 w-full max-w-3xl flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-4 sm:py-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Link
@@ -963,9 +977,13 @@ export function VocabularyListWorkspace({
           <button
             type="button"
             className="mt-0.5 shrink-0 text-xs font-medium text-sky-800 hover:underline sm:mt-0"
-            onClick={() => onClose?.()}
+            disabled={saveOnClose && (libraryBusy || saveStatus === "saving")}
+            onClick={() => {
+              if (saveOnClose && (libraryIdRef.current || dirtySeqRef.current > 0)) void saveToLibrary(true);
+              else onClose?.();
+            }}
           >
-            ← Close
+            {saveOnClose ? "← Return to lesson" : "← Close"}
           </button>
         ) : (
           <Link
@@ -1112,7 +1130,7 @@ export function VocabularyListWorkspace({
             <button
               type="button"
               className="rounded-lg bg-emerald-800 px-2.5 py-1.5 text-xs font-medium text-white disabled:opacity-40"
-              disabled={!validation.ok || libraryBusy}
+              disabled={!validation.ok || libraryBusy || saveStatus === "saving"}
               onClick={() => void saveToLibrary(true)}
             >
               Save & use
@@ -1130,6 +1148,8 @@ export function VocabularyListWorkspace({
         </div>
       </header>
 
+      {guidedBeta && !isOverlay && betaPreviewId && saveStatus === "saved" && betaBuiltSource === JSON.stringify(document) ? <BetaActivityPreview key={betaPreviewId} activityId={betaPreviewId} onClose={() => { setBetaPreviewId(null); requestAnimationFrame(() => window.document.querySelector<HTMLInputElement>('input[aria-label="List name"]')?.focus()); }} /> : null}
+      {guidedBeta && !isOverlay && linkedActivities.length > 0 && betaBuiltSource !== JSON.stringify(document) ? <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Your saved practice may differ from these words. Review and update linked practice before previewing. Rebuilding can replace manual corrections; existing assignments stay unchanged.</p> : null}
       {compileOverlayOpen && !isOverlay ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
@@ -1221,14 +1241,14 @@ export function VocabularyListWorkspace({
                       {quiz.itemCount === 1 ? "" : "s"}
                     </span>
                     <span className="flex flex-wrap gap-2">
-                      <a
+                      {guidedBeta && ["multiple_choice", "flashcards", "letter_mixup"].includes(quiz.format) ? <button type="button" disabled={saveStatus !== "saved" || compiling || syncingLinked || betaBuiltSource !== JSON.stringify(document)} onClick={() => { setCompileOverlayOpen(false); setBetaPreviewId(quiz.id) }} className="font-semibold underline disabled:opacity-40">Preview as a student</button> : (<a
                         href={quiz.playPath}
                         target="_blank"
                         rel="noreferrer"
                         className="font-semibold underline"
                       >
                         Play
-                      </a>
+                      </a>)}
                       <Link
                         href={quiz.bankPath}
                         className="font-semibold underline"
@@ -1271,7 +1291,7 @@ export function VocabularyListWorkspace({
                   {linkedActivities.map((activity) => (
                     <li key={activity.id} className="flex items-center gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs">
                       <span className="min-w-0 flex-1 truncate font-medium text-stone-800">{activity.title}</span>
-                      <a href={activity.playPath} target="_blank" rel="noreferrer" className="font-semibold text-sky-800 underline">Play</a>
+                      {guidedBeta && ["multiple_choice", "flashcards", "letter_mixup"].includes(activity.format) ? <button type="button" disabled={saveStatus !== "saved" || compiling || syncingLinked || betaBuiltSource !== JSON.stringify(document)} onClick={() => { setCompileOverlayOpen(false); setBetaPreviewId(activity.id) }} className="font-semibold underline disabled:opacity-40">Preview as a student</button> : (<a href={activity.playPath} target="_blank" rel="noreferrer" className="font-semibold text-sky-800 underline">Play</a>)}
                       <Link href={`/teacher/activity-builder/quizzes?activity=${encodeURIComponent(activity.id)}`} className="font-semibold text-sky-800 underline">Edit</Link>
                     </li>
                   ))}
@@ -1816,7 +1836,7 @@ export function VocabularyListWorkspace({
                         <div className="space-y-1">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={selectedEntry.imageUrl}
+                            src={mediaUrl(selectedEntry.imageUrl)}
                             alt=""
                             className="h-24 w-24 rounded-lg border border-stone-300 bg-white object-contain"
                           />

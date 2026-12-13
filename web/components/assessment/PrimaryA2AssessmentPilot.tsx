@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { BookOpenCheck, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, RotateCcw, Save, Send, Volume2 } from "lucide-react";
@@ -186,7 +187,7 @@ function ShortAnswerReadingPart({ part, answers, onAnswer }: PartProps<Extract<A
 function PictureYesNoPart({ part, answers, onAnswer }: PartProps<Extract<AssessmentPart, { kind: "picture_yes_no" }>>) {
   return <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)] lg:items-start">
     <figure className="overflow-hidden rounded-2xl border-2 border-sky-200 bg-white p-3 lg:sticky lg:top-28">
-      <Image src={part.activity.image.src} alt={part.activity.image.alt} width={1600} height={900} className="h-auto w-full rounded-xl" priority />
+      <Image src={mediaUrl(part.activity.image.src)} alt={part.activity.image.alt} width={1600} height={900} className="h-auto w-full rounded-xl" priority />
       <figcaption className="px-2 pb-1 pt-3 text-center text-xs font-bold text-slate-500">Look at every part of the picture before answering.</figcaption>
     </figure>
     <div className="space-y-3">{part.activity.statements.map((statement, index) => <fieldset key={statement.id} className="rounded-2xl border-2 border-slate-200 bg-white p-4">
@@ -639,7 +640,7 @@ function ListeningCharacterMatchPart({
         <div className="relative z-10">
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-4 border-[#17375e] bg-white">
             <Image
-              src={image.src}
+              src={mediaUrl(image.src)}
               alt={image.alt}
               fill
               className="object-contain"
@@ -722,7 +723,7 @@ function ListeningItemMatchPart({
             >
               {choice.imageSrc ? (
                 <Image
-                  src={choice.imageSrc}
+                  src={mediaUrl(choice.imageSrc)}
                   alt=""
                   width={150}
                   height={110}
@@ -825,7 +826,7 @@ function ListeningPictureChoicePart({
                     {choice.label}
                   </span>
                   <Image
-                    src={choice.imageSrc}
+                    src={mediaUrl(choice.imageSrc)}
                     alt={choice.imageAlt}
                     width={600}
                     height={420}
@@ -931,7 +932,7 @@ function ListeningColourPicturePart({
           </p>
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl border-4 border-[#17375e] bg-white">
             <Image
-              src={part.activity.image.src}
+              src={mediaUrl(part.activity.image.src)}
               alt={part.activity.image.alt}
               fill
               className="object-contain"
@@ -980,7 +981,7 @@ function ListeningColourPicturePart({
 type SpeakingProps<T extends AssessmentPart> = PartProps<T> & { homeworkId?: string; recording?: AssessmentSpeakingRecording; onRecordingSaved: (recording: AssessmentSpeakingRecording) => void };
 
 function SpeakingPictureDifferencesPart({ part, onAnswer, homeworkId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_picture_differences" }>>) {
-  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><div className="grid gap-4 md:grid-cols-2">{part.activity.images.map((image) => <figure key={image.src} className="overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-3"><figcaption className="mb-2 text-center text-sm font-black text-slate-700">{image.label}</figcaption><Image src={image.src} alt={image.alt} width={1200} height={675} className="aspect-video w-full rounded-xl object-contain" /></figure>)}</div><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
+  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><div className="grid gap-4 md:grid-cols-2">{part.activity.images.map((image) => <figure key={image.src} className="overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-3"><figcaption className="mb-2 text-center text-sm font-black text-slate-700">{image.label}</figcaption><Image src={mediaUrl(image.src)} alt={image.alt} width={1200} height={675} className="aspect-video w-full rounded-xl object-contain" /></figure>)}</div><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
 }
 
 function SpeakingQuestionExchangePart({ part, onAnswer, homeworkId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_question_exchange" }>>) {
@@ -988,7 +989,7 @@ function SpeakingQuestionExchangePart({ part, onAnswer, homeworkId, recording, o
 }
 
 function SpeakingPictureStoryPart({ part, onAnswer, homeworkId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_picture_story" }>>) {
-  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{part.activity.frames.map((frame, index) => <li key={frame.id} className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-2"><span className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#17375e] font-black text-white">{index + 1}</span><Image src={frame.src} alt={frame.alt} width={480} height={360} className="aspect-[4/3] w-full rounded-xl object-contain" /></li>)}</ol><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
+  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{part.activity.frames.map((frame, index) => <li key={frame.id} className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-2"><span className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#17375e] font-black text-white">{index + 1}</span><Image src={mediaUrl(frame.src)} alt={frame.alt} width={480} height={360} className="aspect-[4/3] w-full rounded-xl object-contain" /></li>)}</ol><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
 }
 
 function ClozeChoicePart({

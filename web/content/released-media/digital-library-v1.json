@@ -1,0 +1,1463 @@
+{
+  "releasePrefix": "releases/20261213-digital-library-v1",
+  "files": [
+    {
+      "path": "/wke-preview/animals-v1/animal-photo-order.mp3",
+      "bytes": 49911,
+      "sha256": "e4288bb302c43818f312b6b48ac1494699f42d14aa23e655685b34e5ade6c921",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/cat.webp",
+      "bytes": 6214,
+      "sha256": "41785800c3e073545c92a736649db94de5f55fe56137becd94a189ea6799cc93",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/clues-duck.mp3",
+      "bytes": 29535,
+      "sha256": "b82a9791f7e89d4cea928dfee721d20f9e7a23f9832499b97dd82ae5e6bc6ed6",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/clues-giraffe.mp3",
+      "bytes": 40977,
+      "sha256": "3ef815d8c3b66348b3e2ee87887e18f451016cf213447193b73e91cc9b00f256",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/clues-lion.mp3",
+      "bytes": 34707,
+      "sha256": "d57f12593c45c615d4ffe74ac6d98573fedb45b2e140f406fc2083ea46f523f4",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/clues-snake.mp3",
+      "bytes": 35334,
+      "sha256": "c4a7f148f158e341fab0fd2573f500756c433564c0c1b812e4e6e7337a16d369",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/dog.webp",
+      "bytes": 12684,
+      "sha256": "965c0ab6979973da773e9f1bd710216e692f0b45dd5af0392c5170320dc6769c",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/duck.webp",
+      "bytes": 10328,
+      "sha256": "d401e53470cca1a85650815cf946c1ad1742070cbdc4f9bcf15b3ed75e74f59c",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/giraffe.webp",
+      "bytes": 10792,
+      "sha256": "f652e5c8a94288e39032ac4e1edf2270a47c510de67f4a622854c522c076df81",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/hamster.webp",
+      "bytes": 11488,
+      "sha256": "a8046e568211ce9786aff2eed9402e0bb9e5ea25161892a6d7cbc11beeba885a",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/lion.webp",
+      "bytes": 16080,
+      "sha256": "b275d52c6d28d66d35a37b3b68b64faec397d78bf2297492a92f2ff92792b8d3",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/lizard.webp",
+      "bytes": 14930,
+      "sha256": "212f4f2237d7d63ef639d8afeca6ef4316bc78f1b06f3ebe1e7a44cf167cb13d",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-cat.mp3",
+      "bytes": 15899,
+      "sha256": "f40666f495501c1d65057cc901246b6c35326ac2c2ebcf0c5308ec180febb66c",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-dog.mp3",
+      "bytes": 14959,
+      "sha256": "5e0aa9fcab5d9a9717515da05770e154079093f49193f2cd3c1ad42809b407ea",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-duck.mp3",
+      "bytes": 15116,
+      "sha256": "577c57b4cb842a89b6d009047e3550171b8a5c0058af0c00270a5e5f29797bcb",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-giraffe.mp3",
+      "bytes": 18094,
+      "sha256": "3a490a04df159c8df26932b6a6b6c5054e705cd748d174577f1d040ee7ce2946",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-hamster.mp3",
+      "bytes": 20131,
+      "sha256": "9dedaec2e568bd4cd26dd3d5a646591a98b12c7f71e733d9b1947cfe90007d83",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-lion.mp3",
+      "bytes": 15272,
+      "sha256": "d7d6161f229f45f80fc5a63e913a57d1512e1bb35d5cd499b02415ba8f4b0bbb",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-lizard.mp3",
+      "bytes": 18094,
+      "sha256": "f843d09e8f7e3c46057301701c71d08319d00636f7eb275f1a9d43ebe8fd9363",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/say-snake.mp3",
+      "bytes": 16213,
+      "sha256": "83f519fbe66733aee2c6f0f4cd1dd02264470838711e20b68c1af0eb67c35184",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/animals-v1/snake.webp",
+      "bytes": 12166,
+      "sha256": "b99f086f413ccc15fedf8b46551bd7c750c51ffa55eda4bfdc3f476a44b0e80b",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/cafe.webp",
+      "bytes": 3154,
+      "sha256": "cbffd3cf8473d5453246ff423179b6ccb4a61b568f2b7991c59bdf74ec04fea9",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/hospital.webp",
+      "bytes": 2918,
+      "sha256": "cd65ed6a2c985b07c0f14936bc1c4b82c391f6f2a4afe76a6a9228eb7f8990ee",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/left.mp3",
+      "bytes": 8864,
+      "sha256": "396549bf970d9467596596b7fd645c7ee4889f1e91336207630ab62525d18abd",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/left.webp",
+      "bytes": 1716,
+      "sha256": "ea5136904e564b607923a5269509b3383cf1be70de88f1026c058e8bbc3b4577",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/library.webp",
+      "bytes": 4340,
+      "sha256": "4043642b2a8ed6ac836e53e2f67ff28d36dc2f33a190c48904b0d63ab2d98e1e",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/map-description.mp3",
+      "bytes": 66032,
+      "sha256": "c555d10f6101fc6cb8efa6fbc2b6ffd82690c5a0ae2be72b5f0a72e1b7fc4ecb",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/park.webp",
+      "bytes": 4518,
+      "sha256": "f4ba6ac851104f9573e3d305d809a5ade6caa40589eb3f193107982b0b7d95ab",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/right.mp3",
+      "bytes": 8432,
+      "sha256": "3245470230447196299ced44f2918f3a75fe2f05046254231b459f17bf43bce6",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/right.webp",
+      "bytes": 1812,
+      "sha256": "f102b197428aaa414cec0c2b053f43ab082fe4d1fe10dbee7297b6ee05a15737",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/route-library.mp3",
+      "bytes": 52640,
+      "sha256": "732cc925bf90e9842d3a6778ba82020ee06cd9c0d056427bf59213edf699c0bc",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/route-school.mp3",
+      "bytes": 52640,
+      "sha256": "bf32d28d33b13d09e7a93206c3b4fa0400a4ac70e1a266a18ffb09f13b4ed948",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/say-cafe.mp3",
+      "bytes": 6848,
+      "sha256": "758dd83ce9fb36a7e927eef852faff4e5888c256465b6eba0d99af1b8ac6513f",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/say-hospital.mp3",
+      "bytes": 8000,
+      "sha256": "868a9675061f70c82668c173ccf6600727c09e3908cfdadb7126707fdec92a1a",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/say-library.mp3",
+      "bytes": 7856,
+      "sha256": "e508641779534a53e5abc81ca3c4c9a6ea6c373048f0cc3696fa32e26558adac",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/say-park.mp3",
+      "bytes": 6848,
+      "sha256": "c7046768f32a4d31157b0b58a96f56a0d87a9ffb2503a1efc1aca46f794a2838",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/say-school.mp3",
+      "bytes": 7568,
+      "sha256": "7564edc3e915689081b55d8aed7f3fe0d7644e04d84c7331962ab6f330bb5857",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/say-supermarket.mp3",
+      "bytes": 8720,
+      "sha256": "0dd45cd70006ab7a69248abf04ceebdfeeaf5d213ba54e8fd016eb7bfd9a851e",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/school.webp",
+      "bytes": 3994,
+      "sha256": "9c91d15cb18b2c065b780ffa5db98f1427db6aa231726e78e48a12736f2ac5d9",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/straight.mp3",
+      "bytes": 11024,
+      "sha256": "af46038f786a310beaa5b875902fbe6d2549716e62bfe58d59c98cd55dd1e7e5",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/straight.webp",
+      "bytes": 1832,
+      "sha256": "654c7b15ce204217e475368187188081e2b5959596bbff2330434df148652b17",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/supermarket.webp",
+      "bytes": 3998,
+      "sha256": "dada822d0f79387b9be68f9f1287064ff09abea60d1d497ece10fe5ea08a9f91",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/around-town-v1/town-map.webp",
+      "bytes": 28022,
+      "sha256": "bb3c18c92a6d4931a8fec63dc64682d5af733b7fa379026b34181daa424884d3",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/food.webp",
+      "bytes": 8342,
+      "sha256": "33d36ebfeaf501fe9a11c319d33dd2174ddba144a0972117353e16e8780838a7",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/listen-food.mp3",
+      "bytes": 34237,
+      "sha256": "7fb6edf51d38692f6e1200834e4581d8c9d8b043c7a1fcbbc421838f027b56c1",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/listen-rest.mp3",
+      "bytes": 37372,
+      "sha256": "8bdaf9cf1110edc4c63168c8d8808276a40faccbe3fed61936230d7f0dd9a900",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/listen-water.mp3",
+      "bytes": 31573,
+      "sha256": "10c837f954b67af0a5ceeb2dfbd3b90cb51fa6aedacd8f5fe0994948e623456b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/pip-board.mp3",
+      "bytes": 57591,
+      "sha256": "fc32abef5e7f6f1332fd748097b52b2b65831630f78a750371db332b70271924",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/pip.webp",
+      "bytes": 12692,
+      "sha256": "9a0a661da2a3ae80bcccb3a6eae6503ad59a5d7aa0166afc6bf3f5a0b8bb6a81",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/place-to-rest.webp",
+      "bytes": 8272,
+      "sha256": "ccd2ac69b1d648f58d8a509df18bb47824a073cfd208e2ef54c584e486a0ae41",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/say-food.mp3",
+      "bytes": 9630,
+      "sha256": "ec8872339f6c76c6ee8f39a2e9e0e000b3e249081a23f39b401d8ca8d420adec",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/say-pip.mp3",
+      "bytes": 18250,
+      "sha256": "034260b8bd9f1613fecbcc11a0e48fc40a76b196737d18ab5a42bead350cb957",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/say-place-to-rest.mp3",
+      "bytes": 13391,
+      "sha256": "bc302ae702c186386e800647df54a9e44b148ccc0b0e393c9e281c1915115c37",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/say-water.mp3",
+      "bytes": 9473,
+      "sha256": "26e48d927977066a53765f0cce55bce4f661834f05f67074ca68614cea85514b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/caring-for-a-pet-v1/water.webp",
+      "bytes": 8948,
+      "sha256": "cb213d8fd71f6bb1cde1d285468e151c4433718c309b59d7e07cd3e80dc3985a",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/case-cold-hands.mp3",
+      "bytes": 37808,
+      "sha256": "663fd6d20d96a7fda13e09dc373e83bc9d1d87c98cd73b3b56e8ae4a7d5b10c5",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/case-puddles.mp3",
+      "bytes": 43712,
+      "sha256": "ad8d7baa9d2929ccb142e8c5b5da436004c5ac61d8e04ea100b5f1ffcf0556f8",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/cold.webp",
+      "bytes": 10228,
+      "sha256": "edd84255d3b45d7123aeff896e2e8070e5764c868be93720da62eacb2d1a5140",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/gloves.webp",
+      "bytes": 16248,
+      "sha256": "1a22c20b1306c6c20b24dda711a288d3de88a8446308004055308e06ed7e6fdd",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/hot.webp",
+      "bytes": 13316,
+      "sha256": "8f16c36d3b75226f1726c4cdc8f42a2e885cc1cf6a7a85f190eb13effa927ca6",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/jacket.webp",
+      "bytes": 11980,
+      "sha256": "2e4a5a5244a355b995a8926f7ff8e553ea68058f3bdfa84a6f4ca79cca9d0b7c",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/rain-boots.webp",
+      "bytes": 6736,
+      "sha256": "33697445bd8b78044cbd6a3e4a4eef5c61b9f53dc2bfd8bd6ff00556d68d72c8",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/raincoat.webp",
+      "bytes": 11418,
+      "sha256": "3f0aaaadfa01ea1afb59c1db37046c6b5016d16bec10e0fa184d8e2d8cf55bef",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/rainy.webp",
+      "bytes": 9840,
+      "sha256": "a73e60ad232aad2ad7248838d5d6f93eb4726796fe87612481d4fff264a0749e",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-cold.mp3",
+      "bytes": 5984,
+      "sha256": "4d695c75fe93a134e4f015934fd09e73b6ce0e09214145d79f7ad5d64f11403d",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-gloves.mp3",
+      "bytes": 6992,
+      "sha256": "f725a81469d4f7a0eef2161d67e58ed32335d2bebf75fda28d19b72d193d2fba",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-hot.mp3",
+      "bytes": 5120,
+      "sha256": "14c1c12c7c9c60705d52843079c01871b8dbb1b6fae866072214a98cbdc06ee5",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-jacket.mp3",
+      "bytes": 6992,
+      "sha256": "2b375bfffbda4e7a70935a652fd4c40de46524cde27e4a5f78bdcb93edfc2376",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-rain-boots.mp3",
+      "bytes": 6992,
+      "sha256": "fe68ba1e083df2c71d1de7fc9b21c493b0d0cac90acfacf67a326cec08340118",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-raincoat.mp3",
+      "bytes": 7280,
+      "sha256": "e47daf2523ba8f00b620921db7ae4c01e39f97e4cafc67c943845008146f8a77",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-rainy.mp3",
+      "bytes": 5696,
+      "sha256": "d5c23f67bed8ed246fa5b88773211b45e19ef37459a3b115cb1d557703558979",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-shirt.mp3",
+      "bytes": 6848,
+      "sha256": "98bf7a4cb450d13fc40d638b376336f210824e80295e60fe9537b2a7817dbda8",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/say-shorts.mp3",
+      "bytes": 6704,
+      "sha256": "4c954a7b5f334d04827ff07295dee51ea55a551004bdb0045d1cbf07812604cb",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/shirt.webp",
+      "bytes": 9698,
+      "sha256": "f5cce3de470991e6988403707d65a6deb3bc0074101fe2e7d3823deec9c0bc12",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/shorts.webp",
+      "bytes": 11018,
+      "sha256": "b69b5fd2f963d2e5858ccf644e1ba14c8fa4a12db097a8ee0101217a472edb96",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/clothes-for-the-weather-v1/weather-cards-in-order.mp3",
+      "bytes": 31328,
+      "sha256": "7e675d15359857ba1fb332468258a6a489940fc58a8a615fc81766752cc171ec",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/daily-routines/alex-morning-v1.mp3",
+      "bytes": 42231,
+      "sha256": "28ac451940b53a03d14f8a3ecfbe2af1b9d90d1d821d38ca03c8b62da8633aaa",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/daily-routines/sam-morning-v1.mp3",
+      "bytes": 46462,
+      "sha256": "20bd38e43345b008c150e174a3669eea9ca0165cc948e411feec0e867e7af95d",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/do-homework.webp",
+      "bytes": 15838,
+      "sha256": "623233595ae885d5dbfd7765a748b7c8be35eea2b84f7e938625ca4f37f7db5a",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/eat-lunch.webp",
+      "bytes": 14650,
+      "sha256": "de190cf21ac7fae81596c2ac7beebbe0dd5035043bd49f9a9115a09970b60199",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/go-home.webp",
+      "bytes": 17788,
+      "sha256": "53e3280c38c03bde5de89563c126ef2da522b3dda223cf06b85ce4a1e981fc4a",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/go-to-bed.webp",
+      "bytes": 16794,
+      "sha256": "074b9695aaa28e1288b672957b87dcd2184f446e39a5c94b0cbd2bdbc737fdb6",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/have-dinner.webp",
+      "bytes": 16206,
+      "sha256": "8b1685516abd8df4a68a5c9b044f8bb973b7f356294234b1f3acd60248d29056",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/have-lessons.webp",
+      "bytes": 16680,
+      "sha256": "2e0dbcbca04b6273a0638348ea76e66fce23bf159cd29dde6a3e2bb81000763e",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/help-at-home.webp",
+      "bytes": 13772,
+      "sha256": "1e031079afd5d2f68a21305d831ee04c3ea9675d929a189e44bb1f3160ff20b7",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/leo-after-school.mp3",
+      "bytes": 34352,
+      "sha256": "a622b382eb052dc52d7b6d1a809c747d26ca88e408912c26722f374e353dc0cb",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/mai-and-alex.mp3",
+      "bytes": 88892,
+      "sha256": "9aa192deee3abf25626985939cc940fd7e7b5b51700256518aeb9a60b0b08a4e",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/play-with-friends.webp",
+      "bytes": 18996,
+      "sha256": "e1bc9629865e63c52dcdfe20881a0b6a26140272de5033b10d62bd042d6d6c1c",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/read-a-book.webp",
+      "bytes": 16678,
+      "sha256": "34210a147664df825f1fbbde2a47792ee8ca261a827a153f3bbc4ed4cfa58fb4",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/relax.webp",
+      "bytes": 16398,
+      "sha256": "2d2b4687c661088d822eafa77eccd37a45a5a5b8a6da12600f8db902135ea129",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-do-homework.mp3",
+      "bytes": 8000,
+      "sha256": "28bcea4d848fcff914aebce718e232dc051b1f6270291ca2ae241b6b7255fdd2",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-eat-lunch.mp3",
+      "bytes": 7028,
+      "sha256": "7c973429f1de7ecc8292239117fa8b10e1cc6a47d3d8ba8036a6a8fca9cbad12",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-go-home.mp3",
+      "bytes": 7028,
+      "sha256": "07eac1652633a3c0ecb6a4638156b42dc01e4415c9433d1e9e72e6e29801f620",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-go-to-bed.mp3",
+      "bytes": 6380,
+      "sha256": "c4bf7de68ffa3edce47058153c68fd1a64044455b359d7e0a48c0794d9438810",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-have-dinner.mp3",
+      "bytes": 7352,
+      "sha256": "06a44d11e382121da513a76a54b0ee710dbcabd3d09076b9c04f0d154928a7ed",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-have-lessons.mp3",
+      "bytes": 7136,
+      "sha256": "641026855a492a33ab4681db07341d0d62d346c7e33762265effb3048f08263b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-help-at-home.mp3",
+      "bytes": 7568,
+      "sha256": "f63b747501e16124d9282993f788d2d21afc2fbd3cd39134c8708036c0ce6644",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-play-with-friends.mp3",
+      "bytes": 8216,
+      "sha256": "71e3fd76e0ec95dc774862ab59d9b20fe78cf355ecabaa961efc544475b73fc6",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-read-a-book.mp3",
+      "bytes": 6488,
+      "sha256": "f796591b7757a24c09ba9f2a9318f8f15c789cff224c5056d8c4ca826aba0c60",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-relax.mp3",
+      "bytes": 6812,
+      "sha256": "7ac6565c87c8b13a02d6d90b34bd26f2883e7e57ded2a550f835d75593e6e355",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/say-watch-tv.mp3",
+      "bytes": 6704,
+      "sha256": "71d5474fe82b92fce0b665471e1086425bbbd888d1dff1b3141e1d781164e409",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/day-in-my-life-v1/watch-tv.webp",
+      "bytes": 15708,
+      "sha256": "dbb316a23c4c41054c460eeef5a213d9def90f3560e1330b29e66ca22fa4e9b3",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/ask-about-bike.mp3",
+      "bytes": 18692,
+      "sha256": "325881d41f19e8a02a9887c24a945f4db4de153b095de19a2a3a51430e7fc04a",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/ask-about-drawing.mp3",
+      "bytes": 16856,
+      "sha256": "8626dd688d290538f85e26446bb4bd59bbdd40af2b592e4db9afb684c8b69392",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/dancing.webp",
+      "bytes": 6308,
+      "sha256": "472cc552ce62faf60f244d3918e2504c3df4a41edb43a50ff0ace052ff2006ec",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/drawing.webp",
+      "bytes": 6852,
+      "sha256": "1a742983da9a3769d1376a8b353df79350e6408fb6aa075c27ae69a47059dafd",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/listening-to-music.webp",
+      "bytes": 5312,
+      "sha256": "4c57fdef666952969a4df0f64518c389807a005fbc1ec8308e0e2d1141f06d66",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/mia-three-hobbies.mp3",
+      "bytes": 19880,
+      "sha256": "690e43199c16d984657a430ebfb7dd4f96d3f5b978869b8322d65bedd4cec909",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/reading-comics.webp",
+      "bytes": 4848,
+      "sha256": "75c6af8489bc48b9d4118f439b3d0cfbd325e77f7acab7dff20455b5f9d5edbf",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/riding-a-bike.webp",
+      "bytes": 7592,
+      "sha256": "3a635d8c533d258135db4bbb65ba205f1aea568c61bcd2acd355400f8f680702",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/say-dancing.mp3",
+      "bytes": 5516,
+      "sha256": "733f30fba5d395d48e7eef14fc4ea5fb5ac7c2a9f9c38f734f361aa52c405786",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/say-drawing.mp3",
+      "bytes": 5192,
+      "sha256": "709f45f7625de6cabf1dcce2b062a147a33ca526bc5ae164e72f0d45b6514961",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/say-listening-to-music.mp3",
+      "bytes": 7352,
+      "sha256": "10a3170e66425943f6b81557fee548e7557d308b9eaed653845e86e654bb5075",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/say-reading-comics.mp3",
+      "bytes": 6380,
+      "sha256": "a2345b6e367044200317177f90114b9a13d96ea2f16de4838742384c0d9b3e6a",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/say-riding-a-bike.mp3",
+      "bytes": 6272,
+      "sha256": "51ec76ee1ccdbf39ce586dfeec5815dcafb9ca6fe7a5973e085d29be1c3d389f",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/say-singing.mp3",
+      "bytes": 5300,
+      "sha256": "ca07d2f89a83d9a455bdf910dfb24f03da4e64c9cabd78a507bedf9fbab6815b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/hobbies-v1/singing.webp",
+      "bytes": 5006,
+      "sha256": "b26d7a2cbefbc8e9228a285e2e6e9f7c29a090cae3141d9e5009064cd11fe0da",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/apple.webp",
+      "bytes": 4384,
+      "sha256": "e71c50dc105d2fe4a73b602f6fd47437cffd096cd2af2e1c96b70ec53ea42c8b",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/banana.webp",
+      "bytes": 4652,
+      "sha256": "aa673da2b78cef221b84d933c30cdc1d4bf24eac4678eeda7c8019ddecf73345",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/carrot.webp",
+      "bytes": 4162,
+      "sha256": "c73d2b54edb4065551e7eb897d818566f05784fd1b5f64229fc59c97a68b219d",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/market-bag-order.mp3",
+      "bytes": 26000,
+      "sha256": "f4dc41073b0f994b60567ef5dc75bc1120dbe3c852df82eb7a02141514431a40",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/no-oranges.mp3",
+      "bytes": 53216,
+      "sha256": "f56bcbf88ab79370c9614a0d117997f4a7dba189eddf2426830715b8f966f9ec",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/orange.webp",
+      "bytes": 3922,
+      "sha256": "cae0efe4a0fba10a04813af950831a3819bf9e4e339774d7ef884a07537df7eb",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/potato.webp",
+      "bytes": 3390,
+      "sha256": "8f2572bd57a6487a9bc4aaa7af3694404a5f2f2179b2af889b0096adecbcb2e4",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/say-apple.mp3",
+      "bytes": 10448,
+      "sha256": "094b4a0c3650e44c52a670a7c09c42c2e45be3c5f960791b6ac23ac27024bc11",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/say-banana.mp3",
+      "bytes": 10304,
+      "sha256": "d97c8db25e11197a9bf91ae29b09d3e6d52ceb19c60093ff138df4a6dd9ba107",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/say-carrot.mp3",
+      "bytes": 9152,
+      "sha256": "1e8be835d222a5413f7233c35c13bf97f21004ed31d699bad1dabc2c5c798261",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/say-orange.mp3",
+      "bytes": 9728,
+      "sha256": "2e9f4e4a287234fc26e134543a02d558efdda92ca1332a654900f7c68b98009c",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/say-potato.mp3",
+      "bytes": 10880,
+      "sha256": "dafa34ac548d134a6c4801b755ef34c28293e811eb5e82dc1db0555b3b7efc37",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/say-tomato.mp3",
+      "bytes": 10736,
+      "sha256": "1193f490c7d6c204584ef40be29f43f44d12804ee07ed7674136198ea86b9b2c",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/three-carrots.mp3",
+      "bytes": 24416,
+      "sha256": "cabb881759cc9a23a873f4679311a2bf8d2398889b79560acd2dc0a9ecf7817c",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/market-v1/tomato.webp",
+      "bytes": 4360,
+      "sha256": "0721e7ae47a92d37366cc6b57610372d5f13744ee8312928762d8023fa392904",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/market-v1/two-apples.mp3",
+      "bytes": 26144,
+      "sha256": "baafdd98cc1ca063c621a49643e79abdfadbca90fd67c7f276c26343d22f9b80",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/ben-leaves.mp3",
+      "bytes": 12176,
+      "sha256": "4c7158a06edb539d3df07c3210e55fa0c73d219083ba37bfdf3e72431574a673",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/ben-wakes.mp3",
+      "bytes": 12032,
+      "sha256": "e8f0f151308d36f0a11b406e62d99655a8d13982c1977900f6ade413b1ff1a03",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/comb-my-hair.webp",
+      "bytes": 12148,
+      "sha256": "c2584b2ef8653af0c9de7a91ee32f47af04f9f03006e9467e7bc1f1bf708d6cf",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/get-dressed.webp",
+      "bytes": 9068,
+      "sha256": "f0a75028031e8557bd00c931e484ddec49cc064ef2eb3566f5c3b6b142852a58",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/get-out-of-bed.webp",
+      "bytes": 10764,
+      "sha256": "76beb770330c4e44f6bad5cd1914122b4fe991b9fa275e16cb900683aed7eb1f",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/go-to-school.webp",
+      "bytes": 13336,
+      "sha256": "7cdf6212b85e5a5d7e0e62bf0e326471f26f54b3bf8241fb1a660088b0630fc8",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/leave-home.webp",
+      "bytes": 15194,
+      "sha256": "3ba34af865b088b21c395472e95abe677ed7d31d086d8497e5867ec25b6c952d",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/lina-eats.mp3",
+      "bytes": 13184,
+      "sha256": "ade5a67eee9b7a556054411983c35a0ed0892a9e295c002472e0c23eaaa2d2a2",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/lina-timeline.mp3",
+      "bytes": 64160,
+      "sha256": "2d382b09f736fed5d701c3b0116d310c2eabdd8681ec5e956e9fe62852b21ef5",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/make-my-bed.webp",
+      "bytes": 8262,
+      "sha256": "c86581d867e8edf77dd4fff4598e3d97d44080aca5106fd27c1e6cd3d8d74887",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/mia-brushes.mp3",
+      "bytes": 11888,
+      "sha256": "14289b8e09cdd9733d62518f8a34d8c5af8a2143511549a24ecc22e23fc671d9",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/pack-my-bag.webp",
+      "bytes": 12348,
+      "sha256": "8c87f3c9057f73880dbae846683388544a27c2ca5048914f1d85f7e33a2e8738",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-brush-my-teeth.mp3",
+      "bytes": 7424,
+      "sha256": "6929f29d29bd7f25f4b6cff25d87241286b30af2d3a01a0e39587ff8e0a19fea",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-comb-my-hair.mp3",
+      "bytes": 6992,
+      "sha256": "543770974adf7e7838d9ab6330538fd58d85ccf550d12f4f84ad99f6bfa8c37b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-eat-breakfast.mp3",
+      "bytes": 7568,
+      "sha256": "1e734bcbefaa9c4e75d4a0b03cb86ea8d67353909f95e760013ce97f3730147b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-get-dressed.mp3",
+      "bytes": 6560,
+      "sha256": "1910fa7a4ffccc5ed16aff5494a3b5f2bf99600eff71f830fbebfd66817701f9",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-get-out-of-bed.mp3",
+      "bytes": 7280,
+      "sha256": "07cd8c0f345684445fedf3584f80fb84687bb91350f9d0c84c38249d6e0d5fdf",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-go-to-school.mp3",
+      "bytes": 7568,
+      "sha256": "6cfc31e6669f287d3c612d4537edcd9184894c35efb5090abbbe2fdf26138531",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-leave-home.mp3",
+      "bytes": 6704,
+      "sha256": "c0d9b584ded2d3118578bffbd868d267f61d4f37d44fb610777d0cc74cce1a99",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-make-my-bed.mp3",
+      "bytes": 6704,
+      "sha256": "ea3f5928f34db5442c48c74ee76d451e573ce7eeca1d98f8ff5061787089d602",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-pack-my-bag.mp3",
+      "bytes": 7280,
+      "sha256": "ea759f5aad2672996cc4e74b70beaaaf9e80ba569e914b80dac0fd095ab91f43",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-wake-up.mp3",
+      "bytes": 5840,
+      "sha256": "64da538f3045d062cbcdb6520df7c1b160cf9f59715f64b22a5fec0f9300e048",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/say-wash-my-face.mp3",
+      "bytes": 8432,
+      "sha256": "89fc2f7501dde4e67e484b2f9d1295a11decd820b5803108d173f4914123bb10",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/morning-v1/wash-my-face.webp",
+      "bytes": 11832,
+      "sha256": "c6b51bb165552773313d63bb42433cfbe1546a6ae603dcddc266583450827d90",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/beach-announcement.mp3",
+      "bytes": 17396,
+      "sha256": "31a16fac0d03aa76082fbb617ed9a2409f85f60bc4b4292506c9c0ae7b293369",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/beach.webp",
+      "bytes": 4416,
+      "sha256": "14f599fde61b399ff4ceee7b89aa7c03a4b09e61faf48ac170ce17acd1771434",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/market-announcement.mp3",
+      "bytes": 15560,
+      "sha256": "479e36890d7814f127ba9a9a4c1ea1bec1e4f9b04a63cf862fc745fe1e200267",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/market.webp",
+      "bytes": 4324,
+      "sha256": "68b9ea50a2dc632c92047945f576a08bb1629594f3c51e14eafe0a2d534fa410",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/museum-at-noon.mp3",
+      "bytes": 23660,
+      "sha256": "0e1a55384e7d4737b197bae3d163a6e06a9dfc7d696f0bcef093adbf33d1ce8e",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/museum-then-beach.mp3",
+      "bytes": 36512,
+      "sha256": "f462709e24fc5bda63ac24c3dbc9e4facd00f627ab238e5f69e72cf4c91f4ac0",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/museum.webp",
+      "bytes": 3252,
+      "sha256": "2ac4dda8d423b6e208f348843424f80beae8d813a04fc0991bf00ac6951aa24d",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/park.webp",
+      "bytes": 4090,
+      "sha256": "d2c87eed9ad162e28b1d8c2d8859ee759a398f7d67a33f81d34d5968a6f43079",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/say-beach.mp3",
+      "bytes": 9188,
+      "sha256": "48d297a93fa8a8b83d444b3eb976cd39f922d09e713a176b02c0f65eb82f0d20",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/say-market.mp3",
+      "bytes": 13724,
+      "sha256": "506ead766dcc27991055a4b6eb30e5e76ab7d28a8f9ce40939b23ab6f95edfb3",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/say-museum.mp3",
+      "bytes": 16208,
+      "sha256": "ce0171062654bf49277a651750ff8c23604d2e8e8a4dae01efd7950db7ec9947",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/say-park.mp3",
+      "bytes": 17396,
+      "sha256": "2e211d1b403915e23ce6b557d4d67c37c3af2940bbdeed68f6478fcabe03aa80",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/say-timetable.mp3",
+      "bytes": 18476,
+      "sha256": "09e62163ad4e7b22402903b7b6cd9d379355d7f1f4fb4653157002ede75b56cb",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/plan-a-day-out-v1/timetable.webp",
+      "bytes": 26138,
+      "sha256": "9a48e1ee34b3bce9fd9ffabb99191dcc59f9d3258b760146936eba9a671b5fb3",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/computing.webp",
+      "bytes": 3794,
+      "sha256": "66284bf63e8671b45a9656edbc56f9b3d9c83980cf5dc8533779dc93d64e25aa",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/geography.webp",
+      "bytes": 6360,
+      "sha256": "860c703f9eca4d8e1b731f7f35b0885ab4fac3a4494b140c64c67c7e50dd65fd",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/history.webp",
+      "bytes": 4188,
+      "sha256": "d2f968ef35aa9a6369a267bb541811454106239892f157b2f162a72a061e5de4",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/jamie-computing.mp3",
+      "bytes": 55088,
+      "sha256": "489fd2a3ccd0fa25b7ae000e977373c6480d8362e1d02ed204991a117fe3b7fd",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/maths.webp",
+      "bytes": 2106,
+      "sha256": "a0a46bd8f5bf519e9818a7ef2c6bdb6b10f78a29642140ea335152433a97a8f9",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/music.webp",
+      "bytes": 4314,
+      "sha256": "0042400678cbf5a594b35060dc50c761521e0b073b8ad84b8b3e570c0802e5b2",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/nora-science.mp3",
+      "bytes": 50480,
+      "sha256": "fd08993a0e6d1318f83fd3a38a82c601e8e7f93c0fb5c6b832d9714d01a5b1d4",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/say-computing.mp3",
+      "bytes": 10736,
+      "sha256": "0380641128e4d90c4fcb48f3ac4e3f564eef33bf19e933fbf416d9eb7d31f051",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/say-geography.mp3",
+      "bytes": 11456,
+      "sha256": "53ddaf8e258d10be67aacb24df518ab2839f92771d5924e10e66b282f327038a",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/say-history.mp3",
+      "bytes": 12896,
+      "sha256": "9e6ada2b63ac14265d35b3b4afac14cf039edfb091a39db8d8c8471d4e54c404",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/say-maths.mp3",
+      "bytes": 10880,
+      "sha256": "31c6b497804ef2f83ff0a03f411af069d39208af76035a55f83284cc2185a94a",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/say-music.mp3",
+      "bytes": 10736,
+      "sha256": "f77af959201196d2786b24f1d3b8c6332ed8e88364f87570ee70c6fc08ff1cd2",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/say-science.mp3",
+      "bytes": 11312,
+      "sha256": "22d6639e8213fbe2ad50c02a3da47b5679801342fc69c8ab25ed212e72614d3d",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/school-fair-order.mp3",
+      "bytes": 43136,
+      "sha256": "332f1922bd15fb0cd7c55548ed58719b2a084145532cfef0be0f37ce9cebac2d",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-subjects-v1/science.webp",
+      "bytes": 4362,
+      "sha256": "eec5b1d033b3fb709ff6b7f3e0cd613d772a71f238661c1717b2b0a6af8dceeb",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/book.webp",
+      "bytes": 6432,
+      "sha256": "49fe54af0a197429d735dd433f59b023efc7b85dbc4e18312d75b2d6a0ca92ab",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/eli-asks-for-an-eraser.mp3",
+      "bytes": 22580,
+      "sha256": "6fdb930b50ce14ee98d3aec5bfe6983951350cdbcdb3f6ba8d2c8dd186cebbd6",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/mina-borrows-a-ruler.mp3",
+      "bytes": 20204,
+      "sha256": "104863a1f967845e2fe384d2dd00d14c53926413d802c7b0a315f2220242a23e",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/mina-packs-her-bag.mp3",
+      "bytes": 25496,
+      "sha256": "8ed48f3b2f8a14a6152cd35c0f900b3f806048732e320d27db940d6ee8ee3b7d",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/mina-returns-a-ruler.mp3",
+      "bytes": 12860,
+      "sha256": "10c45b4755464d775237e93c399590c0965af7e971d32cd747cbd4201c071075",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/notebook.webp",
+      "bytes": 2532,
+      "sha256": "00fe06e836b8b573eb2532808af6708a158c1133b340337c7fc72f4190f5bbda",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/pen.webp",
+      "bytes": 3108,
+      "sha256": "82ae948ee6646f59d19262fbac8aff79f7cfd1f0d3f7cf0ff624925e1efa8160",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/pencil-case.webp",
+      "bytes": 6966,
+      "sha256": "9f17b36a6d3831586d992ee2589f7d4bbe21a6aeb21a2a784cda70ec56a875b4",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/pencil.webp",
+      "bytes": 3770,
+      "sha256": "432eafa40628d877c2c3e6049258ccd40bed044da2d400a4bb4e815cf37e2c79",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/rubber.webp",
+      "bytes": 4142,
+      "sha256": "9eaa92b5c63369681ba9af8ef912d554264a0d1dce9c9d3f1122740277d01f99",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/ruler.webp",
+      "bytes": 3534,
+      "sha256": "add824514d824ee57df20a5e750365a89ba9bb94cb0553a1295e030269c19508",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-book.mp3",
+      "bytes": 4436,
+      "sha256": "5b4d6bebea8597032ceca251f0f3550f4b28df998c21ec4a065a01b5aa8ef096",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-notebook.mp3",
+      "bytes": 5084,
+      "sha256": "7da1f80e2b337fe99ca3cab264eaa51e5f60384fcf2d0aa13bcfef762fa8917b",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-pen.mp3",
+      "bytes": 4868,
+      "sha256": "9b89979c4d11a12781dcea4b17d3abd7ddc6a2bbd7483a66ecff870927c642e3",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-pencil-case.mp3",
+      "bytes": 6596,
+      "sha256": "5cc934af24136c5d255d4536a8bf6438c6fcc9000b0f516c85aade775e173016",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-pencil.mp3",
+      "bytes": 5732,
+      "sha256": "ee3c92c79e5fd552e0e0fc53c8bdff150d6574994edef5c1afabe6ae5feb8137",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-rubber.mp3",
+      "bytes": 11240,
+      "sha256": "21a0b23dd966567e08b614ffd234cab5ffdb1fe5ec03fbb453236dce9e0fd8d5",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-ruler.mp3",
+      "bytes": 5084,
+      "sha256": "6a100e29760fa12309141f139c526c6bebc69ca69977f3e903ab5e05aa8d1f67",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/say-school-bag.mp3",
+      "bytes": 5948,
+      "sha256": "07daf8d18126f0e1d0de566b97e456d6e9a66e31006c1ce0b1f16807f39dfe05",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/school-things-v1/school-bag.webp",
+      "bytes": 4484,
+      "sha256": "8dd6a63cfa73a8558c65ad48f477bee9872cfbedec628733ea7a83e177f22cca",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/clay-pots.webp",
+      "bytes": 6708,
+      "sha256": "3fef139b17ace1a18fa4ea3548501bd520f95dc5f6641660b83e83d69a2e19b2",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/electric-lamp.webp",
+      "bytes": 5370,
+      "sha256": "1714da9cec8a62642dc2f1938e33ef4dd89670328c4586522808ae6bd2e8c5c1",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/lamp-clue.mp3",
+      "bytes": 72167,
+      "sha256": "770bf638be53e41d7d49ed3c16605d16f7bae1bf1ed8fb62d87250f3893c42fe",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/letter-clue.mp3",
+      "bytes": 74831,
+      "sha256": "aeeb81eaf36d21885ffc1a01a411d1b5d8490ee285d2997b1d0131c2c3bd9406",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/metal-pot.webp",
+      "bytes": 4260,
+      "sha256": "0b8b614138f44fa712f78dcfd7c8b3278bb262a72f1dc51142a22359792a60e6",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/museum-tour-order.mp3",
+      "bytes": 69659,
+      "sha256": "f34715df5d2d4514050aee0ec2c1cad0ba1d2243285e9cfa26d319d06e47ddb1",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/oil-lamp.webp",
+      "bytes": 7406,
+      "sha256": "3fecfc65c7e44b259a871e0106762dfa40300c770f939dfd1714f9dfce27718b",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/paper-letters.webp",
+      "bytes": 5292,
+      "sha256": "3f4c881000b19b49e65eb2ec35e0ecb4646c889251602cdeced0599c2848bad8",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/phone-clue.mp3",
+      "bytes": 60882,
+      "sha256": "d8820b84f0168a0aa832bcc15d3a237913286ba6f91f4d42b822c46f65097030",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/pot-clue.mp3",
+      "bytes": 56337,
+      "sha256": "b4633ddbc0cba1d3fea666541f257513a650b0d47dacf90171c9bf7221a2a1d1",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/say-clay-pots.mp3",
+      "bytes": 18407,
+      "sha256": "0b8590da02b4c499918cef34330ee0a0f48e6bcd2f5ebe831c2cae1d3c559335",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/say-electric-lamp.mp3",
+      "bytes": 17780,
+      "sha256": "279dbc69df9c2a0d1f316ca794c8697b6877b04beabfadf5ada496f31632269f",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/say-metal-pot.mp3",
+      "bytes": 19034,
+      "sha256": "3696359ab068846065676ada96bf86a1a7556f5d9c35c052e4327e6f01b571e5",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/say-oil-lamp.mp3",
+      "bytes": 19347,
+      "sha256": "c5b1d61b46ed2497413d4a9529ef1e6418fab14dbdf0b9fe785d5ae93c8616d0",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/say-paper-letters.mp3",
+      "bytes": 19974,
+      "sha256": "976998780b5f240bb9a21519789bc6650a4577498402dcf344a9c914ab5ca493",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/say-smartphone.mp3",
+      "bytes": 21385,
+      "sha256": "70eee022c2e3593b18572ac143b02f35bf75bc44eb76b8d4436b6ff643eaffd7",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/what-was-the-past-like-v1/smartphone.webp",
+      "bytes": 4104,
+      "sha256": "22ea12c83d1aaae66cb4e5e86eea07db0fe37b6b2e2fb8178e407c614d67fe11",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-cloth.webp",
+      "bytes": 12026,
+      "sha256": "0320794f03e606cf229f1eaae9a64823cd190cc2d9322f1766f87090a000180c",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-order.mp3",
+      "bytes": 58028,
+      "sha256": "c1567fdf0ab3059ea5fca5212afbad0e2d0475366473510a2b0d3faaecf63679",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-plant.webp",
+      "bytes": 15148,
+      "sha256": "9a7a1e8a8eb39037f5b47dfffa96fc9bdbc807ba9c233563808a2d37b8e8eb42",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-thread.webp",
+      "bytes": 11372,
+      "sha256": "1510d907fe938d66b93317a6b2ea19dc4eec6bc81135cc82fbd84dd8faeb931a",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/cotton-tshirt.webp",
+      "bytes": 5968,
+      "sha256": "8e41b888e35c17dc76aa4e0bde3a5fffeb3a9461f967249e1c9019f719f05c7a",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/kai-starting-material.mp3",
+      "bytes": 32012,
+      "sha256": "36939d6b738688ab66546371bf6fac490b672ad4b6055760c00049aaa54e2d06",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/nia-flat-piece.mp3",
+      "bytes": 30380,
+      "sha256": "554272538bb42c09fb17f6c79365a4270635718da663195f1a2caf7cb0fdb274",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/notebook-order.mp3",
+      "bytes": 48716,
+      "sha256": "070899fc21d568eddb41167b22579d454b4b3f868b014da62db295e0449b25dd",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/notebook.webp",
+      "bytes": 5098,
+      "sha256": "e4e89b17964f6a004af06a7e291dbf0eb11de5bf50ade7365fb1269558fc0be6",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/paper.webp",
+      "bytes": 5088,
+      "sha256": "1d0d2a4dd530203eae9ea2381468687ced172ad15104c24e7993a3c08185ae25",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-cloth.mp3",
+      "bytes": 16460,
+      "sha256": "f07d7afb5a54515f80f6a8fabcccd5f28b4288e3996d9ed9475ff70a97d67bb7",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-plant.mp3",
+      "bytes": 16940,
+      "sha256": "9de19055d838f81ca6db82f10217c36332e788c16dc3692e01f62296cc5ba125",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-thread.mp3",
+      "bytes": 16364,
+      "sha256": "ca450c9ab0fe94c9cb6b8d887d6286c4573a6edd1a1f8fffa5c1af0cf1ec3c69",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-cotton-tshirt.mp3",
+      "bytes": 16556,
+      "sha256": "5f0cb4e9b7bb78f8cb3f5ac28f398d2801cecd3febc4210f4aaebb016b386593",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-notebook.mp3",
+      "bytes": 17516,
+      "sha256": "a47b95eb024420f8bfe654ce2f5f5f87abd25b645e715c954e7416632ecbceb1",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-paper.mp3",
+      "bytes": 14348,
+      "sha256": "eef23ce37a64d76a07d69e9e86582155523eb9fc8fec399282e5a7e5f29d32d3",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-wood-fibres.mp3",
+      "bytes": 14444,
+      "sha256": "68257a51162b4168bfb3fb7d7ff83eb7f64d2d4e858aeba624de7b4296bcb6dd",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/say-wood.mp3",
+      "bytes": 10508,
+      "sha256": "2779100d046cdd0d3ae048475906c3580f142aee592a6d59c8ba68fbf09d2b4d",
+      "contentType": "audio/mpeg"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/wood-fibres.webp",
+      "bytes": 13338,
+      "sha256": "ffd060232696a195c88b8014ffcd2eedb458516423b69abb3a12d6ec5b45ac66",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/wke-preview/where-does-my-stuff-come-from-v1/wood.webp",
+      "bytes": 12398,
+      "sha256": "09c1a5055591a1bfa5a77056fe7c90956d021edd382f0285777610530d6a65fd",
+      "contentType": "image/webp"
+    }
+  ]
+}

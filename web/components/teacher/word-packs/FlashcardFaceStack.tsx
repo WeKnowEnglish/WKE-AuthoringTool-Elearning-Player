@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media/public-media-url";
 import type {
   PackFlashcardCompiledCard,
   PackFlashcardFace,
@@ -104,7 +105,7 @@ export function FlashcardFaceStack({
             {values.pictureUrl?.trim() ? (
               // eslint-disable-next-line @next/next/no-img-element -- teacher paste URL preview
               <img
-                src={values.pictureUrl}
+                src={mediaUrl(values.pictureUrl)}
                 alt=""
                 className={pictureClass}
               />

@@ -57,4 +57,5 @@ export function HeadModelGhost({
   return <primitive object={object} />;
 }
 
-useGLTF.preload(SEED_HEAD_GHOST_SRC);
+// Three's remote loader uses browser ProgressEvent; do not start it during SSR.
+if (typeof window !== "undefined") useGLTF.preload(SEED_HEAD_GHOST_SRC);

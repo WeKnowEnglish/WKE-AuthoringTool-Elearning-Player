@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -213,7 +214,7 @@ export function ListeningItemMatchView({
       {parsed.prompt_audio_url?.trim() ? (
         <audio
           ref={audioRef}
-          src={parsed.prompt_audio_url}
+          src={mediaUrl(parsed.prompt_audio_url)}
           preload="auto"
           className="hidden"
         />
@@ -263,7 +264,7 @@ export function ListeningItemMatchView({
                 {choice.image_url?.trim() ? (
                   <div className="relative mb-1.5 h-16 w-full overflow-hidden rounded-lg bg-slate-50 sm:h-20">
                     <Image
-                      src={choice.image_url}
+                      src={mediaUrl(choice.image_url)}
                       alt=""
                       fill
                       sizes="(max-width: 640px) 45vw, 18vw"

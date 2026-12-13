@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useEffect } from "react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -52,7 +53,7 @@ export function ExploreSceneComplete({
         {ending.image_url ?
           <div className="relative mx-auto mt-3 aspect-[2/1] w-full overflow-hidden rounded-xl border-4 border-kid-ink">
             <Image
-              src={ending.image_url}
+              src={mediaUrl(ending.image_url)}
               alt=""
               fill
               className="object-cover"

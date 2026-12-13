@@ -8,6 +8,7 @@ import {
   isAssignableStudioHomeworkFormat,
 } from "@/lib/class-homework/assignable-studio-formats";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
+import { useModalFocus } from "@/lib/hooks/use-modal-focus";
 
 type ClassOption = {
   id: string;
@@ -21,6 +22,7 @@ type Props = {
   activityTitle: string;
   format: StudioActivityFormat;
   classes: readonly ClassOption[];
+  initialClassId?: string;
 };
 
 export function AssignStudioActivityHomeworkOverlay({
@@ -30,10 +32,14 @@ export function AssignStudioActivityHomeworkOverlay({
   activityTitle,
   format,
   classes,
+  initialClassId,
 }: Props) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const defaultClassId = useMemo(() => classes[0]?.id ?? "", [classes]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  useModalFocus({ open, containerRef: dialogRef, returnFocusRef, initialFocusRef: closeRef });
+  const defaultClassId = useMemo(() => classes.find(row => row.id === initialClassId)?.id ?? classes[0]?.id ?? "", [classes, initialClassId]);
   const assignable = isAssignableStudioHomeworkFormat(format);
   const formatLabel = assignableStudioHomeworkFormatLabel(format);
 
@@ -58,8 +64,6 @@ export function AssignStudioActivityHomeworkOverlay({
     setError(null);
     setSuccess(null);
     setBusy(false);
-    const timer = window.setTimeout(() => closeRef.current?.focus(), 0);
-    return () => window.clearTimeout(timer);
   }, [open, activityId, activityTitle, defaultClassId]);
 
   useEffect(() => {
@@ -100,6 +104,8 @@ export function AssignStudioActivityHomeworkOverlay({
         status: result.homework.status === "assigned" ? "assigned" : "draft",
         homeworkTitle: result.homework.title,
       });
+    } catch {
+      setError("Could not confirm the assignment. Check your class before trying again.");
     } finally {
       setBusy(false);
     }
@@ -111,6 +117,7 @@ export function AssignStudioActivityHomeworkOverlay({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
       role="dialog"
+      ref={dialogRef}
       aria-modal="true"
       aria-labelledby={titleId}
       onClick={onClose}
@@ -136,7 +143,7 @@ export function AssignStudioActivityHomeworkOverlay({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
+            className="min-h-11 shrink-0 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
           >
             Close
           </button>
@@ -144,7 +151,7 @@ export function AssignStudioActivityHomeworkOverlay({
 
         <div className="min-h-0 flex-1 space-y-3 overflow-auto px-4 py-4">
           {success ? (
-            <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-950">
+            <div role="status" className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-950">
               <p className="font-semibold">
                 {success.status === "assigned" ? "Assigned" : "Saved as draft"}:{" "}
                 {success.homeworkTitle}
@@ -157,13 +164,13 @@ export function AssignStudioActivityHomeworkOverlay({
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`/teacher/classes/${success.classId}`}
-                  className="rounded bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex min-h-11 items-center rounded bg-emerald-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700"
                 >
                   Open class
                 </Link>
                 <button
                   type="button"
-                  className="rounded border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950"
+                  className="min-h-11 rounded border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-950"
                   onClick={onClose}
                 >
                   Done
@@ -191,7 +198,7 @@ export function AssignStudioActivityHomeworkOverlay({
                       value={classId}
                       disabled={busy || !assignable}
                       onChange={(event) => setClassId(event.target.value)}
-                      className="mt-1 w-full rounded border border-neutral-300 px-2 py-1.5 text-sm font-normal"
+                      className="mt-1 min-h-11 w-full rounded border border-neutral-300 px-2 py-1.5 text-base font-normal"
                     >
                       {classes.map((row) => (
                         <option key={row.id} value={row.id}>
@@ -207,7 +214,7 @@ export function AssignStudioActivityHomeworkOverlay({
                       value={title}
                       disabled={busy || !assignable}
                       onChange={(event) => setTitle(event.target.value)}
-                      className="mt-1 w-full rounded border border-neutral-300 px-2 py-1.5 text-sm font-normal"
+                      className="mt-1 min-h-11 w-full rounded border border-neutral-300 px-2 py-1.5 text-base font-normal"
                     />
                   </label>
 
@@ -218,7 +225,7 @@ export function AssignStudioActivityHomeworkOverlay({
                       disabled={busy || !assignable}
                       onChange={(event) => setInstructions(event.target.value)}
                       rows={2}
-                      className="mt-1 w-full rounded border border-neutral-300 px-2 py-1.5 text-sm font-normal"
+                      className="mt-1 min-h-11 w-full rounded border border-neutral-300 px-2 py-1.5 text-base font-normal"
                     />
                   </label>
 
@@ -229,7 +236,7 @@ export function AssignStudioActivityHomeworkOverlay({
                       value={dueLocal}
                       disabled={busy || !assignable}
                       onChange={(event) => setDueLocal(event.target.value)}
-                      className="mt-1 w-full rounded border border-neutral-300 px-2 py-1.5 text-sm font-normal"
+                      className="mt-1 min-h-11 w-full rounded border border-neutral-300 px-2 py-1.5 text-base font-normal"
                     />
                   </label>
 
@@ -240,7 +247,7 @@ export function AssignStudioActivityHomeworkOverlay({
                 </>
               )}
 
-              {error ? <p className="text-sm text-red-700">{error}</p> : null}
+              {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
             </>
           )}
         </div>
@@ -249,7 +256,7 @@ export function AssignStudioActivityHomeworkOverlay({
           <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-neutral-100 px-4 py-3">
             <button
               type="button"
-              className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
+              className="min-h-11 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
               disabled={busy}
               onClick={onClose}
             >
@@ -257,7 +264,7 @@ export function AssignStudioActivityHomeworkOverlay({
             </button>
             <button
               type="button"
-              className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
+              className="min-h-11 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
               disabled={busy || !assignable || classes.length === 0 || !classId}
               onClick={() => void submit("draft")}
             >
@@ -265,7 +272,7 @@ export function AssignStudioActivityHomeworkOverlay({
             </button>
             <button
               type="button"
-              className="rounded bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
+              className="min-h-11 rounded bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
               disabled={busy || !assignable || classes.length === 0 || !classId}
               onClick={() => void submit("assigned")}
             >

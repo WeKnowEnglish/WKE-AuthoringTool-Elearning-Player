@@ -30,6 +30,7 @@ import "./teacher-theme.css";
 type Props = {
   userEmail: string;
   teacherTier?: TeacherTier;
+  teacherBeta?: boolean;
   isAdmin?: boolean;
   children: React.ReactNode;
 };
@@ -53,7 +54,8 @@ function isLearningTrackCompilerPath(pathname: string): boolean {
     pathname === "/teacher/activity-builder/learning-tracks" ||
     pathname.startsWith("/teacher/activity-builder/learning-tracks/") ||
     // Practice workspace hosts LTC (auto-hide chrome like the old compiler).
-    /^\/teacher\/activity-builder\/tracks\/[^/]+$/.test(pathname)
+    (pathname !== "/teacher/activity-builder/tracks/new" &&
+      /^\/teacher\/activity-builder\/tracks\/[^/]+$/.test(pathname))
   );
 }
 
@@ -134,9 +136,9 @@ function TeacherSettingsMenu({
                 }
               />
               <span>
-                <span className="block">Preview Teacher Light</span>
+                <span className="block">Preview Teacher Beta</span>
                 <span className="teacher-chrome-muted mt-0.5 block text-[11px] font-normal leading-snug">
-                  Hide Go Live, Admin, and unshipped Activity Builder tools.
+                  Try the simplified teacher navigation and authoring menu.
                 </span>
               </span>
             </label>
@@ -158,11 +160,13 @@ function TeacherSettingsMenu({
 function TeacherChromeHeader({
   userEmail,
   teacherTier,
+  teacherBeta,
   isAdmin,
   realIsAdmin,
 }: {
   userEmail: string;
   teacherTier: TeacherTier;
+  teacherBeta: boolean;
   isAdmin: boolean;
   realIsAdmin: boolean;
 }) {
@@ -173,10 +177,10 @@ function TeacherChromeHeader({
   );
 
   return (
-    <header className="teacher-chrome-header relative z-40 w-full min-w-0 shrink-0 overflow-visible border-b px-2 py-1 sm:px-3">
+    <header data-beta-navigation={teacherBeta && !isAdmin ? "true" : undefined} className="teacher-chrome-header relative z-40 w-full min-w-0 shrink-0 overflow-visible border-b px-2 py-1 sm:px-3">
       {realIsAdmin && previewAsTeacherLight ? (
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-950">
-          <span>Previewing Teacher Light</span>
+          <span>Previewing Teacher Beta</span>
           <button
             type="button"
             className="rounded border border-amber-400 bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide hover:bg-amber-100"
@@ -188,8 +192,8 @@ function TeacherChromeHeader({
           </button>
         </div>
       ) : null}
-      <div className="grid w-full min-w-0 grid-cols-1 items-center gap-x-2 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] sm:gap-x-1 sm:gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:justify-self-start">
+      <div className={`grid w-full min-w-0 items-center gap-x-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] ${teacherBeta && !isAdmin ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-1"}`}>
+        <div className={`${teacherBeta && !isAdmin ? "hidden sm:flex" : "flex"} min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:justify-self-start`}>
           <Link
             href="/teacher/classes"
             className="teacher-chrome-link shrink-0 text-sm font-bold sm:text-base"
@@ -207,7 +211,11 @@ function TeacherChromeHeader({
               </nav>
             }
           >
-            <TeacherPrimaryTabs teacherTier={teacherTier} isAdmin={isAdmin} />
+            <TeacherPrimaryTabs
+              teacherTier={teacherTier}
+              isAdmin={isAdmin}
+              isBeta={teacherBeta}
+            />
           </Suspense>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs sm:justify-self-end sm:text-sm">
@@ -221,11 +229,13 @@ function TeacherChromeHeader({
 function TeacherChromeHeaderDrawer({
   userEmail,
   teacherTier,
+  teacherBeta,
   isAdmin,
   realIsAdmin,
 }: {
   userEmail: string;
   teacherTier: TeacherTier;
+  teacherBeta: boolean;
   isAdmin: boolean;
   realIsAdmin: boolean;
 }) {
@@ -261,7 +271,6 @@ function TeacherChromeHeaderDrawer({
     scheduleHeaderRecess();
     return () => clearHeaderRecessTimer();
     // Mount-only idle recess for LTC chrome.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -295,6 +304,7 @@ function TeacherChromeHeaderDrawer({
         <TeacherChromeHeader
           userEmail={userEmail}
           teacherTier={teacherTier}
+          teacherBeta={teacherBeta}
           isAdmin={isAdmin}
           realIsAdmin={realIsAdmin}
         />
@@ -306,6 +316,7 @@ function TeacherChromeHeaderDrawer({
 export function TeacherSecureShell({
   userEmail,
   teacherTier = "plus",
+  teacherBeta = false,
   isAdmin = false,
   children,
 }: Props) {
@@ -315,7 +326,6 @@ export function TeacherSecureShell({
     immersiveLiveClass ||
     isWordPackEditorPath(pathname) ||
     isActivityBuilderWorkspacePath(pathname);
-  const autoHideChrome = isLearningTrackCompilerPath(pathname);
   const theme = useSyncExternalStore(
     teacherThemeStore.subscribe,
     teacherThemeStore.getSnapshot,
@@ -332,12 +342,16 @@ export function TeacherSecureShell({
   );
   const effectiveTier: TeacherTier =
     isAdmin && previewAsTeacherLight ? "light" : teacherTier;
+  const effectiveTeacherBeta = teacherBeta || (isAdmin && previewAsTeacherLight);
   const effectiveIsAdmin = isAdmin && !previewAsTeacherLight;
+  const bottomNavigation = effectiveTeacherBeta && !effectiveIsAdmin && !immersiveLiveClass;
+  const autoHideChrome = isLearningTrackCompilerPath(pathname) && !bottomNavigation;
 
   return (
     <div
       data-teacher-root
       data-teacher-themed="true"
+      data-bottom-navigation={bottomNavigation ? "true" : undefined}
       data-teacher-chrome-autohide={autoHideChrome ? "true" : undefined}
       className={
         lockToViewport
@@ -350,6 +364,7 @@ export function TeacherSecureShell({
         <TeacherChromeHeaderDrawer
           userEmail={userEmail}
           teacherTier={effectiveTier}
+          teacherBeta={effectiveTeacherBeta}
           isAdmin={effectiveIsAdmin}
           realIsAdmin={isAdmin}
         />
@@ -357,11 +372,13 @@ export function TeacherSecureShell({
         <TeacherChromeHeader
           userEmail={userEmail}
           teacherTier={effectiveTier}
+          teacherBeta={effectiveTeacherBeta}
           isAdmin={effectiveIsAdmin}
           realIsAdmin={isAdmin}
         />
       )}
       <div
+        data-teacher-content
         className={
           immersiveLiveClass
             ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-0"
@@ -378,7 +395,7 @@ export function TeacherSecureShell({
       >
         {children}
       </div>
-      {immersiveLiveClass ? null : <TeacherToolkitFloat />}
+      {immersiveLiveClass || (effectiveTeacherBeta && !effectiveIsAdmin) ? null : <TeacherToolkitFloat />}
     </div>
   );
 }

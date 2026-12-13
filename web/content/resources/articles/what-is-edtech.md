@@ -4,7 +4,7 @@ title: What Is EdTech? A Practical Guide for English Teachers
 description: >-
   EdTech explained for language teachers — what counts as education technology,
   which tools help ESL classrooms, and how to choose without chasing every new app.
-pathname: /resources/what-is-edtech
+pathname: /articles/what-is-edtech
 published: true
 reviewStatus: editor-reviewed
 author: Brady Myers
@@ -17,14 +17,14 @@ relatedInternal:
   - /teach-english-online
   - /esl-activities-for-kids
   - /about
-  - /resources/how-is-technology-changing-education
+  - /articles/how-is-technology-changing-education
 ---
 
 # What is EdTech?
 
 **EdTech** (education technology) is any digital tool, platform, or system used to teach, learn, assess, or run a school or classroom. For English teachers, that can mean a shared slide deck — or a full loop from lesson creation to live teaching, homework, independent practice, and progress review.
 
-This guide keeps the definition practical. You will leave with a clear map of EdTech categories, what matters specifically for ESL/EFL, and a short checklist so “new tool” does not become “new chaos.” For the wider story of how schools are adapting, see [How is technology changing education?](/resources/how-is-technology-changing-education).
+This guide keeps the definition practical. You will leave with a clear map of EdTech categories, what matters specifically for ESL/EFL, and a short checklist so “new tool” does not become “new chaos.” For the wider story of how schools are adapting, see [How is technology changing education?](/articles/how-is-technology-changing-education).
 
 ## A simple definition (without the buzzwords)
 
@@ -201,7 +201,7 @@ Start with the tool you already use for live lessons, then add **one** practice/
 ## Next steps
 
 - Teach online with a clear create → teach → assign → practise → review loop: [How to teach English online](/teach-english-online)
-- Understand wider shifts: [How is technology changing education?](/resources/how-is-technology-changing-education)
+- Understand wider shifts: [How is technology changing education?](/articles/how-is-technology-changing-education)
 - Meet the team and approach: [About We Know English](/about)
 
 <!-- CTA placeholders when email capture ships:

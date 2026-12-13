@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import NextImage from "next/image";
 import Link from "next/link";
 import { clsx } from "clsx";
@@ -157,7 +158,7 @@ export function LearnRoom({
                   >
                     <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                       <NextImage
-                        src={entry.coverImageUrl}
+                        src={mediaUrl(entry.coverImageUrl)}
                         alt=""
                         fill
                         className="object-cover"
@@ -193,7 +194,7 @@ export function LearnRoom({
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                     <NextImage
-                      src={vocabSetCoverImageSrc(entry.id)}
+                      src={mediaUrl(vocabSetCoverImageSrc(entry.id))}
                       alt=""
                       fill
                       className="object-cover"
@@ -229,7 +230,7 @@ export function LearnRoom({
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-kid-ink/50 bg-white">
                     <NextImage
-                      src={vocabSetCoverImageSrc(entry.id)}
+                      src={mediaUrl(vocabSetCoverImageSrc(entry.id))}
                       alt=""
                       fill
                       className="object-cover"

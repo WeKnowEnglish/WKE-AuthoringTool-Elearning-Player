@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getExerciseTile } from "@/lib/exercise/exercise-tiles";
@@ -57,7 +58,7 @@ export function PetExerciseFlyAnimation({
       {imageUrl ?
         <>
           <Image
-            src={imageUrl}
+            src={mediaUrl(imageUrl)}
             alt=""
             width={120}
             height={56}

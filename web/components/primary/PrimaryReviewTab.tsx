@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media/public-media-url";
 import NextImage from "next/image";
 import { BookOpen, RefreshCw } from "lucide-react";
 import type { PrimaryReviewModel } from "@/lib/primary/build-primary-review-model";
@@ -65,7 +66,7 @@ export function PrimaryReviewTab({ model, onPracticeSet, onOpenVocabulary }: Pro
               >
                 <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white">
                   <NextImage
-                    src={item.imageUrl}
+                    src={mediaUrl(item.imageUrl)}
                     alt=""
                     fill
                     className="object-cover"

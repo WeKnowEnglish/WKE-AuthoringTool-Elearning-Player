@@ -1,7 +1,7 @@
 import type { ClassVocabularyListSummary } from "@/components/teacher/class-hub/ClassVocabularyListsPanel";
 import { TeacherClassHubClient } from "@/components/teacher/class-hub/TeacherClassHubClient";
 import { listAssignableActivitiesForClass } from "@/lib/assignable-activities/registry";
-import { getTeacherTier } from "@/lib/auth/roles";
+import { getTeacherTier, isTeacherBeta } from "@/lib/auth/roles";
 import { listActivityTrackDraftsForTeacher } from "@/lib/activity-tracks/draft-server";
 import type { LiveGameQuestionSetOption } from "@/lib/class-lessons/types";
 import {
@@ -174,6 +174,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
         joinCode={teacherClass.join_code}
         archived={archived}
         teacherTier={teacherTier}
+        betaMode={isTeacherBeta(user)}
         studentCount={roster.length}
         pendingSentenceTotal={pendingSentences.total}
         activeSession={

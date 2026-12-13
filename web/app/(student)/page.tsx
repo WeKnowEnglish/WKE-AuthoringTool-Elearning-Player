@@ -15,16 +15,16 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import { createClient } from "@/lib/supabase/server";
 
 const description =
-  "Try a free picture quiz, find editable ESL lesson plans, and assign ready-made English practice for primary learners with WeKnow English.";
+  "Teach English with ready-made ESL activities, live online lessons, activity creation, homework and class management. Start with WeKnow English Teacher Beta.";
 
 const organizationDescription =
-  "WeKnow English helps primary teachers and tutors find ESL activities and lesson plans, assign practice, and review student responses.";
+  "WeKnow English connects ESL teaching materials, activity creation, live online teaching, class management, homework and student responses for primary teachers and tutors.";
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: "Ready-to-Use ESL Activities for Teachers",
+  title: "English Teaching Platform for Teachers",
   description,
   pathname: "/",
-  openGraphTitle: "Ready-to-Use ESL Activities for Teachers | WeKnow English",
+  openGraphTitle: "English Teaching Platform for Teachers | WeKnow English",
   openGraphImage: mediaUrl("/landing/primary-mascot.png"),
 });
 

@@ -22,6 +22,6 @@ export default function ResourcesPage() {
     </nav>
     <LessonPlanDownloadGate sourcePage="/resources" catalog="mini-series" />
     <aside className="mt-8 rounded-2xl border border-violet-200 bg-violet-50 p-6"><h2 className="!mt-0">Need a quick classroom idea?</h2><p>Try a game from our no-prep and low-prep collection, or explore more teaching articles.</p><Link href="/articles/no-prep-english-games">Find a classroom game →</Link><span className="mx-3">·</span><Link href="/articles">Browse articles</Link></aside>
-    <div className="mt-8"><h2>Bring the practice into your class</h2><p>Choose a related activity in the WKE Library, invite students, and assign practice through Teacher Beta.</p><Link href="/teacher/signup">Explore teacher Beta →</Link></div>
+    <div className="mt-8"><h2>Bring the practice into your class</h2><p>Choose a related activity in the WKE Library, invite students, and assign practice through Teacher Beta. See how these resources connect to <Link href="/english-teaching-platform">live teaching, activity creation and class management</Link>.</p><Link href="/teacher/signup">Explore teacher Beta →</Link></div>
   </MarketingPageShell>;
 }

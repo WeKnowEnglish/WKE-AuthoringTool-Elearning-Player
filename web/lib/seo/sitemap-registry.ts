@@ -45,6 +45,7 @@ export function getStaticPublicSitemapSources(): SitemapEntrySource[] {
     { path: "/child-safety", published: true, indexable: true },
     { path: "/esl-activities-for-kids", published: true, indexable: true },
     { path: "/teach-english-online", published: true, indexable: true },
+    { path: "/english-teaching-platform", published: true, indexable: true },
     { path: "/english-learning-for-kids-at-home", published: true, indexable: true },
     { path: "/grammar", published: true, indexable: true },
   ];

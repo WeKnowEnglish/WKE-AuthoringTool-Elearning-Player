@@ -13,9 +13,9 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.map
 const server=http.createServer(async(req,res)=>{try{const name=new URL(req.url,'http://localhost').pathname;const candidate=path.resolve(fixture,'.'+decodeURIComponent(name));if(!candidate.startsWith(fixture+path.sep))throw Error('Invalid path');const file=types[path.extname(candidate)]?candidate:path.join(fixture,'index.html');res.setHeader('Content-Type',types[path.extname(file)]||'text/html');res.end(await fs.readFile(file));}catch{res.statusCode=404;res.end('Not found');}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin=`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({channel:'msedge',headless:true});const results=[];
-const scenarios=['meaning-preview-reopen','cards-mobile','spelling-preview','failed-save-recovery','edit-invalidates-preview','lost-create-confirmation','concurrent-first-save','competing-saved-edits','lost-update-confirmation'];
+const scenarios=['meaning-preview-reopen','cards-mobile','spelling-preview','failed-save-recovery','edit-invalidates-preview','lost-create-confirmation','concurrent-first-save','competing-saved-edits','lost-update-confirmation','shell-scroll-small','shell-scroll-phone','shell-scroll-desktop'];
 try{for(const [index,name]of scenarios.entries()){
- const context=await browser.newContext({viewport:index===1?{width:390,height:844}:{width:1280,height:900}});await context.tracing.start({screenshots:true,snapshots:true,sources:true});
+ const context=await browser.newContext({viewport:name==='shell-scroll-small'?{width:320,height:568}:index===1||name==='shell-scroll-phone'?{width:390,height:844}:{width:1280,height:900}});await context.tracing.start({screenshots:true,snapshots:true,sources:true});
  const page=await context.newPage();page.setDefaultTimeout(12000);const rows=new Map(),events=[],errors=[],blocked=[];let failSave=name==='failed-save-recovery',loseConfirmation=name==='lost-create-confirmation',actions=0;const started=performance.now();
  const owner=`synthetic-${index}`;
  const supabase={from:()=>{let pending,operation='',filters={};const chain={insert:row=>{pending=row;operation='insert';return chain},update:row=>{pending=row;operation='update';return chain},select:()=>chain,eq:(key,value)=>{filters[key]=value;return chain},is:(key,value)=>{filters[key]=value;return chain},single:async()=>{const id=pending.id||crypto.randomUUID();if(rows.has(id))return{data:null,error:{code:'23505',message:'duplicate primary key'}};const row={...pending,id,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};rows.set(id,row);return{data:row,error:null}},maybeSingle:async()=>{const existing=[...rows.values()].find(row=>Object.entries(filters).every(([key,value])=>(key==='source->>studioRevision'?row.source?.studioRevision??null:row[key])===value));if(existing&&operation==='update')Object.assign(existing,pending);return{data:existing??null,error:null}}};return chain;}};
@@ -37,7 +37,7 @@ try{for(const [index,name]of scenarios.entries()){
  async function action(label,run){if(++actions>80||performance.now()-started>90000)throw Error('Session action/time limit exceeded');const start=performance.now();await run();events.push({kind:'scripted-action',label,elapsedMs:Math.round(performance.now()-start)});}
  const click=(name,root=page)=>action(`click ${name}`,()=>root.getByRole('button',{name,exact:true}).click());
  try{
-  await action('open synthetic workspace',()=>page.goto(`${origin}/teacher/activity-builder/vocabulary-lists?owner=synthetic-${index}`));
+  await action('open synthetic workspace',()=>page.goto(`${origin}/teacher/activity-builder/vocabulary-lists?owner=synthetic-${index}${name.startsWith('shell-scroll')?'&shell=teacher':''}`));
   await click('Use the food-word example');
   if(name==='lost-create-confirmation'){await click('Save to My activities');await expect(page.getByRole('alert')).toContainText('could not be confirmed');assert.equal(rows.size,1);await click('Save to My activities');await expect(page.getByRole('status').first()).toContainText('Saved privately');assert.equal(rows.size,1);}
   if(name==='concurrent-first-save'){const second=await context.newPage();second.setDefaultTimeout(12000);await action('open same device draft in another tab',()=>second.goto(page.url()));await expect(second.getByLabel('Activity name',{exact:true})).toHaveValue('Bakery vocabulary');await action('save identical first draft concurrently',()=>Promise.all([page.getByRole('button',{name:'Save to My activities',exact:true}).click(),second.getByRole('button',{name:'Save to My activities',exact:true}).click()]));await expect(page.getByRole('status').first()).toContainText('Saved privately');await expect(second.getByRole('status').first()).toContainText('Saved privately');assert.equal(rows.size,1);await second.close();}
@@ -51,15 +51,31 @@ try{for(const [index,name]of scenarios.entries()){
    await click('Save to My activities');await expect(page.getByRole('status').first()).toContainText('Saved privately');await action('edit saved source',()=>page.getByLabel('Activity name',{exact:true}).fill('Updated food lesson'));loseConfirmation=true;await click('Save to My activities');await expect(page.getByRole('alert')).toContainText('could not be confirmed');const committed=[...rows.values()][0].source.studioRevision;await click('Save to My activities');await expect(page.getByRole('status').first()).toContainText('Saved privately');assert.equal([...rows.values()][0].source.studioRevision,committed);assert.equal(rows.size,1);
   }
   if(failSave){await click('Save to My activities');await expect(page.getByRole('alert')).toContainText('could not be confirmed');assert.equal(rows.size,0);await action('reload draft',()=>page.reload());await expect(page.getByLabel('Activity name',{exact:true})).toHaveValue('Bakery vocabulary');failSave=false;}
+  async function checkWheelScroll(label){
+   const scroller=page.locator('[data-vocabulary-workspace-scroll]');
+   await expect(scroller).toHaveCount(1);
+   const box=await scroller.boundingBox();
+   await page.mouse.move(box.x+box.width/2,box.y+Math.min(150,box.height/2));
+   await page.mouse.wheel(0,-20000);await page.waitForTimeout(250);
+   await page.mouse.wheel(0,20000);await page.waitForTimeout(500);
+   assert.ok(await scroller.evaluate(el=>el.scrollTop)>100,label+' must scroll using wheel input');
+   const footerBox=await page.getByRole('button',{name:label==='try'?'I have checked this practice':'Save to My activities',exact:true}).boundingBox();
+   const nav=await page.locator('[data-beta-navigation=true]').boundingBox();
+   assert.ok(footerBox.y>=0&&footerBox.y+footerBox.height<=Math.min(box.y+box.height,box.width<640?nav.y:900)+1,label+' save controls must be above navigation');
+   await page.screenshot({path:path.join(evidence,name+'-'+label+'-bottom.png')});
+   await page.mouse.wheel(0,-20000);await page.waitForTimeout(400);
+  }
+  if(name.startsWith('shell-scroll'))await checkWheelScroll('prepare');
   await click('Build');
-  if(index!==1)await action('choose no study cards',()=>page.getByLabel('Study cards',{exact:true}).uncheck());
-  if(index===1||index===2)await action('choose no meaning questions',()=>page.getByLabel('Meaning questions',{exact:true}).uncheck());
-  if(index===2)await action('choose spelling',()=>page.getByLabel('Spelling practice',{exact:true}).check());
+  if(index!==1&&name!=='shell-scroll-small')await action('choose no study cards',()=>page.getByLabel('Study cards',{exact:true}).uncheck());
+  if(index===1||index===2||name==='shell-scroll-small'||name==='shell-scroll-phone')await action('choose no meaning questions',()=>page.getByLabel('Meaning questions',{exact:true}).uncheck());
+  if(index===2||name==='shell-scroll-phone')await action('choose spelling',()=>page.getByLabel('Spelling practice',{exact:true}).check());
   await click('Build practice');await expect(page.getByRole('region',{name:'Activity preview'})).toBeVisible();
   const preview=page.getByRole('region',{name:'Activity preview'});
-  if(index===1){await action('flip actual card',()=>preview.getByRole('button',{name:'Card front. Tap to flip.',exact:true}).click());await expect(preview.getByRole('button',{name:'Card back. Tap to flip.',exact:true})).toBeVisible();}
-  else if(index===2){for(const letter of 'bread')await action(`add letter ${letter}`,()=>preview.getByRole('button',{name:new RegExp(`^Add letter ${letter}$`,'i')}).first().click());await expect(preview.getByRole('button',{name:/^Next(?: question →)?$/,exact:true})).toBeEnabled();}
+  if(index===1||name==='shell-scroll-small'){await action('flip actual card',()=>preview.getByRole('button',{name:'Card front. Tap to flip.',exact:true}).click());await expect(preview.getByRole('button',{name:'Card back. Tap to flip.',exact:true})).toBeVisible();}
+  else if(index===2||name==='shell-scroll-phone'){for(const letter of 'bread')await action(`add letter ${letter}`,()=>preview.getByRole('button',{name:new RegExp(`^Add letter ${letter}$`,'i')}).first().click());await expect(preview.getByRole('button',{name:/^Next(?: question →)?$/,exact:true})).toBeEnabled();}
   else{await expect(preview).toContainText('Which word matches this meaning?');await click('cake',preview);await expect(preview.getByRole('button',{name:/^Next(?: question →)?$/,exact:true})).toHaveCount(0);await click('bread',preview);await expect(preview.getByRole('button',{name:/^Next(?: question →)?$/,exact:true})).toBeEnabled();}
+  if(name.startsWith('shell-scroll'))await checkWheelScroll('try');
   await page.screenshot({path:path.join(evidence,`${name}-preview.png`),fullPage:true});
   await click('I have checked this practice');await click('Use');await expect(page.getByRole('link',{name:'Create a class and return to this activity'})).toBeVisible();
   if(index===0){const url=page.url();await action('reopen saved source',()=>page.goto(url));await expect(page.getByLabel('Activity name',{exact:true})).toHaveValue('Bakery vocabulary');assert.equal(rows.size,2);await click('Try');await expect(page.getByRole('region',{name:'Activity preview'})).toContainText('Which word matches this meaning?');await expect(page.getByRole('button',{name:'I have checked this practice',exact:true})).toBeVisible();}

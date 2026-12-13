@@ -43,3 +43,9 @@ Production was read back separately and remained healthy on `d1953d2909590045c07
 Start at `/resources` to visit all twelve teaching packs and the homepage to try the Daily Routines sample. In Beta, create and reopen vocabulary practice, return from class creation, try the repaired Track Builder, rename/archive/restore a class, and confirm library assignment does not multiply untouched copies.
 
 The resources reuse supplied artwork and copy. At the Market's supplied image-credit note is retained in its ZIP; provenance checks and final teacher curation remain necessary before a later production promotion. The handoff's search phrases are targets, not measured rankings.
+
+## Vocabulary scrolling correction
+
+The vocabulary route now owns vertical scrolling inside the viewport-locked teacher shell. This keeps long word forms and learner-preview controls reachable above the fixed Beta bottom navigation. Other editor shells are unchanged.
+
+The browser fixture now optionally renders the real TeacherSecureShell and vocabulary route layout, including teacher theme CSS. The three new shell scenarios reproduced the failure before the correction and pass afterward at 320×568, 390×844 and desktop sizes. They use wheel input and verify the bottom form/review controls clear the navigation; flashcards, spelling and meaning questions are covered. All twelve synthetic browser scenarios and TypeScript pass. These are Chromium checks with synthetic accounts, not an iPhone Safari device test.

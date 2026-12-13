@@ -1,5 +1,7 @@
 # Digital and seasonal library release — 13 December 2026
 
+> Current gate (14 December): deployment branch codex/infra-002-managed-release is at 7aee16e, with the single workspace lock and npm pins removed after the provider refresh. Hosted verification is pending. The initial local production candidate e16e0bc predates the lockfile/toolchain repairs and must not be promoted; prepare a fresh candidate from the verified current preview tree after review.
+
 ## Review scope
 
 This candidate consolidates Grok's ten additional Beta authoring/player fixes with Puck's complete digital library and Christmas/winter handoffs. The prior vocabulary workspace scrolling correction is retained. Unrelated worktrees and the original dirty checkout were preserved.

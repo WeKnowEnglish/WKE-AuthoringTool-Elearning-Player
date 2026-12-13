@@ -12,6 +12,7 @@ const stages = [
   ["scripts/check-classroom-realtime-rollout.mjs"],
   ["scripts/ensure-explore-hotspots-react.mjs"],
   ["--run", "validate:grammar"],
+  ["scripts/prepare-swc-wasm.mjs"],
   ["scripts/run-managed-build.mjs"],
   ["scripts/prepare-managed-standalone.mjs"],
 ];

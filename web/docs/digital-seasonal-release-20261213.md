@@ -99,3 +99,11 @@ Receipt: `.codex-build/release-audit/infra-002-npm-pin-build-receipt.json`. Host
 ## Platform installer blocker confirmed
 
 The user supplied Hostinger's analysis for fdd2d4b: npm crashes before project dependency resolution despite packageManager/engines npm 11.11.0. The fresh root lock, CLI selection, full local managed build and runtime checks are complete. Further source changes or empty pushes are not a repair for the host CLI. The prepared installer-repair request is in `.hostinger/README.md`; it has not been sent automatically. Hostinger must confirm actual Node/npm versions and verbose stack and repair/bootstrap its installer, then retry fdd2d4b. Hosted verification and production promotion remain pending.
+
+## Use refreshed bundled npm — 14 December 2026
+
+After the user-reported installer refresh, redeploy commit 5d639702 (unchanged verified fdd2d4b tree) still failed in the npm CLI. The latest provider recommendation was to remove npm version constraints and use its refreshed Node 24 bundled installer. Removed packageManager npm@11.11.0 and engines.npm from the root manifest, synchronized only the corresponding root lock metadata, and removed the CI global npm reinstall step. CI now reports bundled versions; managed build toolchain logging is retained. Node stays 24.x, npm stays the selected package manager, the single workspace lock and native overrides are unchanged.
+
+Source commit `3e30b6a`; deployment commit `7aee16e122cf2d6f0a30096f855358fcee3d93b0`, pushed as a normal fast-forward to codex/infra-002-managed-release. Validation: lock dry-run and workspace contract passed; full local managed build passed compilation, TypeScript, 172 grammar checks, static generation and web/dist packaging. Packaged server.js ran from web/dist and reported exact release 7aee16e, served the winter hub and original Science PDF. Archive size: 49,604,421 bytes. Local ignored media originals restored after verification.
+
+Receipt `.codex-build/release-audit/infra-002-bundled-npm-build-receipt.json`. Hosted verification pending; removing the repository pin does not establish that the actual host installer is healthy. If that CLI still fails before dependency resolution, obtain actual host versions and a full verbose stack from a platform engineer rather than repeating the same repository changes. Production unchanged.

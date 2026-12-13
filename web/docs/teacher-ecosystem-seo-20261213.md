@@ -41,3 +41,17 @@ Added a Teacher voices layout containing fictional sample quotes. Both the secti
 Validation: TypeScript passed; 26 unit checks across the SEO and sample-publication boundaries passed; six phone/desktop browser scenarios passed, including illustration loading, compact grid height, sample labels, quiz completion/fallback, feature links and search metadata. Mobile and desktop screenshots reviewed. The local browser configuration explicitly uses preview settings rather than the copied production origin, allowing the production exclusion to remain strict.
 
 Hosted compact-homepage acceptance: source 1670beb deployed as preview a8e71383206ad73c240167383bd5b6eca2b7d2fc, confirmed healthy twice. The hosted homepage returned 200 with preview noindex, restored branding, compact feature grid and clearly labeled sample quotes; no Review or aggregateRating schema was present. All four hosted WebP files matched the local bytes. Receipt: .codex-build/branding-hosted-verification.json (ignored). The source archive was 49,304,033 bytes, under 50 MB. Production remained d1953d2909590045c07d065f2b1e2bf6b068521e.
+
+## Lifelong language-learning statistics (replaces sample quotes)
+
+Removed the fictional quote data, preview-only display helper and its tests. The homepage now shows a permanent research-context section, Language skills reach beyond the classroom, with three sourced figures:
+
+- 51% of EU respondents named job opportunities as an advantage of learning another language.
+- 45% named understanding people from other cultures as an advantage.
+- 65% of EU adults aged 55–64 self-reported knowledge of at least one language other than their native language in 2022.
+
+The first two figures come from the European Commission's 21 May 2024 Eurobarometer summary: https://education.ec.europa.eu/news/europeans-strive-toward-multilingualism-and-value-language-diversity-according-to-latest-eurobarometer . Interviews covered almost 27,000 EU residents aged 15+ in September–October 2023. The third comes from Eurostat's Foreign language skills statistics (Adult Education Survey, edat_aes_l22, 2022): https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Foreign_language_skills_statistics . Sources verified 13 December 2026.
+
+The visible cards identify population, fieldwork/data year and source link; the footer identifies the figures as European survey context, not worldwide estimates or platform results. Perceived benefits are not measured earnings gains, and self-reported knowledge in later life does not establish active study, retention from childhood or a causal benefit of this platform. No testimonial, rating or review schema is added.
+
+TypeScript and six phone/desktop browser scenarios passed, including all three figures, their sources/dates, absence of the sample-quote block, the working quiz and intact compact features. Desktop screenshot reviewed. Production is not part of this preview deployment.

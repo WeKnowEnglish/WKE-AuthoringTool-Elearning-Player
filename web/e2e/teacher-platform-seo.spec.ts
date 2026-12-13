@@ -18,10 +18,14 @@ for (const width of [320, 1440]) {
     const features = page.locator("[data-homepage-features]");
     await expect(features.getByRole("link")).toHaveCount(6);
     expect((await features.boundingBox())!.height).toBeLessThan(width < 640 ? 500 : 300);
-    const samples = page.locator("[data-testimonial-samples]");
-    await expect(samples).toContainText("fictional sample quotes, not real teacher endorsements");
-    await expect(samples.locator("figcaption")).toHaveCount(3);
-    for (const caption of await samples.locator("figcaption").all()) await expect(caption).toContainText("Fictional sample");
+    const statistics = page.locator("[data-language-learning-statistics]");
+    await expect(statistics.getByRole("heading", { name: "Language skills reach beyond the classroom" })).toBeVisible();
+    for (const value of ["51%", "45%", "65%"]) await expect(statistics.getByText(value, { exact: true })).toBeVisible();
+    await expect(statistics.getByRole("link")).toHaveCount(3);
+    await expect(statistics).toContainText("EU respondents aged 15+ · 2023 survey");
+    await expect(statistics).toContainText("EU adults aged 55–64 · 2022 data");
+    await expect(statistics).toContainText("not worldwide estimates or results from WeKnow English");
+    await expect(page.locator("[data-testimonial-samples]")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `../.codex-build/homepage-ecosystem-${width}.png`, fullPage: true });
     await page.getByRole("link", { name: "See the complete English teaching workflow" }).click();

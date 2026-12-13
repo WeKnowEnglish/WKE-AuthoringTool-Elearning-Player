@@ -1,4 +1,3 @@
-import { canShowTestimonialSamples } from "@/lib/marketing/testimonial-samples";
 import { mediaUrl } from "@/lib/media/public-media-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -86,7 +85,7 @@ export default async function LevelLandingPage({ searchParams }: { searchParams?
       <div className="min-h-dvh bg-[var(--landing-page-bg)] text-kid-ink">
         <LandingHeader compact />
         <main>
-          <TeacherHomepage showTestimonialSamples={canShowTestimonialSamples({ nodeEnv: process.env.NODE_ENV, deploymentEnv: process.env.WKE_DEPLOYMENT_ENV, appOrigin: process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_ORIGIN })} />
+          <TeacherHomepage />
         </main>
         <SiteFooter />
       </div>

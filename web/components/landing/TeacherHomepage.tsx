@@ -1,7 +1,7 @@
 import { ArrowDown, BookOpen, Pencil, Video, ClipboardCheck, Users, CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { TESTIMONIAL_SAMPLES } from "@/lib/marketing/testimonial-samples";
+import { LANGUAGE_LEARNING_STATISTICS } from "@/lib/marketing/language-learning-statistics";
 import { DailyRoutinesSample } from "./DailyRoutinesSample";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
 
@@ -44,7 +44,7 @@ const steps = [
   ["Review", "Choose the next learning step.", "review"],
 ] as const;
 
-export function TeacherHomepage({ showTestimonialSamples = false }: { showTestimonialSamples?: boolean }) {
+export function TeacherHomepage() {
   return (
     <>
       <section className="bg-[#181434] text-white" aria-labelledby="home-heading">
@@ -120,19 +120,22 @@ export function TeacherHomepage({ showTestimonialSamples = false }: { showTestim
         </div>
       </section>
 
-      {showTestimonialSamples ? <section aria-labelledby="testimonials-heading" data-testimonial-samples className="border-b border-slate-200 bg-white">
+      <section aria-labelledby="language-learning-heading" data-language-learning-statistics className="border-b border-slate-200 bg-white">
         <div className={`${shell} py-6 sm:py-9`}>
-          <h2 id="testimonials-heading" className="text-2xl font-extrabold tracking-tight text-slate-950">Teacher voices</h2>
-          <p className="mt-2 text-sm font-semibold text-amber-900">Design preview: fictional sample quotes, not real teacher endorsements.</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {TESTIMONIAL_SAMPLES.map(sample => <figure key={sample.role} className="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
-              <span aria-hidden="true" className="text-3xl font-extrabold leading-none text-violet-500">“</span>
-              <blockquote className="mt-1 text-sm leading-relaxed text-slate-800">{sample.quote}</blockquote>
-              <figcaption className="mt-3 text-xs font-bold text-violet-800">{sample.role} · Fictional sample</figcaption>
-            </figure>)}
-          </div>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">A foundation for lifelong language learning</p>
+          <h2 id="language-learning-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Language skills reach beyond the classroom</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">Help students build the curiosity and confidence to keep using languages throughout their lives.</p>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            {LANGUAGE_LEARNING_STATISTICS.map(stat => <div key={stat.title} className="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
+              <dt className="text-sm font-extrabold text-slate-950">{stat.title}</dt>
+              <dd className="mt-2 text-4xl font-extrabold tracking-tight text-violet-700">{stat.value}</dd>
+              <dd className="mt-2 text-sm leading-relaxed text-slate-700">{stat.description}</dd>
+              <dd className="mt-3 text-xs leading-relaxed text-slate-600">{stat.population}<br /><a href={stat.href} className={`${focus} inline-flex min-h-11 items-center font-semibold text-violet-800 outline-violet-700 underline underline-offset-4`}>{stat.source} ↗</a></dd>
+            </div>)}
+          </dl>
+          <p className="mt-3 text-xs leading-relaxed text-slate-600">These European surveys describe reported views and language skills. They are not worldwide estimates or results from WeKnow English.</p>
         </div>
-      </section> : null}
+      </section>
 
       <section className="bg-violet-50/60" aria-labelledby="resources-heading">
         <div className={`${shell} py-6 sm:py-9`}>

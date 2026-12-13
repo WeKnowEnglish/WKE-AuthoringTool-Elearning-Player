@@ -124,13 +124,13 @@ test("the homepage exposes its search copy and the Daily Routines pack link", as
   const response = await request.get("/");
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
-  expect(html).toMatch(/<title>Ready-to-Use ESL Activities for Teachers.*WeKnow English<\/title>/);
-  expect(html).toMatch(/<meta name="description" content="Try a free picture quiz, find editable ESL lesson plans/);
+  expect(html).toMatch(/<title>English Teaching Platform for Teachers.*WeKnow English<\/title>/);
+  expect(html).toMatch(/<meta name="description" content="Teach English with ready-made ESL activities/);
   expect(html).toContain('rel="canonical" href="https://weknowenglish.online"');
 
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ready-to-use ESL activities for your class.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your English classroom, connected.");
   await expect(page.getByRole("heading", { name: "Free ESL lesson plans and classroom games" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Teacher sign in" })).toHaveAttribute("href", "/login?portal=teacher");
   await expect(page.getByRole("banner").getByRole("link", { name: "Student sign in" })).toHaveAttribute("href", "/students");

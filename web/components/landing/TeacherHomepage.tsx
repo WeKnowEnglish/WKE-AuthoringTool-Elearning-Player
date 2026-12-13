@@ -1,8 +1,11 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, BookOpen, Pencil, Video, ClipboardCheck, Users, CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { DailyRoutinesSample } from "./DailyRoutinesSample";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
 
+import { TEACHER_PLATFORM_FEATURES, TEACHER_PLATFORM_PATH } from "@/lib/marketing/teacher-platform";
+
+const featureIcons = [BookOpen, Pencil, Video, ClipboardCheck, Users, CalendarCheck];
 const shell = "mx-auto max-w-6xl px-4 sm:px-8";
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4";
@@ -25,9 +28,10 @@ const resources = [
 ] as const;
 
 const steps = [
-  ["Choose", "Start with a ready-made activity from the WKE Library."],
-  ["Assign", "Invite students with a class code and share the activity."],
-  ["Review", "Check responses to decide what to practice next."],
+  ["Prepare", "Choose ready-made materials or create practice for one learning objective."],
+  ["Teach", "Use the activity in class or teach a small group live online."],
+  ["Assign", "Share follow-up homework with the students in your class."],
+  ["Review", "Check student responses and decide what to practise next."],
 ] as const;
 
 export function TeacherHomepage() {
@@ -40,20 +44,20 @@ export function TeacherHomepage() {
               For primary English teachers and tutors
             </p>
             <h1 id="home-heading" className="mt-3 max-w-[15ch] text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Ready-to-use{" "}<span className="block">ESL activities</span>{" "}<span className="block text-violet-200">for your class.</span>
+              Your English classroom,{" "}<span className="block text-violet-200">connected.</span>
             </h1>
             <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-violet-100 sm:text-lg">
-              Try a picture quiz, grab an editable lesson plan, or assign ready-made English practice to your students.
+              Ready-made ESL activities, live online teaching, activity creation, homework and class management—all with WeKnow English.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <a href="#daily-routines-quiz" className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-violet-950 outline-white hover:bg-violet-100`}>
+              <a href="#daily-routines-quiz" className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl border border-violet-300 px-5 py-2.5 text-sm font-extrabold text-white outline-white hover:bg-violet-900`}>
                 Try the free quiz <ArrowDown size={16} aria-hidden="true" />
               </a>
               <TrackedMarketingLink
                 href="/teacher/signup"
                 event="teacher_signup_start"
                 eventProps={{ cta: "homepage_beta", userRole: "teacher" }}
-                className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl px-1.5 py-2.5 text-sm font-extrabold text-white outline-white underline decoration-violet-300 underline-offset-4 hover:text-violet-200`}
+                className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-violet-950 outline-white hover:bg-violet-100`}
               >
                 Explore Teacher Beta <span aria-hidden="true">→</span>
               </TrackedMarketingLink>
@@ -69,9 +73,9 @@ export function TeacherHomepage() {
       <section className="border-b border-slate-200 bg-white" aria-labelledby="workflow-heading">
         <div className={`${shell} py-9 sm:py-12`}>
           <h2 id="workflow-heading" className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-            Bring one activity to class
+            One teaching workflow, from preparation to progress
           </h2>
-          <ol className="mt-5 grid gap-4 sm:grid-cols-3 sm:gap-6">
+          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
             {steps.map(([title, body], index) => (
               <li key={title} className="flex items-start gap-3">
                 <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-extrabold text-violet-800">{index + 1}</span>
@@ -85,6 +89,27 @@ export function TeacherHomepage() {
           <Link href="/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary" className={`${focus} mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-extrabold text-violet-800 outline-violet-700 underline underline-offset-4`}>
             Open the WKE Library <span aria-hidden="true">→</span>
           </Link>
+        </div>
+      </section>
+
+      <section className="border-b border-violet-100 bg-violet-50/60" aria-labelledby="platform-heading">
+        <div className={`${shell} py-9 sm:py-12`}>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">The WeKnow English teaching platform</p>
+          <h2 id="platform-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">More of your teaching day, in one place</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">Start with one useful activity. Connect it to live teaching, your classes and practice at home as you build your teaching routine.</p>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {TEACHER_PLATFORM_FEATURES.map((feature, index) => {
+              const Icon = featureIcons[index];
+              return <li key={feature.id} className="rounded-2xl border border-violet-200 bg-white p-5">
+                <Icon size={24} aria-hidden="true" className="text-violet-700" />
+                <h3 className="mt-3 text-lg font-extrabold text-slate-950">{feature.title}</h3>
+                {"scope" in feature ? <p className="mt-1 text-xs font-bold text-teal-800">{feature.scope}</p> : null}
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">{feature.summary}</p>
+                <Link href={`${TEACHER_PLATFORM_PATH}#${feature.id}`} className={`${focus} mt-3 inline-flex min-h-11 items-center text-sm font-bold text-violet-800 outline-violet-700 underline underline-offset-4`}>{feature.title} <span aria-hidden="true" className="ml-1">→</span></Link>
+              </li>;
+            })}
+          </ul>
+          <Link href={TEACHER_PLATFORM_PATH} className={`${focus} mt-5 inline-flex min-h-11 items-center font-extrabold text-violet-800 outline-violet-700 underline underline-offset-4`}>See the complete English teaching workflow →</Link>
         </div>
       </section>
 

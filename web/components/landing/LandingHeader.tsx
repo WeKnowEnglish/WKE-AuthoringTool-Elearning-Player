@@ -18,6 +18,7 @@ function CompactHomepageHeader() {
           aria-label="Main navigation"
           className="order-last flex w-full flex-wrap items-center gap-x-1.5 border-t border-violet-100 sm:order-none sm:ml-auto sm:w-auto sm:gap-x-1 sm:border-0"
         >
+          <Link href="/english-teaching-platform" className={compactLink}>For teachers</Link>
           <Link href="/resources" className={compactLink}>Free resources</Link>
           <Link href="/articles" className={compactLink}>Articles</Link>
           <Link href="/parents" className={compactLink}>Parents</Link>

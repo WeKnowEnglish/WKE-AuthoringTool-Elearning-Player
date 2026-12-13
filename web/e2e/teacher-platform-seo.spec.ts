@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+for (const width of [320, 1440]) {
+  test(`teachers can discover the full platform at ${width}px`, async ({ page, request, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.route("**/api/traffic/arrival", route => route.fulfill({ status: 204 }));
+    await page.goto("/?view=homepage&utm_source=marketing_qa");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your English classroom, connected.");
+    await expect(page.getByRole("heading", { name: "More of your teaching day, in one place" })).toBeVisible();
+    await page.screenshot({ path: `../.codex-build/homepage-ecosystem-${width}.png`, fullPage: true });
+    await page.getByRole("link", { name: "See the complete English teaching workflow" }).click();
+    await expect(page).toHaveURL(/\/english-teaching-platform$/);
+    await expect(page).toHaveTitle(/ESL Teaching Tools: Live Classes, Activities & Homework/);
+    const nav = page.getByRole("navigation", { name: "English teaching tools" });
+    await expect(nav.getByRole("link")).toHaveCount(6);
+    for (const link of await nav.getByRole("link").all()) {
+      const href = await link.getAttribute("href");
+      await expect(page.locator(href!)).toHaveCount(1);
+    }
+    await nav.getByRole("link", { name: "Automatic classroom attendance" }).click();
+    await expect(page.locator("#attendance")).toContainText("separate from the three-student Beta live room");
+    await expect(page.locator("#beta-heading").locator("..")).toContainText("up to three students");
+    await expect(page.getByRole("link", { name: /Start with Teacher Beta/ }).last()).toHaveAttribute("href", "/teacher/signup");
+    await page.getByText("How many students can join a Teacher Beta live lesson?", { exact: true }).click();
+    await expect(page.getByText("The Teacher Beta live room supports one teacher and up to three students.", { exact: false })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: `../.codex-build/teacher-platform-${width}.png`, fullPage: true });
+    const response = await request.get("/english-teaching-platform");
+    expect(response.ok()).toBeTruthy();
+    const html = await response.text();
+    expect(html).toContain('rel="canonical" href="https://weknowenglish.online/english-teaching-platform"');
+    expect(html).toContain('property="og:url" content="https://weknowenglish.online/english-teaching-platform"');
+    const json = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const graph = JSON.parse(json!)["@graph"];
+    expect(graph.some((node: { "@type": string }) => node["@type"] === "WebApplication")).toBeTruthy();
+    expect(graph.find((node: { "@type": string }) => node["@type"] === "WebApplication").aggregateRating).toBeUndefined();
+    expect(await (await request.get("/sitemap.xml")).text()).toContain("https://weknowenglish.online/english-teaching-platform");
+  });
+}

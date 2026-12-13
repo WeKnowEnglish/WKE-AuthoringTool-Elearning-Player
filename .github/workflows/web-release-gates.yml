@@ -79,6 +79,9 @@ jobs:
       - name: Test Hostinger release metadata
         run: npm run test:hostinger:release-metadata
 
+      - name: Test released media URL rewrites
+        run: npm run test:hostinger:released-media
+
       - name: Install browser
         run: npx playwright install chromium
 

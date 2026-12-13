@@ -30,3 +30,7 @@ The managed output is web/dist, with server.js and traced dependencies. web/.nex
 The distinct temporary hostname preview-weknowenglish-online-956996.hostingersite.com uses codex/infra-002-managed-release. It had npm CLI failures before dependency resolution, despite a clean local install, a regenerated workspace lock, and trials with and without an npm pin. Support reported refreshing that installer. Those private status/logs are user-supplied because the connected API did not locate either site and browser tools failed to initialize.
 
 Do not assume that updating the temporary site updates the custom preview. The current requested deployment is the custom preview branch above. Production weknowenglish.online remains outside this deployment.
+
+## Released media URL normalization
+
+The hosted runtime exposes a valid uppercase HTTPS project URL. The old rewrite builder used a case-sensitive https:// prefix check, silently producing zero media rewrites. Release rewrites now parse/canonicalize the URL, accept server-only SUPABASE_URL when public build variables are absent, and retain the explicit media-base override. Only manifest-listed media paths are proxied; malformed, credential-bearing, query or fragment bases are rejected. Regression checks run via npm run test:hostinger:released-media from web.

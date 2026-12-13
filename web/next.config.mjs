@@ -92,10 +92,17 @@ const nextConfig = {
   },
   // Known released assets fall back to the existing media store; local files win.
   async rewrites() {
-    const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
-    const base = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.trim().replace(/\/+$/, "") ||
+    const supabase = (process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim())?.replace(/\/+$/, "");
+    const rawBase = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.trim().replace(/\/+$/, "") ||
       (supabase ? supabase + "/storage/v1/object/public/site_media" : "");
-    if (!base.startsWith("https://")) return [];
+    let base;
+    try {
+      const parsed = new URL(rawBase);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash) return [];
+      base = parsed.href.replace(/\/+$/, "");
+    } catch {
+      return [];
+    }
     return { beforeFiles: [], afterFiles: [], fallback: digitalRelease.files.map(file => ({
       source: file.path, destination: base + "/" + digitalRelease.releasePrefix + file.path,
     })) };

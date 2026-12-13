@@ -78,7 +78,8 @@
     "supabase:reset": "supabase db reset",
     "supabase:new": "supabase migration new",
     "assets:verify-release": "node scripts/sync-release-media.mjs --seasonal",
-    "assets:sync-release": "node scripts/sync-release-media.mjs --seasonal --restore"
+    "assets:sync-release": "node scripts/sync-release-media.mjs --seasonal --restore",
+    "test:hostinger:released-media": "node --test scripts/released-media-rewrites.test.mjs"
   },
   "dependencies": {
     "@daily-co/daily-js": "^0.91.0",

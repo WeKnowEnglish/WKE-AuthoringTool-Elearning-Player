@@ -1,6 +1,6 @@
 # Digital and seasonal library release — 13 December 2026
 
-> Current gate (14 December): the custom preview successfully deployed the SWC WASM compatibility release e95623d. Media origin correction cbcb1a8 is pushed and awaits hosted verification. The original first-load error is unconfirmed. The initial local production candidate e16e0bc predates installer/media repairs and must not be promoted; prepare a fresh candidate from the verified current preview tree after review.
+> Current gate (14 December): custom preview cbcb1a8 is deployed and verified: 19 public pages, 243 media checksums, five PDF checksums and audio Range 206 passed. The original first-load error remains unconfirmed. Production remains d1953d2. The initial local production candidate e16e0bc predates installer/media repairs and must not be promoted; prepare a fresh candidate from the verified current preview tree after review.
 
 ## Review scope
 
@@ -121,3 +121,9 @@ Source ac161b9 normalizes media bases through URL parsing, supports server-only 
 The complete managed build passed with the uppercase public URL, native SWC blocked and compiler registry lookup forbidden. With ignored media omitted locally, the packaged server passed all 19 pages, 243 complete original media checksums, five PDF checksums and audio Range 206. Four fresh local mobile browser contexts (homepage, winter hub, animal practice, teacher login) returned 200 with no page errors or 5xx responses. Hosted headless browser probes were challenged by Hostinger with its browser-check page, so they are not evidence that hosted client hydration passed. Runtime-log API access remained unavailable (404).
 
 Archive 49,607,420 bytes. Receipts: released-media-origin-build-receipt.json, standalone-content-receipt.json, fresh-local-page-loads.json and fresh-page-loads.json under ignored .codex-build/release-audit. Original local media files were restored. Hosted verification of cbcb1a8 is pending; the original first-load report remains unconfirmed.
+
+## Hosted media correction verified — 14 December 2026
+
+Custom preview reported exact release cbcb1a8372028d7ecf2e8cfc4e781199a937bb42 healthy twice. The hosted audit passed all 19 digital/seasonal public pages, 13 teacher sign-in gates and editable guide downloads, all 243 released media files by complete original byte count and SHA-256, all five PDFs by complete checksum and HEAD, audio Range 206, sitemap entries and unknown-pack 404. Receipt: ignored .codex-build/release-audit/hosted-content-receipt.json, including exact release health and check time.
+
+Production health still reports d1953d2909590045c07d065f2b1e2bf6b068521e; no production deployment was performed. The original intermittent first-load report remains unconfirmed because no error message or reproducible trigger was provided. Hosted headless browser checks encountered the hosting browser challenge, so hosted client-side hydration has not been independently validated.

@@ -53,3 +53,23 @@ After approval, deploy exactly the reviewed tree, require two consecutive exact-
 ## Hosted deployment follow-up required
 
 The exact-release health gate timed out after 900 seconds: preview still reported 99ba9c4, while the new winter hub returned 404 even with cache bypass. The Hostinger API returned no matching site. Automatic approval review rejected selecting an environment-variables tab because it could expose secrets; the safer status-view browser failed to initialize with a kernel-assets error. No environment variables were read or changed. Read the latest preview deployment status/log in hPanel before retrying or promoting. A status question is pending with the user. No production branch was changed. Pending-state receipt: .codex-build/release-audit/preview-deployment-pending.json.
+
+## Temporary Hostinger preview source corrected — 14 December 2026
+
+The user supplied the failing build for `preview-weknowenglish-online-956996.hostingersite.com`. This is the older temporary preview referenced by archived commit `cdb24b8493bd53c3bf51c90e7d5e1da753ef7fd8`, rather than the December preview deployment branch previously monitored. The custom preview still served `99ba9c4`; the temporary hostname returned 403 at `/` and 404 at `/api/health`. Domain association between them is not established by these checks.
+
+Build `01a270b7-ac46-73a5-b0fa-3bc032efb2b0` restored previous deployment source, reported Output directory: none, and failed during dependency installation before the managed build. Its abbreviated npm error does not identify the underlying exception stack. An earlier supplied analysis showed a successful managed build followed by an output-directory mismatch. These are separate failure stages; do not label the npm exception as an output-directory error.
+
+The current release's root build already creates `web/dist`. Updated `.hostinger/site.json` and `.hostinger/README.md` record the actual temporary site, requested branch, repository-root build, `web/dist` output and `server.js` entry. This metadata does not automatically change hPanel settings. The user stated the output-directory setting was applied in hPanel; a subsequent fresh Git build must read that setting, rather than restoring an old deployment configuration/source.
+
+Recreated the absent remote branch `codex/infra-002-managed-release` with commit `bde9a5553c592ffd7a025c7f090dd1044a9ee23c`, preserving `cdb24b84` as its parent and using the full consolidated release tree. Pushed this branch and source configuration commit `7382d04`; no forced push or production update occurred.
+
+Validation on this exact deployment commit:
+
+- A clean `npm ci --no-audit --no-fund` under Node 24.14.1 and npm 11.11.0 installed 941 packages with normal lifecycle scripts, without legacy-peer-deps or the reported npm exception. This is a Windows local check, not a claim that Hostinger's Linux/npm environment is repaired.
+- The full managed build passed: 172 grammar checks, application compilation, TypeScript, static generation and `Managed-hosting standalone bundle: OK (web/dist)`.
+- Seven release identity/controller checks passed.
+- Started `node server.js` from inside `web/dist`, verified `/api/health` reported exact commit bde9a55, checked the winter hub and preview noindex, and downloaded Winter Science Lab with its original SHA-256.
+- The GitHub-shaped source archive is 49,659,396 bytes. Original ignored media copies were restored after packaging.
+
+Receipt: `.codex-build/release-audit/infra-002-build-receipt.json`. Hosted verification of this temporary site remains pending. In hPanel, require a new **Git** build from bde9a55, output `web/dist`, entry `server.js`; do not use Restore previous deployment source. If installation still fails on that commit, obtain the complete npm debug stack before changing dependencies or npm versions. Production remains untouched.

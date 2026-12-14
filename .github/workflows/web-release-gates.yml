@@ -82,6 +82,9 @@ jobs:
       - name: Test released media URL rewrites
         run: npm run test:hostinger:released-media
 
+      - name: Test canonical host redirects
+        run: node --test scripts/canonical-redirects.test.mjs
+
       - name: Install browser
         run: npx playwright install chromium
 

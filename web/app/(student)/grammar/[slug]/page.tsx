@@ -4,6 +4,7 @@ import { GrammarPosterPage } from "@/components/grammar/poster/GrammarPosterPage
 import { getGrammarCatalogEntry } from "@/lib/grammar-builder";
 import { GrammarModuleLoadError } from "@/lib/grammar-builder/load-poster-module-by-slug";
 import { loadPosterModuleBySlugAsync } from "@/lib/grammar-builder/resolve-poster-module";
+import { buildPublicMetadata } from "@/lib/seo/build-metadata";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,10 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
-  return {
+  return buildPublicMetadata({
     title: `${entry.title} — Grammar`,
     description: entry.description ?? `Learn ${entry.title}.`,
-  };
+    pathname: `/grammar/${slug}`,
+  });
 }
 
 export default async function GrammarPosterRoutePage({ params }: Props) {

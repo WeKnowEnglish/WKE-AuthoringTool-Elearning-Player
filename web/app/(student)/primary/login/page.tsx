@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PortalLoginPanel } from "@/components/auth/PortalLoginPanel";
@@ -9,8 +10,10 @@ import { getAppRole, STUDENT_DEFAULT_PATH } from "@/lib/auth/roles";
 import { isSecondaryEligibleBand } from "@/lib/auth/student-bands";
 import { STUDENT_SECONDARY_LOGIN_PATH } from "@/lib/auth/student-login";
 import { createClient } from "@/lib/supabase/server";
+import { robotsNoIndexFollow } from "@/lib/seo/robots-policy";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Primary student sign in", robots: robotsNoIndexFollow };
 
 type Props = {
   searchParams?: Promise<{

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PortalLoginPanel, type PortalKind } from "@/components/auth/PortalLoginPanel";
 import { resolvePostLoginPath } from "@/lib/auth/post-login-path";
@@ -8,8 +9,10 @@ import {
 import { getAppRole, isTeacherBeta, mustChangePassword } from "@/lib/auth/roles";
 import { resolveStudentDoorBand } from "@/lib/auth/student-login";
 import { createClient } from "@/lib/supabase/server";
+import { robotsNoIndexFollow } from "@/lib/seo/robots-policy";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Sign in", robots: robotsNoIndexFollow };
 
 type Props = {
   searchParams?: Promise<{

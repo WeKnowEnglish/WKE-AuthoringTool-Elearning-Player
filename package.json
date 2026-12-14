@@ -17,7 +17,14 @@
     "wait:hostinger:release": "npm run wait:hostinger:release --workspace=web"
   },
   "overrides": {
-    "sharp": "0.35.5"
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sharp": "0.35.5",
+    "onnxruntime-node": "1.31.1"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "cross-env": "^10.1.0"

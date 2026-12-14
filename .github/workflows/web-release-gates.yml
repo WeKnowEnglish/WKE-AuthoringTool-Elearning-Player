@@ -50,15 +50,19 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Report the bundled Node and npm versions
+        working-directory: .
+        run: |
+          node --version
+          npm --version
+
       - name: Install dependencies
         working-directory: .
         run: npm ci
 
       - name: Audit production dependencies
-        run: npm run audit:production
-
-      - name: Audit standalone production dependencies
-        run: npm audit --package-lock-only --workspaces=false --omit=dev --audit-level=high
+        working-directory: .
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Lint
         run: npm run lint -- --quiet
@@ -74,6 +78,9 @@ jobs:
 
       - name: Test Hostinger release metadata
         run: npm run test:hostinger:release-metadata
+
+      - name: Test released media URL rewrites
+        run: npm run test:hostinger:released-media
 
       - name: Install browser
         run: npx playwright install chromium

@@ -3,6 +3,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
+import { resolveCompanionDownload } from "./resolve-companion-download";
 import {
   findLessonBySlug,
   findPackBySlug,
@@ -41,6 +42,7 @@ export type ResolvedMiniSeriesDownload = {
 export async function resolveMiniSeriesDownload(
   resourceId: string,
 ): Promise<ResolvedMiniSeriesDownload | null> {
+  if (resourceId.startsWith("companion:")) return resolveCompanionDownload(resourceId);
   const ref = parseMiniSeriesResourceId(resourceId);
   if (!ref) return null;
   return buildDownload(ref);

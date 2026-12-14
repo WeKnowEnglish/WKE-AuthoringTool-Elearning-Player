@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A printable-pack companion from WeKnow English. One short classroom picture check.">
+<title>Caring for a Pet | WeKnow English</title>
+<style>
+:root{color-scheme:light;--ink:#181434;--paper:#f8f7ff;--purple:#6d28d9;--violet:#eadfff;--teal:#0f766e;--mint:#dff5ee;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.42}
+header{color:white;background:var(--ink);padding:clamp(1.25rem,4vw,2.5rem) max(1rem,calc((100vw - 52rem)/2));padding-bottom:1.35rem}
+.brand{font-size:.82rem;text-transform:uppercase;letter-spacing:.105em;font-weight:800;color:#e1d5ff;margin:0 0 .35rem}
+h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.1;margin:0;letter-spacing:-.025em}
+header p:last-child{font-size:clamp(1rem,3vw,1.18rem);margin:.55rem 0 .15rem;color:#f5f0ff}
+main{max-width:54rem;margin:0 auto;padding:clamp(.75rem,3vw,1.25rem)}
+.quiz{background:#fff;border:1px solid #d9c9f7;border-radius:1.25rem;padding:clamp(.9rem,3.8vw,1.7rem);box-shadow:0 8px 26px #1814340c}
+.counter{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#5b21b6;margin:0 0 .28rem}
+h2{font-size:clamp(1.34rem,4.6vw,2.16rem);line-height:1.2;margin:0;letter-spacing:-.015em}
+h2:focus{outline:none}
+.scene{margin:.85rem 0 0;background:#f6f3ff;border:1px solid #e3d8f9;border-radius:.85rem;display:flex;justify-content:center;align-items:center;min-height:6rem;padding:.55rem}
+.scene img{display:block;width:100%;max-width:30rem;height:auto;object-fit:contain}
+.scene.weather img{width:6rem}.scene.icon img{max-width:12.75rem;max-height:10rem}
+.choices{display:grid;gap:.58rem;margin:1rem 0 0;grid-template-columns:1fr}
+.choices.pictures{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.option{border:1.5px solid #cabade;border-radius:.83rem;min-height:3.2rem;background:var(--paper);font-size:clamp(1rem,3.4vw,1.18rem);font-weight:720;padding:.62rem .65rem;text-align:left}
+.option:hover{border-color:var(--purple);background:#f2edff}
+.option.wrong{color:#723d0b;border-color:#b66a22;background:#fff5de}
+.option.right{color:#064842;background:var(--mint);border-color:var(--teal)}
+.option[aria-disabled="true"]{cursor:default}
+.option:not(.right)[aria-disabled="true"]{opacity:.72}
+.pictures .option{min-width:0;min-height:5rem;padding:.45rem .25rem;text-align:center}
+.art{min-width:0;min-height:2rem;display:flex;justify-content:center;align-items:center;gap:.1rem;margin:0 auto}
+.art img{min-width:0;width:min(33%,3.4rem);height:auto;aspect-ratio:1;object-fit:contain}
+.art img:only-child{width:min(100%,5.1rem);height:auto}
+.counting .art img{width:min(30%,3.4rem)}
+.caption{display:block;margin:.4rem auto 0;font-size:clamp(.77rem,2.45vw,1rem)}
+.status{min-height:1.55em;margin:.85rem 0 .3rem;font-weight:780;color:#075e55}
+.status.try{color:#713e0c}
+.actions{margin:.7rem 0 0;display:flex;justify-content:flex-start}
+.next{background:var(--purple);border:0;color:white;padding:.55rem 1.03rem;min-height:3rem;font-weight:800;border-radius:.78rem}
+.next:hover{background:#571bb3}
+.lead{font-size:1.1rem;margin:.8rem 0 1rem}
+footer{margin:0 auto;max-width:54rem;padding:0 clamp(.75rem,3vw,1.25rem) 1.3rem;color:#4b456b;font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><p class="brand">WeKnow English · A1 classroom practice</p><h1>Caring for a Pet</h1><p>Look at each picture. Say what Pip the pretend dog needs.</p></header>
+<main>
+<section class="quiz" aria-labelledby="question">
+<p id="counter" class="counter"></p>
+<h2 id="question" tabindex="-1">Picture check</h2>
+<div id="scene" class="scene" hidden></div>
+<div id="choices" class="choices" role="group" aria-label="Answer choices"></div>
+<p id="status" class="status" role="status" aria-atomic="true"></p>
+<p id="final" class="lead" hidden></p>
+<div class="actions"><button type="button" id="next" class="next" hidden>Next question</button></div>
+<noscript><p>This quick check needs JavaScript. You can also use the practice slides in the PowerPoint.</p></noscript>
+</section>
+</main>
+<footer>Works offline. No sign-in. Answers aren’t saved.</footer>
+<script id="content" type="application/json">{"title":"Caring for a Pet","intro":"Look at each picture. Say what Pip the pretend dog needs.","takeaway":"Pick one card and ask a partner, “What does it need?” Answer, “It needs …”","questions":[{"text":"What does it need?","options":[{"label":"It needs food."},{"label":"It needs water."},{"label":"It needs a place to rest."}],"correct":1,"retry":"Look for the water bowl. Try again.","feedback":"Yes. It needs water.","scene":{"key":"water","alt":"A water bowl with a drop of water.","style":"icon"}},{"text":"What does it need?","options":[{"label":"It needs a place to rest."},{"label":"It needs water."},{"label":"It needs food."}],"correct":0,"retry":"Look at the soft place for Pip to lie down.","feedback":"Yes. It needs a place to rest.","scene":{"key":"rest","alt":"A soft dog bed for Pip to lie down.","style":"icon"}},{"text":"What does it need?","options":[{"label":"It needs water."},{"label":"It needs a place to rest."},{"label":"It needs food."}],"correct":2,"retry":"Look at what’s in the bowl.","feedback":"Yes. It needs food.","scene":{"key":"food","alt":"A bowl of dog food.","style":"icon"}}],"images":{"water":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzYwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCI+CjxlbGxpcHNlIGN4PSIxODAiIGN5PSIzMDEiIHJ4PSIxMzciIHJ5PSIxOSIgZmlsbD0iIzE2M0U0MyIgb3BhY2l0eT0iLjA4Ii8+CjxwYXRoIGQ9Ik0xNzcgMzBjLTIyIDQxLTQ2IDU3LTQ2IDg4IDAgMjkgMjAgNDkgNDkgNDlzNTAtMjEgNTAtNDljMC0zMS0yNC00Ny00Ny04OFoiIGZpbGw9IiM2RENGRjQiIHN0cm9rZT0iIzE4NEU3OCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNTUgMTEwYy00IDE0IDIgMjcgMTQgMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q3RjdGRiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTQ0IDIxM2gyNzJsLTI1IDYzYy04IDIzLTM0IDMyLTExMSAzMnMtMTA1LTktMTEyLTMyWiIgZmlsbD0iIzU1NzdERCIgc3Ryb2tlPSIjMjIzODZFIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGVsbGlwc2UgY3g9IjE4MCIgY3k9IjIxMSIgcng9IjEzNiIgcnk9IjM0IiBmaWxsPSIjREZGOEZGIiBzdHJva2U9IiMyMjM4NkUiIHN0cm9rZS13aWR0aD0iOCIvPgo8ZWxsaXBzZSBjeD0iMTgwIiBjeT0iMjE0IiByeD0iMTA5IiByeT0iMjEiIGZpbGw9IiM2NUNCREQiLz4KPHBhdGggZD0iTTExNyAyMTFjMjctOCA1Ny03IDgzLTRtMTYgOCAyMyAxIiBmaWxsPSJub25lIiBzdHJva2U9IiNENUZDRkYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik05NCAyNThjMjUgMTUgNjcgMjEgOTEgMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzlCQjZGRSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==","rest":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzYwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCI+CjxlbGxpcHNlIGN4PSIxODAiIGN5PSIyODQiIHJ4PSIxMzkiIHJ5PSIxNyIgZmlsbD0iIzNDMjg1OCIgb3BhY2l0eT0iLjEwIi8+CjxwYXRoIGQ9Ik01NCAxNzhjMS00OCA0OS03MCAxMjYtNzBzMTI0IDIyIDEyNiA3MHY2NGMtMyAyOC00MSA0NS0xMjYgNDVzLTEyMy0xNy0xMjYtNDVaIiBmaWxsPSIjOUE3QUQ2IiBzdHJva2U9IiM0NTI5NkQiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNNzcgMTgxYzEtMzIgNDQtNDkgMTAzLTQ5IDYwIDAgMTAzIDE3IDEwMyA0OXMtNDMgNTEtMTAzIDUxYy01OSAwLTEwMi0xOS0xMDMtNTFaIiBmaWxsPSIjRTlEN0ZGIiBzdHJva2U9IiM2MzQzOTUiIHN0cm9rZS13aWR0aD0iNyIvPgo8cGF0aCBkPSJNOTggMTk0YzIyLTIyIDQ3LTMwIDc4LTMzbDQ1IDY4Yy0xMiA0LTI1IDctNDEgNy0zOCAwLTY3LTktODItMTlaIiBmaWxsPSIjNURCREIwIiBzdHJva2U9IiMyODZBNkEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTE1IDE5NmMxMi04IDMzLTE1IDU1LTE3bS0yOCAyOWM5LTMgMjQtNyAzNy03IiBmaWxsPSJub25lIiBzdHJva2U9IiNCN0YwREYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik01NCAyMjNjMTcgMTcgNTYgMzAgMTI2IDMwczEwOS0xMyAxMjYtMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ1Mjk2RCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTk2IDI1MWMyOCA5IDU1IDEyIDc0IDExIiBmaWxsPSJub25lIiBzdHJva2U9IiNDREIyRjgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik0yMTEgMTYyYzctMTIgMjQtMTYgNDItMTAgOSAzIDEzIDggMTMgMTYtMSA5LTEwIDE2LTI1IDE3LTE4IDItMzQtMTItMzAtMjNaIiBmaWxsPSIjRjlFREZEIiBzdHJva2U9IiM2MzQzOTUiIHN0cm9rZS13aWR0aD0iNCIvPgo8L3N2Zz4K","food":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMzYwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCI+CjxlbGxpcHNlIGN4PSIxODAiIGN5PSIyODkiIHJ4PSIxMzciIHJ5PSIxOSIgZmlsbD0iIzRGMzc0NSIgb3BhY2l0eT0iLjA5Ii8+CjxwYXRoIGQ9Ik00NCAxOTloMjcybC0yNSA2M2MtOCAyMy0zNCAzMi0xMTEgMzJzLTEwNS05LTExMi0zMloiIGZpbGw9IiNFNjk4NTkiIHN0cm9rZT0iIzVCMzUzQiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxlbGxpcHNlIGN4PSIxODAiIGN5PSIyMDAiIHJ4PSIxMzYiIHJ5PSIzOCIgZmlsbD0iI0ZGRTVCMyIgc3Ryb2tlPSIjNUIzNTNCIiBzdHJva2Utd2lkdGg9IjgiLz4KPHBhdGggZD0iTTc5IDE5OGM0LTIyIDI1LTI2IDQ2LTM0IDYtMjAgMjYtMjUgNDMtMjcgMTUtMTMgNDAtOSA1NSA2IDE5IDEgMzEgNSAzNiAyMiAxNCA0IDI5IDE1IDIzIDMyLTkgMTctMzkgMjYtMTAyIDI2cy05Ny0xMS0xMDEtMjVaIiBmaWxsPSIjQTU1RDNGIiBzdHJva2U9IiM1QjM1M0IiIHN0cm9rZS13aWR0aD0iNiIvPgo8ZyBmaWxsPSIjRTZBNDY3IiBzdHJva2U9IiM2MTNDM0IiIHN0cm9rZS13aWR0aD0iNCI+PGVsbGlwc2UgY3g9IjEyNyIgY3k9IjE4NyIgcng9IjE1IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMTY2IiBjeT0iMTcwIiByeD0iMTUiIHJ5PSIxMCIvPjxlbGxpcHNlIGN4PSIyMDgiIGN5PSIxNjIiIHJ4PSIxMyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjI1MCIgY3k9IjE4NyIgcng9IjEzIiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI0IiBjeT0iMjAxIiByeD0iMTUiIHJ5PSI5Ii8+PGVsbGlwc2UgY3g9IjE4MiIgY3k9IjE5NyIgcng9IjE1IiByeT0iMTAiLz48L2c+CjxwYXRoIGQ9Ik05MyAyNDhjMjQgMTQgNjUgMjIgODcgMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZFQzk4RiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTI1NiAyNTdsMTItNCIgc3Ryb2tlPSIjRkVDOThGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K"}}</script>
+<script>
+"use strict";
+const lesson=JSON.parse(document.querySelector("#content").textContent);
+const get=(name)=>document.getElementById(name);
+const counter=get("counter"), question=get("question"), scene=get("scene"), choices=get("choices"), status=get("status"), next=get("next"), final=get("final");
+let index=0, answered=false;
+function image(key,alt){
+  const img=document.createElement("img");
+  img.src=lesson.images[key];img.alt=alt;img.decoding="async";
+  return img;
+}
+function show(moveFocus=false){
+  answered=false;
+  status.textContent="";status.className="status";choices.replaceChildren();scene.replaceChildren();
+  scene.hidden=true;final.hidden=true;next.hidden=true;
+  if(index===lesson.questions.length){
+    counter.textContent="All done";question.textContent="Quick check complete";
+    final.textContent=lesson.takeaway;final.hidden=false;next.textContent="Play again";next.hidden=false;
+  }else{
+    const current=lesson.questions[index];
+    counter.textContent="Question "+(index+1)+" of "+lesson.questions.length;
+    question.textContent=current.text;
+    if(current.scene){
+      scene.className="scene "+(current.scene.style||"");
+      scene.append(image(current.scene.key,current.scene.alt));scene.hidden=false;
+    }
+    choices.className="choices"+(current.options.some(o=>o.images)?" pictures":"")+(lesson.counting?" counting":"");
+    for(const [i,option] of current.options.entries()){
+      const button=document.createElement("button");
+      button.type="button";button.className="option";button.setAttribute("aria-label",option.label);
+      if(option.images){
+        const art=document.createElement("span");art.className="art";art.setAttribute("aria-hidden","true");
+        for(const key of option.images)art.append(image(key,""));
+        button.append(art);
+        if(option.caption){
+          const cap=document.createElement("span");cap.className="caption";cap.textContent=option.label;button.append(cap);
+        }
+      }else button.textContent=option.label;
+      button.addEventListener("click",()=>choose(current,i,button));
+      choices.append(button);
+    }
+  }
+  if(moveFocus) question.focus();
+}
+function choose(current,i,button){
+  if(answered)return;
+  for(const item of choices.children)item.classList.remove("wrong");
+  if(i!==current.correct){
+    status.textContent=current.retry;status.className="status try";button.classList.add("wrong");return;
+  }
+  answered=true;button.classList.add("right");
+  status.textContent=current.feedback;status.className="status";
+  for(const item of choices.children){item.setAttribute("aria-disabled","true");if(item!==button)item.tabIndex=-1}
+  next.textContent=index===lesson.questions.length-1?"Finish check":"Next question";
+  next.hidden=false;
+}
+next.addEventListener("click",()=>{
+  if(index===lesson.questions.length)index=0;else if(answered)index++;
+  else return;
+  show(true);
+});
+show();
+</script>
+</body>
+</html>

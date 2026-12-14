@@ -1,5 +1,6 @@
 "use client";
 
+import { screenNeedsFilledStage } from "@/lib/activity-tracks/track-builder-labels";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -44,6 +45,13 @@ export function LearningTrackPilot() {
   const startScreen = parseStartScreen(searchParams.get("start"));
 
   const remote = useStudioPackQuerySource();
+  // A teacher preview link (?inbox= / ?activity=) must never silently fall back to the
+  // built-in Hobbies demo: show loading, then the real track or a clear error.
+  const remoteRequested = Boolean(
+    searchParams.get("inbox")?.trim() || searchParams.get("activity")?.trim(),
+  );
+  const [remoteApplied, setRemoteApplied] = useState(false);
+  const [remoteError, setRemoteError] = useState<string | null>(null);
   const [pack, setPack] = useState<LearningTrackLessonPlayerPack>(BUILTIN_PACK);
   const [sourceName, setSourceName] = useState<string>(BUILTIN_PACK.title);
   const [generation, setGeneration] = useState(0);
@@ -70,6 +78,7 @@ export function LearningTrackPilot() {
   useEffect(() => {
     if (remote.notice && !remote.rawPack) {
       setImportNotice(remote.notice);
+      if (!remote.loading) setRemoteError(remote.notice);
       return;
     }
     if (!remote.rawPack || !remote.sourceKind) return;
@@ -81,19 +90,25 @@ export function LearningTrackPilot() {
       setPack(next);
       setSourceName(remote.sourceName || next.title);
       setGeneration((n) => n + 1);
+      setRemoteApplied(true);
+      setRemoteError(null);
       setImportNotice(
         remote.sourceKind === "activity"
           ? `Loaded from My Activity Bank (${next.screens.length} screens · ~${next.estimated_minutes} min).`
           : `Loaded from Studio inbox (${next.screens.length} screens · ~${next.estimated_minutes} min).`,
       );
     } catch (error) {
-      setImportNotice(error instanceof Error ? error.message : "Could not parse pack.");
+      const message = error instanceof Error ? error.message : "Could not parse pack.";
+      setImportNotice(message);
+      setRemoteError(message);
     }
-  }, [remote.notice, remote.rawPack, remote.sourceKind, remote.sourceName]);
+  }, [remote.loading, remote.notice, remote.rawPack, remote.sourceKind, remote.sourceName]);
 
   function loadBuiltin() {
     setPack(BUILTIN_PACK);
     setSourceName(BUILTIN_PACK.title);
+    setRemoteApplied(true);
+    setRemoteError(null);
     setGeneration((n) => n + 1);
     setImportNotice(`Loaded builtin ${BUILTIN_PACK.title}.`);
   }
@@ -105,6 +120,8 @@ export function LearningTrackPilot() {
       const next = parseLearningTrackLessonPlayerPack(JSON.parse(await file.text()));
       setPack(next);
       setSourceName(file.name);
+      setRemoteApplied(true);
+      setRemoteError(null);
       setGeneration((n) => n + 1);
       setImportNotice(`Loaded ${file.name} (${next.screens.length} screens).`);
     } catch (error) {
@@ -114,7 +131,10 @@ export function LearningTrackPilot() {
     }
   }
 
-  const remoteLoading = remote.loading;
+  const remoteFailed =
+    remoteRequested && !remote.loading && !remoteApplied && Boolean(remoteError);
+  const remoteLoading =
+    remote.loading || (remoteRequested && !remoteApplied && !remoteFailed);
   const embedViewportRef = useRef<HTMLDivElement>(null);
   const embedContentRef = useRef<HTMLDivElement>(null);
   const [embedScale, setEmbedScale] = useState(1);
@@ -153,9 +173,26 @@ export function LearningTrackPilot() {
     };
   }, [embed, generation, initialScreenIndex, remoteLoading, pack.id]);
 
-  const player = remoteLoading ? (
-    <div className="rounded-2xl border-2 border-kid-ink/20 bg-white px-6 py-10 text-center">
-      <p className="text-lg font-extrabold text-kid-ink">Loading Studio track…</p>
+  const player = remoteFailed ? (
+    <div
+      role="alert"
+      className="rounded-2xl border-2 border-amber-300 bg-amber-50 px-6 py-10 text-center"
+    >
+      <p className="text-lg font-extrabold text-kid-ink">We couldn’t open this track preview</p>
+      <p className="mx-auto mt-2 max-w-md text-sm font-semibold text-kid-ink/80">
+        {remoteError}
+      </p>
+      <p className="mx-auto mt-2 max-w-md text-xs font-semibold text-kid-ink/60">
+        Go back to the Track Builder and click “Open in tab” again.
+      </p>
+    </div>
+  ) : remoteLoading ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="rounded-2xl border-2 border-kid-ink/20 bg-white px-6 py-10 text-center"
+    >
+      <p className="text-lg font-extrabold text-kid-ink">Loading your track…</p>
     </div>
   ) : embed ? (
     <LessonPlayer
@@ -179,6 +216,34 @@ export function LearningTrackPilot() {
       initialScreenIndex={initialScreenIndex}
     />
   );
+
+  if (embed && screenNeedsFilledStage(pack.screens[initialScreenIndex])) {
+    // Flashcards / line match size their cards from the stage; give them a real height
+    // instead of natural-height scaling (which collapsed the card to 0px).
+    return (
+      <div
+        className="flex h-dvh w-full justify-center overflow-hidden bg-kid-surface-muted p-2"
+        data-preview-stage="filled"
+      >
+        <div className="h-full w-full max-w-5xl">
+          {remoteFailed || remoteLoading ? (
+            player
+          ) : (
+            <LessonPlayer
+              key={`${generation}:${initialScreenIndex}:filled`}
+              lessonId={`pilot-learning-track-${pack.id}`}
+              lessonTitle={pack.title}
+              screens={screens}
+              mode="preview"
+              previewAudience="published"
+              initialScreenIndex={initialScreenIndex}
+              immersiveLayout
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (embed) {
     const frameW = embedSize.width * embedScale;

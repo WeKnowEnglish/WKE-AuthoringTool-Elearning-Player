@@ -1,0 +1,510 @@
+{
+  "id": "hobbies-v1",
+  "title": "Hobbies: Ask, Tally, and Report",
+  "subtitle": "Hobbies",
+  "cefr": "A1",
+  "level": "Grades 3–4",
+  "intro": "Ask classmates what they like, count the Yes and No answers, and tell the class what you found.",
+  "cards": {
+    "singing": {
+      "label": "singing",
+      "sentence": "I like singing.",
+      "image": "/wke-preview/hobbies-v1/singing.webp",
+      "audio": "/wke-preview/hobbies-v1/say-singing.mp3",
+      "alt": "A child holds a microphone on a stand, with music notes beside them."
+    },
+    "dancing": {
+      "label": "dancing",
+      "sentence": "I like dancing.",
+      "image": "/wke-preview/hobbies-v1/dancing.webp",
+      "audio": "/wke-preview/hobbies-v1/say-dancing.mp3",
+      "alt": "A child lifts one foot and reaches one arm up, with music notes nearby."
+    },
+    "listening-to-music": {
+      "label": "listening to music",
+      "sentence": "I like listening to music.",
+      "image": "/wke-preview/hobbies-v1/listening-to-music.webp",
+      "audio": "/wke-preview/hobbies-v1/say-listening-to-music.mp3",
+      "alt": "A child wears headphones, with eyes closed and an audio player in their hand."
+    },
+    "reading-comics": {
+      "label": "reading comics",
+      "sentence": "I like reading comics.",
+      "image": "/wke-preview/hobbies-v1/reading-comics.webp",
+      "audio": "/wke-preview/hobbies-v1/say-reading-comics.mp3",
+      "alt": "A child looks at an open book full of picture panels."
+    },
+    "drawing": {
+      "label": "drawing",
+      "sentence": "I like drawing.",
+      "image": "/wke-preview/hobbies-v1/drawing.webp",
+      "audio": "/wke-preview/hobbies-v1/say-drawing.mp3",
+      "alt": "A child sits on the floor, using a pencil in a sketchbook."
+    },
+    "riding-a-bike": {
+      "label": "riding a bike",
+      "sentence": "I like riding a bike.",
+      "image": "/wke-preview/hobbies-v1/riding-a-bike.webp",
+      "audio": "/wke-preview/hobbies-v1/say-riding-a-bike.mp3",
+      "alt": "A child wears a helmet and sits on a bicycle."
+    }
+  },
+  "lessons": [
+    {
+      "id": "name-the-hobbies",
+      "title": "Name the Hobbies",
+      "minutes": 12,
+      "goal": "I can name six hobbies and say what I like or don’t like.",
+      "evidence": "Six picture choices and two short preference sentences.",
+      "activities": [
+        {
+          "id": "hobby-picture-bank",
+          "title": "Look, Say, and Listen",
+          "kind": "study",
+          "instruction": "Name each hobby before you reveal it. Listen and repeat the whole I like sentence.",
+          "cards": [
+            "singing",
+            "dancing",
+            "listening-to-music",
+            "reading-comics",
+            "drawing",
+            "riding-a-bike"
+          ]
+        },
+        {
+          "id": "hobby-pictures",
+          "title": "Match the Hobby to the Picture",
+          "kind": "quiz",
+          "instruction": "Choose the hobby in each picture.",
+          "items": [
+            {
+              "prompt": "What hobby do you see?",
+              "options": [
+                "dancing",
+                "singing",
+                "reading comics"
+              ],
+              "correct": "singing",
+              "feedback": "The child sings into a microphone.",
+              "image": "singing"
+            },
+            {
+              "prompt": "What hobby do you see?",
+              "options": [
+                "dancing",
+                "drawing",
+                "listening to music"
+              ],
+              "correct": "dancing",
+              "feedback": "The child is dancing.",
+              "image": "dancing"
+            },
+            {
+              "prompt": "What hobby do you see?",
+              "options": [
+                "singing",
+                "reading comics",
+                "listening to music"
+              ],
+              "correct": "listening to music",
+              "feedback": "The child uses headphones to listen to music.",
+              "image": "listening-to-music"
+            },
+            {
+              "prompt": "What hobby do you see?",
+              "options": [
+                "drawing",
+                "reading comics",
+                "riding a bike"
+              ],
+              "correct": "reading comics",
+              "feedback": "The child reads a book with picture panels.",
+              "image": "reading-comics"
+            },
+            {
+              "prompt": "What hobby do you see?",
+              "options": [
+                "drawing",
+                "reading comics",
+                "dancing"
+              ],
+              "correct": "drawing",
+              "feedback": "The child uses a pencil and sketchbook.",
+              "image": "drawing"
+            },
+            {
+              "prompt": "What hobby do you see?",
+              "options": [
+                "listening to music",
+                "singing",
+                "riding a bike"
+              ],
+              "correct": "riding a bike",
+              "feedback": "The child is riding a bike.",
+              "image": "riding-a-bike"
+            }
+          ]
+        },
+        {
+          "id": "mia-hobby-order",
+          "title": "Listen for Mia’s Three Hobbies",
+          "kind": "sequence",
+          "instruction": "Listen to Mia. Tap the three hobby pictures in the order you hear them.",
+          "items": [
+            {
+              "id": "mia-hobbies",
+              "name": "Mia",
+              "audio": "/wke-preview/hobbies-v1/mia-three-hobbies.mp3",
+              "transcript": "At home, I like drawing. At music club, I like singing. In the park, I like riding a bike.",
+              "order": [
+                "drawing",
+                "singing",
+                "riding-a-bike"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "my-hobbies",
+          "title": "Say Two Things About You",
+          "kind": "response",
+          "instruction": "Pick two different hobbies. Make one I like sentence and one I don’t like sentence. You can also speak as a made-up person.",
+          "support": {
+            "label": "Show two examples",
+            "text": "I like drawing. I don’t like singing."
+          },
+          "fields": [
+            [
+              "my-like",
+              "I like …"
+            ],
+            [
+              "my-dislike",
+              "I don’t like …"
+            ]
+          ],
+          "checks": [
+            "I used two hobby phrases with an -ing word.",
+            "I said or wrote two full sentences."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask-and-answer",
+      "title": "Ask and Answer",
+      "minutes": 14,
+      "goal": "I can ask “Do you like …?” and give a full Yes or No answer.",
+      "evidence": "One clear question and a short answer for both possibilities.",
+      "activities": [
+        {
+          "id": "listen-to-pairs",
+          "title": "Listen to Mia and Ben",
+          "kind": "quiz",
+          "instruction": "Listen for the hobby first. When a clip repeats, listen for the answer.",
+          "items": [
+            {
+              "prompt": "What hobby does Ben ask about?",
+              "options": [
+                "Dancing.",
+                "Drawing.",
+                "Reading comics."
+              ],
+              "correct": "Drawing.",
+              "feedback": "Ben asks, “Do you like drawing?”",
+              "audio": "/wke-preview/hobbies-v1/ask-about-drawing.mp3",
+              "transcript": "Ben: Do you like drawing? Mia: Yes, I do. Mia: I like drawing animals."
+            },
+            {
+              "prompt": "Does Mia like drawing?",
+              "options": [
+                "Yes, she does.",
+                "No, she doesn’t.",
+                "She doesn’t answer."
+              ],
+              "correct": "Yes, she does.",
+              "feedback": "Mia says, “Yes, I do.”",
+              "audio": "/wke-preview/hobbies-v1/ask-about-drawing.mp3",
+              "transcript": "Ben: Do you like drawing? Mia: Yes, I do. Mia: I like drawing animals."
+            },
+            {
+              "prompt": "What hobby does Mia ask about?",
+              "options": [
+                "Singing.",
+                "Listening to music.",
+                "Riding a bike."
+              ],
+              "correct": "Riding a bike.",
+              "feedback": "Mia asks about riding a bike.",
+              "audio": "/wke-preview/hobbies-v1/ask-about-bike.mp3",
+              "transcript": "Mia: Do you like riding a bike? Ben: No, I don't. Ben: I like listening to music."
+            },
+            {
+              "prompt": "What does Ben answer about riding a bike?",
+              "options": [
+                "“Yes, I do.”",
+                "“No, I don’t.”",
+                "“I don’t know.”"
+              ],
+              "correct": "“No, I don’t.”",
+              "feedback": "Ben’s full short answer is “No, I don’t.”",
+              "audio": "/wke-preview/hobbies-v1/ask-about-bike.mp3",
+              "transcript": "Mia: Do you like riding a bike? Ben: No, I don't. Ben: I like listening to music."
+            },
+            {
+              "prompt": "What does Ben say he likes?",
+              "options": [
+                "Listening to music.",
+                "Riding a bike.",
+                "Drawing."
+              ],
+              "correct": "Listening to music.",
+              "feedback": "Ben says, “I like listening to music.”",
+              "audio": "/wke-preview/hobbies-v1/ask-about-bike.mp3",
+              "transcript": "Mia: Do you like riding a bike? Ben: No, I don't. Ben: I like listening to music."
+            }
+          ]
+        },
+        {
+          "id": "build-hobby-lines",
+          "title": "Build the Question and Answers",
+          "kind": "tiles",
+          "instruction": "Tap the chunks in order. Begin the question with Do you like.",
+          "items": [
+            {
+              "prompt": "Ask about drawing.",
+              "bank": [
+                "like",
+                "drawing?",
+                "Do",
+                "you"
+              ],
+              "order": [
+                "Do",
+                "you",
+                "like",
+                "drawing?"
+              ]
+            },
+            {
+              "prompt": "Ask about riding a bike.",
+              "bank": [
+                "riding a bike?",
+                "you",
+                "Do",
+                "like"
+              ],
+              "order": [
+                "Do",
+                "you",
+                "like",
+                "riding a bike?"
+              ]
+            },
+            {
+              "prompt": "Give the full Yes answer.",
+              "bank": [
+                "I",
+                "do.",
+                "Yes,"
+              ],
+              "order": [
+                "Yes,",
+                "I",
+                "do."
+              ]
+            },
+            {
+              "prompt": "Give the full No answer.",
+              "bank": [
+                "don’t.",
+                "No,",
+                "I"
+              ],
+              "order": [
+                "No,",
+                "I",
+                "don’t."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "likes-or-does-not",
+          "title": "Choose the Full Reply",
+          "kind": "quiz",
+          "instruction": "The clue says how to answer. Choose the full answer in English.",
+          "items": [
+            {
+              "prompt": "Do you like riding a bike? Say No.",
+              "options": [
+                "“Yes, I do.”",
+                "“No, I do.”",
+                "“No, I don’t.”"
+              ],
+              "correct": "“No, I don’t.”",
+              "feedback": "Match No with I don’t."
+            },
+            {
+              "prompt": "Do you like reading comics? Say Yes.",
+              "options": [
+                "“Yes, I do.”",
+                "“Yes, I don’t.”",
+                "“No, I don’t.”"
+              ],
+              "correct": "“Yes, I do.”",
+              "feedback": "Match Yes with I do."
+            }
+          ]
+        },
+        {
+          "id": "practice-with-a-partner",
+          "title": "Practise, Then Switch Roles",
+          "kind": "response",
+          "instruction": "Ask a partner one hobby question. Ask it again with a different hobby, then let your partner ask. If you’re alone, say all three practice lines yourself.",
+          "support": {
+            "label": "Show a practice question and replies",
+            "text": "Do you like reading comics? Yes, I do. No, I don’t. A practice answer can be made up."
+          },
+          "fields": [
+            [
+              "practice-question",
+              "My question"
+            ],
+            [
+              "practice-yes",
+              "A full Yes answer"
+            ],
+            [
+              "practice-no",
+              "A full No answer"
+            ]
+          ],
+          "checks": [
+            "I asked a Do you like question.",
+            "I used I do for Yes and I don’t for No."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask-tally-report",
+      "title": "Ask, Tally, and Report",
+      "minutes": 15,
+      "goal": "I can ask classmates about one hobby, count the answers, and report what they said.",
+      "evidence": "A Yes/No tally, a short spoken report, and one revised line.",
+      "activities": [
+        {
+          "id": "tally-practice",
+          "title": "Read the Sample Tally",
+          "kind": "quiz",
+          "instruction": "These are sample answers. Count only the answers shown.",
+          "items": [
+            {
+              "prompt": "A said Yes. B said No. C said Yes. How many said Yes?",
+              "options": [
+                "One.",
+                "Two.",
+                "Three."
+              ],
+              "correct": "Two.",
+              "feedback": "A and C said Yes, so the Yes total is two."
+            },
+            {
+              "prompt": "A said No. B said No. C said Yes. How many said No?",
+              "options": [
+                "Two.",
+                "One.",
+                "Three."
+              ],
+              "correct": "Two.",
+              "feedback": "A and B said No, so the No total is two."
+            },
+            {
+              "prompt": "A said Yes. B said Yes. C said No. Which report matches?",
+              "options": [
+                "“One said Yes. Two said No.”",
+                "“Three said Yes. None said No.”",
+                "“Two said Yes. One said No.”"
+              ],
+              "correct": "“Two said Yes. One said No.”",
+              "feedback": "Two people said Yes and one said No."
+            }
+          ]
+        },
+        {
+          "id": "hobby-survey",
+          "title": "Run the Mini Survey",
+          "kind": "response",
+          "instruction": "Pick one hobby. Ask the same question to up to three classmates. You can let people give a made-up answer or skip. Use A, B, and C instead of names. If you are alone, use the sample group.",
+          "support": {
+            "label": "Show the question frame and sample group",
+            "text": "Do you like drawing? Sample answers: A Yes, B No, C Yes. Count a skipped answer as neither Yes nor No."
+          },
+          "fields": [
+            [
+              "survey-question",
+              "My Do you like question"
+            ],
+            [
+              "answer-rows",
+              "Answers (for example, A Yes, B No, C Yes)"
+            ],
+            [
+              "counted-tally",
+              "My tally: Yes __ / No __"
+            ]
+          ],
+          "checks": [
+            "I asked the same question each time.",
+            "I counted only the Yes and No answers I collected."
+          ]
+        },
+        {
+          "id": "first-survey-report",
+          "title": "Give a Two-Line Survey Report",
+          "kind": "response",
+          "instruction": "Tell a partner or the class which question you asked. Then say how many people said Yes and how many said No. Listen to one other report and compare.",
+          "support": {
+            "label": "Show a report model",
+            "text": "My question was, “Do you like drawing?” Two people said Yes. One person said No."
+          },
+          "fields": [
+            [
+              "first-version",
+              "My first report"
+            ]
+          ],
+          "checks": [
+            "I named my question or hobby.",
+            "My two numbers match my tally."
+          ]
+        },
+        {
+          "id": "improve-survey-report",
+          "title": "Improve One Report Line",
+          "kind": "response",
+          "instruction": "Ask a partner or your teacher what they heard. Fix one line so your hobby or your total is clearer. Keep the first report and say the new line.",
+          "support": {
+            "label": "Show a revision example",
+            "text": "First: “Two people like it.” Better: “I asked about drawing. Two people said Yes.” Now they know the hobby and the Yes total."
+          },
+          "fields": [
+            [
+              "report-feedback",
+              "What my listener understood or asked me to fix"
+            ],
+            [
+              "revision",
+              "My improved line"
+            ]
+          ],
+          "checks": [
+            "I kept my first report.",
+            "I changed one line and said it again."
+          ]
+        }
+      ]
+    }
+  ]
+}

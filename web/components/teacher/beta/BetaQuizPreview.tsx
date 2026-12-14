@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import { McQuizView } from "@/components/lesson/interactions/McQuizView";
 import { mcQuizPayloadSchema } from "@/lib/lesson-schemas";
-import type { GamesMcQuizLessonPlayerPack } from "@/lib/activity-builder/games/mc-quiz";
+
 
 /** Uses the existing lesson interaction; preview callbacks never record attempts or rewards. */
-export function BetaQuizPreview({ pack, onFinish }: { pack: GamesMcQuizLessonPlayerPack; onFinish?: () => void }) {
+export function BetaQuizPreview({ pack, onFinish }: { pack: { screens: readonly unknown[] }; onFinish?: () => void }) {
   const [index, setIndex] = useState(0);
   const [passed, setPassed] = useState(false);
   const [finished, setFinished] = useState(false);

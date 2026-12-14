@@ -1,0 +1,510 @@
+{
+  "id": "around-town-v1",
+  "title": "Around Town: Show Me the Way",
+  "subtitle": "Around Town",
+  "cefr": "A1",
+  "level": "Grades 3–4",
+  "intro": "Ask where a place is, follow a short route, then guide a visitor around the map.",
+  "cards": {
+    "library": {
+      "label": "library",
+      "sentence": "This is the library.",
+      "image": "/wke-preview/around-town-v1/library.webp",
+      "audio": "/wke-preview/around-town-v1/say-library.mp3",
+      "alt": "A cream building with an open book over the door."
+    },
+    "park": {
+      "label": "park",
+      "sentence": "This is the park.",
+      "image": "/wke-preview/around-town-v1/park.webp",
+      "audio": "/wke-preview/around-town-v1/say-park.mp3",
+      "alt": "A leafy tree and a bench on grass."
+    },
+    "school": {
+      "label": "school",
+      "sentence": "This is the school.",
+      "image": "/wke-preview/around-town-v1/school.webp",
+      "audio": "/wke-preview/around-town-v1/say-school.mp3",
+      "alt": "A yellow building with a clock and a flag."
+    },
+    "cafe": {
+      "label": "cafe",
+      "sentence": "This is the cafe.",
+      "image": "/wke-preview/around-town-v1/cafe.webp",
+      "audio": "/wke-preview/around-town-v1/say-cafe.mp3",
+      "alt": "A shop with a striped shade and a cup sign."
+    },
+    "supermarket": {
+      "label": "supermarket",
+      "sentence": "This is the supermarket.",
+      "image": "/wke-preview/around-town-v1/supermarket.webp",
+      "audio": "/wke-preview/around-town-v1/say-supermarket.mp3",
+      "alt": "A large shop with fruit and vegetables in the windows."
+    },
+    "hospital": {
+      "label": "hospital",
+      "sentence": "This is the hospital.",
+      "image": "/wke-preview/around-town-v1/hospital.webp",
+      "audio": "/wke-preview/around-town-v1/say-hospital.mp3",
+      "alt": "A white building with a red cross."
+    },
+    "town-map": {
+      "label": "Main Street map",
+      "sentence": "Main Street runs between two rows. Top row, left to right: library, park, school. Bottom row, left to right: cafe, supermarket, hospital. START is at the supermarket, facing up toward the park. A marked crossing joins the supermarket to the park.",
+      "image": "/wke-preview/around-town-v1/town-map.webp",
+      "audio": "/wke-preview/around-town-v1/map-description.mp3",
+      "alt": "Main Street runs between two rows. Top row, left to right: library, park, school. Bottom row, left to right: cafe, supermarket, hospital. START is at the supermarket, facing up toward the park. A marked crossing joins the supermarket to the park."
+    },
+    "straight": {
+      "label": "Go straight",
+      "sentence": "Go straight across at the crossing.",
+      "image": "/wke-preview/around-town-v1/straight.webp",
+      "audio": "/wke-preview/around-town-v1/straight.mp3",
+      "alt": "An arrow points up."
+    },
+    "left": {
+      "label": "Turn left",
+      "sentence": "Turn left at the park.",
+      "image": "/wke-preview/around-town-v1/left.webp",
+      "audio": "/wke-preview/around-town-v1/left.mp3",
+      "alt": "A bent arrow turns left."
+    },
+    "right": {
+      "label": "Turn right",
+      "sentence": "Turn right at the park.",
+      "image": "/wke-preview/around-town-v1/right.webp",
+      "audio": "/wke-preview/around-town-v1/right.mp3",
+      "alt": "A bent arrow turns right."
+    }
+  },
+  "lessons": [
+    {
+      "id": "read-the-map",
+      "title": "Where Is It?",
+      "minutes": 14,
+      "goal": "I can name six places and say where a place is.",
+      "evidence": "Name the places, then make a true clue with next to or across from.",
+      "activities": [
+        {
+          "id": "place-deck",
+          "title": "Six places in town",
+          "kind": "study",
+          "instruction": "Look at each picture. Say the place name. Reveal the sentence and listen.",
+          "cards": [
+            "library",
+            "park",
+            "school",
+            "cafe",
+            "supermarket",
+            "hospital"
+          ]
+        },
+        {
+          "id": "name-places",
+          "title": "Name the place",
+          "kind": "quiz",
+          "instruction": "Choose the name for each picture.",
+          "items": [
+            {
+              "prompt": "What place is this?",
+              "options": [
+                "library",
+                "school",
+                "hospital"
+              ],
+              "correct": "library",
+              "feedback": "This is the library.",
+              "image": "library"
+            },
+            {
+              "prompt": "What place is this?",
+              "options": [
+                "school",
+                "park",
+                "cafe"
+              ],
+              "correct": "park",
+              "feedback": "This is the park.",
+              "image": "park"
+            },
+            {
+              "prompt": "What place is this?",
+              "options": [
+                "hospital",
+                "supermarket",
+                "school"
+              ],
+              "correct": "school",
+              "feedback": "This is the school.",
+              "image": "school"
+            },
+            {
+              "prompt": "What place is this?",
+              "options": [
+                "cafe",
+                "library",
+                "supermarket"
+              ],
+              "correct": "cafe",
+              "feedback": "This is the cafe.",
+              "image": "cafe"
+            },
+            {
+              "prompt": "What place is this?",
+              "options": [
+                "park",
+                "supermarket",
+                "hospital"
+              ],
+              "correct": "supermarket",
+              "feedback": "This is the supermarket.",
+              "image": "supermarket"
+            },
+            {
+              "prompt": "What place is this?",
+              "options": [
+                "cafe",
+                "school",
+                "hospital"
+              ],
+              "correct": "hospital",
+              "feedback": "This is the hospital.",
+              "image": "hospital"
+            }
+          ]
+        },
+        {
+          "id": "map-relations",
+          "title": "Next to or across from?",
+          "kind": "quiz",
+          "instruction": "Use the map. Next to means side by side with no place in between. Across from means facing across Main Street.",
+          "items": [
+            {
+              "prompt": "What is next to the library?",
+              "options": [
+                "the cafe",
+                "the park",
+                "the school"
+              ],
+              "correct": "the park",
+              "feedback": "The park is next to the library.",
+              "image": "town-map",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "What is across from the school?",
+              "options": [
+                "the cafe",
+                "the park",
+                "the hospital"
+              ],
+              "correct": "the hospital",
+              "feedback": "The hospital is across from the school.",
+              "image": "town-map",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "What is across from the park?",
+              "options": [
+                "the supermarket",
+                "the cafe",
+                "the library"
+              ],
+              "correct": "the supermarket",
+              "feedback": "The supermarket faces the park.",
+              "image": "town-map",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "The cafe is across from the library. What is next to the cafe?",
+              "options": [
+                "the hospital",
+                "the supermarket",
+                "the school"
+              ],
+              "correct": "the supermarket",
+              "feedback": "The supermarket is beside the cafe, in the same row.",
+              "image": "town-map",
+              "imageLayout": "map"
+            }
+          ]
+        },
+        {
+          "id": "ask-and-locate",
+          "title": "Ask a visitor’s question",
+          "kind": "response",
+          "instruction": "Choose a place. Say or type a Where’s question and a true answer. Use next to or across from.",
+          "fields": [
+            [
+              "where-question",
+              "My Where’s question"
+            ],
+            [
+              "location-answer",
+              "My location answer"
+            ]
+          ],
+          "checks": [
+            "I named two places.",
+            "My clue fits the map."
+          ],
+          "support": {
+            "label": "Map in words and a model",
+            "text": "Main Street runs between two rows. Top row, left to right: library, park, school. Bottom row, left to right: cafe, supermarket, hospital. START is at the supermarket, facing up toward the park. A marked crossing joins the supermarket to the park. Example: Where’s the library? It’s next to the park."
+          }
+        }
+      ]
+    },
+    {
+      "id": "follow-directions",
+      "title": "Go Straight, Then Turn",
+      "minutes": 15,
+      "goal": "I can follow two short directions from a marked start.",
+      "evidence": "Put the moves in order and find the library and the school.",
+      "activities": [
+        {
+          "id": "move-deck",
+          "title": "Three moves",
+          "kind": "study",
+          "instruction": "Point where each arrow goes. Reveal the words, play the audio, then say the direction.",
+          "cards": [
+            "straight",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "id": "hear-and-find",
+          "title": "Listen and find the place",
+          "kind": "quiz",
+          "instruction": "Start at the supermarket, facing the park. Listen and point on the map. Choose the best answer.",
+          "items": [
+            {
+              "prompt": "Which place do you reach just after crossing the street?",
+              "options": [
+                "the park",
+                "the library",
+                "the hospital"
+              ],
+              "correct": "the park",
+              "feedback": "Cross at the marked crossing. The park is straight ahead.",
+              "image": "town-map",
+              "imageLayout": "map",
+              "audio": "/wke-preview/around-town-v1/route-library.mp3",
+              "transcript": "Visitor: Excuse me. How do I get to the library? Guide: Start at the supermarket. Face the park. Go straight across at the crossing. At the park, turn left. Stop at the library. Visitor: Thanks!"
+            },
+            {
+              "prompt": "At the park, which move takes you to the library?",
+              "options": [
+                "Turn right.",
+                "Turn left.",
+                "Go back across the street."
+              ],
+              "correct": "Turn left.",
+              "feedback": "Facing the park from the crossing, left takes you to the library.",
+              "image": "town-map",
+              "imageLayout": "map",
+              "audio": "/wke-preview/around-town-v1/route-library.mp3",
+              "transcript": "Visitor: Excuse me. How do I get to the library? Guide: Start at the supermarket. Face the park. Go straight across at the crossing. At the park, turn left. Stop at the library. Visitor: Thanks!"
+            },
+            {
+              "prompt": "At the park, which move takes you to the school?",
+              "options": [
+                "Turn left.",
+                "Go back across the street.",
+                "Turn right."
+              ],
+              "correct": "Turn right.",
+              "feedback": "Facing the park from the crossing, right takes you to the school.",
+              "image": "town-map",
+              "imageLayout": "map",
+              "audio": "/wke-preview/around-town-v1/route-school.mp3",
+              "transcript": "Visitor: Excuse me. How do I get to the school? Guide: Start at the supermarket. Face the park. Go straight across at the crossing. At the park, turn right. Stop at the school. Visitor: Thank you!"
+            }
+          ]
+        },
+        {
+          "id": "route-order",
+          "title": "Listen and put the route in order",
+          "kind": "sequence",
+          "instruction": "Replay the guide. Tap the first move, the second move, then the place where you stop. Both trips start at the supermarket facing the park.",
+          "items": [
+            {
+              "id": "trip-library",
+              "name": "the library trip",
+              "audio": "/wke-preview/around-town-v1/route-library.mp3",
+              "transcript": "Visitor: Excuse me. How do I get to the library? Guide: Start at the supermarket. Face the park. Go straight across at the crossing. At the park, turn left. Stop at the library. Visitor: Thanks!",
+              "order": [
+                "straight",
+                "left",
+                "library"
+              ]
+            },
+            {
+              "id": "trip-school",
+              "name": "the school trip",
+              "audio": "/wke-preview/around-town-v1/route-school.mp3",
+              "transcript": "Visitor: Excuse me. How do I get to the school? Guide: Start at the supermarket. Face the park. Go straight across at the crossing. At the park, turn right. Stop at the school. Visitor: Thank you!",
+              "order": [
+                "straight",
+                "right",
+                "school"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "build-directions",
+          "title": "Build the directions",
+          "kind": "tiles",
+          "instruction": "Tap the chunks to build each sentence. Say each whole sentence when you finish.",
+          "items": [
+            {
+              "prompt": "Tell the visitor to cross at the marked crossing.",
+              "bank": [
+                "at the",
+                "Go",
+                "crossing.",
+                "straight across"
+              ],
+              "order": [
+                "Go",
+                "straight across",
+                "at the",
+                "crossing."
+              ]
+            },
+            {
+              "prompt": "Give the correct turn for the school, after crossing from START.",
+              "bank": [
+                "the park.",
+                "right",
+                "Turn",
+                "at"
+              ],
+              "order": [
+                "Turn",
+                "right",
+                "at",
+                "the park."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visitor-and-guide",
+      "title": "Visitor and Guide",
+      "minutes": 13,
+      "goal": "I can give directions, check where my partner got to, and improve a clue.",
+      "evidence": "One question, two clear moves, a destination check, then one revised direction.",
+      "activities": [
+        {
+          "id": "repair-route",
+          "title": "Find the mix-up",
+          "kind": "quiz",
+          "instruction": "The visitor starts at the supermarket, facing the park. Check the directions on the map.",
+          "items": [
+            {
+              "prompt": "A guide says: Go straight across. Turn left at the park. Which place do you reach?",
+              "options": [
+                "the school",
+                "the hospital",
+                "the library"
+              ],
+              "correct": "the library",
+              "feedback": "Left at the park goes to the library.",
+              "image": "town-map",
+              "imageLayout": "map"
+            },
+            {
+              "prompt": "The visitor wants the school. The guide says: Turn left at the park. How can the guide fix it?",
+              "options": [
+                "Turn right at the park.",
+                "Turn left at the library.",
+                "Stay at the supermarket."
+              ],
+              "correct": "Turn right at the park.",
+              "feedback": "The school is on the other side of the park. Change left to right.",
+              "image": "town-map",
+              "imageLayout": "map"
+            }
+          ]
+        },
+        {
+          "id": "first-route",
+          "title": "Draft your route",
+          "kind": "response",
+          "instruction": "Be the guide. Ask your partner to choose the library or the school. Write the visitor’s question and a first route from START. Working alone? Pick one place and trace your own directions.",
+          "fields": [
+            [
+              "draft-place",
+              "My partner's place"
+            ],
+            [
+              "first-version",
+              "My first directions"
+            ]
+          ],
+          "checks": [
+            "My start is the supermarket, facing the park.",
+            "I gave two moves and a place to stop."
+          ],
+          "support": {
+            "label": "Map and sentence starters",
+            "text": "Main Street runs between two rows. Top row, left to right: library, park, school. Bottom row, left to right: cafe, supermarket, hospital. START is at the supermarket, facing up toward the park. A marked crossing joins the supermarket to the park. How do I get to the ___? First, go straight across at the crossing. Then turn ___ at the ___. Stop at the ___."
+          }
+        },
+        {
+          "id": "test-route",
+          "title": "Try it with a partner",
+          "kind": "response",
+          "instruction": "Read your route without saying the destination. Your partner traces it and names the place where they stop. Ask: “Where did you stop?” Then swap guide and visitor. Working alone? Trace your route, then try the other place.",
+          "fields": [
+            [
+              "test-stop",
+              "Where did the visitor stop?"
+            ],
+            [
+              "test-feedback",
+              "What was clear or confusing?"
+            ]
+          ],
+          "checks": [
+            "I checked the place my partner reached.",
+            "I tried both roles or both places."
+          ],
+          "support": {
+            "label": "Map in words",
+            "text": "Main Street runs between two rows. Top row, left to right: library, park, school. Bottom row, left to right: cafe, supermarket, hospital. START is at the supermarket, facing up toward the park. A marked crossing joins the supermarket to the park."
+          }
+        },
+        {
+          "id": "revise-route",
+          "title": "Make your route clearer",
+          "kind": "response",
+          "instruction": "Improve one part of your route. Change a turn if it was wrong, or add a place like at the park. Read the new route and ask your partner to try it again.",
+          "fields": [
+            [
+              "revision",
+              "My clearer route"
+            ],
+            [
+              "what-changed",
+              "The clue I changed"
+            ]
+          ],
+          "checks": [
+            "My route starts at the supermarket.",
+            "I gave the correct turn and named a landmark."
+          ],
+          "support": {
+            "label": "Check like a guide",
+            "text": "Start at the supermarket and face the park. Go straight across at the crossing. At the park, left leads to the library and right leads to the school."
+          }
+        }
+      ]
+    }
+  ]
+}

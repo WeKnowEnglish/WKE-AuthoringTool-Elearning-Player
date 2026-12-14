@@ -108,8 +108,16 @@ export async function POST(request: Request) {
     );
   }
 
+  if (body.creation_key != null && typeof body.creation_key !== "string") {
+    return json(request, { error: "creation_key must be a string." }, 400);
+  }
+  if (body.expected_revision !== undefined && body.expected_revision !== null && typeof body.expected_revision !== "string") {
+    return json(request, { error: "expected_revision must be a string or null." }, 400);
+  }
   const input: PublishStudioActivityInput = {
     id: typeof body.id === "string" ? body.id : null,
+    ...(body.expected_revision !== undefined ? { expectedRevision: body.expected_revision as string | null } : {}),
+    creationKey: typeof body.creation_key === "string" ? body.creation_key : null,
     format: body.format as PublishStudioActivityInput["format"],
     pack: body.pack,
     authoring: body.authoring,

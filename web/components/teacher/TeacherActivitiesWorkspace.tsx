@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { BetaVocabularyGroups } from "./beta/BetaVocabularyGroups";
+import { groupBetaVocabularyActivities, filterBetaVocabularyGroups } from "@/lib/teacher-access/beta-vocabulary-groups";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search, Plus, BookOpen } from "lucide-react";
@@ -13,12 +15,14 @@ import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/Assign
 
 /** Private activity bank, independent of class rosters and Classroom Wall state. */
 export function TeacherActivitiesWorkspace({
+  betaTeacherId,
   activities: initialActivities,
   classes,
   initialActivityId,
   loadError = false,
   classLoadError = false,
 }: {
+  betaTeacherId?: string;
   activities: StudioActivitySummary[];
   classes: { id: string; title: string }[];
   initialActivityId?: string;
@@ -38,8 +42,11 @@ export function TeacherActivitiesWorkspace({
     (item) => !removed.includes(item.id),
   );
   const formats = [...new Set(activities.map((item) => item.format))];
+  const grouped = betaTeacherId ? groupBetaVocabularyActivities(activities) : {groups:[],groupedIds:new Set<string>()};
+  const visibleGroups = filterBetaVocabularyGroups(grouped.groups, query, format);
   const filtered = activities.filter(
     (item) =>
+      !grouped.groupedIds.has(item.id) &&
       (!format || item.format === format) &&
       (!query.trim() ||
         item.title.toLowerCase().includes(query.trim().toLowerCase())),
@@ -137,8 +144,8 @@ export function TeacherActivitiesWorkspace({
             </label>
           </div>
           <p className="text-xs text-stone-500">
-            {filtered.length}{" "}
-            {filtered.length === 1 ? "activity" : "activities"}
+            {filtered.length + visibleGroups.length}{" "}
+            {filtered.length + visibleGroups.length === 1 ? "activity" : "activities"}
           </p>
           {classLoadError ? (
             <p role="status" className="text-sm text-amber-900">
@@ -151,7 +158,8 @@ export function TeacherActivitiesWorkspace({
               {error}
             </p>
           ) : null}
-          {filtered.length ? (
+          {betaTeacherId ? <BetaVocabularyGroups ownerId={betaTeacherId} groups={visibleGroups} knownSourceIds={grouped.groups.map(g=>g.source.id)} query={query} initialActivityId={initialActivityId} /> : null}
+          {filtered.length || visibleGroups.length ? (
             <ul className="grid gap-3 md:grid-cols-2">
               {filtered.map((item) => (
                 <li

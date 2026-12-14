@@ -1,0 +1,20 @@
+"use client";
+import {BetaVocabularyEditorLink} from './BetaVocabularyEditorLink';import {activityEditorIdentity,draftEditorIdentity} from '@/lib/teacher-access/beta-editor-coordination';import {useEffect,useState} from 'react';
+import {listBetaDrafts,vocabularyContentKey} from '@/lib/teacher-access/beta-vocabulary-flow';
+import type {BetaVocabularyGroup} from '@/lib/teacher-access/beta-vocabulary-groups';
+export function BetaVocabularyGroups({groups,ownerId,knownSourceIds,query,initialActivityId}:{groups:readonly BetaVocabularyGroup[];ownerId:string;knownSourceIds:readonly string[];query:string;initialActivityId?:string}){
+ const [drafts,setDrafts]=useState<ReturnType<typeof listBetaDrafts>>([]);
+ useEffect(()=>{const read=()=>setDrafts(listBetaDrafts(ownerId,window.localStorage).filter(d=>d.draft.savedKey!==vocabularyContentKey(d.draft.document)));read();window.addEventListener('storage',read);return()=>window.removeEventListener('storage',read);},[ownerId]);
+ const term=query.trim().toLowerCase(),known=new Set(knownSourceIds);
+ const deviceOnly=drafts.filter(d=>(!d.draft.sourceId||!known.has(d.draft.sourceId))&&(!term||d.draft.document.name.toLowerCase().includes(term)));
+ const path=(id:string,stage?:string,variant?:string)=>`/teacher/activity-builder/vocabulary-lists?activity=${encodeURIComponent(id)}${stage?`&stage=${stage}`:''}${variant?`&variant=${encodeURIComponent(variant)}`:''}`;
+ return <section aria-label="Vocabulary activities" className="space-y-4">
+  {deviceOnly.length?<div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4"><h2 className="font-semibold">Unfinished on this device</h2><p className="text-sm">These drafts are not confirmed saved to your account.</p>{deviceOnly.map(d=><BetaVocabularyEditorLink key={d.key} ownerId={ownerId} identity={d.draft.sourceId?activityEditorIdentity(d.draft.sourceId):draftEditorIdentity(d.draft.document.id)} href={`/teacher/activity-builder/vocabulary-lists?draft=${encodeURIComponent(d.key)}${d.draft.sourceId?`&activity=${encodeURIComponent(d.draft.sourceId)}`:''}`} className="block font-semibold underline">Continue {d.draft.document.name||'untitled vocabulary activity'}</BetaVocabularyEditorLink>)}</div>:null}
+  {groups.map(group=>{const pending=drafts.find(d=>d.draft.sourceId===group.source.id);return <article key={group.source.id} className={`space-y-3 rounded-xl border bg-white p-5 ${initialActivityId===group.source.id||group.variants.some(v=>v.id===initialActivityId)?'border-teal-700':'border-stone-200'}`}>
+   <h2 className="text-lg font-semibold">{group.source.title}</h2><p className="text-sm text-stone-600">Vocabulary activity · {group.variants.length} saved practice version{group.variants.length===1?'':'s'} shown</p>
+   <BetaVocabularyEditorLink ownerId={ownerId} identity={activityEditorIdentity(group.source.id)} href={path(group.source.id)} className="inline-block rounded-lg border px-3 py-2 font-semibold">Edit words<span className="sr-only"> in {group.source.title}</span></BetaVocabularyEditorLink>
+   {pending?<BetaVocabularyEditorLink ownerId={ownerId} identity={activityEditorIdentity(group.source.id)} className="ml-3 font-semibold text-amber-900 underline" href={`${path(group.source.id)}&draft=${encodeURIComponent(pending.key)}`}>Recover device edits</BetaVocabularyEditorLink>:null}
+   {group.variants.length?<ul className="space-y-2">{group.variants.map(v=>{const supported=['multiple_choice','flashcards','letter_mixup'].includes(v.format);return <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-3"><span>{v.title}</span><BetaVocabularyEditorLink ownerId={ownerId} identity={activityEditorIdentity(group.source.id)} className="font-semibold text-teal-800 underline" href={supported?path(group.source.id,'try',v.id):path(group.source.id)+'&advanced=1'}>{supported?'Preview and use':'Open advanced practice'}<span className="sr-only"> {v.title}</span></BetaVocabularyEditorLink></li>;})}</ul>:<p className="text-sm text-stone-600">Open this activity to build or inspect its practice versions.</p>}
+  </article>;})}
+ </section>;
+}

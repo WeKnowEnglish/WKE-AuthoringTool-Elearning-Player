@@ -1,4 +1,5 @@
-﻿import { describe, expect, it } from "vitest";
+﻿import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
+import { describe, expect, it } from "vitest";
 import {
   collectSitemapSources,
   filterSitemapSources,
@@ -40,6 +41,15 @@ describe("sitemap registry", () => {
     expect(entries[0]?.lastModified).toBe("2026-01-15");
   });
 
+  it("lists the six winter printable pages exactly once and omits PDF download routes", () => {
+    const urls = toSitemapEntries(collectSitemapSources()).map((entry) => entry.url);
+    expect(SEASONAL_ROUTES).toHaveLength(6);
+    for (const path of SEASONAL_ROUTES) {
+      expect(urls.filter((url) => url === `https://weknowenglish.online${path}`)).toHaveLength(1);
+    }
+    expect(urls.some((url) => url.includes("/api/resources/seasonal/"))).toBe(false);
+  });
+
   it("collects homepage, trust pages, pillar guides, resources, grammar hub, and published grammar posters", () => {
     const filtered = filterSitemapSources(collectSitemapSources());
     const paths = filtered.map((entry) => entry.path);
@@ -47,8 +57,12 @@ describe("sitemap registry", () => {
     expect(paths).toContain("/about");
     expect(paths).toContain("/esl-activities-for-kids");
     expect(paths).toContain("/teach-english-online");
+    expect(paths).toContain("/english-teaching-platform");
     expect(paths).toContain("/english-learning-for-kids-at-home");
     expect(paths).toContain("/resources");
+    expect(paths).toContain("/resources/daily-routines");
+    expect(paths).toContain("/resources/school-things");
+    expect(paths).toContain("/resources/animals");
     expect(paths).toContain("/articles");
     expect(paths).toContain("/articles/no-prep-english-games");
     expect(paths).not.toContain("/resources/no-prep-english-games");

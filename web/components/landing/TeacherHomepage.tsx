@@ -1,86 +1,164 @@
-import { mediaUrl } from "@/lib/media/public-media-url";
-import Image from "next/image";
+import { ArrowDown, BookOpen, Pencil, Video, ClipboardCheck, Users, CalendarCheck } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import { LANGUAGE_LEARNING_STATISTICS } from "@/lib/marketing/language-learning-statistics";
+import { DailyRoutinesSample } from "./DailyRoutinesSample";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
 
-const button = "inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-700 px-5 py-3 text-center font-bold text-white hover:bg-violet-800 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-violet-700";
-const section = "mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16";
-const starters = [
-  { title: "Daily routines", image: "mias-morning-cast-v1.webp", objective: "Name familiar morning actions and use them in a simple sentence.", example: "I get up. I eat breakfast. What do you do next?" },
-  { title: "Hobbies", image: "hobbies-listening-cast-v1.webp", objective: "Recognise hobby vocabulary and talk about things you like doing.", example: "I like drawing. What do you like?" },
-  { title: "Picture vocabulary", image: "cover-and-explore-cast-v1.webp", objective: "Connect useful English words to pictures, then practise remembering them.", example: "Look, name it, cover it. Can you remember the word?" },
-];
+import { TEACHER_PLATFORM_FEATURES, TEACHER_PLATFORM_PATH } from "@/lib/marketing/teacher-platform";
+
+const featureIcons = { library: BookOpen, create: Pencil, live: Video, homework: ClipboardCheck, classes: Users, attendance: CalendarCheck };
+const featureLabels = {
+  library: ["Teaching library", "Ready-made materials"],
+  create: ["Activity creation", "Make it your own"],
+  live: ["Live teaching", "Up to 3 students in Beta"],
+  homework: ["Homework", "Assign and review"],
+  classes: ["Class management", "Students and results"],
+  attendance: ["Attendance", "Main virtual classroom"],
+};
+const shell = "mx-auto max-w-6xl px-4 sm:px-8";
+const focus =
+  "focus-visible:outline-2 focus-visible:outline-offset-4";
+const resources = [
+  {
+    href: "/resources/daily-routines",
+    title: "Daily Routines ESL lesson plans",
+    summary: "Editable A1 Word plans for morning routines and everyday actions. Free with an email address.",
+  },
+  {
+    href: "/articles/no-prep-english-games",
+    title: "No-prep and low-prep English games",
+    summary: "11 games for kids, with instructions for online and in-person classes.",
+  },
+  {
+    href: "/teach-english-online",
+    title: "How to teach English online to kids",
+    summary: "Practical ways to structure a lesson, get learners talking, and check understanding.",
+  },
+] as const;
+
 const steps = [
-  ["Choose an activity", "Browse the WKE Library for a topic and level that fit your learners. Preview the material and save a starter to your activities."],
-  ["Bring your class", "Create a class and share its invitation or join code. Students use their own accounts to join you."],
-  ["Assign and review", "Assign practice to your class, check student responses, and use what you notice to choose the next activity."],
-];
-const questions = [
-  ["Who is Teacher Beta for?", "Primary English teachers and independent tutors who want to try ready-made practice with their own learners. Start with one activity that matches your class."],
-  ["Do I need to build an activity first?", "You can begin with a starter from the WKE Library. Preview it, save it to your activities, and use the class assignment flow when you are ready."],
-  ["How do my students join?", "Share your class invitation or six-character class code. Students can create an account with a username and a six-digit secret code, then join your class."],
-  ["Can I return to an existing account?", "Yes. Use Teacher sign in. If you received an account setup invitation, open that link to choose your password. The sign-in page also offers password recovery."],
-];
+  ["Prepare", "Choose or create an activity.", "prepare"],
+  ["Teach", "Bring the language to life.", "teach"],
+  ["Assign", "Keep practice going at home.", "practise"],
+  ["Review", "Choose the next learning step.", "review"],
+] as const;
 
 export function TeacherHomepage() {
-  return <>
-    <section className="border-b border-violet-100 bg-gradient-to-br from-violet-50 via-white to-teal-50">
-      <div className={`${section} grid items-center gap-9 lg:grid-cols-2`}>
-        <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-teal-800">For primary English teachers and tutors</p>
-          <h1 className="mt-4 max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-5xl">Assign ready-made English activities.<span className="mt-2 block text-violet-700">Start teaching sooner.</span></h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-700">Find useful practice for your learners, bring your class, and see how they respond—without building every activity from scratch.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <TrackedMarketingLink href="/teacher/signup" event="teacher_signup_start" eventProps={{ cta: "homepage_beta", userRole: "teacher" }} className={button}>Explore teacher Beta</TrackedMarketingLink>
-            <a href="#starter-activities" className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-800 hover:bg-slate-50">See activity examples ↓</a>
+  return (
+    <>
+      <section className="bg-[#181434] text-white" aria-labelledby="home-heading">
+        <div className={`${shell} grid items-center gap-8 py-9 sm:gap-10 sm:py-14 lg:grid-cols-[1fr_1.06fr] lg:gap-12 lg:py-16`}>
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-violet-200">
+              For primary English teachers and tutors
+            </p>
+            <h1 id="home-heading" className="mt-3 max-w-[15ch] text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              Your English classroom,{" "}<span className="block text-violet-200">connected.</span>
+            </h1>
+            <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-violet-100 sm:text-lg">
+              Ready-made ESL activities, live online teaching, activity creation, homework and class management—all with WeKnow English.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a href="#daily-routines-quiz" className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl border border-violet-300 px-5 py-2.5 text-sm font-extrabold text-white outline-white hover:bg-violet-900`}>
+                Try the free quiz <ArrowDown size={16} aria-hidden="true" />
+              </a>
+              <TrackedMarketingLink
+                href="/teacher/signup"
+                event="teacher_signup_start"
+                eventProps={{ cta: "homepage_beta", userRole: "teacher" }}
+                className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-violet-950 outline-white hover:bg-violet-100`}
+              >
+                Explore Teacher Beta <span aria-hidden="true">→</span>
+              </TrackedMarketingLink>
+            </div>
           </div>
-          <p className="mt-5 text-sm text-slate-600">Already have an account? <Link href="/login?portal=teacher" className="font-bold underline underline-offset-4">Teacher sign in</Link></p>
-          <p className="mt-5 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-950"><strong>Teacher Beta signup is open.</strong> Confirm your email to get started. No application review is needed.</p>
+
+          <div id="starter-activities" className="min-w-0 scroll-mt-4">
+            <DailyRoutinesSample />
+          </div>
         </div>
-        <figure className="overflow-hidden rounded-3xl border border-violet-200 bg-white shadow-lg">
-          <div className="relative aspect-[4/3]"><Image src={mediaUrl("/wke-library/covers/mias-morning-cast-v1.webp")} alt="Illustrated learners exploring a morning-routine activity" fill priority sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" /></div>
-          <figcaption className="p-5"><p className="text-xs font-bold uppercase tracking-widest text-violet-700">A starting point for your next lesson</p><p className="mt-2 text-xl font-bold text-slate-950">Familiar topics. Useful English. A clear next step.</p><p className="mt-2 text-sm leading-relaxed text-slate-600">Use pictures and short practice to help learners recognise words, try a sentence, and show what they understand.</p></figcaption>
-        </figure>
-      </div>
-    </section>
+      </section>
 
-    <section id="starter-activities" className={`${section} scroll-mt-5`} aria-labelledby="starters-heading">
-      <p className="text-sm font-bold uppercase tracking-widest text-teal-800">Start with their world</p>
-      <h2 id="starters-heading" className="mt-2 text-3xl font-extrabold tracking-tight">One useful activity is enough to begin.</h2>
-      <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">Explore eight themed collections in the WKE Library. These examples show how a familiar topic can become a small, purposeful piece of English practice.</p>
-      <div className="mt-7 grid gap-5 md:grid-cols-3">{starters.map(item => <article key={item.title} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="relative aspect-[16/10]"><Image src={mediaUrl(`/wke-library/covers/${item.image}`)} alt={`${item.title} activity illustration`} fill sizes="(max-width: 768px) 100vw, 360px" className="object-cover" /></div>
-        <div className="p-5"><p className="text-xs font-bold uppercase tracking-wide text-teal-800">Library topic example</p><h3 className="mt-2 text-xl font-bold">{item.title}</h3><p className="mt-3 leading-relaxed text-slate-700">{item.objective}</p><p className="mt-3 border-l-2 border-violet-300 pl-3 text-sm leading-relaxed text-slate-600">{item.example}</p></div>
-      </article>)}</div>
-      <p className="mt-6 text-sm text-slate-600">Sign in to preview the full activities and choose a suitable starter for your class.</p>
-      <Link href="/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary" className="mt-3 inline-block font-bold text-violet-700 underline underline-offset-4">Open the WKE Library →</Link>
-    </section>
+      <section className="border-b border-slate-200 bg-white" aria-labelledby="workflow-heading">
+        <div className={`${shell} py-6 sm:py-9`}>
+          <h2 id="workflow-heading" className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+            One teaching workflow, from preparation to progress
+          </h2>
+          <ol className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {steps.map(([title, body, scene]) => (
+              <li key={title} className="flex flex-col items-center rounded-2xl border border-violet-100 bg-violet-50/60 p-3 text-center sm:p-4">
+                <Image data-homepage-scene src={`/brand/${scene}.webp`} alt="" width={160} height={90} className="h-auto w-full max-w-40 rounded-xl" style={{ height: "auto" }} sizes="160px" />
+                <h3 className="mt-2 text-sm font-extrabold text-slate-950 sm:text-base">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">{body}</p>
+              </li>
+            ))}
+          </ol>
+          <Link href="/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary" className={`${focus} mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-extrabold text-violet-800 outline-violet-700 underline underline-offset-4`}>
+            Open the WKE Library <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
 
-    <section className="border-y border-slate-200 bg-white" aria-labelledby="workflow-heading"><div className={section}>
-      <h2 id="workflow-heading" className="text-3xl font-extrabold tracking-tight">From a ready-made activity to your own class.</h2>
-      <div className="mt-8 grid gap-7 md:grid-cols-3">{steps.map(([title,body],i)=><div key={title}><span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 font-bold text-violet-800">{i+1}</span><h3 className="mt-4 text-xl font-bold">{title}</h3><p className="mt-3 leading-relaxed text-slate-600">{body}</p></div>)}</div>
-      <p className="mt-8 max-w-3xl leading-relaxed text-slate-700">Your first lesson is a chance to learn about your students, too. Notice which words they recognise, where they need help, and what to practise together next.</p>
-    </div></section>
+      <section className="border-b border-violet-100 bg-violet-50/60" aria-labelledby="platform-heading">
+        <div className={`${shell} py-6 sm:py-9`}>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">The WeKnow English teaching platform</p>
+          <h2 id="platform-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">More of your teaching day, in one place</h2>
+          <ul data-homepage-features className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+            {TEACHER_PLATFORM_FEATURES.map(feature => {
+              const Icon = featureIcons[feature.id];
+              const [title, note] = featureLabels[feature.id];
+              return <li key={feature.id}>
+                <Link href={`${TEACHER_PLATFORM_PATH}#${feature.id}`} className={`${focus} flex h-full min-h-24 flex-col gap-2 rounded-xl border border-violet-200 bg-white p-3 outline-violet-700 hover:border-violet-500 sm:flex-row sm:items-center sm:gap-3 sm:p-4`}>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700"><Icon size={19} aria-hidden="true" /></span>
+                  <span><span className="block text-sm font-extrabold leading-snug text-slate-950">{title}</span><span className="mt-1 block text-xs leading-snug text-slate-600">{note}</span></span>
+                </Link>
+              </li>;
+            })}
+          </ul>
+          <Link href={TEACHER_PLATFORM_PATH} className={`${focus} mt-5 inline-flex min-h-11 items-center font-extrabold text-violet-800 outline-violet-700 underline underline-offset-4`}>See the complete English teaching workflow →</Link>
+        </div>
+      </section>
 
-    <section className={section} aria-labelledby="guides-heading">
-      <p className="text-sm font-bold uppercase tracking-widest text-teal-800">Ready for your next English lesson</p>
-      <h2 id="guides-heading" className="mt-2 text-3xl font-extrabold tracking-tight">Teaching ideas with a practical next step.</h2>
-      <div className="mt-7 grid gap-5 md:grid-cols-2">
-        <article className="rounded-2xl border border-violet-200 bg-violet-50 p-6"><p className="text-xs font-bold uppercase tracking-widest text-violet-700">Classroom ideas</p><h3 className="mt-3 text-2xl font-bold">11 no-prep and low-prep English games for kids</h3><p className="mt-3 leading-relaxed text-slate-700">Classroom games from Brady’s teaching collection, with online and offline instructions, language support, and quick checks for understanding.</p><Link href="/articles/no-prep-english-games" className="mt-5 inline-block font-bold text-violet-800 underline underline-offset-4">Read the guide →</Link></article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-6"><p className="text-xs font-bold uppercase tracking-widest text-teal-800">Existing teacher guide</p><h3 className="mt-3 text-2xl font-bold">Teaching English online to children</h3><p className="mt-3 leading-relaxed text-slate-700">Plan a lesson around participation, useful language, and practice after class. Explore the guide and downloadable lesson-plan mini-series.</p><Link href="/teach-english-online" className="mt-5 inline-block font-bold text-violet-800 underline underline-offset-4">Explore the teaching guide →</Link></article>
-      </div>
-    </section>
+      <section aria-labelledby="language-learning-heading" data-language-learning-statistics className="border-b border-slate-200 bg-white">
+        <div className={`${shell} py-6 sm:py-9`}>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-violet-700">A foundation for lifelong language learning</p>
+          <h2 id="language-learning-heading" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950">Language skills reach beyond the classroom</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">Help students build the curiosity and confidence to keep using languages throughout their lives.</p>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            {LANGUAGE_LEARNING_STATISTICS.map(stat => <div key={stat.title} className="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
+              <dt className="text-sm font-extrabold text-slate-950">{stat.title}</dt>
+              <dd className="mt-2 text-4xl font-extrabold tracking-tight text-violet-700">{stat.value}</dd>
+              <dd className="mt-2 text-sm leading-relaxed text-slate-700">{stat.description}</dd>
+              <dd className="mt-3 text-xs leading-relaxed text-slate-600">{stat.population}<br /><a href={stat.href} className={`${focus} inline-flex min-h-11 items-center font-semibold text-violet-800 outline-violet-700 underline underline-offset-4`}>{stat.source} ↗</a></dd>
+            </div>)}
+          </dl>
+          <p className="mt-3 text-xs leading-relaxed text-slate-600">These European surveys describe reported views and language skills. They are not worldwide estimates or results from WeKnow English.</p>
+        </div>
+      </section>
 
-    <section className="bg-teal-50" aria-labelledby="approach-heading"><div className={section}>
-      <h2 id="approach-heading" className="text-3xl font-extrabold tracking-tight">Built around the decisions teachers make every day.</h2>
-      <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-700">WeKnow English is built by Brady Myers, an English teacher and curriculum designer. The aim is straightforward: help teachers spend less time assembling materials and more time noticing what their learners need.</p>
-      <p className="mt-4 max-w-3xl leading-relaxed text-slate-700">Teacher Beta is an opportunity to try the materials with your own class and tell us what helps. Start small, use your professional judgement, and help shape what comes next.</p>
-      <Link href="/about" className="mt-5 inline-block font-bold text-teal-900 underline underline-offset-4">Read about our approach →</Link>
-    </div></section>
-
-    <section className={section} aria-labelledby="questions-heading"><h2 id="questions-heading" className="text-3xl font-extrabold tracking-tight">Before you bring your class</h2><div className="mt-6 max-w-3xl divide-y divide-slate-200">{questions.map(([q,a])=><details key={q} className="py-4"><summary className="cursor-pointer text-lg font-bold">{q}</summary><p className="mt-3 leading-relaxed text-slate-600">{a}</p></details>)}</div></section>
-
-    <section className="bg-slate-950 text-white"><div className={`${section} text-center`}><h2 className="text-3xl font-extrabold tracking-tight">Bring one activity to your next lesson.</h2><p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">Choose a topic your learners know. Give them a useful next step. See what they can do.</p><Link href="/teacher/signup" className={`${button} mt-7`}>Try teacher Beta</Link><p className="mt-5 text-sm text-slate-300"><Link href="/login?portal=teacher" className="underline underline-offset-4">Returning teacher? Sign in</Link></p><p className="mt-7 text-sm text-slate-400">Here as a student or parent? <Link href="/students" className="text-white underline">Student access</Link> · <Link href="/parents" className="text-white underline">Parent information</Link></p></div></section>
-  </>;
+      <section className="bg-violet-50/60" aria-labelledby="resources-heading">
+        <div className={`${shell} py-6 sm:py-9`}>
+          <h2 id="resources-heading" className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+            Free ESL lesson plans and classroom games
+          </h2>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+            {resources.map(({ href, title, summary }) => (
+              <li key={href}>
+                <Link href={href} className={`${focus} group block h-full rounded-2xl border border-violet-200 bg-white p-4 outline-violet-700 hover:border-violet-500 sm:p-5`}>
+                  <h3 className="text-base font-extrabold leading-snug text-violet-900 group-hover:underline">
+                    {title} <span aria-hidden="true">→</span>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">{summary}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 border-t border-violet-200 pt-4 text-sm leading-relaxed text-slate-700">
+            Built by <Link href="/about" className={`${focus} rounded-sm font-extrabold text-violet-900 outline-violet-700 underline underline-offset-4`}>Brady Myers, M.Ed.</Link>, an English teacher and curriculum designer.
+          </p>
+        </div>
+      </section>
+    </>
+  );
 }
-

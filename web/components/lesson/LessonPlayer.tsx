@@ -528,7 +528,7 @@ export function LessonPlayer({
     breakdown: GrammarRewardBreakdown;
   } | null>(null);
 
-  const { muted: storedMuted } = useAudioMuted();
+  const { muted: storedMuted } = useAudioMuted(mode !== "preview");
   const isPreview = mode === "preview";
   /** Teacher Activity Builder preview should always hear TTS / clips. */
   const muted = isPreview ? false : storedMuted;

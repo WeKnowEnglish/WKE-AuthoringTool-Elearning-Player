@@ -1,0 +1,111 @@
+# Digital and seasonal library release — 13 December 2026
+
+> Current gate (14 December): deployment branch codex/infra-002-managed-release is at 7aee16e, with the single workspace lock and npm pins removed after the provider refresh. Hosted verification is pending. The initial local production candidate e16e0bc predates the lockfile/toolchain repairs and must not be promoted; prepare a fresh candidate from the verified current preview tree after review.
+
+## Review scope
+
+This candidate consolidates Grok's ten additional Beta authoring/player fixes with Puck's complete digital library and Christmas/winter handoffs. The prior vocabulary workspace scrolling correction is retained. Unrelated worktrees and the original dirty checkout were preserved.
+
+- 13 digital kits: 39 lessons, 156 activities, nine A1 and four A2 kits connecting the existing 12 printable topics to online practice.
+- Teacher choices for one lesson or a complete learning track, explicit save to My activities, existing homework assignment, and editable teacher notes.
+- Five seasonal books: Christmas and cosy winter colouring, KS1 activities, KS2 activities, maths, and the revised Winter Science Lab. A winter hub and five descriptive pages include worksheet previews and free PDF downloads.
+
+Start review at `/resources/winter-printables`, `/resources/winter-science-worksheets`, and the Ready-to-teach digital kits (13) shelf in Teacher Library.
+
+## Source and deployment state
+
+Application source: `c1a8d7bc9b3fd3ce389f99f6371f8c40ad287390`. Archive-only follow-up: `7844328` on `codex/digital-library-release-20261213`.
+
+Preview snapshot `7d80c756bf149bb3bb6354943e8952abc6bd6d22` was pushed as a fast-forward on `preview-slim-release-20261208`, with `99ba9c4ecfe5c27ac5c85e6c47fac8c7f547af3f` as its parent. **Hosted deployment verification is pending:** the public health endpoint still reported the previous release during the initial monitoring period. Do not describe this candidate as deployed until exact-release health and hosted content checks pass.
+
+Production remains `d1953d2909590045c07d065f2b1e2bf6b068521e` on `marketing-live-candidate-20261208`. Local-only branch `codex/digital-library-live-candidate-20261213` prepares commit `e16e0bcfb327b833296d6e1102cadb3f2e670b30`, with exactly the preview tree and that production commit as parent. It has not been pushed or deployed.
+
+## Hosting and original media
+
+The 243 digital media files and five PDFs use new immutable keys in the existing public site_media bucket. Manifests in `web/content/released-media` record original sizes and SHA-256 checksums. Every uploaded object was read back and matched Puck's source. Exact same-origin rewrites serve digital media; the allowlisted seasonal API streams PDF downloads. Unknown slugs return 404.
+
+The large media/PDF files remain outside Git. Internal Markdown documentation and the generated quiz eligibility CSV stay in Git but are omitted from hosting archives using export-ignore. Runtime JSON fixtures, build-time grammar tests, existing downloadable materials and public teacher notes remain included. The final GitHub-shaped archive measures **49,657,912 bytes**, below the 50,000,000-byte limit.
+
+From a fresh checkout, run `npm run assets:sync-release --workspace=web` before portable offline exports. This restores only checksum-matched originals and refuses to replace edited local assets. `npm run assets:verify-release --workspace=web` verifies hosted objects without writing files. Puck's standalone offline HTML remains in the original handoff. The local original media copies were restored after package verification so editing and offline export can continue.
+
+No DNS, account policy, bucket policy or database schema changes are needed. Synthetic teacher metadata used during acceptance was restored in a finally block.
+
+## Completed local verification
+
+- The combined application unit gate passed 368 tests. Final digital-media/PDF/sitemap checks passed 49 tests.
+- All 13 online kits completed their public browser interactions. Nine final seasonal/mobile marketing checks passed, including all five anonymous PDF downloads and original checksums. Initial failures were test reference-path/HEAD-header assumptions and a cold compilation timeout; corrected checks passed.
+- Puck's original offline collection opened all 13 kits with browser network disabled. Seven other portable-export checks were skipped because their separate export inputs were not selected for the web release.
+- TypeScript and the full managed production build passed, including 172 grammar checks, static generation and packaged `web/dist` runtime.
+- Production dependency audit reports zero vulnerabilities, and the lockfile install dry-run is consistent. This does not claim the development-tool audit is clean.
+- Against the actual package with local new media omitted: 19 pages, 13 sign-in return routes, 13 editable teacher guides, 243 complete media bodies and five complete PDF bodies passed. Audio range requests returned 206. Canonicals, sitemap entries, preview noindex, attachments and unknown-slug 404 were checked.
+- A designated WKE-001 teacher tested with Beta entitlements opened all 13 teacher screens, saved a lesson and complete pack, retried without duplicates, and assigned frozen homework to its fixture class. The student started and completed School Things: eight flashcards, eight MC questions, three listening selections and a short response. The player displayed Saved for your teacher; one completion row was verified; the restored teacher's class page displayed Done 1. Reduced motion and keyboard navigation handled the animated Next control.
+
+Receipts and screenshots are under ignored `.codex-build/release-audit`, including the source integrity, media upload, standalone content, dependency and teacher/student acceptance records.
+
+## Teaching and data limits
+
+Public practice keeps answers in the browser session and supports exporting notes. Native homework records completion through the existing learning-track mechanism. Open writing/speaking responses are not automatically graded or durably captured as teacher-review submissions by this integration. Use supplied teacher checklists and live review for those performances. The completion acceptance above is not evidence that the open response itself was saved.
+
+## Promotion after review
+
+Refresh production health and the remote `marketing-live-candidate-20261208` ref before promoting the prepared candidate. Require the expected parent to remain `d1953d2`; otherwise stop and reconcile concurrent changes. Do not merge rich development history into a slim deployment branch and do not force-push.
+
+After approval, deploy exactly the reviewed tree, require two consecutive exact-release health checks, repeat hosted route/download checks and a signed-in smoke test, and verify production indexing separately. Preview stays noindex. Preserve the former production tree as the rollback source. No Search Console indexing request is needed for preview. Production promotion remains pending human review and authorization.
+
+## Hosted deployment follow-up required
+
+The exact-release health gate timed out after 900 seconds: preview still reported 99ba9c4, while the new winter hub returned 404 even with cache bypass. The Hostinger API returned no matching site. Automatic approval review rejected selecting an environment-variables tab because it could expose secrets; the safer status-view browser failed to initialize with a kernel-assets error. No environment variables were read or changed. Read the latest preview deployment status/log in hPanel before retrying or promoting. A status question is pending with the user. No production branch was changed. Pending-state receipt: .codex-build/release-audit/preview-deployment-pending.json.
+
+## Temporary Hostinger preview source corrected — 14 December 2026
+
+The user supplied the failing build for `preview-weknowenglish-online-956996.hostingersite.com`. This is the older temporary preview referenced by archived commit `cdb24b8493bd53c3bf51c90e7d5e1da753ef7fd8`, rather than the December preview deployment branch previously monitored. The custom preview still served `99ba9c4`; the temporary hostname returned 403 at `/` and 404 at `/api/health`. Domain association between them is not established by these checks.
+
+Build `01a270b7-ac46-73a5-b0fa-3bc032efb2b0` restored previous deployment source, reported Output directory: none, and failed during dependency installation before the managed build. Its abbreviated npm error does not identify the underlying exception stack. An earlier supplied analysis showed a successful managed build followed by an output-directory mismatch. These are separate failure stages; do not label the npm exception as an output-directory error.
+
+The current release's root build already creates `web/dist`. Updated `.hostinger/site.json` and `.hostinger/README.md` record the actual temporary site, requested branch, repository-root build, `web/dist` output and `server.js` entry. This metadata does not automatically change hPanel settings. The user stated the output-directory setting was applied in hPanel; a subsequent fresh Git build must read that setting, rather than restoring an old deployment configuration/source.
+
+Recreated the absent remote branch `codex/infra-002-managed-release` with commit `bde9a5553c592ffd7a025c7f090dd1044a9ee23c`, preserving `cdb24b84` as its parent and using the full consolidated release tree. Pushed this branch and source configuration commit `7382d04`; no forced push or production update occurred.
+
+Validation on this exact deployment commit:
+
+- A clean `npm ci --no-audit --no-fund` under Node 24.14.1 and npm 11.11.0 installed 941 packages with normal lifecycle scripts, without legacy-peer-deps or the reported npm exception. This is a Windows local check, not a claim that Hostinger's Linux/npm environment is repaired.
+- The full managed build passed: 172 grammar checks, application compilation, TypeScript, static generation and `Managed-hosting standalone bundle: OK (web/dist)`.
+- Seven release identity/controller checks passed.
+- Started `node server.js` from inside `web/dist`, verified `/api/health` reported exact commit bde9a55, checked the winter hub and preview noindex, and downloaded Winter Science Lab with its original SHA-256.
+- The GitHub-shaped source archive is 49,659,396 bytes. Original ignored media copies were restored after packaging.
+
+Receipt: `.codex-build/release-audit/infra-002-build-receipt.json`. Hosted verification of this temporary site remains pending. In hPanel, require a new **Git** build from bde9a55, output `web/dist`, entry `server.js`; do not use Restore previous deployment source. If installation still fails on that commit, obtain the complete npm debug stack before changing dependencies or npm versions. Production remains untouched.
+
+## Workspace lockfile repair — 14 December 2026
+
+Removed the stale tracked `web/package-lock.json`, whose Next and editor versions no longer matched the web manifest. The root lock was regenerated from scratch after preserving both old locks and moving the installed dependency directories into an ignored workspace backup. Normal Node 24/npm install completed successfully with 941 packages. Only Rollup and its platform packages advanced within the regenerated root lock; application/native override versions remain unchanged.
+
+The web workspace now uses the root lock exclusively. The independent deploy-dashboard retains its separate lock and CI job. Updated web CI to audit the root workspace, and corrected the managed workspace guard's hosting-root guidance. The guard accepts a root workspace lock, rejects a stale nested web lock, and rejects a missing root lock. Added the nested web lock path to ignore rules to discourage accidental reintroduction.
+
+Source commit `d0be74d`; deployment commit `45c034e09a800c380e65eda33bc3d76c3750becb`, a normal fast-forward from `bde9a55`, pushed to `codex/infra-002-managed-release`. No production branch changed.
+
+Validation: production audit zero vulnerabilities; lockfile install dry-run consistent; 172 grammar checks, 49 digital/PDF/sitemap checks and seven release-controller/metadata checks passed. The full managed build passed compilation, TypeScript, static generation and packaged runtime. Starting server.js from inside web/dist reported exact release 45c034e and served the winter hub and original Science PDF. The GitHub-shaped source archive is 49,604,688 bytes. Linux Next/SWC, Sharp and ONNX package entries are present in the lock. Original media copies were restored after package testing.
+
+Receipt: `.codex-build/release-audit/infra-002-lockfile-build-receipt.json`; audit `.codex-build/release-audit/infra-002-lockfile-audit.json`. The user confirmed Hostinger's new installation/build is running. Hosted exact-release checks remain pending. The last prior failed Git build still showed Output directory: none, so the saved hPanel profile must be verified separately from the repository's documented web/dist contract.
+
+## Explicit npm selection after host installer failure — 14 December 2026
+
+The user reported that Git build 45c034e still failed inside npm before the managed build, despite the validated single workspace lock. Rather than regenerate the same resolved tree again, added the supported manager-version declaration `packageManager: npm@11.11.0` and matching root npm engine metadata. Hostinger's monorepo documentation states that packageManager selects a specific version: https://www.hostinger.com/support/how-to-deploy-monorepos-with-npm-yarn-or-pnpm-on-hostinger/ . This requests a known working installer; it does not establish that the hosted image has honored that selection yet.
+
+Source commit `26b6522`; deployment commit `fdd2d4b09a06e0466b4e286d83b320b2069d5c19`, pushed as a normal fast-forward on codex/infra-002-managed-release. The dependency tree is unchanged from the fresh regeneration except root npm-engine metadata. Node remains 24.x and native overrides remain unchanged. Web CI selects the exact root-declared npm version; the managed build prints actual Node/npm versions for diagnosis.
+
+Validation: the local toolchain printed Node v24.14.1 / npm 11.11.0. Lockfile dry-run and workspace guard passed. Full managed build passed compilation, TypeScript, 172 grammar checks, static generation and web/dist packaging. Seven release-controller/metadata checks passed. The packaged server ran from web/dist, reported exact commit fdd2d4b and served the winter hub and original Science PDF. Archive size: 49,605,456 bytes. Local ignored media originals restored after package testing.
+
+Receipt: `.codex-build/release-audit/infra-002-npm-pin-build-receipt.json`. Hosted verification pending. If this install fails again before build code executes, request Hostinger's exact npm version, full verbose exception stack, and a refreshed Node 24/npm installer image. Root application preinstall/build code cannot repair a CLI that crashes before executing it. Output directory web/dist remains a separately required saved hPanel setting. Production is untouched.
+
+## Platform installer blocker confirmed
+
+The user supplied Hostinger's analysis for fdd2d4b: npm crashes before project dependency resolution despite packageManager/engines npm 11.11.0. The fresh root lock, CLI selection, full local managed build and runtime checks are complete. Further source changes or empty pushes are not a repair for the host CLI. The prepared installer-repair request is in `.hostinger/README.md`; it has not been sent automatically. Hostinger must confirm actual Node/npm versions and verbose stack and repair/bootstrap its installer, then retry fdd2d4b. Hosted verification and production promotion remain pending.
+
+## Use refreshed bundled npm — 14 December 2026
+
+After the user-reported installer refresh, redeploy commit 5d639702 (unchanged verified fdd2d4b tree) still failed in the npm CLI. The latest provider recommendation was to remove npm version constraints and use its refreshed Node 24 bundled installer. Removed packageManager npm@11.11.0 and engines.npm from the root manifest, synchronized only the corresponding root lock metadata, and removed the CI global npm reinstall step. CI now reports bundled versions; managed build toolchain logging is retained. Node stays 24.x, npm stays the selected package manager, the single workspace lock and native overrides are unchanged.
+
+Source commit `3e30b6a`; deployment commit `7aee16e122cf2d6f0a30096f855358fcee3d93b0`, pushed as a normal fast-forward to codex/infra-002-managed-release. Validation: lock dry-run and workspace contract passed; full local managed build passed compilation, TypeScript, 172 grammar checks, static generation and web/dist packaging. Packaged server.js ran from web/dist and reported exact release 7aee16e, served the winter hub and original Science PDF. Archive size: 49,604,421 bytes. Local ignored media originals restored after verification.
+
+Receipt `.codex-build/release-audit/infra-002-bundled-npm-build-receipt.json`. Hosted verification pending; removing the repository pin does not establish that the actual host installer is healthy. If that CLI still fails before dependency resolution, obtain actual host versions and a full verbose stack from a platform engineer rather than repeating the same repository changes. Production unchanged.

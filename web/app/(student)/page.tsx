@@ -15,16 +15,16 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import { createClient } from "@/lib/supabase/server";
 
 const description =
-  "Assign ready-made English activities with WeKnow English Teacher Beta. Explore the WKE Library, bring your class, and review student responses.";
+  "Teach English with ready-made ESL activities, live online lessons, activity creation, homework and class management. Start with WeKnow English Teacher Beta.";
 
 const organizationDescription =
-  "WeKnow English helps teachers choose ready-made English activities, assign practice to their classes, and review student responses.";
+  "WeKnow English connects ESL teaching materials, activity creation, live online teaching, class management, homework and student responses for primary teachers and tutors.";
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: "Ready-Made English Activities for Your Class",
+  title: "English Teaching Platform for Teachers",
   description,
   pathname: "/",
-  openGraphTitle: "WeKnow English — Assign Ready-Made English Activities",
+  openGraphTitle: "English Teaching Platform for Teachers | WeKnow English",
   openGraphImage: mediaUrl("/landing/primary-mascot.png"),
 });
 
@@ -83,7 +83,7 @@ export default async function LevelLandingPage({ searchParams }: { searchParams?
       />
       <HomepageAnalytics />
       <div className="min-h-dvh bg-[var(--landing-page-bg)] text-kid-ink">
-        <LandingHeader />
+        <LandingHeader compact />
         <main>
           <TeacherHomepage />
         </main>

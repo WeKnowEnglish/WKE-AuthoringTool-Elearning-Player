@@ -1,4 +1,4 @@
-A good English game gives learners a reason to listen, remember, and say something useful. A category, a question, or a few familiar words can be enough to get a class thinking and talking.
+A good ESL game gives learners a reason to listen, remember, and say something useful. A category, a question, or a few familiar words can be enough to get a class thinking and talking.
 
 These 11 activities come from Brady Myers's collection of games used in classrooms by experienced teachers. Brady reports that they have all been tried in class. The instructions below develop his notes into versions you can adapt for online lessons, tutoring, and classroom groups. Suggested language levels are planning guidance, rather than formal assessments of the games.
 

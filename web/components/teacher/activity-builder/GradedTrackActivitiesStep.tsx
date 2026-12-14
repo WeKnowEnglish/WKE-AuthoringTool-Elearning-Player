@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmAction } from "@/components/teacher/ui/ConfirmActionModal";
+
 import {
   ChevronLeft,
   ChevronRight,
@@ -40,6 +42,7 @@ export function GradedTrackActivitiesStep({
   onRemove,
   onResetFromOrigin,
 }: Props) {
+  const { confirm, dialog: confirmDialog } = useConfirmAction();
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4">
@@ -167,11 +170,23 @@ export function GradedTrackActivitiesStep({
         <button
           type="button"
           onClick={() => {
-            const message =
-              document.gradedOrigin?.preset === "blank"
-                ? "Clear every activity from this Learning Track?"
-                : "Reset every activity from the original template? Your activity edits will be lost.";
-            if (window.confirm(message)) onResetFromOrigin();
+            const blank = document.gradedOrigin?.preset === "blank";
+            void confirm(
+              blank
+                ? {
+                    title: "Clear every activity from this Learning Track?",
+                    confirmLabel: "Clear all",
+                    tone: "danger",
+                  }
+                : {
+                    title: "Reset every activity from the original template?",
+                    message: "Your activity edits will be lost.",
+                    confirmLabel: "Reset activities",
+                    tone: "danger",
+                  },
+            ).then((ok) => {
+              if (ok) onResetFromOrigin();
+            });
           }}
           className="inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-bold text-stone-500 underline hover:text-rose-700"
         >
@@ -180,6 +195,7 @@ export function GradedTrackActivitiesStep({
             : "Reset activities from template"}
         </button>
       ) : null}
+      {confirmDialog}
     </div>
   );
 }

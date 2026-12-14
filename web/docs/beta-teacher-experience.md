@@ -1,6 +1,6 @@
 # Beta teacher experience
 
-Updated: 9 December 2026. Status: first preview implementation verified and ready for a teacher trial. The wider experience goal remains active.
+Updated: 11 December 2026. Status: user-approved Beta improvements and light-bulb icons verified on production; routines companion prepared for editorial review. A real teacher trial remains outstanding.
 
 ## Outcome
 
@@ -43,3 +43,21 @@ Next work:
 3. Prepare production promotion from the verified preview after review; retain existing production settings, account boundaries and public marketing content.
 
 The wider teacher-experience goal remains active until the relevant full journey and prepared teaching materials are verified. This first change is not a claim that the whole experience is finished.
+
+## Preview and review pack — 10 December 2026
+
+At the user's request, preview now serves thin snapshot `82ea5b0ba8ed213155fe40f0dc82c7aa2032721e`, containing the existing teaching desk, first-lesson and sign-in continuation changes plus source commit `f421384` for a yellow light bulb on a purple tile. Production remains `6525eb6af1206c416dcc1b01610e69c0b37949c8`. Existing Git auto-deployment was used; no hosting environment settings changed. The Hostinger connector session had expired, so publication was verified through the actual preview runtime rather than a claimed dashboard build status.
+
+Hosted checks passed: expected preview runtime; authenticated teaching desk; deployed ICO and SVG bytes; Apple icon decoded pixels matching the source (CDN recompression changes the file bytes); sign-in continuation; first-lesson layouts at 320/390/1440px; real Word and two-document ZIP downloads; and activity/lesson context through class setup. No new accounts, classes or assignments were created by these checks. Private receipts remain in ignored `.codex-build/beta-lightbulb-*.json` files.
+
+The local review deliverables are in `output/daily-routines-review/` with a complete archive at `output/WeKnow-English-Daily-Routines-Review-Pack.zip`. The editable companion contains a short teacher guide, eight picture cards, six-item matching practice, personal sequencing/writing practice and a teacher answer key with an observation record. Both original routines mini-series are included unchanged. The companion was opened in Word, printed to a six-page PDF, rendered and inspected on every page. Archive integrity, embedded pictures and unchanged original-plan bytes passed verification. These are editorial review files; the new companion has not been published to the public download catalogue. Brady's final adjustments and actual teacher observations remain outstanding.
+
+## Production promotion — 11 December 2026
+
+After Brady approved preview and explicitly requested the live push, production was promoted through the existing `marketing-live-candidate-20261208` Git connection. Runtime `919dbb5e535dc5d53ce0311b919975df4add4079` serves exactly the approved preview tree `ccf29638a33b51fb742613e2504c9ce633cb6c7d`. Preview remains `82ea5b0ba8ed213155fe40f0dc82c7aa2032721e`. The prior production snapshot `6525eb6af1206c416dcc1b01610e69c0b37949c8` is retained as the release parent and rollback baseline.
+
+Preflight verified both site runtimes and successful document responses, production without preview noindex and preview with noindex. No environment variables, database migrations or hosting settings were changed. The Hostinger connector did not expose this website, so build completion is evidenced by the actual deployed runtime and acceptance checks rather than an invented dashboard build ID.
+
+Live acceptance passed: homepage and production canonical/indexing; ICO/SVG files and Apple icon decoded pixels; normal dedicated QA teacher login back to the selected lesson despite a forged destination header; lesson and desk layouts at 320/390/1440px; a valid Word plan and valid two-document topic ZIP; library preview and explicit assignment entry; teaching desk and saved QA completion readback; articles, resources and the no-prep games article. Checks created no accounts, classes or assignments and sent no messages. Ignored receipt: `.codex-build/beta-live-acceptance-20261211.json`.
+
+The editable printable companion remains a local review deliverable, not a newly published public download. Next marketing work starts with Brady's final adjustments, a small teacher trial, the focused resource entry and current-campaign measurement described in [marketing launch preparation](./marketing-launch-readiness.md).

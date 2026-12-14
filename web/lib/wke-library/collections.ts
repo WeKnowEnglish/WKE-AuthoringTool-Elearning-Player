@@ -1,4 +1,5 @@
 import type { WkeLibraryItemSummary } from "./types";
+import { matchesWithSpellingVariants } from "./spelling-variants";
 
 export const WKE_COLLECTIONS = [
   {
@@ -198,7 +199,7 @@ export function filterLibraryItems(
     format?: string;
   },
 ) {
-  const query = filters.query?.trim().toLocaleLowerCase() ?? "";
+  const query = filters.query?.trim() ?? "";
   return items.filter(
     (item) =>
       (!filters.collection ||
@@ -207,6 +208,7 @@ export function filterLibraryItems(
         item.cefr?.split(/[^A-Z0-9]+/).includes(filters.level)) &&
       (!filters.format || item.format === filters.format) &&
       (!query ||
+        matchesWithSpellingVariants(
         [
           item.title,
           item.description,
@@ -217,9 +219,10 @@ export function filterLibraryItems(
             : "",
           ...item.tags,
         ]
-          .join(" ")
-          .toLocaleLowerCase()
-          .includes(query)),
+          .filter(Boolean)
+          .join(" "),
+          query,
+        )),
   );
 }
 

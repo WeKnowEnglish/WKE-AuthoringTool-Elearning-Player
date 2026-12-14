@@ -4,6 +4,7 @@ import { analyticsPageFields, isTeacherAnalyticsPage, readAnalyticsChoice } from
 describe("teacher marketing analytics boundaries", () => {
   it("only permits explicit public pages on production hosts", () => {
     expect(isTeacherAnalyticsPage("weknowenglish.online", "/resources")).toBe(true);
+    expect(isTeacherAnalyticsPage("weknowenglish.online", "/english-teaching-platform")).toBe(true);
     expect(isTeacherAnalyticsPage("www.weknowenglish.online", "/articles/no-prep-english-games")).toBe(true);
     for (const host of ["preview.weknowenglish.online", "deploy.weknowenglish.online", "localhost", "weknowenglish.online.evil.test"]) {
       expect(isTeacherAnalyticsPage(host, "/resources")).toBe(false);

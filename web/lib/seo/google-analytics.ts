@@ -7,8 +7,13 @@ const PUBLIC_PATHS = new Set([
   "/", "/about", "/contact", "/privacy", "/terms", "/child-safety",
   "/resources", "/articles", "/articles/no-prep-english-games",
   "/articles/what-is-edtech", "/articles/how-is-technology-changing-education",
-  "/esl-activities-for-kids", "/teach-english-online",
+  "/esl-activities-for-kids", "/teach-english-online", "/english-teaching-platform",
   "/resources/school-things", "/resources/animals",
+  "/resources/daily-routines", "/resources/fruit-and-vegetables",
+  "/resources/clothes-for-the-weather", "/resources/around-town",
+  "/resources/hobbies", "/resources/school-subjects", "/resources/plan-a-day-out",
+  "/resources/caring-for-a-pet", "/resources/where-does-my-stuff-come-from",
+  "/resources/what-was-the-past-like",
   "/articles/warm-up-activities-for-any-classroom",
 ]);
 const EVENTS = new Set([

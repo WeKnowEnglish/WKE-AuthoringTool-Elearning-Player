@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmAction } from "@/components/teacher/ui/ConfirmActionModal";
+
 import Link from "next/link";
 import {
   useMemo,
@@ -132,6 +134,7 @@ export function GradedTrackAuthoringWorkspace({
     "desktop",
   );
   const [addOpen, setAddOpen] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmAction();
   const [editorPercent, setEditorPercent] = useState(55);
   const layoutRef = useRef<HTMLDivElement | null>(null);
 
@@ -215,8 +218,15 @@ export function GradedTrackAuthoringWorkspace({
   };
   const confirmRemove = (partId: string) => {
     const part = track.parts.find((entry) => entry.id === partId);
-    if (!part || !window.confirm("Remove “" + part.label + "”?")) return;
-    onRemovePart(partId);
+    if (!part) return;
+    void confirm({
+      title: "Remove “" + part.label + "”?",
+      message: "This activity will be removed from the track.",
+      confirmLabel: "Remove",
+      tone: "danger",
+    }).then((ok) => {
+      if (ok) onRemovePart(partId);
+    });
   };
 
   const stageMeta = (() => {
@@ -345,6 +355,7 @@ export function GradedTrackAuthoringWorkspace({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-stone-100">
+      {confirmDialog}
       <header className="flex items-center justify-between gap-2 border-b border-stone-200 bg-white px-2.5 py-2 sm:px-4">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <Link

@@ -9,6 +9,8 @@ import {
   removeActivityTrackDraft,
   type ActivityTrackDocument,
 } from "@/lib/activity-tracks";
+import { useActionToast } from "@/components/teacher/ui/ActionToast";
+import { useConfirmAction } from "@/components/teacher/ui/ConfirmActionModal";
 
 function formatUpdated(value: string) {
   try {
@@ -24,6 +26,8 @@ function formatUpdated(value: string) {
 export function ActivityTrackList() {
   const [drafts, setDrafts] = useState<ActivityTrackDocument[]>([]);
   const [ready, setReady] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmAction();
+  const { showToast, viewport: toastViewport } = useActionToast();
 
   const refresh = () => {
     void listActivityTrackDraftsWithSync().then((items) => {
@@ -137,8 +141,22 @@ export function ActivityTrackList() {
                   type="button"
                   aria-label={`Delete ${draft.title}`}
                   onClick={() => {
-                    if (!window.confirm(`Delete “${draft.title}”?`)) return;
-                    void removeActivityTrackDraft(draft.id).then(() => refresh());
+                    void (async () => {
+                      const ok = await confirm({
+                        title: `Delete “${draft.title}”?`,
+                        message: "This track will be removed from your drafts. This cannot be undone.",
+                        confirmLabel: "Delete track",
+                        tone: "danger",
+                      });
+                      if (!ok) return;
+                      try {
+                        await removeActivityTrackDraft(draft.id);
+                        showToast(`“${draft.title}” deleted`);
+                      } catch {
+                        showToast("Could not delete the track. Please try again.", "error");
+                      }
+                      refresh();
+                    })();
                   }}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-300 text-stone-600 hover:border-red-300 hover:text-red-700"
                 >
@@ -149,6 +167,8 @@ export function ActivityTrackList() {
           ))}
         </ul>
       )}
+      {confirmDialog}
+      {toastViewport}
     </div>
   );
 }

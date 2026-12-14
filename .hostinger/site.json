@@ -19,7 +19,8 @@
     "username": "u389919369",
     "type": "nodejs",
     "branch": "marketing-live-candidate-20261208",
-    "verifiedCommit": "c4a7eb340ab4eca9219007acc9fb23131e070cd5",
-    "rollbackSource": "d1953d2909590045c07d065f2b1e2bf6b068521e"
-  }
+    "verifiedCommit": "ae4e336527a2f6eacc0319cc2fa6c073e17392d2",
+    "rollbackSource": "c4a7eb340ab4eca9219007acc9fb23131e070cd5"
+  },
+  "verifiedPreviewCommit": "1784fc88774c77f7cfb550b5fd532e9a2fb3eb69"
 }

@@ -76,6 +76,19 @@ const nextConfig = {
   },
   // Hostinger and Docker run the packaged Node.js server.
   output: "standalone",
+  // Match the visitor's host before auth/proxy work, including managed hosts
+  // that forward the original hostname while using localhost upstream.
+  async redirects() {
+    return [
+      { type: "host", value: "www\\.weknowenglish\\.online" },
+      { type: "header", key: "x-forwarded-host", value: "www\\.weknowenglish\\.online(?::443)?" },
+    ].map((host) => ({
+      source: "/:path*",
+      has: [host],
+      destination: "https://weknowenglish.online/:path*",
+      permanent: true,
+    }));
+  },
   // The app imports the two local @wke packages from ../packages. Trace from
   // the repository root so Docker's standalone bundle retains any runtime
   // files that Next discovers outside web/.

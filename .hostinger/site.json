@@ -13,5 +13,13 @@
     "domain": "preview-weknowenglish-online-956996.hostingersite.com",
     "branch": "codex/infra-002-managed-release"
   },
-  "packageManager": "npm"
+  "packageManager": "npm",
+  "production": {
+    "domain": "weknowenglish.online",
+    "username": "u389919369",
+    "type": "nodejs",
+    "branch": "marketing-live-candidate-20261208",
+    "verifiedCommit": "c4a7eb340ab4eca9219007acc9fb23131e070cd5",
+    "rollbackSource": "d1953d2909590045c07d065f2b1e2bf6b068521e"
+  }
 }

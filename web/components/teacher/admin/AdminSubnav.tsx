@@ -14,10 +14,12 @@ export function AdminSubnav({
     | "guardians"
     | "packages"
     | "diagnostics"
-    | "wke-library";
+    | "wke-library"
+    | "publishing";
 }) {
   const items = [
     { id: "hub" as const, href: "/teacher/admin", label: "Overview" },
+    { id: "publishing" as const, href: "/teacher/admin/publishing", label: "Publishing" },
     { id: "history" as const, href: "/teacher/admin/history", label: "History" },
     { id: "requests" as const, href: "/teacher/admin/requests", label: "Requests" },
     { id: "traffic" as const, href: "/teacher/admin/traffic", label: "Traffic" },

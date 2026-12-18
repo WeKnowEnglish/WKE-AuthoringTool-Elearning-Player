@@ -12,7 +12,7 @@ export function PublicationContent({ edition, mediaBase, draft = false }: {
       {edition.image && (
         // Media is gated by the published snapshot (or the authenticated preview).
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="max-h-[32rem] w-full rounded-xl object-contain" src={mediaBase + "/" + edition.image + suffix} alt={edition.alt} />
+        <img className="max-h-[32rem] w-full rounded-xl object-contain" src={edition.image.startsWith("blob:") ? edition.image : mediaBase + "/" + edition.image + suffix} alt={edition.alt} />
       )}
       {edition.body.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => (
         <p key={index} className="whitespace-pre-line break-words">{paragraph}</p>

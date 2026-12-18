@@ -1,3 +1,4 @@
+import releasedMedia from "../../content/released-media/digital-library-v1.json";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -51,6 +52,13 @@ describe("Daily Routines listening companion", () => {
       expect(screen.auto_play).toBe(false);
       expect(screen.choices.map((c) => ({ image: c.image_url, label: c.label }))).toEqual(ROUTINES_LISTENING.cards.map(({image,label}) => ({image,label})));
       for (const path of [screen.prompt_audio_url, ...screen.choices.map(c => c.image_url)]) {
+        if (path === screen.prompt_audio_url) {
+          const audio = releasedMedia.files.find(file => file.path === path);
+          expect(audio?.contentType).toBe("audio/mpeg");
+          expect(audio?.bytes).toBeGreaterThan(1000);
+          expect(audio?.sha256).toMatch(/^[a-f0-9]{64}$/);
+          continue;
+        }
         expect(readFileSync(join(process.cwd(), "public", path)).length).toBeGreaterThan(1000);
       }
     }

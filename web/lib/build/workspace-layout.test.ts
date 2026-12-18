@@ -17,13 +17,13 @@ describe("web workspace layout", () => {
   });
 
   it("fails when sibling packages are missing", () => {
-    const errors = validateWebWorkspace("/tmp/only-web", {
-      exists: () => false,
+    const errors = validateWebWorkspace(resolve("/tmp/only-web"), {
+      exists: (path: string) => path === resolve("/tmp/package-lock.json"),
     });
     expect(errors).toHaveLength(2);
     expect(errors[0]).toContain("explore-hotspots-play");
     expect(errors[1]).toContain("explore-hotspots-author");
-    expect(errors[0]).toContain("root directory to web/");
+    expect(errors[0]).toContain("root directory to the full repository root");
   });
 
   it("checks package.json next to web/", () => {
@@ -36,6 +36,8 @@ describe("web workspace layout", () => {
       },
     });
     expect(seen).toEqual([
+      join(webRoot, "..", "package-lock.json"),
+      join(webRoot, "package-lock.json"),
       join(webRoot, "..", "packages", "explore-hotspots-play", "package.json"),
       join(webRoot, "..", "packages", "explore-hotspots-author", "package.json"),
     ]);

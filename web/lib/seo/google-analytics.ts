@@ -89,6 +89,7 @@ export function startGoogleAnalytics() {
   const fields = analyticsPageFields(window.location.href, document.referrer);
   if (!window.wkeGoogleInitialized) {
     window.dataLayer = window.dataLayer || [];
+    // eslint-disable-next-line prefer-rest-params -- Preserve the native Arguments object used by the Google tag queue.
     window.gtag = function () { window.dataLayer!.push(arguments); };
     window.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
     // The tag can initialize connected destinations on the js event. Set safe

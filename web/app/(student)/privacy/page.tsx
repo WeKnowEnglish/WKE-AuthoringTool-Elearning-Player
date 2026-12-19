@@ -46,12 +46,12 @@ export default function PrivacyPage() {
           <p>
             Choose “No thanks” to continue without Google Analytics. Your choice is stored
             in this browser for up to 180 days. Use “Analytics preferences” in the footer
-            to change it; declining disables collection and clears this site's Google
+            to change it; declining disables collection and clears this site&apos;s Google
             Analytics cookies. Separately, our own service records first-touch referral
             and campaign information and resource-download events to understand acquisition
             and operate downloads. These records are separate from Google Analytics consent.
           </p>
-          <p>Learn about <a href="https://policies.google.com/technologies/partner-sites" className="font-extrabold underline">Google's use of information from partner sites</a>.</p>
+          <p>Learn about <a href="https://policies.google.com/technologies/partner-sites" className="font-extrabold underline">Google&apos;s use of information from partner sites</a>.</p>
           <h2 className="pt-2 text-xl font-extrabold text-kid-ink">Children</h2>
           <p>
             Student experiences are designed for classroom and home learning under teacher

@@ -1,4 +1,3 @@
-import { mediaUrl } from "@/lib/media/public-media-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -24,8 +23,7 @@ export const metadata: Metadata = buildPublicMetadata({
   title: "English Teaching Platform for Teachers",
   description,
   pathname: "/",
-  openGraphTitle: "English Teaching Platform for Teachers | WeKnow English",
-  openGraphImage: mediaUrl("/landing/primary-mascot.png"),
+  openGraphTitle: "Start Here: Free English Activities for Kids | WeKnow English",
 });
 
 const structuredData = {

@@ -44,3 +44,27 @@ describe("buildPublicMetadata", () => {
     expect(metadata.title).toBe("All-in-One ESL Teaching Platform");
   });
 });
+
+describe("shared link artwork", () => {
+  it.each([
+    ["/", "start-here"],
+    ["/resources", "teaching-resources"],
+    ["/resources/winter-printables", "winter-printables"],
+    ["/resources/daily-routines", "daily-routines"],
+    ["/resources/animals", "animals"],
+    ["/resources/fruit-and-vegetables", "at-the-market"],
+  ])("uses a dedicated card for %s", (pathname, card) => {
+    const metadata = buildPublicMetadata({ title: "Example", description: "Example", pathname });
+    const url = `https://weknowenglish.online/social/${card}-v1.jpg`;
+    expect(metadata.openGraph?.images).toEqual([{ url, width: 1200, height: 630, alt: expect.any(String) }]);
+    expect(metadata.twitter?.images).toEqual([{ url, alt: expect.any(String) }]);
+    expect(metadata.alternates?.canonical).not.toContain("utm_");
+  });
+
+  it("keeps explicit artwork and leaves unrelated routes alone", () => {
+    const base = { title: "Example", description: "Example" };
+    expect(buildPublicMetadata({ ...base, pathname: "/", openGraphImage: "/example.jpg" }).openGraph?.images)
+      .toEqual([{ url: "https://weknowenglish.online/example.jpg" }]);
+    expect(buildPublicMetadata({ ...base, pathname: "/unlisted" }).openGraph?.images).toBeUndefined();
+  });
+});

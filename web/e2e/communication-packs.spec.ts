@@ -114,7 +114,10 @@ for(const batch of batches) test.describe(batch.name,()=>{
       await page.getByRole("link",{name:`Open the ${entry.name} digital pack`}).click();
       await page.waitForURL(`**${entry.practicePath}`);
       await expect.poll(() => page.title(), {timeout: 20_000}).toContain(entry.name);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",new RegExp(entry.practicePath+"$"));
+      // During client navigation, Next can briefly retain the previous page's metadata.
+      await expect.poll(() => page.locator('link[rel="canonical"]').evaluateAll(
+        links => links.map(link => link.getAttribute("href"))
+      )).toEqual(["https://weknowenglish.online" + entry.practicePath]);
       await finishPack(page,data as DigitalPack);
     });
   }

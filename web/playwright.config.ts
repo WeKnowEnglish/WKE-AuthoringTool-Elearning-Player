@@ -24,6 +24,8 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       NEXT_PUBLIC_STUDENT_SELF_REGISTRATION_ENABLED: "false",
+      // Public released media only. Authentication stays on the placeholder project.
+      NEXT_PUBLIC_MEDIA_BASE_URL: "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/site_media",
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_ANON_KEY: "browser-test-placeholder-key",
       NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",

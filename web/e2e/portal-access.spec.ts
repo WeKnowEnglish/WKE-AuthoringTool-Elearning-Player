@@ -32,7 +32,7 @@ test.describe("portal access boundaries", () => {
 
     await expect(page).toHaveURL(/\/login\?.*portal=teacher/);
     await expect(page).toHaveURL(/next=%2Fteacher%2Fclasses/);
-    await expect(page.getByRole("button", { name: "Teacher sign in" })).toBeVisible();
+    await expect(page.locator("form").getByRole("button", { name: "Teacher sign in", exact: true })).toBeVisible();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
   });

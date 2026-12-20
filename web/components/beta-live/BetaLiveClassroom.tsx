@@ -18,7 +18,7 @@ type Snapshot = { session: BetaLiveSession; responses?: BetaLiveResponse[] };
 type Admission = Snapshot & { token: string; roomUrl: string; host: boolean };
 type ActivityChoice = { id: string; title: string; format: string };
 
-export function BetaLiveClassroom({ sessionId, invitation, userId, initialSession = null }: { sessionId: string; invitation: string; userId: string; initialSession?: BetaLiveSession | null }) {
+export function BetaLiveClassroom({ sessionId, invitation, userId, initialSession = null, previewStudy = false }: { sessionId: string; invitation: string; userId: string; initialSession?: BetaLiveSession | null; previewStudy?: boolean }) {
   const [admission, setAdmission] = useState<Admission | null>(null);
   const [session, setSession] = useState<BetaLiveSession | null>(initialSession);
   const sessionRef = useRef<BetaLiveSession | null>(initialSession);
@@ -141,9 +141,9 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const smallButton = `min-h-10 rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-50 ${styles.headerAction}`;
   const backHref = host ? '/teacher/beta/live' : '/primary';
   const sessionTitle = session?.title || 'Virtual Classroom';
-  const studyEnabled = process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT === 'true';
+  const studyEnabled = previewStudy || process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT === 'true';
   const studyLayout = view === 'learn' && studyEnabled;
-  const customDaily = studyEnabled && process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA === 'true';
+  const customDaily = studyEnabled && (previewStudy || process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA === 'true');
 
   const feedback = <>
     {notice ? <p role="status" className="pointer-events-none fixed left-1/2 top-3 z-[60] w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-teal-200 bg-white px-4 py-2 text-center text-sm text-teal-950 shadow-lg">{notice}</p> : null}

@@ -32,7 +32,7 @@ The local classroom and Beta suites passed 105 tests with the Study option on. T
 
 The Beta Study preview can use Daily's call object with the room URL and meeting token from the existing Beta admission route. That allows the teacher self-preview and call controls to sit in the bottom-right dock while the same Daily call continues across Meeting and Study. The learner stays in the top tray with their own preview first and the teacher placed first among peers. The call-object path starts devices off, shows mic/camera and device controls as labeled icons, and leaves teacher-only sharing permissions to the existing meeting token. Plus and the default Beta Prebuilt path use their existing calls.
 
-Build the isolated preview candidate with both public options enabled:
+The deployment candidate defaults both options on only when the server has the exact configured canonical origin https://preview.weknowenglish.online. The current preview release is the rollback point. No changes to stored Hosting environment settings are required. For an isolated local build, enable both options explicitly:
 
 - `NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT=true`
 - `NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA=true`

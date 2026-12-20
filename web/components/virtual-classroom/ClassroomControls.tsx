@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export function ClassroomControlButton({ label, active, badge, onClick }: {
   label: string; active: boolean; badge?: string | null; onClick: () => void;
@@ -12,11 +12,37 @@ export function ClassroomControlButton({ label, active, badge, onClick }: {
   </button>;
 }
 
-export function ClassroomPanel({ title, onClose, onBack, children }: {
+export function ClassroomPanel({ title, onClose, onBack, children, manageFocus = false }: {
   title: string; onClose: () => void; onBack?: () => void; children: ReactNode;
+  manageFocus?: boolean;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!manageFocus || !dialog) return;
+    const previous = document.activeElement;
+    const controls = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+      "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]",
+    ));
+    controls()[0]?.focus();
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const focusable = controls();
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey ? document.activeElement !== first : document.activeElement !== last) return;
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    };
+    dialog.addEventListener("keydown", onTab);
+    return () => {
+      dialog.removeEventListener("keydown", onTab);
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, [manageFocus]);
+
   return <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/40 p-3 sm:items-center" role="presentation" onClick={onClose}>
-    <div role="dialog" aria-modal="true" aria-label={title}
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={title}
       className="flex max-h-[min(85dvh,40rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
       onClick={e => e.stopPropagation()}>
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">

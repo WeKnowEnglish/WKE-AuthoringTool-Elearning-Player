@@ -7,7 +7,8 @@ import { canRecoverDailyFatalError, canRetryDailyRequest, DAILY_RETRY_DELAYS_MS,
 import { diagnosticFetch, recordAppDiagnostic, startAppDiagnosticSpan } from "@/lib/app-diagnostics/client";
 
 export type DailyCallPhase = "idle" | "probing" | "ready" | "connecting" | "prejoin" | "joined" | "disabled" | "error";
-type TokenResponse = { token?: string; roomUrl?: string; role?: string; exp?: number; error?: string; code?: string };
+type CustomMedia = { teacherId: string; recording: boolean; transcribing: boolean };
+type TokenResponse = { customMedia?: CustomMedia; token?: string; roomUrl?: string; role?: string; exp?: number; error?: string; code?: string };
 const SIGNALING_RECOVERY_GRACE_MS = 30_000;
 
 async function postAttendance(sessionId: string, event: "join" | "leave", dailyParticipantId?: string | null) {
@@ -46,6 +47,8 @@ export function useDailyCall(input: {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [tokenExp, setTokenExp] = useState<number | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
+  const [customMedia, setCustomMedia] = useState<CustomMedia | null>(null);
+  const [customCall, setCustomCall] = useState<DailyCall | null>(null);
 
   const clearRetry = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -90,6 +93,7 @@ export function useDailyCall(input: {
     clearSignalingWatchdog();
     const call = frameRef.current;
     frameRef.current = null;
+    if (activeRef.current) setCustomCall(null);
     if (joinedRef.current && reportLeave) void postAttendance(sessionId, "leave");
     joinedRef.current = false;
     if (!call) return destroyPromiseRef.current;
@@ -145,8 +149,8 @@ export function useDailyCall(input: {
   }, []);
   useEffect(() => {
     themeRef.current = theme;
-    if (frameRef.current && theme) void frameRef.current.setTheme(theme).catch(() => {});
-  }, [theme]);
+    if (frameRef.current && !customMedia && theme) void frameRef.current.setTheme(theme).catch(() => {});
+  }, [theme, customMedia]);
 
   const attachHandlers = useCallback((call: DailyCall) => {
     let finishConnection: ReturnType<typeof startAppDiagnosticSpan> | undefined;
@@ -248,14 +252,20 @@ export function useDailyCall(input: {
       try { Daily = (await import("@daily-co/daily-js")).default; finishSdk(); }
       catch (err) { finishSdk(undefined, err); throw err; }
       if (!current() || !containerRef.current) return;
-      const call = Daily.createFrame(containerRef.current, {
+      const call = payload.customMedia ? Daily.createCallObject({
+        startAudioOff: resumeRef.current?.audioOff ?? true,
+        startVideoOff: resumeRef.current?.videoOff ?? true,
+      }) : Daily.createFrame(containerRef.current, {
         iframeStyle: { width: "100%", height: "100%", border: "0", borderRadius: "0" },
         showLeaveButton: false, showFullscreenButton: false,
         ...(themeRef.current ? { theme: themeRef.current } : {}),
       });
       frameRef.current = call; attachHandlers(call);
       interruptionsRef.current.clear();
-      setTokenExp(payload.exp ?? null); setPhase("prejoin");
+      setCustomMedia(payload.customMedia ?? null);
+      if (payload.customMedia) setCustomCall(call);
+      else setPhase("prejoin");
+      setTokenExp(payload.exp ?? null);
       const finishJoin = startAppDiagnosticSpan(surface, "virtual-classroom-video", "daily_join", { sessionId });
       try { await call.join({ url: payload.roomUrl, token: payload.token }); finishJoin(); }
       catch (err) { finishJoin(undefined, err); throw err; }
@@ -300,6 +310,7 @@ export function useDailyCall(input: {
     phase, error, errorCode, expanded, setExpanded, isFullscreen, containerRef,
     connect: requestConnect, leave, requestFullscreen, exitFullscreen,
     retryProbe: requestConnect, tokenExp, reconnecting, cancelRecovery,
+    customMedia, customCall,
     themeKey: theme ? dailyThemeColorsKey(theme) : "",
   };
 }

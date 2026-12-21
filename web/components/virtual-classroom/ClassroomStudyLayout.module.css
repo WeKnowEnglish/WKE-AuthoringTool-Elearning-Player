@@ -1,0 +1,36 @@
+.workspace > [data-class-study-dock]:empty {
+  display: none;
+}
+
+.workspace:has(> [data-class-study-video]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.video {
+  max-height: 42dvh;
+  min-height: min(12rem, 33dvh);
+}
+
+@media (min-width: 1100px) and (min-height: 550px) {
+  .workspace:has(> [data-class-study-video]):has(> [data-class-study-dock]:not(:empty)) {
+    display: grid;
+    grid-template: minmax(9rem, 28dvh) minmax(0, 1fr) / minmax(0, 1fr) minmax(12rem, 20%);
+  }
+
+  .workspace > [data-class-study-video] {
+    grid-column: 1 / -1;
+  }
+
+  .workspace > [data-class-study-dock]:not(:empty) {
+    align-self: end;
+    grid-area: 2 / 2;
+    min-width: 0;
+    margin: 0.75rem;
+    margin-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.5rem;
+    border: 1px solid #95aeb2;
+    border-radius: 0.75rem;
+    background: #e1ebed;
+  }
+}

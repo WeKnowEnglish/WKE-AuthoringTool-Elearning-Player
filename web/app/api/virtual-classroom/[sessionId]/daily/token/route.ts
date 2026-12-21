@@ -9,6 +9,7 @@ import {
 import { createDailyMeetingToken } from "@/lib/daily/tokens";
 import { DailyApiError, DailyConfigError } from "@/lib/daily/types";
 import { isDailyEnabled } from "@/lib/env/daily-server";
+import { hasPreviewClassVideo, resolveBetaPreviewMode } from "@/lib/beta-live/preview-mode";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 
 type RouteContext = { params: Promise<{ sessionId: string }> };
@@ -92,6 +93,11 @@ export async function POST(request: Request, context: RouteContext) {
       roomExpiresAt,
       sessionEnded: session.status === "ended" || Boolean(session.endedAt),
     });
+    const customMedia = hasPreviewClassVideo(resolveBetaPreviewMode({
+      origin: process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_ORIGIN,
+      study: process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT,
+      media: process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA,
+    }), session);
     const token = await timer.measure("daily_api_token", () =>
       createDailyMeetingToken({
         roomName,
@@ -100,7 +106,7 @@ export async function POST(request: Request, context: RouteContext) {
         userName: auth.displayName,
         role: auth.role,
         exp,
-        resume,
+        resume: resume ?? (customMedia ? { audioOff: true, videoOff: true } : undefined),
       }),
     );
 
@@ -110,6 +116,13 @@ export async function POST(request: Request, context: RouteContext) {
       roomUrl: token.roomUrl,
       exp: token.exp,
       role: token.role,
+      ...(customMedia ? {
+        customMedia: {
+          teacherId: session.createdBy,
+          recording: session.recordingEnabled,
+          transcribing: session.transcriptionEnabled,
+        },
+      } : {}),
     });
   } catch (error) {
     if (error instanceof DailyConfigError) {

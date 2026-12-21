@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { BetaDailyStudyMedia } from "@/components/beta-live/BetaDailyStudyMedia";
 import { useDailyCall } from "@/components/virtual-classroom/daily/useDailyCall";
 import { dailyResumeKey, parseDailyResume } from "@/lib/daily/recovery";
 import { dailyThemeFromTeacherTheme } from "@/lib/daily/theme-from-teacher";
@@ -16,6 +17,7 @@ type Props = {
   userId: string;
   isHost: boolean;
   sessionEnded: boolean;
+  studyDock?: HTMLDivElement | null;
   guestJoin?: { joinCode: string; title: string | null };
   /** dock = Learn (full-height left video rail); stage = Meeting (viewport-filling video). */
   layout?: "dock" | "stage";
@@ -54,6 +56,7 @@ export function DailyVideoDock({
   isHost,
   sessionEnded,
   guestJoin,
+  studyDock = null,
   layout = "dock",
   mobileDocumentMode = false,
   onExitToLearn,
@@ -81,7 +84,8 @@ export function DailyVideoDock({
   const {
     phase,
     error,
-    expanded,
+    customMedia,
+    customCall,
     setExpanded,
     containerRef,
     connect,
@@ -130,6 +134,11 @@ export function DailyVideoDock({
   const busy = phase === "connecting" || phase === "probing";
   const joined = phase === "joined";
   const prejoinReady = phase === "prejoin";
+  useEffect(() => {
+    if (!customMedia || !isHost) return;
+    setRecording(customMedia.recording);
+    setTranscribing(customMedia.transcribing);
+  }, [customMedia, isHost]);
   useEffect(() => {
     // Unlock as soon as Daily Prebuilt is up (prejoin lobby or joined).
     // Waiting only for joined-meeting deadlocks under our overlay.
@@ -305,11 +314,11 @@ export function DailyVideoDock({
 
   const controlButtons = (
     <div className="flex flex-wrap items-center justify-end gap-2">
-      {joined && isHost ? (
+      {isHost && (joined || (customMedia && (recording || transcribing))) ? (
         <>
           <button
             type="button"
-            disabled={transcriptBusy}
+            disabled={transcriptBusy || (!joined && !transcribing)}
             onClick={() => void toggleTranscription()}
             className="rounded-md px-2.5 py-1 text-xs font-bold disabled:opacity-50"
             style={
@@ -332,7 +341,7 @@ export function DailyVideoDock({
           </button>
           <button
             type="button"
-            disabled={recordBusy}
+            disabled={recordBusy || (!joined && !recording)}
             onClick={() => void toggleRecording()}
             className="rounded-md px-2.5 py-1 text-xs font-bold disabled:opacity-50"
             style={
@@ -436,7 +445,7 @@ export function DailyVideoDock({
     </div>
   ) : null;
 
-  const shellClass = classroomVideoShellClass(layout, mobileDocumentMode, mobileVideoOpen);
+  const shellClass = classroomVideoShellClass(layout, mobileDocumentMode, mobileVideoOpen, Boolean(customMedia));
 
   const frameHeightClass = "relative min-h-0 w-full flex-1 overflow-hidden";
 
@@ -449,7 +458,7 @@ export function DailyVideoDock({
 
   return (
     <>
-      {mobileDocumentMode && !isStage ? (
+      {mobileDocumentMode && !isStage && !customMedia ? (
         <button type="button" aria-expanded={mobileVideoOpen}
           onClick={() => setMobileVideoOpen(value => !value)}
           className="fixed bottom-20 right-3 z-40 rounded-full border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-md sm:hidden">
@@ -619,6 +628,7 @@ export function DailyVideoDock({
 
       <div
         className={shellClass}
+        data-class-study-video={customMedia && !isStage ? true : undefined}
         style={shellStyle}
         aria-hidden={showEntryGate}
       >
@@ -678,9 +688,19 @@ export function DailyVideoDock({
         ) : null}
         <div
           ref={containerRef}
-          className={frameHeightClass}
+          className={customMedia ? "relative flex min-h-0 w-full flex-1 flex-col" : frameHeightClass}
           style={{ backgroundColor: "var(--teacher-bg)" }}
-        />
+        >
+          {customMedia ? (
+            <BetaDailyStudyMedia
+              managed={{ call: customCall, joined, reconnecting }}
+              host={isHost}
+              teacherId={customMedia.teacherId}
+              study={!isStage}
+              dock={studyDock}
+            />
+          ) : null}
+        </div>
         {showDockChrome && error ? (
           <p
             className="shrink-0 border-t px-3 py-2 text-xs"

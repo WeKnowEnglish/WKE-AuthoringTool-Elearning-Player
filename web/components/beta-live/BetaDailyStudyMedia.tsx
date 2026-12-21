@@ -69,8 +69,12 @@ function IconControl({ label, onClick, active, children }: {
   </button>;
 }
 
-type Props = {
-  roomUrl: string; token: string; onReconnect: () => void;
+type Connection =
+  | { roomUrl: string; token: string; onReconnect: () => void; managed?: undefined }
+  | { roomUrl?: undefined; token?: undefined; onReconnect?: undefined;
+      managed: { call: DailyCall | null; joined: boolean; reconnecting: boolean } };
+
+type Props = Connection & {
   host: boolean; teacherId: string; study: boolean; dock: HTMLDivElement | null;
   className?: string;
   roulette?: BetaRoulette | null; clockOffset?: number;
@@ -79,10 +83,10 @@ type Props = {
   onPickerSound?: (landed: boolean) => void;
 };
 
-export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound }: Props) {
+export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed }: Props) {
   const call = useRef<DailyCall | null>(null);
-  const [ready, setReady] = useState(false);
-  const [recovering, setRecovering] = useState(false);
+  const [joined, setReady] = useState(false);
+  const [reconnecting, setRecovering] = useState(false);
   const [problem, setProblem] = useState("");
   const [participants, setParticipants] = useState<DailyParticipant[]>([]);
   const [activeSpeaker, setActiveSpeaker] = useState("");
@@ -93,6 +97,9 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const [desktop, setDesktop] = useState(false);
   const [frame, setFrame] = useState<ReturnType<typeof rouletteFrame>>(null);
   const lastSound = useRef({ roll: 0, step: -1 });
+  const managedCall = managed?.call;
+  const ready = managed?.joined ?? joined;
+  const recovering = managed?.reconnecting ?? reconnecting;
 
   useEffect(() => {
     if (!roulette) return;
@@ -120,6 +127,29 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   }, []);
 
   useEffect(() => {
+    if (!managedCall) return;
+    call.current = managedCall;
+    const sync = () => {
+      const roster = Object.values(managedCall.participants());
+      setParticipants(roster);
+      setSharing(roster.some((participant) => participant.local && participant.screen));
+    };
+    const showDeviceError = () => setProblem("Check camera and microphone permissions or choose another device.");
+    managedCall.on("participant-joined", sync).on("participant-updated", sync)
+      .on("participant-left", sync).on("track-started", sync).on("track-stopped", sync)
+      .on("camera-error", showDeviceError);
+    sync();
+    return () => {
+      call.current = null;
+      if (managedCall.isDestroyed()) return;
+      managedCall.off("participant-joined", sync).off("participant-updated", sync)
+        .off("participant-left", sync).off("track-started", sync).off("track-stopped", sync)
+        .off("camera-error", showDeviceError);
+    };
+  }, [managedCall]);
+
+  useEffect(() => {
+    if (!roomUrl || !token) return;
     let disposed = false;
     let instance: DailyCall | undefined;
     const sync = () => {
@@ -186,8 +216,9 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     };
   }, [roomUrl, token]);
 
-  const local = participants.find((participant) => participant.local) ?? null;
-  const others = participants.filter((participant) => !participant.local).sort((a, b) =>
+  const roster = managed && (!managedCall || !ready) ? [] : participants;
+  const local = roster.find((participant) => participant.local) ?? null;
+  const others = roster.filter((participant) => !participant.local).sort((a, b) =>
     Number(b.user_id === teacherId) - Number(a.user_id === teacherId) || a.session_id.localeCompare(b.session_id),
   );
   useEffect(() => {
@@ -281,9 +312,9 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     {recovering ? <p role="status" className={styles.problem}>Reconnecting to Daily…</p> : null}
     {problem ? <div className={styles.problem}>
       <p role="alert">{problem}</p>
-      {!ready ? <button type="button" onClick={onReconnect}>Reconnect video</button> : null}
+      {!ready && onReconnect ? <button type="button" onClick={onReconnect}>Reconnect video</button> : null}
     </div> : null}
-    <div className={styles.gallery} data-study={study || undefined} data-dock={inDock || undefined}>
+    <div className={styles.gallery} data-study={study || undefined} data-dock={inDock || undefined} data-class-roster={Boolean(managed) || undefined}>
       {!inDock ? <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} highlight={highlight(local)} /> : null}
       {presentation ? <div className={styles.share}><MediaTrack track={presentation} label="Shared screen" /><span className={styles.name}>Shared screen</span></div> : null}
       <div className={styles.others}>

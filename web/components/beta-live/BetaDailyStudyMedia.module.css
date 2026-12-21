@@ -27,6 +27,15 @@
   justify-content: center;
 }
 
+.gallery[data-class-roster] .others {
+  justify-content: safe center;
+  overflow-x: auto;
+}
+
+.gallery[data-class-roster] .others .tile {
+  flex-shrink: 0;
+}
+
 .gallery[data-dock] .others {
   flex: 1;
 }

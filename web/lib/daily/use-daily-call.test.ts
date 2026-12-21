@@ -5,8 +5,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { useDailyCall } from "@/components/virtual-classroom/daily/useDailyCall";
 import { dailyResumeKey } from "./recovery";
 
-const mocks = vi.hoisted(() => ({ fetch: vi.fn(), createFrame: vi.fn() }));
-vi.mock("@daily-co/daily-js", () => ({ default: { createFrame: mocks.createFrame } }));
+const mocks = vi.hoisted(() => ({ fetch: vi.fn(), createFrame: vi.fn(), createCallObject: vi.fn() }));
+vi.mock("@daily-co/daily-js", () => ({ default: { createFrame: mocks.createFrame, createCallObject: mocks.createCallObject } }));
 vi.mock("@/lib/app-diagnostics/client", () => ({ diagnosticFetch: mocks.fetch, recordAppDiagnostic: vi.fn(), startAppDiagnosticSpan: () => vi.fn() }));
 let hook: ReturnType<typeof useDailyCall>;
 let root: Root;
@@ -43,12 +43,39 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ok: true })));
   mocks.fetch.mockImplementation(async () => Response.json({ token: "test-only", roomUrl: "https://test.daily.co/room", exp: Math.floor(Date.now() / 1000) + 120 }));
   mocks.createFrame.mockImplementation(() => { const call = fakeCall(); calls.push(call); return call; });
+  mocks.createCallObject.mockImplementation(() => {
+    const call = fakeCall();
+    calls.push(call);
+    return call;
+  });
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
   await act(async () => root.render(createElement(Harness)));
 });
 afterEach(async () => { await act(async () => root.unmount()); await settle(); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("Daily connection recovery lifecycle", () => {
+  it("joins the authorized unscheduled preview room with the shared call and existing attendance lifecycle", async () => {
+    const customMedia = { teacherId: "test-host", recording: true, transcribing: false };
+    mocks.fetch.mockImplementation(async () => Response.json({
+      token: "test-only", roomUrl: "https://test.daily.co/room", customMedia,
+    }));
+    await join();
+    expect(mocks.createFrame).not.toHaveBeenCalled();
+    expect(mocks.createCallObject).toHaveBeenCalledOnce();
+    expect(mocks.createCallObject).toHaveBeenCalledWith({ startAudioOff: true, startVideoOff: true });
+    expect(hook.customMedia).toEqual(customMedia);
+    expect(hook.customCall).toBe(calls[0]);
+    expect(hook.phase).toBe("joined");
+    expect(fetch).toHaveBeenCalledWith("/api/virtual-classroom/vcs_TEST01/daily/attendance",
+      expect.objectContaining({ body: JSON.stringify({ event: "join", dailyParticipantId: "provider-participant" }) }));
+    await act(async () => calls[0].failNetwork());
+    await act(async () => vi.advanceTimersByTimeAsync(1000));
+    expect(hook.customCall).toBe(calls[1]);
+    expect(calls[0].destroy).toHaveBeenCalledOnce();
+    await act(async () => { await hook.leave(); });
+    expect(calls[1].destroy).toHaveBeenCalledOnce();
+    expect(hook.customCall).toBeNull();
+  });
   it("refresh obtains a fresh token, skips the repeated lobby and preserves mute choices", async () => {
     await join();
     expect(hook.phase).toBe("joined");

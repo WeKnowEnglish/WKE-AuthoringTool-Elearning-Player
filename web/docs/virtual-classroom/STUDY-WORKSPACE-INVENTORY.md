@@ -56,3 +56,11 @@ Release dependency: apply `20261222010000_beta_live_quick_tools.sql` in the appr
 The Beta preview defaults to the custom Daily view in both Meeting and Study on one call. Set `NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA=false` on a preview rebuild to keep the Study layout and restore Prebuilt. Plus retains its video adapter and includes the host-only Join panel where the existing standalone guest policy permits it.
 
 The timer and picker require the quick-tools migration in an isolated preview database to test with production untouched. Until the schema is available, the Beta room still opens and the quick tools remain hidden. Use a synthetic teacher and two synthetic learners to verify live media, learner-only roulette, tick audio, timer stop and rejoin, and the phone layout after enabling the schema.
+
+## Class-linked unscheduled preview
+
+The teacher's class page still requests an extra session through the existing class host endpoint. Enrolled learners still enter the same class session. The authorized Daily token route selects the call-object video layout for these class-linked extra sessions on preview. Both classroom adapters use the same video dock and keep their existing whiteboard, lesson, roster, recording, transcription and activity controls. Reconnection uses the existing attendance and fresh-token flow. The room still uses its existing collaboration adapter, including Liveblocks when compatibility is selected.
+
+Scheduled and standalone rooms keep their current video. The class room uses its existing Timer and Picker tools. The new shared roulette and countdown still belong to the separate Beta room and require their migration. Daily Prebuilt's People menu is provider-specific. The shared layout shows the video roster and the class retains its Attendance tools. Use the Prebuilt rollback described above for provider-specific People controls during the pilot.
+
+The synthetic workflow check uses the unscheduled launch, the existing class Daily token request, and the call controls. Hosted phone media, screen share across devices, larger class calls, and active recording and transcription with the real provider remain preview checks.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBetaPreviewMode } from './preview-mode';
+import { hasPreviewClassVideo, resolveBetaPreviewMode } from './preview-mode';
 
 describe('Beta preview video replacement', () => {
   const origin = 'https://preview.weknowenglish.online';
@@ -9,6 +9,14 @@ describe('Beta preview video replacement', () => {
   it('rolls back the video independently of the Study layout', () => {
     expect(resolveBetaPreviewMode({ origin, media: 'false' })).toEqual({ study: true, media: 'prebuilt' });
     expect(resolveBetaPreviewMode({ origin, study: 'false' })).toEqual({ study: false, media: 'prebuilt' });
+  });
+  it('enables the class video only for class-linked unscheduled preview sessions', () => {
+    const extra = { classId: 'synthetic-class', sessionKind: 'extra' };
+    expect(hasPreviewClassVideo(resolveBetaPreviewMode({ origin }), extra)).toBe(true);
+    expect(hasPreviewClassVideo(resolveBetaPreviewMode({ origin }), { ...extra, sessionKind: 'scheduled' })).toBe(false);
+    expect(hasPreviewClassVideo(resolveBetaPreviewMode({ origin }), { ...extra, classId: null })).toBe(false);
+    expect(hasPreviewClassVideo(resolveBetaPreviewMode({ origin, media: 'false' }), extra)).toBe(false);
+    expect(hasPreviewClassVideo(resolveBetaPreviewMode({ origin: 'https://weknowenglish.online' }), extra)).toBe(false);
   });
   it.each([undefined, 'https://weknowenglish.online', 'https://preview.weknowenglish.online.example.org'])(
     'does not default another origin to the preview renderer (%s)', (other) => {

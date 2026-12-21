@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+import { act, createElement, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { POST as issueDailyToken } from "@/app/api/virtual-classroom/[sessionId]/daily/token/route";
+import { VirtualClassroomClassPanel } from "@/components/teacher/VirtualClassroomClassPanel";
+import { DailyVideoDock } from "@/components/virtual-classroom/daily/DailyVideoDock";
+import { getVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
+
+const mocks = vi.hoisted(() => ({
+  push: vi.fn(), refresh: vi.fn(), authorize: vi.fn(), session: vi.fn(),
+  issue: vi.fn(), createCall: vi.fn(), createFrame: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/env/daily-server", () => ({ isDailyEnabled: () => true }));
+vi.mock("@/lib/daily/authorize-token", () => ({ authorizeDailyMeetingToken: mocks.authorize }));
+vi.mock("@/lib/daily/session-room", () => ({ getVirtualClassroomSessionWithDaily: mocks.session }));
+vi.mock("@/lib/daily/tokens", () => ({ createDailyMeetingToken: mocks.issue }));
+vi.mock("@/lib/daily/rate-limit", () => ({ allowDailyTokenRequest: () => true }));
+vi.mock("@daily-co/daily-js", () => ({ default: {
+  createCallObject: mocks.createCall, createFrame: mocks.createFrame,
+} }));
+
+const sessionId = "vcs_SYNTHETIC";
+const roomUrl = "https://test.daily.co/class";
+const preview = "https://preview.weknowenglish.online";
+const session = {
+  id: sessionId, classId: "fixture-class", createdBy: "fixture-teacher", sessionKind: "extra",
+  status: "active", dailyRoomName: "fixture-room", dailyRoomUrl: roomUrl, recordingEnabled: true,
+};
+const tokenPath = `/api/virtual-classroom/${sessionId}/daily/token`;
+const hostPath = "/api/virtual-classroom/class/fixture-class/host";
+let element: HTMLDivElement;
+let root: ReturnType<typeof createRoot>;
+let hostBody: unknown;
+
+function fakeDaily() {
+  const listeners = new Map<string, Set<(value?: unknown) => void>>();
+  const emit = (name: string, value?: unknown) => listeners.get(name)?.forEach((handler) => handler(value));
+  const off = { state: "off" };
+  const tracks = { audio: off, video: off, screenVideo: off, screenAudio: off };
+  const local = { local: true, session_id: "daily-host", user_id: "fixture-teacher", tracks, screen: false };
+  const call = {
+    on(name: string, handler: () => void) {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name)!.add(handler);
+      return call;
+    },
+    off(name: string, handler: () => void) { listeners.get(name)?.delete(handler); return call; },
+    isDestroyed: () => false,
+    participants: () => ({ local, learner: { session_id: "daily-learner", user_id: "fixture-learner", user_name: "Fixture learner", tracks } }),
+    join: vi.fn(async () => { emit("joined-meeting"); }),
+    destroy: vi.fn(async () => {}),
+    setLocalAudio: vi.fn(),
+    setLocalVideo: vi.fn(),
+    startScreenShare: vi.fn(() => { local.screen = true; emit("participant-updated", { participant: local }); }),
+    stopScreenShare: vi.fn(() => { local.screen = false; emit("participant-updated", { participant: local }); }),
+  };
+  return call;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  vi.stubEnv("APP_ORIGIN", preview);
+  vi.stubEnv("NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT", "true");
+  vi.stubEnv("NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA", "true");
+  window.sessionStorage.clear();
+  mocks.authorize.mockResolvedValue({ ok: true, userId: "fixture-teacher", displayName: "Fixture teacher", role: "teacher" });
+  mocks.session.mockResolvedValue(session);
+  mocks.issue.mockImplementation(async (input) => ({ ...input, token: "fixture-token" }));
+  vi.stubGlobal("fetch", vi.fn(async (url: string, options?: RequestInit) => {
+    if (url === hostPath) {
+      hostBody = JSON.parse(String(options?.body));
+      return Response.json({
+        sessionId, joinCode: "ABC234", roomId: "fixture-room", classId: session.classId,
+        userId: session.createdBy, classPhase: "live",
+      });
+    }
+    if (url === tokenPath) {
+      return issueDailyToken(new Request(preview + url, { method: "POST", body: options?.body }), {
+        params: Promise.resolve({ sessionId }),
+      });
+    }
+    if (url.endsWith("/live-state")) return Response.json({ phase: "no_slot" });
+    return Response.json({ ok: true });
+  }));
+  element = document.body.appendChild(document.createElement("div"));
+  root = createRoot(element);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  element.remove();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+function Room() {
+  const [layout, setLayout] = useState<"stage" | "dock">("stage");
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  const context = getVirtualClassroomContext()!;
+  return createElement("div", null,
+    createElement(DailyVideoDock, {
+      sessionId: context.sessionId, userId: context.userId, isHost: true,
+      layout, sessionEnded: false, studyDock: dock,
+      onExitToLearn: () => setLayout("dock"), onEnterMeeting: () => setLayout("stage"),
+    }),
+    createElement("div", { "data-test-dock": true, ref: setDock }),
+  );
+}
+
+async function click(label: string) {
+  const button = [...element.querySelectorAll("button")]
+    .find((candidate) => (candidate.getAttribute("aria-label") ?? candidate.textContent) === label);
+  expect(button, label).toBeDefined();
+  await act(async () => button!.click());
+}
+
+it("takes the teacher’s unscheduled class launch into the new Daily view on the same class session", async () => {
+  const call = fakeDaily();
+  mocks.createCall.mockReturnValue(call);
+  await act(async () => root.render(createElement(VirtualClassroomClassPanel, { classId: session.classId, archived: false })));
+  const disclosure = [...element.querySelectorAll("summary")].find((item) => item.textContent?.includes("unscheduled class"));
+  expect(disclosure).toBeDefined();
+  await act(async () => disclosure!.click());
+  await click("Go live without a schedule");
+  expect(hostBody).toMatchObject({ mode: "extra" });
+  expect(mocks.push).toHaveBeenCalledWith(`/teacher/virtual-classroom/${sessionId}`);
+  expect(getVirtualClassroomContext()).toMatchObject({ classId: session.classId, sessionId, role: "host" });
+
+  await act(async () => root.render(createElement(Room)));
+  await act(async () => vi.dynamicImportSettled());
+  expect(element.querySelector('[data-media-phase="joined"]'), element.textContent ?? "").toBeTruthy();
+  expect(mocks.createFrame).not.toHaveBeenCalled();
+  expect(call.join).toHaveBeenCalledWith({ url: roomUrl, token: "fixture-token" });
+  expect(element.textContent).toContain("Stop record");
+  await click("Turn microphone on");
+  expect(call.setLocalAudio).toHaveBeenCalledWith(true);
+  await click("Turn camera on");
+  expect(call.setLocalVideo).toHaveBeenCalledWith(true);
+  await click("Share screen");
+  expect(call.startScreenShare).toHaveBeenCalledOnce();
+  expect(element.textContent).toContain("Sharing your screen");
+  await click("Learn");
+  expect(element.querySelector('[data-media-phase="joined"]'), element.textContent ?? "").toBeTruthy();
+  const dock = element.querySelector("[data-test-dock]")!;
+  expect(dock.textContent).toContain("Sharing your screen");
+  expect(dock.textContent).toContain("You");
+  expect(element.querySelector("[data-class-study-video]")?.textContent).toContain("Fixture learner");
+  await click("Stop sharing");
+  expect(call.stopScreenShare).toHaveBeenCalledOnce();
+  expect(call.join).toHaveBeenCalledOnce();
+  expect(call.destroy).not.toHaveBeenCalled();
+});
+
+it("requires existing authorization and leaves scheduled and production token behavior alone", async () => {
+  const requestToken = () => issueDailyToken(new Request(preview + tokenPath, { method: "POST" }), {
+    params: Promise.resolve({ sessionId }),
+  });
+  mocks.authorize.mockResolvedValueOnce({ ok: false, status: 403, code: "not_enrolled", message: "Not enrolled" });
+  expect((await requestToken()).status).toBe(403);
+  expect(mocks.issue).not.toHaveBeenCalled();
+  mocks.authorize.mockResolvedValue({ ok: true, userId: "fixture-learner", displayName: "Fixture learner", role: "student" });
+  expect(await (await requestToken()).json()).toMatchObject({ role: "student", customMedia: { teacherId: session.createdBy } });
+  expect(mocks.issue).toHaveBeenLastCalledWith(expect.objectContaining({ role: "student", resume: { audioOff: true, videoOff: true } }));
+  mocks.session.mockResolvedValueOnce({ ...session, sessionKind: "scheduled" });
+  expect(await (await requestToken()).json()).not.toHaveProperty("customMedia");
+  vi.stubEnv("APP_ORIGIN", "https://weknowenglish.online");
+  expect(await (await requestToken()).json()).not.toHaveProperty("customMedia");
+});

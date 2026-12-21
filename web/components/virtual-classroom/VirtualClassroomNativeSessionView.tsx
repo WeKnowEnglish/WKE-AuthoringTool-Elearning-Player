@@ -218,6 +218,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);
+  const [studyDock, setStudyDock] = useState<HTMLDivElement | null>(null);
   const [optimisticPatch, setOptimisticPatch] = useState<ClassroomRuntimePatch | null>(null);
   const rosterSyncAttempted = useRef(false);
   const realtime = useClassroomRealtimeShadowPresence({
@@ -487,6 +488,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         userId={userId}
         isHost={role === "host"}
         sessionEnded={false}
+        studyDock={studyDock}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={runtime.activeActivity.kind === "document"}
         onExitToLearn={role === "host" ? () => setUiMode("learn") : undefined}
@@ -498,7 +500,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
       />
 
       {!isMeeting ? (
-        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <div data-class-activity className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 pb-24 sm:p-4">
             {runtime.announcement ? (
               <div className="shrink-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
@@ -588,6 +590,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
           />
         </div>
       ) : null}
+      {role === "host" ? <div data-class-study-dock ref={setStudyDock} /> : null}
     </div>
   );
 }

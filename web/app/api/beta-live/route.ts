@@ -6,11 +6,14 @@ import { betaDailyRequest, betaRoomName, closeBetaRoom, ejectBetaUsers, ensureBe
 import type { BetaLiveSession } from '@/lib/beta-live/types';
 
 const command = z.object({
-  action: z.enum(['create','join','snapshot','heartbeat','leave','end','present','answer','activities','content']),
+  action: z.enum(['create','join','snapshot','heartbeat','leave','end','present','answer','activities','content','quick_tool']),
   sessionId: z.uuid().optional(), invitation: z.uuid().optional(),
   title: z.string().trim().min(1).max(160).optional(),
   activityId: z.uuid().nullable().optional(), screenIndex: z.number().int().min(0).max(10000).optional(),
   revision: z.number().int().min(0).optional(), answer: z.string().max(2000).optional(),
+  tool: z.enum(['spin','show_timer','hide_timer','start_timer','stop_timer','adjust_timer']).optional(),
+  participants: z.array(z.uuid()).max(3).optional(),
+  deltaMs: z.union([z.literal(-15000), z.literal(15000)]).optional(),
 });
 export async function POST(request: Request) {
   // Cookie-authenticated mutation endpoint: reject cross-origin submissions.
@@ -74,9 +77,20 @@ export async function POST(request: Request) {
           permissions: { canAdmin: false, canSend: host ? ['video','audio','screenVideo','screenAudio'] : ['video','audio'] } },
       } });
       await run('snapshot');
-      return respond({ session, token, roomUrl: room.url, host });
+      return respond({ session, token, roomUrl: room.url, host, serverNow: Date.now() });
     }
-    const session = await run(body.action === 'content' ? 'snapshot' : body.action);
+    let session: BetaLiveSession;
+    if (body.action === 'quick_tool') {
+      if (!body.tool || (body.tool === 'spin' && !body.participants?.length) ||
+          (body.tool === 'adjust_timer' && body.deltaMs === undefined)) {
+        return respond({ error: 'Invalid classroom tool' }, 400);
+      }
+      const { data, error } = await db.rpc('beta_live_quick_tool', { sid: body.sessionId, payload: body });
+      if (error) throw error;
+      session = data as BetaLiveSession;
+    } else {
+      session = await run(body.action === 'content' ? 'snapshot' : body.action);
+    }
     if (body.action === 'end') await closeBetaRoom(session.id);
     if (body.action === 'leave') await ejectBetaUsers(session.id, [user.id]);
     if (body.action === 'content') {
@@ -91,7 +105,7 @@ export async function POST(request: Request) {
     const { data: responses, error } = await db.from('beta_live_responses').select('user_id,revision,answer')
       .eq('session_id', session.id).eq('revision', session.revision).order('user_id');
     if (error) throw error;
-    return respond({ session, responses });
+    return respond({ session, responses, serverNow: Date.now() });
   } catch (error) {
     const detail = error as { code?: string; message?: string };
     const status = detail.code === '42501' ? 403 : detail.code === 'P0001' ? 409 : 503;

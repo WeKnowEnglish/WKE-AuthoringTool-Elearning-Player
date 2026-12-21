@@ -213,3 +213,19 @@
     height: clamp(2.75rem, 15dvh, 8rem);
   }
 }
+
+.tile[data-picker="spin"],
+.tile[data-picker="winner"] {
+  outline: 3px solid #b4cafa;
+  outline-offset: -3px;
+}
+
+.tile[data-picker="winner"] {
+  outline: 4px solid #91dfb0;
+  outline-offset: -4px;
+}
+
+.dockTimer {
+  justify-self: end;
+  max-width: 100%;
+}

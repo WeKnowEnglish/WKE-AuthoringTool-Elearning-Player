@@ -1,0 +1,67 @@
+.tools,
+.actions,
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.timer {
+  width: max-content;
+  max-width: 100%;
+  padding: 0.2rem 0.3rem 0.2rem 0.55rem;
+  border: 1px solid #abc7ce;
+  border-radius: 0.65rem;
+  color: #183941;
+  background: #eff6f8;
+}
+
+.timer [role="timer"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.timer[data-finished] {
+  border-color: #cdaa62;
+  background: #fff5df;
+}
+
+.button {
+  display: inline-grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  border: 1px solid #b6cad6;
+  border-radius: 0.5rem;
+  color: #183941;
+  background: #f8fbfc;
+}
+
+.timer .button {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-color: transparent;
+  background: transparent;
+}
+
+.button:hover:not(:disabled),
+.button[aria-expanded="true"] {
+  background: #dcebf2;
+}
+
+.button:focus-visible {
+  outline: 2px solid #245999;
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.48;
+}
+
+@media (pointer: coarse) {
+  .button,
+  .timer .button {
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+  }
+}

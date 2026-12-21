@@ -32,6 +32,7 @@ beforeAll(async () => {
     create table public.studio_activities(id uuid primary key, teacher_id uuid, title text, format text, pack jsonb);
     create publication supabase_realtime;`);
   await db.exec(readFileSync(new URL('../../supabase/migrations/20261204010000_beta_live_classroom.sql', import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('../../supabase/migrations/20261222010000_beta_live_quick_tools.sql', import.meta.url), 'utf8'));
 }, 30000);
 beforeEach(async () => {
   await db.exec('truncate auth.users, public.studio_activities, public.beta_live_sessions, public.beta_live_seats, public.beta_live_responses cascade');
@@ -41,6 +42,48 @@ beforeEach(async () => {
 afterAll(async () => { await db.close(); });
 
 describe('beta classroom SQL lifecycle and authorization', () => {
+  it('limits quick tools to the room owner and keeps timer state separate from lesson revision', async () => {
+    const room = await create();
+    const id = room.id as string;
+    await join(1, room);
+    const tool = (uid: string, data: object) => asUser<{result: Record<string, unknown>}>(uid,
+      'select public.beta_live_quick_tool($1::uuid, $2::jsonb) as result', [id, JSON.stringify(data)])
+      .then(rows => rows[0].result);
+    await expect(tool(student(1), { tool: 'show_timer' })).rejects.toThrow('Classroom host required');
+    const shown = await tool(teacher, { tool: 'show_timer' });
+    expect(shown).toMatchObject({ revision: 0, tools_revision: 1, lesson_timer: { visible: true, remainingMs: 60000 } });
+    const started = await tool(teacher, { tool: 'start_timer' });
+    expect(started.lesson_timer).toMatchObject({ visible: true, endsAt: expect.any(Number) });
+    const adjusted = await tool(teacher, { tool: 'adjust_timer', deltaMs: 15000 });
+    expect((adjusted.lesson_timer as { endsAt: number }).endsAt)
+      .toBeGreaterThan((started.lesson_timer as { endsAt: number }).endsAt);
+    await tool(teacher, { tool: 'stop_timer' });
+    const snapshot = await command(student(1), 'snapshot', id);
+    expect(snapshot).toMatchObject({ revision: 0, tools_revision: 4, lesson_timer: { visible: true, endsAt: null } });
+    await expect(tool(teacher, { tool: 'adjust_timer', deltaMs: 1000000 })).rejects.toThrow('Invalid timer adjustment');
+  });
+
+  it('spins only admitted learner tiles and exhausts eligible choices before repeating', async () => {
+    const room = await create();
+    const id = room.id as string;
+    await join(1, room);
+    await join(2, room);
+    const spin = () => asUser<{result: {roulette: {winner: string; sequence: string[]; startsAt: number; endsAt: number}}}>(teacher,
+      'select public.beta_live_quick_tool($1::uuid, $2::jsonb) as result',
+      [id, JSON.stringify({ tool: 'spin', participants: [student(2), teacher, student(3), student(1)] })])
+      .then(rows => rows[0].result.roulette);
+    const first = await spin();
+    expect(first.sequence).toEqual([student(2), student(1)]);
+    expect(first.endsAt - first.startsAt).toBe(2400);
+    await expect(spin()).rejects.toThrow('already spinning');
+    await db.query("update public.beta_live_sessions set roulette = jsonb_set(roulette, '{endsAt}', '0') where id = $1", [id]);
+    const second = await spin();
+    expect(second.winner).not.toBe(first.winner);
+    expect([first.winner, second.winner].sort()).toEqual([student(1), student(2)]);
+    const recovered = await command(student(2), 'snapshot', id);
+    expect(recovered.roulette).toEqual(second);
+  });
+
   it('creates one resumable session per beta teacher', async () => {
     const [a,b] = await Promise.all([create(),create()]);
     expect(a.id).toBe(b.id);

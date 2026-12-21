@@ -7,6 +7,8 @@ import { createClient } from '@/lib/supabase/client';
 import type { BetaLiveResponse, BetaLiveSession } from '@/lib/beta-live/types';
 import { betaLiveRequest } from './api';
 import { BetaLiveMedia } from './BetaLiveMedia';
+import { BetaTimer, BetaTools } from './BetaQuickTools';
+import type { BetaQuickTool } from '@/lib/beta-live/quick-tools';
 import styles from './BetaStudyWorkspace.module.css';
 import { classroomVideoShellClass, classroomWorkspaceClass } from '@/components/virtual-classroom/classroom-layout';
 import { ClassroomControlButton, ClassroomPanel } from '@/components/virtual-classroom/ClassroomControls';
@@ -14,7 +16,7 @@ import { resolveTeacherThemeCssVars, teacherThemeStore } from '@/lib/teacher-the
 import { dailyThemeFromTeacherTheme } from '@/lib/daily/theme-from-teacher';
 const DailyStudyMedia = dynamic(() => import('./BetaDailyStudyMedia').then(m => m.BetaDailyStudyMedia), { ssr: false });
 const Activity = dynamic(() => import('./BetaLiveActivity').then(m => m.BetaLiveActivity), { ssr: false });
-type Snapshot = { session: BetaLiveSession; responses?: BetaLiveResponse[] };
+type Snapshot = { session: BetaLiveSession; responses?: BetaLiveResponse[]; serverNow?: number };
 type Admission = Snapshot & { token: string; roomUrl: string; host: boolean };
 type ActivityChoice = { id: string; title: string; format: string };
 
@@ -41,6 +43,29 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   }, [panel, view]);
   const [mobileVideoOpen, setMobileVideoOpen] = useState(false);
   const [teacherMediaDock, setTeacherMediaDock] = useState<HTMLDivElement | null>(null);
+  const [headerClock, setHeaderClock] = useState<HTMLDivElement | null>(null);
+  const [pickerRoster, setPickerRoster] = useState<string[]>([]);
+  const [clockOffset, setClockOffset] = useState(0);
+  const [toolBusy, setToolBusy] = useState(false);
+  const audio = useRef<AudioContext | null>(null);
+  useEffect(() => () => {
+    const context = audio.current;
+    audio.current = null;
+    if (context) void context.close().catch(() => {});
+  }, []);
+  const playPickerSound = useCallback((landed: boolean) => {
+    const context = audio.current;
+    if (context?.state !== 'running') return;
+    const at = context.currentTime;
+    const tone = context.createOscillator();
+    const level = context.createGain();
+    tone.frequency.value = landed ? 660 : 440;
+    level.gain.setValueAtTime(0.035, at);
+    level.gain.exponentialRampToValueAtTime(0.001, at + (landed ? 0.24 : 0.075));
+    tone.connect(level).connect(context.destination);
+    tone.start(at);
+    tone.stop(at + (landed ? 0.25 : 0.08));
+  }, []);
   const theme = useSyncExternalStore(teacherThemeStore.subscribe, teacherThemeStore.getSnapshot, teacherThemeStore.getServerSnapshot);
   const themeVars = useMemo(() => resolveTeacherThemeCssVars(theme) as CSSProperties, [theme]);
   const dailyTheme = useMemo(() => dailyThemeFromTeacherTheme(theme), [theme]);
@@ -54,8 +79,19 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     if (snapshot.session.revision !== sessionRef.current?.revision) {
       setAnswer(''); setNotice(''); setResponses([]);
     }
-    sessionRef.current = snapshot.session;
-    setSession(snapshot.session);
+    const previous = sessionRef.current;
+    const incoming = snapshot.session;
+    const keepTools = previous && (incoming.tools_revision ?? -1) < (previous.tools_revision ?? -1);
+    const roulette = previous?.roulette?.startsAt === incoming.roulette?.startsAt ? previous?.roulette : incoming.roulette;
+    const next = keepTools
+      ? { ...incoming, tools_revision: previous.tools_revision, lesson_timer: previous.lesson_timer, roulette: previous.roulette }
+      : { ...incoming, roulette };
+    if (typeof snapshot.serverNow === 'number') {
+      const offset = snapshot.serverNow - Date.now();
+      setClockOffset((prior) => Math.abs(prior - offset) > 250 ? offset : prior);
+    }
+    sessionRef.current = next;
+    setSession(next);
     if (snapshot.responses) setResponses(snapshot.responses);
   }, []);
   const send = useCallback((action: string, payload: Record<string, unknown> = {}) => betaLiveRequest<Snapshot>({ action, sessionId, ...payload }), [sessionId]);
@@ -66,6 +102,12 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     return () => window.removeEventListener('keydown', close);
   }, [panel]);
   const join = async () => {
+    try {
+      if (customDaily && typeof AudioContext !== 'undefined') {
+        audio.current ??= new AudioContext();
+        if (audio.current.state !== 'running') void audio.current.resume().catch(() => {});
+      }
+    } catch { /* Browsers may keep the roulette silent. */ }
     const current = ++generation.current;
     setAdmission(null); setBusy(true); setError(''); setNotice('');
     try {
@@ -161,12 +203,33 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       setActivities(data.activities);
     } catch (e) { setError((e as Error).message); }
   };
+  const quickTool = async (command: BetaQuickTool) => {
+    const attempt = generation.current;
+    setToolBusy(true); setError('');
+    try {
+      const snapshot = await send('quick_tool', command);
+      if (attempt === generation.current) apply(snapshot);
+    } catch (e) { if (attempt === generation.current) setError((e as Error).message); }
+    finally { setToolBusy(false); }
+  };
   const smallButton = `min-h-10 rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-50 ${styles.headerAction}`;
   const backHref = host ? '/teacher/beta/live' : '/primary';
   const sessionTitle = session?.title || 'Virtual Classroom';
   const studyEnabled = previewStudy || process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT === 'true';
   const studyLayout = view === 'learn' && studyEnabled;
   const customDaily = studyEnabled && (previewStudy || process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA === 'true');
+
+  const tools = studyEnabled && host && session?.tools_revision !== undefined
+    ? <BetaTools canSpin={customDaily && pickerRoster.length > 0}
+        spinEndsAt={session.roulette?.endsAt} offset={clockOffset}
+        busy={toolBusy} onCommand={(tool) => {
+          if (tool === 'spin') void quickTool({ tool, participants: pickerRoster });
+          if (tool === 'show_timer') void quickTool({ tool });
+        }} />
+    : null;
+  const timer = studyEnabled && session?.lesson_timer?.visible
+    ? <BetaTimer timer={session.lesson_timer} offset={clockOffset} host={host} busy={toolBusy} onCommand={(command) => void quickTool(command)} />
+    : null;
 
   const feedback = <>
     {notice ? <p role="status" className="pointer-events-none fixed left-1/2 top-3 z-[60] w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-teal-200 bg-white px-4 py-2 text-center text-sm text-teal-950 shadow-lg">{notice}</p> : null}
@@ -203,6 +266,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <div ref={setHeaderClock} className={styles.mediaDock}>{!customDaily ? timer : null}</div>
           <p role="status" className={styles.connection}>
             <span className={styles.connectionPending}>Connecting video…</span>
             <span className={styles.connectionLive}>Live</span>
@@ -216,23 +280,28 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
         </div>
       </header>
       {customDaily ? <DailyStudyMedia key={admission.token} className={styles.media} roomUrl={admission.roomUrl} token={admission.token}
-        host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock} onReconnect={() => void join()} />
+        host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock}
+        roulette={session?.roulette} clockOffset={clockOffset} timer={timer} headerClock={headerClock}
+        onPickerRoster={host ? setPickerRoster : undefined} onPickerSound={playPickerSound} onReconnect={() => void join()} />
         : <BetaLiveMedia className={styles.media} frameClassName={styles.frame} study={studyLayout} key={admission.token} roomUrl={admission.roomUrl} token={admission.token} theme={dailyTheme} onReconnect={() => void join()} />}
       {studyEnabled && host && view === 'meeting' ? <nav aria-label="Meeting teaching actions"
-        className="flex shrink-0 justify-center border-t border-slate-300 bg-slate-50 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        className="flex shrink-0 items-center justify-center gap-2 border-t border-slate-300 bg-slate-50 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50"
           onClick={() => void openActivities()}><BookOpen size={17} aria-hidden="true" />Open activity</button>
+        {tools}
       </nav> : null}
     </aside>
 
     <div className={`${view === 'meeting' ? 'hidden' : 'flex'} relative min-h-0 min-w-0 flex-1 flex-col ${styles.body}`}>
       <main className={`flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 pb-24 sm:p-4 sm:pb-24 ${styles.stage}`}>
+        {timer && view === 'learn' && !mobileVideoOpen ? <div className="flex shrink-0 justify-end sm:hidden">{timer}</div> : null}
         <section aria-label="Teaching controls" className={`flex shrink-0 flex-wrap items-center justify-between gap-2 ${styles.teaching}`}>
           <div className={`inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm ${styles.sectionLabel}`}>
             <span className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white">Activities</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {host ? <button type="button" disabled={busy} className={`min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 disabled:opacity-50 ${styles.chooseActivity}`} onClick={() => void openActivities()}>Choose activity</button> : null}
+            {view === 'learn' ? tools : null}
             {host && session?.activity_id ? <>
               <button type="button" aria-label="Previous" title="Previous page" disabled={busy || session.screen_index <= 0} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 disabled:opacity-40" onClick={() => void present(session.activity_id, session.screen_index - 1)}><ChevronLeft className="h-4 w-4" /></button>
               <span className="text-xs font-semibold text-slate-600">{length ? `${session.screen_index + 1} / ${length}` : ''}</span>

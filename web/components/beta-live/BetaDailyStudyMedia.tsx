@@ -6,6 +6,7 @@ import {
   Camera, CameraOff, Mic, MicOff, MonitorUp, Settings2, Square, Volume2,
 } from "lucide-react";
 import type { DailyCall, DailyMediaDeviceInfo, DailyParticipant, DailyTrackState } from "@daily-co/daily-js";
+import { rouletteFrame, type BetaRoulette } from "@/lib/beta-live/quick-tools";
 import styles from "./BetaDailyStudyMedia.module.css";
 
 const desktopTeacher = "(min-width: 1100px) and (min-height: 550px)";
@@ -47,9 +48,9 @@ function MediaTrack({ track, audio, label }: { track: MediaStreamTrack; audio?: 
   </>;
 }
 
-function Tile({ participant, name, speaking }: { participant: DailyParticipant | null; name: string; speaking?: boolean }) {
+function Tile({ participant, name, speaking, highlight }: { participant: DailyParticipant | null; name: string; speaking?: boolean; highlight?: "spin" | "winner" }) {
   const video = playable(participant?.tracks.video);
-  return <div className={styles.tile} data-speaking={speaking || undefined}>
+  return <div className={styles.tile} data-speaking={speaking || undefined} data-picker={highlight}>
     {video ? <MediaTrack track={video} label={`${name} camera`} /> : <div className={styles.avatar} aria-hidden="true">
       {name.slice(0, 1).toUpperCase()}
     </div>}
@@ -72,9 +73,13 @@ type Props = {
   roomUrl: string; token: string; onReconnect: () => void;
   host: boolean; teacherId: string; study: boolean; dock: HTMLDivElement | null;
   className?: string;
+  roulette?: BetaRoulette | null; clockOffset?: number;
+  timer?: ReactNode; headerClock?: HTMLDivElement | null;
+  onPickerRoster?: (ids: string[]) => void;
+  onPickerSound?: (landed: boolean) => void;
 };
 
-export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className }: Props) {
+export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound }: Props) {
   const call = useRef<DailyCall | null>(null);
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
@@ -86,6 +91,25 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const [selection, setSelection] = useState<Record<string, string>>({});
   const [sharing, setSharing] = useState(false);
   const [desktop, setDesktop] = useState(false);
+  const [frame, setFrame] = useState<ReturnType<typeof rouletteFrame>>(null);
+  const lastSound = useRef({ roll: 0, step: -1 });
+
+  useEffect(() => {
+    if (!roulette) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const update = () => {
+      const next = rouletteFrame(roulette, Date.now() + clockOffset);
+      setFrame((previous) => previous?.step === next?.step && previous?.userId === next?.userId ? previous : next);
+      if (next && (lastSound.current.roll !== roulette.startsAt || lastSound.current.step !== next.step)) {
+        const heardThisRoll = lastSound.current.roll === roulette.startsAt;
+        if ((!reducedMotion && !next.done) || (next.done && heardThisRoll)) onPickerSound?.(next.done);
+        lastSound.current = { roll: roulette.startsAt, step: next.step };
+      }
+      if (Date.now() + clockOffset >= roulette.endsAt + 1800) window.clearInterval(interval);
+    };
+    const interval = window.setInterval(update, 45);
+    return () => window.clearInterval(interval);
+  }, [roulette, clockOffset, onPickerSound]);
 
   useEffect(() => {
     const query = window.matchMedia(desktopTeacher);
@@ -166,6 +190,16 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const others = participants.filter((participant) => !participant.local).sort((a, b) =>
     Number(b.user_id === teacherId) - Number(a.user_id === teacherId) || a.session_id.localeCompare(b.session_id),
   );
+  useEffect(() => {
+    if (!onPickerRoster) return;
+    onPickerRoster(participants.filter((participant) => !participant.local && participant.user_id !== teacherId)
+      .sort((a, b) => a.session_id.localeCompare(b.session_id))
+      .map((participant) => participant.user_id));
+  }, [onPickerRoster, participants, teacherId]);
+
+  const activeFrame = roulette ? frame : null;
+  const highlight = (participant: DailyParticipant | null) =>
+    participant && activeFrame?.userId === participant.user_id ? (activeFrame.done ? "winner" : "spin") : undefined;
   const inDock = study && host && desktop && dock !== null;
   const mic = local?.tracks.audio.state === "playable";
   const camera = local?.tracks.video.state === "playable";
@@ -250,11 +284,11 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       {!ready ? <button type="button" onClick={onReconnect}>Reconnect video</button> : null}
     </div> : null}
     <div className={styles.gallery} data-study={study || undefined} data-dock={inDock || undefined}>
-      {!inDock ? <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} /> : null}
+      {!inDock ? <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} highlight={highlight(local)} /> : null}
       {presentation ? <div className={styles.share}><MediaTrack track={presentation} label="Shared screen" /><span className={styles.name}>Shared screen</span></div> : null}
       <div className={styles.others}>
         {others.map((participant) => <Tile key={participant.session_id} participant={participant}
-          name={participant.user_name || "Participant"} speaking={participant.session_id === activeSpeaker} />)}
+          name={participant.user_name || "Participant"} speaking={participant.session_id === activeSpeaker} highlight={highlight(participant)} />)}
         {!others.length ? <p className={styles.empty}>{ready ? "Waiting for others" : "Connecting video…"}</p> : null}
       </div>
     </div>
@@ -263,7 +297,12 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       return track ? <MediaTrack key={participant.session_id + kind} track={track} audio
         label={kind === "screenAudio" ? "shared audio" : participant.user_name || "participant audio"} /> : null;
     }))}
+    {activeFrame?.done ? <span className="sr-only" role="status">{activeFrame.userId === local?.user_id
+      ? "You were picked"
+      : `${others.find((participant) => participant.user_id === activeFrame.userId)?.user_name ?? "A learner"} was picked`}</span> : null}
+    {!inDock && headerClock && timer ? createPortal(timer, headerClock) : null}
     {inDock ? createPortal(<div className={styles.dock} aria-label="Teacher self preview and call controls">
+      {timer ? <div className={styles.dockTimer}>{timer}</div> : null}
       <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} />
       {controls}
     </div>, dock) : controls}

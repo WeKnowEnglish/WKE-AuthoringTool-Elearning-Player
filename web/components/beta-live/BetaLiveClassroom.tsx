@@ -8,6 +8,7 @@ import type { BetaLiveResponse, BetaLiveSession } from '@/lib/beta-live/types';
 import { betaLiveRequest } from './api';
 import { BetaLiveMedia } from './BetaLiveMedia';
 import { BetaTimer, BetaTools } from './BetaQuickTools';
+import type { BetaPreviewMode } from '@/lib/beta-live/preview-mode';
 import type { BetaQuickTool } from '@/lib/beta-live/quick-tools';
 import styles from './BetaStudyWorkspace.module.css';
 import { classroomVideoShellClass, classroomWorkspaceClass } from '@/components/virtual-classroom/classroom-layout';
@@ -20,7 +21,7 @@ type Snapshot = { session: BetaLiveSession; responses?: BetaLiveResponse[]; serv
 type Admission = Snapshot & { token: string; roomUrl: string; host: boolean };
 type ActivityChoice = { id: string; title: string; format: string };
 
-export function BetaLiveClassroom({ sessionId, invitation, userId, initialSession = null, previewStudy = false }: { sessionId: string; invitation: string; userId: string; initialSession?: BetaLiveSession | null; previewStudy?: boolean }) {
+export function BetaLiveClassroom({ sessionId, invitation, userId, initialSession = null, previewMode = null }: { sessionId: string; invitation: string; userId: string; initialSession?: BetaLiveSession | null; previewMode?: BetaPreviewMode }) {
   const [admission, setAdmission] = useState<Admission | null>(null);
   const [session, setSession] = useState<BetaLiveSession | null>(initialSession);
   const sessionRef = useRef<BetaLiveSession | null>(initialSession);
@@ -215,9 +216,9 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const smallButton = `min-h-10 rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-50 ${styles.headerAction}`;
   const backHref = host ? '/teacher/beta/live' : '/primary';
   const sessionTitle = session?.title || 'Virtual Classroom';
-  const studyEnabled = previewStudy || process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT === 'true';
+  const studyEnabled = previewMode?.study ?? process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT === 'true';
   const studyLayout = view === 'learn' && studyEnabled;
-  const customDaily = studyEnabled && (previewStudy || process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA === 'true');
+  const customDaily = studyEnabled && (previewMode ? previewMode.media === 'daily' : process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA === 'true');
 
   const tools = studyEnabled && host && session?.tools_revision !== undefined
     ? <BetaTools canSpin={customDaily && pickerRoster.length > 0}

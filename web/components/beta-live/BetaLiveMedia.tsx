@@ -68,7 +68,7 @@ export function BetaLiveMedia({ roomUrl, token, theme, onReconnect, className, f
     // Resizing between Meeting and Learn keeps this call and token mounted.
   }, [roomUrl, token]);
 
-  return <section aria-label="Class video and audio" data-media-phase={ready ? 'joined' : 'connecting'} data-media-error={error ? true : undefined} className={`flex min-h-0 flex-1 flex-col ${className ?? ""}`}>
+  return <section aria-label="Class video and audio" data-media-provider="daily-prebuilt" data-media-phase={ready ? 'joined' : 'connecting'} data-media-error={error ? true : undefined} className={`flex min-h-0 flex-1 flex-col ${className ?? ""}`}>
     <div ref={container} className={`relative min-h-0 w-full flex-1 overflow-hidden ${frameClassName ?? ""}`} />
     {error ? <div className="shrink-0 border-t border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
       <p role="alert">{error}</p>

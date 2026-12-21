@@ -276,7 +276,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     </div> : null}
   </div> : null;
 
-  return <section aria-label="Class video and audio" data-media-phase={ready && !recovering ? "joined" : "connecting"}
+  return <section aria-label="Class video and audio" data-media-provider="daily-call-object" data-media-phase={ready && !recovering ? "joined" : "connecting"}
     data-media-error={problem ? true : undefined} className={`flex min-h-0 flex-1 flex-col ${className ?? ""} ${styles.surface}`}>
     {recovering ? <p role="status" className={styles.problem}>Reconnecting to Daily…</p> : null}
     {problem ? <div className={styles.problem}>

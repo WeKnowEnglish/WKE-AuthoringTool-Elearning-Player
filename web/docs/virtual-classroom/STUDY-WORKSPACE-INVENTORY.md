@@ -50,3 +50,9 @@ Local checks covered teacher and learner views, a failed then successful present
 The next Chalk Blue slice adds icon-only access to a shared countdown and a video-tile roulette. Supabase stores both states separately from activity and response revisions. The picker includes only admitted learners with a tile in the host’s Daily roster and avoids repeat picks until the eligible pool has been exhausted. Time-based highlights and gentle tones use the same shared result. Reduced-motion viewers get the final highlight without the rotation.
 
 Release dependency: apply `20261222010000_beta_live_quick_tools.sql` in the approved environment before enabling this patch. The UI detects the schema through the existing session response. Verify Supabase notification delivery and the timing of the animation and sounds with synthetic participants on hosted preview. Browsers may require user interaction before playing sound.
+
+## Integrated preview branch
+
+The Beta preview defaults to the custom Daily view in both Meeting and Study on one call. Set `NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA=false` on a preview rebuild to keep the Study layout and restore Prebuilt. Plus retains its video adapter and includes the host-only Join panel where the existing standalone guest policy permits it.
+
+The timer and picker require the quick-tools migration in an isolated preview database to test with production untouched. Until the schema is available, the Beta room still opens and the quick tools remain hidden. Use a synthetic teacher and two synthetic learners to verify live media, learner-only roulette, tick audio, timer stop and rejoin, and the phone layout after enabling the schema.

@@ -139,6 +139,7 @@ export function VirtualClassroomSessionView({
   const rosterSyncAttempted = useRef(false);
   const broadcast = useBroadcastEvent();
 
+  const roomTitle = useStorage((root) => readRuntimeField<string>(root, "title"));
   const liveblocksStatus = useStorage((root) => readRuntimeField<string>(root, "status") ?? "active");
   const liveblocksUiMode = useStorage((root) =>
     normalizeVirtualClassroomUiMode(readRuntimeField<string>(root, "uiMode")),
@@ -579,6 +580,7 @@ export function VirtualClassroomSessionView({
         userId={userId}
         isHost={role === "host"}
         sessionEnded={ended || status === "ended"}
+        guestJoin={role === "host" && !classId ? { joinCode, title: roomTitle } : undefined}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={activeActivity?.kind === "document"}
         onExitToLearn={

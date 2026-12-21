@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties 
 import { useDailyCall } from "@/components/virtual-classroom/daily/useDailyCall";
 import { dailyResumeKey, parseDailyResume } from "@/lib/daily/recovery";
 import { dailyThemeFromTeacherTheme } from "@/lib/daily/theme-from-teacher";
+import { GuestJoinPanel } from "@/components/virtual-classroom/GuestJoinPanel";
 import { classroomVideoShellClass } from "@/components/virtual-classroom/classroom-layout";
 import {
   resolveTeacherThemeCssVars,
@@ -15,6 +16,7 @@ type Props = {
   userId: string;
   isHost: boolean;
   sessionEnded: boolean;
+  guestJoin?: { joinCode: string; title: string | null };
   /** dock = Learn (full-height left video rail); stage = Meeting (viewport-filling video). */
   layout?: "dock" | "stage";
   /** Shared writing needs the phone's full width; keep the call mounted behind a video toggle. */
@@ -51,6 +53,7 @@ export function DailyVideoDock({
   userId,
   isHost,
   sessionEnded,
+  guestJoin,
   layout = "dock",
   mobileDocumentMode = false,
   onExitToLearn,
@@ -423,6 +426,16 @@ export function DailyVideoDock({
   );
 
   // Single shell + containerRef — Learn = in-flow full-height left rail; Meeting = fixed stage.
+  const guestJoinControl = isHost && !sessionEnded && guestJoin ? (
+    <div className="flex min-w-0 items-center gap-2">
+      <div className="min-w-0">
+        {guestJoin.title ? <p className="truncate text-sm font-bold">{guestJoin.title}</p> : null}
+        <p className="text-xs font-semibold" style={{ color: "var(--teacher-accent)" }}>Live</p>
+      </div>
+      <GuestJoinPanel key={guestJoin.joinCode} joinCode={guestJoin.joinCode} />
+    </div>
+  ) : null;
+
   const shellClass = classroomVideoShellClass(layout, mobileDocumentMode, mobileVideoOpen);
 
   const frameHeightClass = "relative min-h-0 w-full flex-1 overflow-hidden";
@@ -459,12 +472,16 @@ export function DailyVideoDock({
               color: "var(--teacher-fg)",
             }}
           >
-            <p
-              className="text-xs font-semibold uppercase tracking-wide"
-              style={{ color: "var(--teacher-accent)" }}
-            >
-              Live class
-            </p>
+            {guestJoinControl ? (
+              <div className="relative flex justify-center">{guestJoinControl}</div>
+            ) : (
+              <p
+                className="text-xs font-semibold uppercase tracking-wide"
+                style={{ color: "var(--teacher-accent)" }}
+              >
+                Live class
+              </p>
+            )}
             <h2 className="mt-2 text-xl font-bold">{entryStepLabel}</h2>
             <p className="mt-2 text-sm" style={{ color: "var(--teacher-muted)" }}>
               {phase === "disabled"
@@ -612,18 +629,20 @@ export function DailyVideoDock({
         ) : null}
         {showDockChrome ? (
           <div
-            className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2"
+            className="relative flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2"
             style={{
               borderColor: "var(--teacher-border)",
               backgroundColor: "var(--teacher-elevated)",
             }}
           >
-            <p
-              className="text-xs font-semibold uppercase tracking-wide"
-              style={{ color: "var(--teacher-muted)" }}
-            >
-              {isStage ? "Meeting" : "Class video"}
-            </p>
+            {guestJoinControl ?? (
+              <p
+                className="text-xs font-semibold uppercase tracking-wide"
+                style={{ color: "var(--teacher-muted)" }}
+              >
+                {isStage ? "Meeting" : "Class video"}
+              </p>
+            )}
             {controlButtons}
           </div>
         ) : null}

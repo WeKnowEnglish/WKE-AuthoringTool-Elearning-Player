@@ -495,6 +495,11 @@ export function VirtualClassroomSessionView({
   }, [sessionId]);
 
   const isMeeting = uiMode === "meeting";
+  const openClassroomPen = async () => {
+    if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
+    if (activeActivity?.kind === "whiteboard") setLearnStage("whiteboard");
+    else await launchWhiteboard();
+  };
 
   if (ended || status === "ended") {
     return (
@@ -582,6 +587,12 @@ export function VirtualClassroomSessionView({
         isHost={role === "host"}
         sessionEnded={ended || status === "ended"}
         studyDock={studyDock}
+        classroomControls={role === "host" ? {
+          openPen: () => void openClassroomPen(),
+          studentPens: learnStudentPensEnabled,
+          toggleStudentPens: () => setLearnStudentPens(!learnStudentPensEnabled),
+          busy: Boolean(busy),
+        } : undefined}
         guestJoin={role === "host" && !classId ? { joinCode, title: roomTitle } : undefined}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={activeActivity?.kind === "document"}
@@ -682,14 +693,7 @@ export function VirtualClassroomSessionView({
           hasWordCardsActivity={activeActivity?.kind === "word_cards"}
           whiteboardLive={activeActivity?.kind === "whiteboard"}
           onCommand={runToolCommand}
-          onOpenPen={() => {
-            if (role === "host") {
-              void runToolCommand({ type: "SET_LEARN_STAGE", stage: "whiteboard" });
-              if (activeActivity?.kind !== "whiteboard") {
-                void launchWhiteboard();
-              }
-            }
-          }}
+          onOpenPen={() => { if (role === "host") void openClassroomPen(); }}
         />
       </div>
       ) : null}

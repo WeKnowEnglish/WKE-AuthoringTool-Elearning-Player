@@ -18,6 +18,7 @@ type Props = {
   isHost: boolean;
   sessionEnded: boolean;
   studyDock?: HTMLDivElement | null;
+  classroomControls?: React.ComponentProps<typeof BetaDailyStudyMedia>["classroomControls"];
   guestJoin?: { joinCode: string; title: string | null };
   /** dock = Learn (full-height left video rail); stage = Meeting (viewport-filling video). */
   layout?: "dock" | "stage";
@@ -57,6 +58,7 @@ export function DailyVideoDock({
   sessionEnded,
   guestJoin,
   studyDock = null,
+  classroomControls,
   layout = "dock",
   mobileDocumentMode = false,
   onExitToLearn,
@@ -698,6 +700,7 @@ export function DailyVideoDock({
               teacherId={customMedia.teacherId}
               study={!isStage}
               dock={studyDock}
+              classroomControls={classroomControls}
             />
           ) : null}
         </div>

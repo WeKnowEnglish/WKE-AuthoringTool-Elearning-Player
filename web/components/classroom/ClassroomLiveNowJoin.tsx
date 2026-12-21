@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
-import type { StudentClassLiveSession } from "@/lib/student-live/types";
+import { studentLandingPath, type StudentClassLiveSession } from "@/lib/student-live/types";
 
 type Tone = "primary" | "secondary";
 
@@ -79,10 +79,7 @@ async function joinLiveSession(
 
   return {
     sessionId: payload.sessionId,
-    path:
-      payload.landing === "waiting" || session.phase === "waiting"
-        ? session.landingPath
-        : `/virtual-classroom/${payload.sessionId}`,
+    path: studentLandingPath(payload.sessionId, payload.landing ?? session.phase),
   };
 }
 

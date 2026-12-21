@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  Camera, CameraOff, Mic, MicOff, MonitorUp, Settings2, Square, Volume2,
+  Camera, CameraOff, Mic, MicOff, MonitorUp, Settings2, Square, Volume2, PenLine, Pencil,
 } from "lucide-react";
 import type { DailyCall, DailyMediaDeviceInfo, DailyParticipant, DailyTrackState } from "@daily-co/daily-js";
 import { rouletteFrame, type BetaRoulette } from "@/lib/beta-live/quick-tools";
+import { FloatingClassVideo } from "@/components/virtual-classroom/daily/FloatingClassVideo";
 import styles from "./BetaDailyStudyMedia.module.css";
 
 const desktopTeacher = "(min-width: 1100px) and (min-height: 550px)";
@@ -50,7 +51,7 @@ function MediaTrack({ track, audio, label }: { track: MediaStreamTrack; audio?: 
 
 function Tile({ participant, name, speaking, highlight }: { participant: DailyParticipant | null; name: string; speaking?: boolean; highlight?: "spin" | "winner" }) {
   const video = playable(participant?.tracks.video);
-  return <div className={styles.tile} data-speaking={speaking || undefined} data-picker={highlight}>
+  return <div className={styles.tile} data-camera-tile data-speaking={speaking || undefined} data-picker={highlight}>
     {video ? <MediaTrack track={video} label={`${name} camera`} /> : <div className={styles.avatar} aria-hidden="true">
       {name.slice(0, 1).toUpperCase()}
     </div>}
@@ -61,10 +62,10 @@ function Tile({ participant, name, speaking, highlight }: { participant: DailyPa
   </div>;
 }
 
-function IconControl({ label, onClick, active, children }: {
-  label: string; onClick: () => void; active?: boolean; children: ReactNode;
+function IconControl({ label, onClick, active, disabled, children }: {
+  label: string; onClick: () => void; active?: boolean; disabled?: boolean; children: ReactNode;
 }) {
-  return <button type="button" className={styles.icon} aria-label={label} aria-pressed={active} title={label} onClick={onClick}>
+  return <button type="button" className={styles.icon} aria-label={label} aria-pressed={active} disabled={disabled} title={label} onClick={onClick}>
     {children}
   </button>;
 }
@@ -77,19 +78,26 @@ type Connection =
 type Props = Connection & {
   host: boolean; teacherId: string; study: boolean; dock: HTMLDivElement | null;
   className?: string;
+  classroomControls?: {
+    openPen: () => void;
+    studentPens: boolean;
+    toggleStudentPens: () => void;
+    busy: boolean;
+  };
   roulette?: BetaRoulette | null; clockOffset?: number;
   timer?: ReactNode; headerClock?: HTMLDivElement | null;
   onPickerRoster?: (ids: string[]) => void;
   onPickerSound?: (landed: boolean) => void;
 };
 
-export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed }: Props) {
+export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed, classroomControls }: Props) {
   const call = useRef<DailyCall | null>(null);
   const [joined, setReady] = useState(false);
   const [reconnecting, setRecovering] = useState(false);
   const [problem, setProblem] = useState("");
   const [participants, setParticipants] = useState<DailyParticipant[]>([]);
   const [activeSpeaker, setActiveSpeaker] = useState("");
+  const [deviceChoiceMade, setDeviceChoiceMade] = useState(false);
   const [deviceMenu, setDeviceMenu] = useState(false);
   const [devices, setDevices] = useState<DailyMediaDeviceInfo[]>([]);
   const [selection, setSelection] = useState<Record<string, string>>({});
@@ -134,9 +142,12 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       setParticipants(roster);
       setSharing(roster.some((participant) => participant.local && participant.screen));
     };
+    const startSharing = () => setSharing(true);
+    const endSharing = () => setSharing(false);
     const showDeviceError = () => setProblem("Check camera and microphone permissions or choose another device.");
     managedCall.on("participant-joined", sync).on("participant-updated", sync)
       .on("participant-left", sync).on("track-started", sync).on("track-stopped", sync)
+      .on("local-screen-share-started", startSharing).on("local-screen-share-stopped", endSharing)
       .on("camera-error", showDeviceError);
     sync();
     return () => {
@@ -144,6 +155,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       if (managedCall.isDestroyed()) return;
       managedCall.off("participant-joined", sync).off("participant-updated", sync)
         .off("participant-left", sync).off("track-started", sync).off("track-stopped", sync)
+        .off("local-screen-share-started", startSharing).off("local-screen-share-stopped", endSharing)
         .off("camera-error", showDeviceError);
     };
   }, [managedCall]);
@@ -273,15 +285,30 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     catch { setProblem("Could not change the call controls. Check browser permissions."); }
   };
 
+  const askForDevices = Boolean(managed && ready && local && !deviceChoiceMade && !mic && !camera);
+  const stopSharing = () => changeMedia((client) => client.stopScreenShare());
+
   const controls = ready ? <div className={styles.controlArea}>
+    {askForDevices && (
+      <div className={styles.devicePrompt} role="group" aria-label="Choose camera and microphone">
+        <button type="button" onClick={() => {
+          setDeviceChoiceMade(true);
+          changeMedia((client) => {
+            client.setLocalAudio(true);
+            client.setLocalVideo(true);
+          });
+        }}>Enable camera and mic</button>
+        <button type="button" onClick={() => setDeviceChoiceMade(true)}>Keep off</button>
+      </div>
+    )}
     {sharing ? <p role="status" className={styles.sharing}>Sharing your screen</p> : null}
     <div className={styles.toolbar} aria-label="Call controls">
       <IconControl label={mic ? "Mute microphone" : "Turn microphone on"} active={mic}
-        onClick={() => changeMedia((client) => client.setLocalAudio(!mic))}>
+        onClick={() => { setDeviceChoiceMade(true); changeMedia((client) => client.setLocalAudio(!mic)); }}>
         {mic ? <Mic size={19} aria-hidden="true" /> : <MicOff size={19} aria-hidden="true" />}
       </IconControl>
       <IconControl label={camera ? "Turn camera off" : "Turn camera on"} active={camera}
-        onClick={() => changeMedia((client) => client.setLocalVideo(!camera))}>
+        onClick={() => { setDeviceChoiceMade(true); changeMedia((client) => client.setLocalVideo(!camera)); }}>
         {camera ? <Camera size={19} aria-hidden="true" /> : <CameraOff size={19} aria-hidden="true" />}
       </IconControl>
       {host ? <IconControl label={sharing ? "Stop sharing" : "Share screen"} active={sharing}
@@ -332,7 +359,30 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       ? "You were picked"
       : `${others.find((participant) => participant.user_id === activeFrame.userId)?.user_name ?? "A learner"} was picked`}</span> : null}
     {!inDock && headerClock && timer ? createPortal(timer, headerClock) : null}
-    {inDock ? createPortal(<div className={styles.dock} aria-label="Teacher self preview and call controls">
+    {managed && ready && host && sharing ? (
+      <FloatingClassVideo controls={<>
+        {classroomControls ? <>
+          <IconControl label="Pen" disabled={classroomControls.busy} onClick={classroomControls.openPen}>
+            <PenLine size={19} aria-hidden="true" />
+          </IconControl>
+          <IconControl label="Student pens" disabled={classroomControls.busy}
+            active={classroomControls.studentPens} onClick={classroomControls.toggleStudentPens}>
+            <Pencil size={19} aria-hidden="true" />
+          </IconControl>
+        </> : null}
+        <IconControl label="Stop screen share" active onClick={stopSharing}>
+          <Square size={18} aria-hidden="true" />
+        </IconControl>
+      </>}>
+        <div className={styles.floatingTile}><Tile participant={local} name="You" /></div>
+        {others.map((participant) => (
+          <div key={participant.session_id} className={styles.floatingTile}>
+            <Tile participant={participant} name={participant.user_name || "Participant"} />
+          </div>
+        ))}
+      </FloatingClassVideo>
+    ) : null}
+    {inDock ? createPortal(<div className={styles.dock} data-class-roster={Boolean(managed) || undefined} aria-label="Teacher self preview and call controls">
       {timer ? <div className={styles.dockTimer}>{timer}</div> : null}
       <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} />
       {controls}

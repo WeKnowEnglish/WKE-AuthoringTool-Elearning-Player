@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Radio } from "lucide-react";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
-import type { StudentClassLiveSession } from "@/lib/student-live/types";
+import { studentLandingPath, type StudentClassLiveSession } from "@/lib/student-live/types";
 
 type Tone = "primary" | "secondary";
 
@@ -71,7 +71,7 @@ async function joinLiveSession(session: StudentClassLiveSession, returnHref: str
     returnHref,
   });
 
-  return session.landingPath;
+  return studentLandingPath(payload.sessionId, payload.landing ?? session.phase);
 }
 
 /** Compact header control: Waiting / Live Now / Not Live. */

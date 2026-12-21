@@ -2,6 +2,7 @@
 
 import type { StudentClassMembership } from "@/lib/data/student-classes";
 import type { StudentHomeworkCard } from "@/lib/class-homework/types";
+import { useStudentLiveSessions } from "@/lib/student-live/use-student-live-sessions";
 import type { StudentClassLiveSession } from "@/lib/student-live/types";
 import { StudentHomeGreeting } from "@/components/primary/StudentHomeGreeting";
 import { TodaysLearningAssignments } from "@/components/primary/TodaysLearningAssignments";
@@ -20,9 +21,10 @@ type Props = {
 /** Secondary portal Home — greeting on top; goal + assignments side by side. */
 export function SecondaryHome({
   classMemberships = [],
-  liveSessions = [],
+  liveSessions: initialLiveSessions = [],
   assignedHomework = [],
 }: Props) {
+  const liveSessions = useStudentLiveSessions(initialLiveSessions);
   useEffect(() => {
     recordAppDiagnostic("student", "mark", "secondary_hub_loaded", {
       classCount: classMemberships.length,

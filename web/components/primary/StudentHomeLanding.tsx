@@ -34,6 +34,7 @@ import { StudentLiveNowStrip } from "@/components/classroom/StudentLiveNowStrip"
 import { useAudioMuted } from "@/lib/audio/use-audio-muted";
 import type { StudentHomeworkCard } from "@/lib/class-homework/types";
 import type { StudentClassMembership } from "@/lib/data/student-classes";
+import { useStudentLiveSessions } from "@/lib/student-live/use-student-live-sessions";
 import type { StudentClassLiveSession } from "@/lib/student-live/types";
 import { readActiveStudentClassId } from "@/lib/student-classes/active-class";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
@@ -235,13 +236,14 @@ export function StudentHomeLanding({
   initialNav,
   assignedHomework = [],
   enrolledInClass = false,
-  liveSessions = [],
+  liveSessions: initialLiveSessions = [],
   classMemberships = [],
   onOpenClassSelector,
   showWorldMap = false,
 }: Props) {
   const router = useRouter();
   const { muted, toggleMuted } = useAudioMuted();
+  const liveSessions = useStudentLiveSessions(initialLiveSessions);
   const model = mergeModel(modelPartial);
   const [activeNav, setActiveNav] = useState<PrimaryNavId>(() =>
     parseInitialNav(initialNav),

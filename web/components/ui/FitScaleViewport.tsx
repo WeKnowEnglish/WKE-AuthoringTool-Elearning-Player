@@ -6,6 +6,7 @@ type Props = {
   children: ReactNode;
   /** Remeasure when this changes (e.g. pack generation / screen index). */
   resetKey?: string | number;
+  fit?: boolean;
   className?: string;
   contentClassName?: string;
 };
@@ -17,6 +18,7 @@ type Props = {
 export function FitScaleViewport({
   children,
   resetKey,
+  fit: scaleToFit = true,
   className = "flex h-full w-full items-center justify-center overflow-hidden",
   contentClassName,
 }: Props) {
@@ -38,7 +40,7 @@ export function FitScaleViewport({
 
       const cw = Math.max(content.scrollWidth, content.offsetWidth, 1);
       const ch = Math.max(content.scrollHeight, content.offsetHeight, 1);
-      const next = Math.min(1, vw / cw, vh / ch);
+      const next = scaleToFit ? Math.min(1, vw / cw, vh / ch) : 1;
       const safe = Number.isFinite(next) && next > 0 ? next : 1;
 
       setScale((prev) => (Math.abs(prev - safe) < 0.001 ? prev : safe));
@@ -63,7 +65,7 @@ export function FitScaleViewport({
       window.removeEventListener("resize", fit);
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [resetKey]);
+  }, [resetKey, scaleToFit]);
 
   const frameW = size.width * scale;
   const frameH = size.height * scale;
@@ -76,6 +78,7 @@ export function FitScaleViewport({
           height: frameH > 0 ? frameH : "100%",
           position: "relative",
           overflow: "hidden",
+          flexShrink: 0,
         }}
       >
         <div

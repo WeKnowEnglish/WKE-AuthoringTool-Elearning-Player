@@ -420,6 +420,7 @@ export function VirtualClassroomLearnStage({
           <VirtualClassroomActivityEmbed
             sessionId={sessionId}
             learnActivity={learnActivity}
+            fitToStage={Boolean(classId)}
           />
         ) : (
           <div className="flex h-full min-h-[18rem] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-violet-300 bg-violet-50/40 px-4 text-center">

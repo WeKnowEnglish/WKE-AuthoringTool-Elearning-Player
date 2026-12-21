@@ -5,6 +5,7 @@ import { StudentTrialDiscoveryCard } from "@/components/classroom/StudentTrialDi
 import type { StudentClassMembership } from "@/lib/data/student-classes";
 import type { ClassPost } from "@/lib/class-posts/types";
 import type { StudentHomeworkCard } from "@/lib/class-homework/types";
+import { useStudentLiveSessions } from "@/lib/student-live/use-student-live-sessions";
 import type { StudentClassLiveSession } from "@/lib/student-live/types";
 import type { StudentClassMaterial } from "@/lib/class-lessons/types";
 import type { StudentClassSchedule } from "@/lib/class-schedule/types";
@@ -47,7 +48,7 @@ export function StudentClassroomView({
   posts,
   materials = [],
   schedule = { slots: [], nextMeeting: null },
-  liveSession = null,
+  liveSession: initialLiveSession = null,
   recentHomework = [],
   homeworkBasePath = "/primary",
   homeHref,
@@ -57,12 +58,14 @@ export function StudentClassroomView({
   tabSettings = membership.studentTabs ?? DEFAULT_STUDENT_CLASSROOM_TAB_SETTINGS,
   trialDiscovery = null,
 }: Props) {
+  const liveSession = useStudentLiveSessions(initialLiveSession ? [initialLiveSession] : [], membership.classId)[0] ?? null;
+  const isLive = Boolean(liveSession);
   useEffect(() => {
     recordAppDiagnostic("student", "class", "classroom_opened", {
       classTitle: membership.title,
-      live: Boolean(liveSession),
+      live: isLive,
     }, { classId: membership.classId, status: "succeeded" });
-  }, [liveSession, membership.classId, membership.title]);
+  }, [isLive, membership.classId, membership.title]);
 
   const noticeboardHref = tabSettings.noticeboard
     ? `${homeworkBasePath}/class/${encodeURIComponent(membership.classId)}?tab=noticeboard`

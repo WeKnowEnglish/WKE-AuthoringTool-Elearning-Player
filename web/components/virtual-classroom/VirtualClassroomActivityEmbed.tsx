@@ -1,5 +1,6 @@
 "use client";
 
+import { FitScaleViewport } from "@/components/ui/FitScaleViewport";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
@@ -23,10 +24,12 @@ const LessonPlayer = dynamic(
 
 type Props = {
   sessionId: string;
+  fitToStage?: boolean;
   learnActivity: VirtualClassroomLearnActivity;
 };
 
-export function VirtualClassroomActivityEmbed({ sessionId, learnActivity }: Props) {
+export function VirtualClassroomActivityEmbed({ sessionId, learnActivity, fitToStage = false }: Props) {
+  const [fit, setFit] = useState(true);
   const [pack, setPack] = useState<unknown | null>(null);
   const [format, setFormat] = useState<StudioActivityFormat | null>(null);
   const [title, setTitle] = useState(learnActivity.title);
@@ -104,21 +107,36 @@ export function VirtualClassroomActivityEmbed({ sessionId, learnActivity }: Prop
     );
   }
 
+  const fitActivity = fitToStage && fit;
+  const player = (
+    <LessonPlayer
+      key={learnActivity.activityId}
+      lessonId={view.data.lessonId}
+      lessonTitle={view.data.lessonTitle || title}
+      screens={view.data.screens}
+      mode="preview"
+      previewAudience="published"
+      immersiveLayout
+      embedNaturalHeight={fitToStage}
+    />
+  );
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="shrink-0 border-b border-slate-100 px-3 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
         <p className="truncate text-sm font-bold text-slate-900">{title}</p>
+        {fitToStage && <button type="button" aria-pressed={fit} onClick={() => setFit((value) => !value)}
+          className="shrink-0 rounded border border-slate-200 px-2 py-1 text-xs font-semibold">
+          Fit activity
+        </button>}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        <LessonPlayer
-          key={learnActivity.activityId}
-          lessonId={view.data.lessonId}
-          lessonTitle={view.data.lessonTitle || title}
-          screens={view.data.screens}
-          mode="preview"
-          previewAudience="published"
-          immersiveLayout
-        />
+      <div className="relative min-h-0 flex-1">
+        {fitToStage ? (
+          <FitScaleViewport resetKey={learnActivity.activityId}
+            fit={fitActivity}
+            className="absolute inset-0 flex items-start justify-center overflow-auto">
+            {player}
+          </FitScaleViewport>
+        ) : <div className="h-full overflow-y-auto p-2">{player}</div>}
       </div>
     </div>
   );

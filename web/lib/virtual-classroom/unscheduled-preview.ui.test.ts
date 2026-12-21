@@ -34,6 +34,8 @@ const hostPath = "/api/virtual-classroom/class/fixture-class/host";
 let element: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 let hostBody: unknown;
+const openPen = vi.fn();
+const toggleStudentPens = vi.fn();
 
 function fakeDaily() {
   const listeners = new Map<string, Set<(value?: unknown) => void>>();
@@ -106,6 +108,7 @@ function Room() {
     createElement(DailyVideoDock, {
       sessionId: context.sessionId, userId: context.userId, isHost: true,
       layout, sessionEnded: false, studyDock: dock,
+      classroomControls: { openPen, toggleStudentPens, studentPens: false, busy: false },
       onExitToLearn: () => setLayout("dock"), onEnterMeeting: () => setLayout("stage"),
     }),
     createElement("div", { "data-test-dock": true, ref: setDock }),
@@ -137,9 +140,11 @@ it("takes the teacher’s unscheduled class launch into the new Daily view on th
   expect(mocks.createFrame).not.toHaveBeenCalled();
   expect(call.join).toHaveBeenCalledWith({ url: roomUrl, token: "fixture-token" });
   expect(element.textContent).toContain("Stop record");
-  await click("Turn microphone on");
+  expect(element.textContent).toContain("Keep off");
+  expect(call.setLocalAudio).not.toHaveBeenCalled();
+  expect(call.setLocalVideo).not.toHaveBeenCalled();
+  await click("Enable camera and mic");
   expect(call.setLocalAudio).toHaveBeenCalledWith(true);
-  await click("Turn camera on");
   expect(call.setLocalVideo).toHaveBeenCalledWith(true);
   await click("Share screen");
   expect(call.startScreenShare).toHaveBeenCalledOnce();
@@ -150,8 +155,16 @@ it("takes the teacher’s unscheduled class launch into the new Daily view on th
   expect(dock.textContent).toContain("Sharing your screen");
   expect(dock.textContent).toContain("You");
   expect(element.querySelector("[data-class-study-video]")?.textContent).toContain("Fixture learner");
-  await click("Stop sharing");
+  const floating = document.querySelector('[aria-label="Floating classroom video"]')!;
+  expect(floating.textContent).toContain("Fixture learner");
+  expect(floating.textContent).toContain("You");
+  await act(async () => floating.querySelector<HTMLButtonElement>('[aria-label="Pen"]')!.click());
+  await act(async () => floating.querySelector<HTMLButtonElement>('[aria-label="Student pens"]')!.click());
+  expect(openPen).toHaveBeenCalledOnce();
+  expect(toggleStudentPens).toHaveBeenCalledOnce();
+  await act(async () => floating.querySelector<HTMLButtonElement>('[aria-label="Stop screen share"]')!.click());
   expect(call.stopScreenShare).toHaveBeenCalledOnce();
+  expect(document.querySelector('[aria-label="Floating classroom video"]')).toBeNull();
   expect(call.join).toHaveBeenCalledOnce();
   expect(call.destroy).not.toHaveBeenCalled();
 });

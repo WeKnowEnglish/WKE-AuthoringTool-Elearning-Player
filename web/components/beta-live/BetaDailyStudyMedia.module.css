@@ -27,14 +27,66 @@
   justify-content: center;
 }
 
+.gallery[data-class-roster] {
+  --class-tile-width: clamp(4.125rem, 16vw, 9.5rem);
+  align-items: center;
+}
+
+.gallery[data-class-roster] > .tile {
+  margin-right: 0;
+}
+
 .gallery[data-class-roster] .others {
+  align-items: center;
   justify-content: safe center;
   overflow-x: auto;
 }
 
-.gallery[data-class-roster] .others .tile {
-  flex-shrink: 0;
+.gallery[data-class-roster] .tile,
+.dock[data-class-roster] .tile {
+  flex: none;
+  width: var(--class-tile-width, 9.5rem);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
+
+.gallery[data-class-roster] .others .tile {
+  width: var(--class-tile-width);
+  max-width: none;
+}
+
+.gallery[data-class-roster] .tile video,
+.dock[data-class-roster] .tile video,
+.floatingTile .tile video {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+
+.floatingTile { min-width: 0; }
+.floatingTile .tile { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+.devicePrompt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.devicePrompt button {
+  min-height: 1.875rem;
+  border: 1px solid #a6c1c4;
+  border-radius: 0.4rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.devicePrompt button:first-child { color: #163b34; background: #d7ebe1; }
+
+.icon:disabled { opacity: 0.5; }
+
 
 .gallery[data-dock] .others {
   flex: 1;

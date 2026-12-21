@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST as issueDailyToken } from "@/app/api/virtual-classroom/[sessionId]/daily/token/route";
 import { VirtualClassroomClassPanel } from "@/components/teacher/VirtualClassroomClassPanel";
 import { DailyVideoDock } from "@/components/virtual-classroom/daily/DailyVideoDock";
+import { applyInkCommand, createClassroomInk, type ClassroomInk } from "@/lib/virtual-classroom/ink";
 import { getVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
 
 const mocks = vi.hoisted(() => ({
@@ -34,14 +35,16 @@ const hostPath = "/api/virtual-classroom/class/fixture-class/host";
 let element: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 let hostBody: unknown;
-const openPen = vi.fn();
-const toggleStudentPens = vi.fn();
+let classInk: ClassroomInk;
+let inkVersion: number;
+const inkPath = `/api/virtual-classroom/${sessionId}/ink`;
 
 function fakeDaily() {
   const listeners = new Map<string, Set<(value?: unknown) => void>>();
   const emit = (name: string, value?: unknown) => listeners.get(name)?.forEach((handler) => handler(value));
   const off = { state: "off" };
-  const tracks = { audio: off, video: off, screenVideo: off, screenAudio: off };
+  const tracks = { audio: off, video: off, screenVideo: off as { state: string; persistentTrack?: unknown }, screenAudio: off };
+  const screenTrack = { getSettings: () => ({ width: 1280, height: 720 }) };
   const local = { local: true, session_id: "daily-host", user_id: "fixture-teacher", tracks, screen: false };
   const call = {
     on(name: string, handler: () => void) {
@@ -56,14 +59,22 @@ function fakeDaily() {
     destroy: vi.fn(async () => {}),
     setLocalAudio: vi.fn(),
     setLocalVideo: vi.fn(),
-    startScreenShare: vi.fn(() => { local.screen = true; emit("participant-updated", { participant: local }); }),
-    stopScreenShare: vi.fn(() => { local.screen = false; emit("participant-updated", { participant: local }); }),
+    startScreenShare: vi.fn(() => {
+      local.screen = true;
+      tracks.screenVideo = { state: "playable", persistentTrack: screenTrack };
+      emit("participant-updated", { participant: local });
+    }),
+    stopScreenShare: vi.fn(() => { local.screen = false; tracks.screenVideo = off; emit("participant-updated", { participant: local }); }),
   };
   return call;
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  classInk = createClassroomInk(false);
+  inkVersion = 1;
+  vi.stubGlobal("MediaStream", class {});
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.stubEnv("APP_ORIGIN", preview);
@@ -81,6 +92,15 @@ beforeEach(() => {
         userId: session.createdBy, classPhase: "live",
       });
     }
+    if (url === inkPath) {
+      if (options?.method === "POST") {
+        const next = applyInkCommand(classInk, "host", JSON.parse(String(options.body)));
+        if (!next) return Response.json({ error: "Forbidden" }, { status: 403 });
+        classInk = next;
+        inkVersion += 1;
+      }
+      return Response.json({ ink: classInk, version: inkVersion });
+    }
     if (url === tokenPath) {
       return issueDailyToken(new Request(preview + url, { method: "POST", body: options?.body }), {
         params: Promise.resolve({ sessionId }),
@@ -96,6 +116,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   element.remove();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -108,7 +129,6 @@ function Room() {
     createElement(DailyVideoDock, {
       sessionId: context.sessionId, userId: context.userId, isHost: true,
       layout, sessionEnded: false, studyDock: dock,
-      classroomControls: { openPen, toggleStudentPens, studentPens: false, busy: false },
       onExitToLearn: () => setLayout("dock"), onEnterMeeting: () => setLayout("stage"),
     }),
     createElement("div", { "data-test-dock": true, ref: setDock }),
@@ -149,22 +169,39 @@ it("takes the teacher’s unscheduled class launch into the new Daily view on th
   await click("Share screen");
   expect(call.startScreenShare).toHaveBeenCalledOnce();
   expect(element.textContent).toContain("Sharing your screen");
-  await click("Learn");
   expect(element.querySelector('[data-media-phase="joined"]'), element.textContent ?? "").toBeTruthy();
   const dock = element.querySelector("[data-test-dock]")!;
-  expect(dock.textContent).toContain("Sharing your screen");
-  expect(dock.textContent).toContain("You");
-  expect(element.querySelector("[data-class-study-video]")?.textContent).toContain("Fixture learner");
+  expect(dock.textContent).toBe("");
   const floating = document.querySelector('[aria-label="Floating classroom video"]')!;
   expect(floating.textContent).toContain("Fixture learner");
   expect(floating.textContent).toContain("You");
-  await act(async () => floating.querySelector<HTMLButtonElement>('[aria-label="Pen"]')!.click());
+  const screenPen = floating.querySelector<HTMLButtonElement>('[aria-label="Pen on shared screen"]')!;
+  expect(screenPen.disabled).toBe(false);
+  await act(async () => screenPen.click());
+  expect(screenPen.getAttribute("aria-pressed")).toBe("true");
+  const canvas = element.querySelector<SVGSVGElement>('[aria-label="Draw on shared screen"]')!;
+  expect(canvas).toBeTruthy();
+  expect(element.querySelector("[data-class-study-video]")).toBeNull();
+  canvas.setPointerCapture = vi.fn();
+  canvas.getBoundingClientRect = () => new DOMRect(0, 0, 200, 100);
+  await act(async () => {
+    for (const [type, x, y] of [["pointerdown", 20, 10], ["pointermove", 160, 70], ["pointerup", 160, 70]] as const) {
+      const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      canvas.dispatchEvent(event);
+    }
+  });
+  expect(classInk.screen?.strokes[0]?.points).toEqual([[100, 100], [800, 700]]);
+  expect(classInk.board.strokes).toEqual([]);
+  await click("Learn");
+  expect(element.querySelector("[data-class-study-video]")).toBeTruthy();
+  expect(dock.textContent).toContain("You");
   await act(async () => floating.querySelector<HTMLButtonElement>('[aria-label="Student pens"]')!.click());
-  expect(openPen).toHaveBeenCalledOnce();
-  expect(toggleStudentPens).toHaveBeenCalledOnce();
+  expect(classInk.studentPens).toBe(true);
   await act(async () => floating.querySelector<HTMLButtonElement>('[aria-label="Stop screen share"]')!.click());
   expect(call.stopScreenShare).toHaveBeenCalledOnce();
   expect(document.querySelector('[aria-label="Floating classroom video"]')).toBeNull();
+  expect(classInk.screen).toBeNull();
   expect(call.join).toHaveBeenCalledOnce();
   expect(call.destroy).not.toHaveBeenCalled();
 });

@@ -64,6 +64,7 @@ import { snapshotEvent } from "@/lib/classroom-realtime/events";
 import { broadcastClassroomRuntimeUpdate } from "@/lib/classroom-realtime/server/broadcast";
 import { createLatestOnlyWorkQueue } from "@/lib/classroom-realtime/server/latest-only-queue";
 import { normalizeVirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
+import { applyInkCommand, createClassroomInk, type ClassroomInk, type InkCommand } from "@/lib/virtual-classroom/ink";
 import type { VcToolCommand } from "@/lib/virtual-classroom/server/tools";
 
 type RuntimeSnapshotRow = {
@@ -331,6 +332,26 @@ async function advanceClassroomRuntimeSnapshot(input: {
     .maybeSingle();
   if (error || !data) return null;
   return mapRow(data as RuntimeSnapshotRow);
+}
+
+export async function updateClassroomInk(input: {
+  sessionId: string; userId: string; role: "host" | "member"; command: InkCommand;
+}): Promise<{ ok: true; ink: ClassroomInk; version: number } | { ok: false; error: string; status: number }> {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const snapshot = await getClassroomRuntimeSnapshot(input.sessionId);
+    if (!snapshot || snapshot.status !== "active") return { ok: false, error: "Class drawing is unavailable.", status: 503 };
+    const current = snapshot.ink ?? createClassroomInk(snapshot.learnStudentPensEnabled);
+    const ink = applyInkCommand(current, input.role, input.command);
+    if (!ink) return { ok: false, error: "The drawing is full or you can no longer draw here.", status: 409 };
+    if (ink === current) return { ok: true, ink, version: snapshot.stateVersion };
+    const saved = await advanceClassroomRuntimeSnapshot({
+      expectedVersion: snapshot.stateVersion,
+      actorUserId: input.userId,
+      snapshot: { ...snapshot, ink },
+    });
+    if (saved) return { ok: true, ink, version: saved.stateVersion };
+  }
+  return { ok: false, error: "Class drawing changed. Please try again.", status: 409 };
 }
 
 const SUPABASE_AUTHORITY_COMMANDS = new Set<VcToolCommand["type"]>([

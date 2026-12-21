@@ -497,7 +497,9 @@ export function VirtualClassroomSessionView({
   const isMeeting = uiMode === "meeting";
   const openClassroomPen = async () => {
     if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
-    if (activeActivity?.kind === "whiteboard") setLearnStage("whiteboard");
+    if (activeActivity?.kind === "whiteboard" || (classId && window.location.hostname === "preview.weknowenglish.online")) {
+      setLearnStage("whiteboard");
+    }
     else await launchWhiteboard();
   };
 
@@ -587,12 +589,6 @@ export function VirtualClassroomSessionView({
         isHost={role === "host"}
         sessionEnded={ended || status === "ended"}
         studyDock={studyDock}
-        classroomControls={role === "host" ? {
-          openPen: () => void openClassroomPen(),
-          studentPens: learnStudentPensEnabled,
-          toggleStudentPens: () => setLearnStudentPens(!learnStudentPensEnabled),
-          busy: Boolean(busy),
-        } : undefined}
         guestJoin={role === "host" && !classId ? { joinCode, title: roomTitle } : undefined}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={activeActivity?.kind === "document"}

@@ -447,7 +447,9 @@ export function VirtualClassroomNativeSessionView(props: Props) {
   const isMeeting = runtime.uiMode === "meeting";
   const openClassroomPen = async () => {
     if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
-    if (whiteboardLive) setLearnStage("whiteboard");
+    if (whiteboardLive || (classId && window.location.hostname === "preview.weknowenglish.online")) {
+      setLearnStage("whiteboard");
+    }
     else await launchWhiteboard();
   };
   const whiteboardLive = runtime.activeActivity.kind === "whiteboard";
@@ -494,12 +496,6 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         isHost={role === "host"}
         sessionEnded={false}
         studyDock={studyDock}
-        classroomControls={role === "host" ? {
-          openPen: () => void openClassroomPen(),
-          studentPens: runtime.learnStudentPensEnabled,
-          toggleStudentPens: () => setLearnStudentPens(!runtime.learnStudentPensEnabled),
-          busy: Boolean(busy),
-        } : undefined}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={runtime.activeActivity.kind === "document"}
         onExitToLearn={role === "host" ? () => setUiMode("learn") : undefined}

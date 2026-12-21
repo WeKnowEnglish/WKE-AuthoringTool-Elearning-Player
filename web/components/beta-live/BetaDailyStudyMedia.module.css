@@ -113,6 +113,34 @@
   flex: 2 1 18rem;
 }
 
+.share[data-screen-ink] {
+  align-self: stretch;
+}
+
+.screenFrame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.screenContent {
+  width: 100%;
+  max-height: 100%;
+  position: relative;
+}
+
+.screenContent video {
+  display: block;
+}
+
+.screenPen {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+}
+
 .tile[data-speaking] {
   outline: 2px solid #b4adfb;
   outline-offset: -2px;

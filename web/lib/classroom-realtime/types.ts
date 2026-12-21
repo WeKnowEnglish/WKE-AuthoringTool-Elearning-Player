@@ -27,6 +27,7 @@ export type ClassroomParticipantPresence = {
 };
 
 export type ClassroomRuntimeSnapshot = {
+  ink?: import("@/lib/virtual-classroom/ink").ClassroomInk;
   /** Existing `class_sessions.id`. */
   sessionId: string;
   /** Monotonically increasing durable state version. */

@@ -11,6 +11,8 @@ import type {
   VirtualClassroomLearnActivity,
   VirtualClassroomLearnStage,
 } from "@/lib/virtual-classroom/liveblocks/initial-storage";
+import { useClassroomInk } from "@/lib/virtual-classroom/client/use-classroom-ink";
+import { ClassroomLearnBoard } from "./ClassroomLearnBoard";
 import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 import type { VirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
 
@@ -111,6 +113,9 @@ export function VirtualClassroomLearnStage({
   activeActivity,
 }: Props) {
   const isHost = role === "host";
+  const showDefaultBoard = learnStage === "whiteboard" ||
+    (learnStage === "activity" && !learnActivity && !activeActivity?.kind);
+  const classInk = useClassroomInk(classId ? sessionId : undefined, showDefaultBoard);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [boundSteps, setBoundSteps] = useState<VirtualClassroomLearnActivity[]>([]);
   const [bank, setBank] = useState<BankItem[]>([]);
@@ -391,6 +396,8 @@ export function VirtualClassroomLearnStage({
               }}
             />
           </div>
+        ) : showDefaultBoard && classInk.supported ? (
+          <ClassroomLearnBoard controller={classInk} host={isHost} />
         ) : learnStage === "whiteboard" ? (
           <VirtualClassroomWhiteboardEmbed
             sessionId={sessionId}

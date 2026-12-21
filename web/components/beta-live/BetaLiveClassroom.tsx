@@ -31,6 +31,14 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<'meeting' | 'learn'>(initialSession?.activity_id ? 'learn' : 'meeting');
   const [panel, setPanel] = useState<'activities' | 'responses' | null>(null);
+  const activityStage = useRef<HTMLElement>(null);
+  const focusStudyStage = useRef(false);
+  useEffect(() => {
+    if (view === 'learn' && !panel && focusStudyStage.current) {
+      focusStudyStage.current = false;
+      activityStage.current?.focus();
+    }
+  }, [panel, view]);
   const [mobileVideoOpen, setMobileVideoOpen] = useState(false);
   const [teacherMediaDock, setTeacherMediaDock] = useState<HTMLDivElement | null>(null);
   const theme = useSyncExternalStore(teacherThemeStore.subscribe, teacherThemeStore.getSnapshot, teacherThemeStore.getServerSnapshot);
@@ -87,7 +95,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
         if (!disposed) {
           setError((e as Error).message);
           if ([401,403,409].includes((e as { status: number }).status)) {
-            generation.current++; setAdmission(null);
+            generation.current++; setAdmission(null); setBusy(false); setPanel(null);
           }
         }
       } finally {
@@ -110,12 +118,27 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   }, [admission, sessionId, userId, send, apply]);
   const present = async (activityId: string | null, screenIndex = 0) => {
     setBusy(true); setError('');
-    try { apply(await send('present', { activityId, screenIndex })); }
-    catch (e) { setError((e as Error).message); }
-    finally { setBusy(false); }
+    const attempt = generation.current;
+    try {
+      const snapshot = await send('present', { activityId, screenIndex });
+      if (attempt !== generation.current) return false;
+      apply(snapshot);
+      return true;
+    } catch (e) {
+      if (attempt === generation.current) setError((e as Error).message);
+      return false;
+    } finally {
+      if (attempt === generation.current) setBusy(false);
+    }
+  };
+  const showStudyActivity = () => {
+    focusStudyStage.current = view === 'meeting';
+    setView('learn');
+    setMobileVideoOpen(false);
+    setPanel(null);
   };
   const leave = async () => {
-    generation.current++; setAdmission(null); setNotice('You have left the session.');
+    generation.current++; setAdmission(null); setBusy(false); setPanel(null); setNotice('You have left the session.');
     try { await send('leave'); } catch (e) { setError((e as Error).message); }
   };
   const end = async () => {
@@ -195,6 +218,11 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       {customDaily ? <DailyStudyMedia key={admission.token} className={styles.media} roomUrl={admission.roomUrl} token={admission.token}
         host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock} onReconnect={() => void join()} />
         : <BetaLiveMedia className={styles.media} frameClassName={styles.frame} study={studyLayout} key={admission.token} roomUrl={admission.roomUrl} token={admission.token} theme={dailyTheme} onReconnect={() => void join()} />}
+      {studyEnabled && host && view === 'meeting' ? <nav aria-label="Meeting teaching actions"
+        className="flex shrink-0 justify-center border-t border-slate-300 bg-slate-50 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50"
+          onClick={() => void openActivities()}><BookOpen size={17} aria-hidden="true" />Open activity</button>
+      </nav> : null}
     </aside>
 
     <div className={`${view === 'meeting' ? 'hidden' : 'flex'} relative min-h-0 min-w-0 flex-1 flex-col ${styles.body}`}>
@@ -212,7 +240,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
             </> : null}
           </div>
         </section>
-        <section aria-label="Shared learning activity" className={`relative flex min-h-0 flex-1 flex-col overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm ${styles.activity}`}>
+        <section ref={activityStage} tabIndex={-1} aria-label="Shared learning activity" className={`relative flex min-h-0 flex-1 flex-col overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm ${styles.activity}`}>
           {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <BookOpen className="h-10 w-10 text-teal-700" aria-hidden />
             <h2 className="text-xl font-bold text-slate-900">Ready to learn</h2>
@@ -233,14 +261,22 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     </div>
     {view === 'learn' && !mobileVideoOpen ? <button type="button" className="fixed bottom-20 right-3 z-40 min-h-11 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 shadow-md sm:hidden" onClick={() => setMobileVideoOpen(true)}>Video</button> : null}
 
-    {panel === 'activities' && host ? <ClassroomPanel manageFocus={studyLayout} title="My activities" onClose={() => setPanel(null)}>
+    {panel === 'activities' && host ? <ClassroomPanel manageFocus={studyEnabled} title="My activities" onClose={() => setPanel(null)}>
       <p className="mb-3 text-sm text-slate-600">Choose a saved activity for everyone. Students follow the page you present.</p>
       <label className="block text-sm font-bold text-slate-800">Activity
-        <select value={session?.activity_id || ''} disabled={busy} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal" onChange={async e => { await present(e.target.value || null); setView('learn'); setPanel(null); }}>
+        <select value={session?.activity_id || ''} disabled={busy} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal" onChange={async e => {
+          const activityId = e.target.value || null;
+          if (!(await present(activityId))) return;
+          if (activityId) showStudyActivity();
+          else setPanel(null);
+        }}>
           <option value="">Blank classroom / screen share</option>
           {activities.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
         </select>
       </label>
+      {view === 'meeting' && session?.activity_id ? <button type="button" disabled={busy}
+        className="mt-3 min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50"
+        onClick={showStudyActivity}>Return to current activity</button> : null}
       {!activities.length ? <p className="mt-3 text-sm text-slate-600">Save an activity from the WKE Library to My activities before teaching.</p> : null}
     </ClassroomPanel> : null}
     {panel === 'responses' && session ? <ClassroomPanel manageFocus={studyLayout} title={host ? 'Student responses' : 'Your answer'} onClose={() => setPanel(null)}>

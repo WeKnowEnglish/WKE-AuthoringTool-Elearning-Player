@@ -40,7 +40,7 @@ beforeEach(() => {
   container=document.createElement('div'); document.body.append(container); root=createRoot(container);
 });
 afterEach(async () => {
-  await act(async () => root.unmount()); container.remove(); vi.useRealTimers();
+  await act(async () => root.unmount()); container.remove(); vi.useRealTimers(); vi.unstubAllEnvs();
 });
 async function render(userId=uid) { await act(async () => root.render(createElement(BetaLiveClassroom,{sessionId:sid,invitation:sid,userId}))); }
 async function click(label:string) {
@@ -69,6 +69,49 @@ describe('beta classroom reconnect and teaching workflow', () => {
     expect(state.mount).toHaveBeenCalledTimes(1);
     expect(state.unmount).not.toHaveBeenCalled();
     expect(state.request.mock.calls.filter(([body])=>body.action==='join')).toHaveLength(1);
+  });
+  it('opens a saved activity directly from Meeting and keeps the picker open after a failed launch', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT', 'true');
+    vi.stubEnv('NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA', 'false');
+    const activityId = 'fixture-activity';
+    let fails = true;
+    state.request.mockImplementation(async ({action}:{action:string}) => {
+      if (action === 'join') return {session,host:true,token:'token',roomUrl:'https://example.daily.co/room'};
+      if (action === 'activities') return {activities:[{id:activityId,title:'Speaking prompt',format:'learning_track'}]};
+      if (action === 'present') {
+        if (fails) throw new Error('Could not present. Try again.');
+        session = {...session,activity_id:activityId,revision:1,screen_index:0};
+      }
+      return {session,responses:[]};
+    });
+    await render();
+    await click('Join / reconnect');
+    await click('Open activity');
+    const pick = async () => {
+      const select = container.querySelector('select')!;
+      await act(async () => {
+        select.value = activityId;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+    await pick();
+    expect(container.querySelector('[role=dialog]')).not.toBeNull();
+    expect(container.textContent).toContain('Could not present. Try again.');
+    expect(container.querySelector('[data-study-layout]')).toBeNull();
+
+    fails = false;
+    await pick();
+    expect(container.querySelector('[role=dialog]')).toBeNull();
+    expect(container.querySelector('[data-study-layout]')?.getAttribute('data-study-layout')).toBe('teacher');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Shared learning activity');
+
+    await click('Meeting');
+    await click('Open activity');
+    await click('Return to current activity');
+    expect(state.request.mock.calls.filter(([body])=>body.action==='present')).toHaveLength(2);
+    expect(state.request.mock.calls.filter(([body])=>body.action==='join')).toHaveLength(1);
+    expect(state.mount).toHaveBeenCalledTimes(1);
+    expect(state.unmount).not.toHaveBeenCalled();
   });
   it('recovers the newest session state on Realtime resubscription', async () => {
     await render(); await click('Join / reconnect');
@@ -110,7 +153,10 @@ describe('beta classroom reconnect and teaching workflow', () => {
     state.request.mockImplementation(async ({action}:{action:string}) => action==='join'
       ? {session,host:false,token:'student-token',roomUrl:'https://example.daily.co/room'}
       : {session,responses:[{user_id:'student',revision:0,answer:'Saved answer'}]});
-    await render('student'); await click('Join / reconnect'); await click('Learn'); await click('Answer');
+    vi.stubEnv('NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT', 'true');
+    await render('student'); await click('Join / reconnect');
+    expect(container.textContent).not.toContain('Open activity');
+    await click('Learn'); await click('Answer');
     expect(container.textContent).toContain('Saved response: Saved answer');
     expect(container.textContent).not.toContain('Copy invitation');
     expect(container.textContent).not.toContain('End session');

@@ -8,7 +8,7 @@ import type { useClassroomInk } from "@/lib/virtual-classroom/client/use-classro
 
 const colors = ["navy", "red", "teal"] as const;
 
-export function ClassroomLearnBoard({ controller, host }: { controller: ReturnType<typeof useClassroomInk>; host: boolean }) {
+export function ClassroomLearnBoard({ controller, host }: { controller: Pick<ReturnType<typeof useClassroomInk>, 'ink' | 'send' | 'error'>; host: boolean }) {
   const [color, setColor] = useState<InkStroke["color"]>("navy");
   const { ink, send, error } = controller;
 

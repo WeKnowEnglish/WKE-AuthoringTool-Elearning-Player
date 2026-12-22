@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createClassroomInk } from '@/lib/virtual-classroom/ink';
 import { BetaDailyStudyMedia } from "@/components/beta-live/BetaDailyStudyMedia";
 
 const daily = vi.hoisted(() => ({
@@ -14,6 +15,7 @@ let node: HTMLDivElement;
 let dock: HTMLDivElement;
 let root: Root;
 const tracks = { audio: { state: "off" }, video: { state: "off" }, screenVideo: { state: "off" } };
+let remoteScreen: MediaStreamTrack | undefined;
 const local = { session_id: "host-session", local: true, user_id: "host", tracks };
 const learner = { session_id: "pupil-session", local: false, user_id: "student", user_name: "Learner", tracks };
 
@@ -24,13 +26,21 @@ beforeEach(() => {
   })));
   vi.clearAllMocks();
   daily.handlers.clear();
+  remoteScreen = undefined;
   daily.join.mockResolvedValue(undefined);
   daily.destroy.mockResolvedValue(undefined);
   daily.create.mockImplementation(() => {
     const instance = {
       join: daily.join, destroy: daily.destroy, setLocalAudio: daily.mute, setLocalVideo: daily.camera,
       startScreenShare: daily.share, stopScreenShare: daily.stop,
-      participants: () => ({ local, "pupil-session": learner }),
+      participants: () => ({
+        local,
+        "pupil-session": learner,
+        ...(remoteScreen ? { teacher: {
+          ...learner, user_id: "host", user_name: "Teacher", session_id: "teacher",
+          tracks: { ...tracks, screenVideo: { state: "playable", track: remoteScreen } },
+        } } : {}),
+      }),
       on: (name: string, callback: (event?: unknown) => void) => {
         daily.handlers.set(name, callback);
         return instance;
@@ -46,6 +56,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   node.remove();
   dock.remove();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -62,6 +73,35 @@ async function click(parent: HTMLElement, label: string) {
 }
 
 describe("Daily Beta Study media", () => {
+  it("takes a teacher share out of the learner gallery and restores it when sharing stops", async () => {
+    vi.stubGlobal("MediaStream", class {});
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const onBetaCall = vi.fn();
+    const onBetaShareFocus = vi.fn();
+    const ink = createClassroomInk(true);
+    ink.screen = { id: "fixture", strokes: [] };
+    await act(async () => root.render(createElement(BetaDailyStudyMedia, {
+      study: true, host: false, dock: null, teacherId: "host", roomUrl: "https://example.daily.co/test",
+      token: "test-only-token", onReconnect: vi.fn(), onBetaCall, onBetaShareFocus,
+      betaInk: { ink, error: "", send: vi.fn() },
+    })));
+    expect(daily.create).toHaveBeenCalledWith({ startAudioOff: true, startVideoOff: false });
+    await act(async () => daily.handlers.get("joined-meeting")?.());
+    expect(onBetaCall).toHaveBeenCalledWith(expect.anything());
+    remoteScreen = { getSettings: () => ({ width: 1920, height: 1080 }) } as MediaStreamTrack;
+    await act(async () => daily.handlers.get("participant-updated")?.());
+    expect(node.querySelector('[aria-label="Shared screen"]')).toBeNull();
+    expect(document.body.querySelector('[data-focused-share] video')).not.toBeNull();
+    expect(document.body.querySelector('[aria-label="Floating classroom video"] [aria-label="Pen on shared screen"]')).not.toBeNull();
+    expect(onBetaShareFocus).toHaveBeenLastCalledWith(true);
+    remoteScreen = undefined;
+    await act(async () => daily.handlers.get("participant-updated")?.());
+    expect(document.body.querySelector('[data-focused-share]')).toBeNull();
+    expect(document.body.querySelector('[aria-label="Floating classroom video"]')).toBeNull();
+    expect(onBetaShareFocus).toHaveBeenLastCalledWith(false);
+    expect(daily.join).toHaveBeenCalledOnce();
+  });
+
   it("moves a teacher's own tile and controls into Study without rejoining Daily", async () => {
     await render(false);
     expect(daily.create).toHaveBeenCalledWith({ startAudioOff: true, startVideoOff: true });

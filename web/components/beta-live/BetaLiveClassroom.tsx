@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import type { DailyCall } from '@daily-co/daily-js';
+import { useBetaDailyStudy, type BetaRoomView } from '@/lib/beta-live/use-beta-daily-study';
+import { ClassroomLearnBoard } from '@/components/virtual-classroom/ClassroomLearnBoard';
 import type { BetaLiveResponse, BetaLiveSession } from '@/lib/beta-live/types';
 import { betaLiveRequest } from './api';
 import { BetaLiveMedia } from './BetaLiveMedia';
@@ -32,7 +35,9 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<'meeting' | 'learn'>(initialSession?.activity_id ? 'learn' : 'meeting');
+  const [view, setView] = useState<BetaRoomView>(initialSession?.activity_id ? 'learn' : 'meeting');
+  const [dailyCall, setDailyCall] = useState<DailyCall | null>(null);
+  const [shareFocused, setShareFocused] = useState(false);
   const [panel, setPanel] = useState<'activities' | 'responses' | null>(null);
   const activityStage = useRef<HTMLElement>(null);
   const focusStudyStage = useRef(false);
@@ -72,11 +77,15 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const dailyTheme = useMemo(() => dailyThemeFromTeacherTheme(theme), [theme]);
   const generation = useRef(0);
   const host = admission?.host ?? session?.teacher_id === userId;
+  const changeView = useCallback((nextView: BetaRoomView) => {
+    setView(nextView);
+    setMobileVideoOpen(false);
+  }, []);
+  const betaInk = useBetaDailyStudy(dailyCall, host, session?.teacher_id ?? '', view, changeView);
   const apply = useCallback((snapshot: Snapshot) => {
     if (sessionRef.current && snapshot.session.revision < sessionRef.current.revision) return;
-    // A newly presented activity opens Learn for everyone. Switching one's own
-    // video layout does not change the shared activity, responses or media call.
-    if (snapshot.session.activity_id && snapshot.session.activity_id !== sessionRef.current?.activity_id) setView('learn');
+    // Compatibility rooms still open Learn through activity snapshots.
+    if (previewMode?.media !== 'daily' && snapshot.session.activity_id && snapshot.session.activity_id !== sessionRef.current?.activity_id) setView('learn');
     if (snapshot.session.revision !== sessionRef.current?.revision) {
       setAnswer(''); setNotice(''); setResponses([]);
     }
@@ -94,7 +103,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     sessionRef.current = next;
     setSession(next);
     if (snapshot.responses) setResponses(snapshot.responses);
-  }, []);
+  }, [previewMode?.media]);
   const send = useCallback((action: string, payload: Record<string, unknown> = {}) => betaLiveRequest<Snapshot>({ action, sessionId, ...payload }), [sessionId]);
   useEffect(() => {
     if (!panel) return;
@@ -176,8 +185,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   };
   const showStudyActivity = () => {
     focusStudyStage.current = view === 'meeting';
-    setView('learn');
-    setMobileVideoOpen(false);
+    changeView('learn');
     setPanel(null);
   };
   const leave = async () => {
@@ -253,7 +261,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   </main>;
 
   return <div data-classroom-shell="beta" data-study-layout={studyLayout ? (host ? "teacher" : "learner") : undefined}
-    style={themeVars} className={`${classroomWorkspaceClass} ${styles.workspace}`}>
+    inert={shareFocused || undefined} aria-hidden={shareFocused || undefined} style={themeVars} className={`${classroomWorkspaceClass} ${styles.workspace}`}>
     {feedback}
     {/* This panel stays in the same React position in both views: resizing never rejoins video. */}
     <aside aria-label={view === 'meeting' ? 'Meeting video' : 'Class video dock'}
@@ -273,7 +281,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
             <span className={styles.connectionLive}>Live</span>
             <span className={styles.connectionError}>Video needs attention</span>
           </p>
-          <button type="button" className={smallButton} onClick={() => { setView(view === 'meeting' ? 'learn' : 'meeting'); setMobileVideoOpen(false); }}>{view === 'meeting' ? 'Learn' : 'Meeting'}</button>
+          <button type="button" className={smallButton} onClick={() => changeView(view === 'meeting' ? 'learn' : 'meeting')}>{view === 'meeting' ? 'Learn' : 'Meeting'}</button>
           {host && view === 'meeting' ? <button type="button" aria-label="Copy student invitation" className={smallButton} onClick={() => void copyInvitation()}>Copy invitation</button> : null}
           {host ? <button type="button" disabled={busy} className={`min-h-10 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50 ${styles.endAction}`} onClick={() => void end()}>End session</button> : null}
           <button type="button" className={smallButton} onClick={() => void leave()}>Leave classroom</button>
@@ -282,6 +290,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       </header>
       {customDaily ? <DailyStudyMedia key={admission.token} className={styles.media} roomUrl={admission.roomUrl} token={admission.token}
         host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock}
+        betaInk={betaInk} onBetaCall={setDailyCall} onBetaShareFocus={setShareFocused} onBetaLeave={() => void leave()}
         roulette={session?.roulette} clockOffset={clockOffset} timer={timer} headerClock={headerClock}
         onPickerRoster={host ? setPickerRoster : undefined} onPickerSound={playPickerSound} onReconnect={() => void join()} />
         : <BetaLiveMedia className={styles.media} frameClassName={styles.frame} study={studyLayout} key={admission.token} roomUrl={admission.roomUrl} token={admission.token} theme={dailyTheme} onReconnect={() => void join()} />}
@@ -311,7 +320,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           </div>
         </section>
         <section ref={activityStage} tabIndex={-1} aria-label="Shared learning activity" className={`relative flex min-h-0 flex-1 flex-col overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm ${styles.activity}`}>
-          {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+          {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : customDaily ? <ClassroomLearnBoard controller={betaInk} host={host} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <BookOpen className="h-10 w-10 text-teal-700" aria-hidden />
             <h2 className="text-xl font-bold text-slate-900">Ready to learn</h2>
             <p className="max-w-sm text-sm text-slate-600">{host ? 'Choose an activity from My activities, or switch to Meeting to share your screen.' : 'Your teacher will open an activity here. Your video call stays connected.'}</p>

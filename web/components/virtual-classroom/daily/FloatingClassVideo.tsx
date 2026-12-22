@@ -19,8 +19,11 @@ function fitPosition(element: HTMLElement, x: number, y: number) {
   };
 }
 
-export function FloatingClassVideo({ children, controls }: { children: ReactNode; controls: ReactNode }) {
+export function FloatingClassVideo({ children, controls, focusOnOpen = false }: {
+  children: ReactNode; controls: ReactNode; focusOnOpen?: boolean;
+}) {
   const panel = useRef<HTMLElement>(null);
+  const grip = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const pipWindow = useRef<Window | null>(null);
   const opening = useRef(false);
@@ -45,6 +48,17 @@ export function FloatingClassVideo({ children, controls }: { children: ReactNode
       pipWindow.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!focusOnOpen) return;
+    const before = document.activeElement;
+    grip.current?.focus();
+    return () => {
+      if (before instanceof HTMLElement && before.isConnected) {
+        requestAnimationFrame(() => before.focus());
+      }
+    };
+  }, [focusOnOpen]);
 
   async function popOut() {
     const api = pictureInPicture();
@@ -87,7 +101,7 @@ export function FloatingClassVideo({ children, controls }: { children: ReactNode
       data-popout={target ? true : undefined}
       style={!target && position ? { left: position.x, top: position.y, right: "auto" } : undefined}>
       <div className={styles.top}>
-        {!target && <button type="button" className={styles.grip} aria-label="Move video dock" title="Drag or use arrow keys to move"
+        {!target && <button ref={grip} type="button" className={styles.grip} aria-label="Move video dock" title="Drag or use arrow keys to move"
           onPointerDown={startDrag}
           onPointerMove={(event) => {
             if (drag.current && panel.current) setPosition(fitPosition(panel.current, event.clientX - drag.current.x, event.clientY - drag.current.y));

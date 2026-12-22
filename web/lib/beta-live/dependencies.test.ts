@@ -29,7 +29,7 @@ it('keeps Liveblocks out of the transitive beta classroom runtime', () => {
     }
     walk(source);
   }
-  for (const entry of ['components/beta-live/BetaLiveClassroom.tsx','app/api/beta-live/route.ts','app/layout.tsx']) visit(path.join(root,entry));
+  for (const entry of ['components/beta-live/BetaLiveClassroom.tsx','app/api/beta-live/route.ts','app/login/page.tsx','app/layout.tsx']) visit(path.join(root,entry));
   expect(visited.size).toBeGreaterThan(100);
   expect(forbidden).toEqual([]);
 }, 20000);

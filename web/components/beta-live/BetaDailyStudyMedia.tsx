@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  Camera, CameraOff, Mic, MicOff, MonitorUp, Settings2, Square, Volume2, PenLine, Pencil,
+  Camera, CameraOff, Mic, MicOff, MonitorUp, Settings2, Square, Volume2, PenLine, Pencil, LogOut,
 } from "lucide-react";
 import type { DailyCall, DailyMediaDeviceInfo, DailyParticipant, DailyTrackState } from "@daily-co/daily-js";
 import { rouletteFrame, type BetaRoulette } from "@/lib/beta-live/quick-tools";
@@ -87,13 +87,17 @@ type Props = Connection & {
   host: boolean; teacherId: string; study: boolean; dock: HTMLDivElement | null;
   className?: string;
   inkSessionId?: string;
+  betaInk?: Pick<ReturnType<typeof useClassroomInk>, 'ink' | 'send' | 'error'>;
+  onBetaCall?: (call: DailyCall | null) => void;
+  onBetaShareFocus?: (focused: boolean) => void;
+  onBetaLeave?: () => void;
   roulette?: BetaRoulette | null; clockOffset?: number;
   timer?: ReactNode; headerClock?: HTMLDivElement | null;
   onPickerRoster?: (ids: string[]) => void;
   onPickerSound?: (landed: boolean) => void;
 };
 
-export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed, inkSessionId }: Props) {
+export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed, inkSessionId, betaInk, onBetaCall, onBetaShareFocus, onBetaLeave }: Props) {
   const call = useRef<DailyCall | null>(null);
   const [joined, setReady] = useState(false);
   const [reconnecting, setRecovering] = useState(false);
@@ -175,7 +179,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     };
     void import("@daily-co/daily-js").then(async ({ default: Daily }) => {
       if (disposed) return;
-      instance = Daily.createCallObject({ startAudioOff: true, startVideoOff: true });
+      instance = Daily.createCallObject({ startAudioOff: true, startVideoOff: !onBetaCall });
       call.current = instance;
       instance
         .on("joined-meeting", () => {
@@ -183,7 +187,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
           sync();
           setReady(true);
           setRecovering(false);
-          setProblem("");
+          onBetaCall?.(instance ?? null);
         })
         .on("left-meeting", () => {
           if (disposed) return;
@@ -191,6 +195,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
           setRecovering(false);
           setParticipants([]);
           setSharing(false);
+          onBetaCall?.(null);
           setProblem("Call disconnected. Reconnect to rejoin.");
         })
         .on("participant-joined", sync)
@@ -221,6 +226,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
           setRecovering(false);
           setSharing(false);
           setParticipants([]);
+          onBetaCall?.(null);
           setProblem("Video unavailable. Check your connection, then reconnect.");
         });
       await instance.join({ url: roomUrl, token });
@@ -230,9 +236,10 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     return () => {
       disposed = true;
       call.current = null;
+      onBetaCall?.(null);
       if (instance) void instance.destroy().catch(() => {});
     };
-  }, [roomUrl, token]);
+  }, [onBetaCall, roomUrl, token]);
 
   const roster = managed && (!managedCall || !ready) ? [] : participants;
   const local = roster.find((participant) => participant.local) ?? null;
@@ -255,13 +262,20 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const presenter = others.find((participant) => playable(participant.tracks.screenVideo));
   const localScreen = local?.tracks.screenVideo;
   const localShare = sharing ? localScreen?.persistentTrack ?? localScreen?.track : undefined;
-  const presentation = inkSessionId && host && sharing ? localShare : playable(presenter?.tracks.screenVideo);
-  const { ink, send: sendInk, error: inkError } = useClassroomInk(inkSessionId, sharing || Boolean(presentation));
+  const supportsInk = Boolean(inkSessionId || betaInk);
+  const presentation = supportsInk && host && sharing ? localShare : playable(presenter?.tracks.screenVideo);
+  const persistedInk = useClassroomInk(inkSessionId, sharing || Boolean(presentation));
+  const { ink, send: sendInk, error: inkError } = betaInk ?? persistedInk;
+  const focusedShare = Boolean(betaInk && presentation);
+  useEffect(() => {
+    onBetaShareFocus?.(focusedShare);
+    return () => onBetaShareFocus?.(false);
+  }, [focusedShare, onBetaShareFocus]);
   const sharedInk = host && ink?.screen?.id !== screenGeneration.current ? null : ink?.screen ?? null;
   const canAnnotate = Boolean(presentation && sharedInk && shareRatio && (host || ink?.studentPens));
 
   useEffect(() => {
-    if (!inkSessionId || !host || !sharing) return;
+    if (!supportsInk || !host || !sharing) return;
     const id = crypto.randomUUID();
     screenGeneration.current = id;
     void sendInk({ action: "start_screen", id });
@@ -269,7 +283,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       screenGeneration.current = null;
       void sendInk({ action: "stop_screen", id });
     };
-  }, [host, inkSessionId, sendInk, sharing]);
+  }, [host, supportsInk, sendInk, sharing]);
 
   useEffect(() => {
     const settings = presentation?.getSettings?.();
@@ -362,6 +376,30 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     </div> : null}
   </div> : null;
 
+  const shareStage = presentation ? (
+        <div className={styles.share} data-screen-ink={supportsInk || undefined} data-focused-share={focusedShare || undefined}>
+          {supportsInk ? (
+            <div className={styles.screenFrame}>
+              <div className={styles.screenContent} style={shareRatio ? { aspectRatio: shareRatio, width: `min(100cqw, calc(100cqh * ${shareRatio}))` } : undefined}>
+                <MediaTrack track={presentation} label="Shared screen" onRatio={setShareRatio} />
+                {sharedInk && shareRatio ? (
+                  <ClassroomInkCanvas key={sharedInk.id} surface={sharedInk} overlay
+                    label="Draw on shared screen" color={host ? 'red' : 'teal'} drawing={drawOnScreen && canAnnotate}
+                    onStroke={(stroke) => sendInk({ action: "stroke", surface: "screen", surfaceId: sharedInk.id, stroke })} />
+                ) : null}
+              </div>
+              {!focusedShare && !host && canAnnotate ? <div className={styles.screenPen}>
+                <IconControl label="Pen on shared screen" active={drawOnScreen} onClick={() => setDrawOnScreen((value) => !value)}>
+                  <PenLine size={17} aria-hidden="true" />
+                </IconControl>
+              </div> : null}
+            </div>
+          ) : <MediaTrack track={presentation} label="Shared screen" />}
+          <span className={styles.name} role="status">{host && sharing ? "Sharing your screen" : "Shared screen"}</span>
+          {inkError && focusedShare ? <p role="status" className={styles.shareProblem}>{inkError}</p> : null}
+        </div>
+  ) : null;
+
   return <section aria-label="Class video and audio" data-media-provider="daily-call-object" data-media-phase={ready && !recovering ? "joined" : "connecting"}
     data-media-error={problem ? true : undefined} className={`flex min-h-0 flex-1 flex-col ${className ?? ""} ${styles.surface}`}>
     {recovering ? <p role="status" className={styles.problem}>Reconnecting to Daily…</p> : null}
@@ -369,30 +407,9 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       <p role="alert">{problem}</p>
       {!ready && onReconnect ? <button type="button" onClick={onReconnect}>Reconnect video</button> : null}
     </div> : null}
-    <div className={styles.gallery} data-study={study || undefined} data-dock={inDock || undefined} data-class-roster={Boolean(managed) || undefined}>
+    <div className={styles.gallery} data-study={study || undefined} data-dock={inDock || undefined} data-class-roster={Boolean(managed) || undefined} data-beta-roster={Boolean(betaInk) || undefined}>
       {!inDock ? <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} highlight={highlight(local)} /> : null}
-      {presentation ? (
-        <div className={styles.share} data-screen-ink={inkSessionId ? true : undefined}>
-          {inkSessionId ? (
-            <div className={styles.screenFrame}>
-              <div className={styles.screenContent} style={shareRatio ? { aspectRatio: shareRatio, width: `min(100cqw, calc(100cqh * ${shareRatio}))` } : undefined}>
-                <MediaTrack track={presentation} label="Shared screen" onRatio={setShareRatio} />
-                {sharedInk && shareRatio ? (
-                  <ClassroomInkCanvas key={sharedInk.id} surface={sharedInk} overlay
-                    label="Draw on shared screen" color="red" drawing={drawOnScreen && canAnnotate}
-                    onStroke={(stroke) => sendInk({ action: "stroke", surface: "screen", surfaceId: sharedInk.id, stroke })} />
-                ) : null}
-              </div>
-              {!host && canAnnotate ? <div className={styles.screenPen}>
-                <IconControl label="Pen on shared screen" active={drawOnScreen} onClick={() => setDrawOnScreen((value) => !value)}>
-                  <PenLine size={17} aria-hidden="true" />
-                </IconControl>
-              </div> : null}
-            </div>
-          ) : <MediaTrack track={presentation} label="Shared screen" />}
-          <span className={styles.name}>Shared screen</span>
-        </div>
-      ) : null}
+      {focusedShare ? createPortal(shareStage, document.body) : shareStage}
       <div className={styles.others}>
         {others.map((participant) => <Tile key={participant.session_id} participant={participant}
           name={participant.user_name || "Participant"} speaking={participant.session_id === activeSpeaker} highlight={highlight(participant)} />)}
@@ -404,26 +421,37 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
       return track ? <MediaTrack key={participant.session_id + kind} track={track} audio
         label={kind === "screenAudio" ? "shared audio" : participant.user_name || "participant audio"} /> : null;
     }))}
-    {inkError && presentation ? <p role="status" className={styles.problem}>{inkError}</p> : null}
+    {inkError && presentation && !focusedShare ? <p role="status" className={styles.problem}>{inkError}</p> : null}
     {activeFrame?.done ? <span className="sr-only" role="status">{activeFrame.userId === local?.user_id
       ? "You were picked"
       : `${others.find((participant) => participant.user_id === activeFrame.userId)?.user_name ?? "A learner"} was picked`}</span> : null}
     {!inDock && headerClock && timer ? createPortal(timer, headerClock) : null}
-    {managed && ready && host && sharing ? (
-      <FloatingClassVideo controls={<>
-        {inkSessionId ? <>
+    {ready && ((host && sharing && (managed || betaInk)) || focusedShare) ? (
+      <FloatingClassVideo focusOnOpen={Boolean(betaInk)} controls={<>
+        {supportsInk && (host || canAnnotate) ? <>
           <IconControl label="Pen on shared screen" disabled={!canAnnotate}
             active={canAnnotate && drawOnScreen} onClick={() => setDrawOnScreen((value) => !value)}>
             <PenLine size={19} aria-hidden="true" />
           </IconControl>
-          <IconControl label="Student pens" disabled={!ink}
+          {host ? <IconControl label="Student pens" disabled={!ink}
             active={ink?.studentPens} onClick={() => { if (ink) void sendInk({ action: "student_pens", enabled: !ink.studentPens }); }}>
             <Pencil size={19} aria-hidden="true" />
-          </IconControl>
+          </IconControl> : null}
         </> : null}
-        <IconControl label="Stop screen share" active onClick={stopSharing}>
+        {host ? <IconControl label="Stop screen share" active onClick={stopSharing}>
           <Square size={18} aria-hidden="true" />
-        </IconControl>
+        </IconControl> : null}
+        {betaInk ? <IconControl label={mic ? "Mute microphone" : "Turn microphone on"} active={mic}
+          onClick={() => changeMedia((client) => client.setLocalAudio(!mic))}>
+          {mic ? <Mic size={19} aria-hidden="true" /> : <MicOff size={19} aria-hidden="true" />}
+        </IconControl> : null}
+        {betaInk ? <IconControl label={camera ? "Turn camera off" : "Turn camera on"} active={camera}
+          onClick={() => changeMedia((client) => client.setLocalVideo(!camera))}>
+          {camera ? <Camera size={19} aria-hidden="true" /> : <CameraOff size={19} aria-hidden="true" />}
+        </IconControl> : null}
+        {!host && onBetaLeave ? <IconControl label="Leave classroom" onClick={onBetaLeave}>
+          <LogOut size={19} aria-hidden="true" />
+        </IconControl> : null}
       </>}>
         <div className={styles.floatingTile}><Tile participant={local} name="You" /></div>
         {others.map((participant) => (

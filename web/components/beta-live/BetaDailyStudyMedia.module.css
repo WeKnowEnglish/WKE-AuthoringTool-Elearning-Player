@@ -318,3 +318,38 @@
   justify-self: end;
   max-width: 100%;
 }
+
+.gallery[data-beta-roster] {
+  --tile-size: clamp(3.5rem, min(19vmin, 19vw), 12rem);
+  align-items: center;
+}
+
+.gallery[data-beta-roster] > .tile { margin-right: 0; }
+.gallery[data-beta-roster] .others { align-items: center; }
+.gallery[data-beta-roster] .tile {
+  flex: none;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  aspect-ratio: 1;
+}
+.gallery[data-beta-roster] .tile video { position: absolute; inset: 0; }
+
+.share[data-focused-share] {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: #102024;
+}
+
+.shareProblem {
+  position: absolute;
+  left: 0.5rem;
+  top: max(0.5rem, env(safe-area-inset-top));
+  padding: 0.25rem 0.5rem;
+  background: #152529;
+}

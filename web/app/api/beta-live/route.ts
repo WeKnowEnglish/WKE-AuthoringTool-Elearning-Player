@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceRoleSupabase } from '@/lib/supabase/service-role-client';
 import { betaDailyRequest, betaRoomName, closeBetaRoom, ejectBetaUsers, ensureBetaRoom } from '@/lib/beta-live/media';
+import { endBetaClassSession, getBetaClassInvitation, linkBetaClassSession, requireBetaClassOwner } from '@/lib/beta-live/class-sessions';
 import type { BetaLiveSession } from '@/lib/beta-live/types';
 
 const command = z.object({
@@ -41,9 +42,10 @@ export async function POST(request: Request) {
   try {
     if (body.action === 'create') {
       if (!body.classId) return respond({ session: await run('create') });
-      const { data, error } = await db.rpc('beta_live_start_class', { class_key: body.classId });
-      if (error) throw error;
-      return respond({ session: data });
+      await requireBetaClassOwner(body.classId, user.id);
+      const session = await run('create');
+      await linkBetaClassSession(session, body.classId, user.id);
+      return respond({ session });
     }
     if (body.action === 'activities') {
       const { data: allowed, error } = await db.rpc('beta_live_teacher', { uid: user.id });
@@ -56,6 +58,10 @@ export async function POST(request: Request) {
     }
     if (!body.sessionId) return respond({ error: 'Session required' }, 400);
     if (body.action === 'join') {
+      if (!body.invitation) {
+        const invitation = await getBetaClassInvitation(body.sessionId, user.id);
+        if (invitation) body.invitation = invitation;
+      }
       // Token expires before the seat lease. Expired seats are ejected BEFORE reuse.
       // Heartbeats cannot revive a seat once the SQL reap command marks it revoking.
       const exp = Math.floor(Date.now() / 1000) + 60;
@@ -96,7 +102,10 @@ export async function POST(request: Request) {
     } else {
       session = await run(body.action === 'content' ? 'snapshot' : body.action);
     }
-    if (body.action === 'end') await closeBetaRoom(session.id);
+    if (body.action === 'end') {
+      await endBetaClassSession(session.id, user.id);
+      await closeBetaRoom(session.id);
+    }
     if (body.action === 'leave') await ejectBetaUsers(session.id, [user.id]);
     if (body.action === 'content') {
       if (!session.activity_id) return respond({ activity: null });

@@ -64,6 +64,11 @@ export async function ensureClassSessionForClock(input: {
   const mode = input.mode ?? "auto";
   let active = await getActiveVirtualClassroomForClass(input.classId);
 
+  // An explicitly opened extra class stays in charge until the teacher ends it.
+  if (mode === 'auto' && active?.sessionKind === 'extra' && active.classPhase === 'live') {
+    return { session: active, created: false, promoted: false, phase: 'live' };
+  }
+
   // Unscheduled / temporary sessions do not need a meeting window.
   if (mode === "extra") {
     const teacher =

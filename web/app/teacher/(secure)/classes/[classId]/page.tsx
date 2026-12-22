@@ -158,8 +158,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
     });
 
   const archived = Boolean(teacherClass.archived_at);
-  const betaClassLaunch = !archived && isTeacherBeta(user) &&
-    !(await supabase.from('beta_live_sessions').select('class_id').limit(0)).error;
+  const betaClassLaunch = !archived && isTeacherBeta(user);
 
   return (
     <Suspense

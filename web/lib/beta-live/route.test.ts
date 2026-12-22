@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
   user: { id: '10000000-0000-4000-8000-000000000001' } as {id:string} | null,
   rpc: vi.fn(), daily: vi.fn(), ensure: vi.fn(), close: vi.fn(), eject: vi.fn(),
-  remove: vi.fn(), from: vi.fn(),
+  remove: vi.fn(), from: vi.fn(), classInvite: vi.fn(), linkClass: vi.fn(), endClass: vi.fn(), ownClass: vi.fn(),
+}));
+vi.mock('@/lib/beta-live/class-sessions', () => ({
+  getBetaClassInvitation: state.classInvite, linkBetaClassSession: state.linkClass,
+  endBetaClassSession: state.endClass, requireBetaClassOwner: state.ownClass,
 }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({
   auth: { getUser: async () => ({data:{user:state.user}}) }, rpc: state.rpc,
@@ -23,6 +27,8 @@ const request = (body:unknown, origin = 'https://wke.test') => POST(new Request(
 beforeEach(() => {
   vi.clearAllMocks();
   state.user = {id:session.teacher_id};
+  state.classInvite.mockResolvedValue(null); state.linkClass.mockResolvedValue({});
+  state.ownClass.mockResolvedValue({}); state.endClass.mockResolvedValue(undefined);
   state.rpc.mockImplementation(async (_fn:string, args: {action:string}) => ({data:args.action === 'reap' ? {users:[]} : session,error:null}));
   state.ensure.mockResolvedValue({url:'https://example.daily.co/room'});
   state.daily.mockResolvedValue({token:'secret-token'});
@@ -33,6 +39,34 @@ beforeEach(() => {
   chain.in.mockResolvedValue({data:[],error:null}); state.from.mockReturnValue(chain);
 });
 describe('beta classroom API', () => {
+  it('launches from an owned class through the existing capped Beta create command', async () => {
+    const classId = '40000000-0000-4000-8000-000000000001';
+    expect((await request({action:'create',classId})).status).toBe(200);
+    expect(state.ownClass).toHaveBeenCalledWith(classId, session.teacher_id);
+    expect(state.rpc).toHaveBeenCalledWith('beta_live_command', expect.objectContaining({action:'create'}));
+    expect(state.linkClass).toHaveBeenCalledWith(session, classId, session.teacher_id);
+    state.ownClass.mockRejectedValue(Object.assign(new Error('Not your class'), {code:'42501'}));
+    state.rpc.mockClear();
+    expect((await request({action:'create',classId})).status).toBe(403);
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+  it('uses the enrolled website entry to supply the existing invitation before admission', async () => {
+    state.user = {id:'20000000-0000-4000-8000-000000000001'};
+    state.classInvite.mockResolvedValue(sid);
+    expect((await request({action:'join',sessionId:sid})).status).toBe(200);
+    expect(state.rpc).toHaveBeenCalledWith('beta_live_command',expect.objectContaining({
+      action:'join',payload:expect.objectContaining({invitation:sid}),
+    }));
+    state.classInvite.mockRejectedValue(Object.assign(new Error('Not enrolled'), {code:'42501'}));
+    state.daily.mockClear();
+    expect((await request({action:'join',sessionId:sid})).status).toBe(403);
+    expect(state.daily).not.toHaveBeenCalled();
+  });
+  it('retains the original explicit invitation flow', async () => {
+    expect((await request({action:'join',sessionId:sid,invitation:sid})).status).toBe(200);
+    expect(state.classInvite).not.toHaveBeenCalled();
+  });
+
   it('rejects cross-origin mutations before touching auth or Daily', async () => {
     expect((await request({action:'create'},'https://other.test')).status).toBe(403);
     expect(state.rpc).not.toHaveBeenCalled();

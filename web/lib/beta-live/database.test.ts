@@ -30,47 +30,18 @@ beforeAll(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
     create table public.studio_activities(id uuid primary key, teacher_id uuid, title text, format text, pack jsonb);
-    create table public.teacher_classes(id uuid primary key, teacher_id uuid, title text, archived_at timestamptz);
-    create table public.class_enrollments(class_id uuid, student_id uuid, primary key(class_id, student_id));
     create publication supabase_realtime;`);
   await db.exec(readFileSync(new URL('../../supabase/migrations/20261204010000_beta_live_classroom.sql', import.meta.url), 'utf8'));
   await db.exec(readFileSync(new URL('../../supabase/migrations/20261222010000_beta_live_quick_tools.sql', import.meta.url), 'utf8'));
-  await db.exec(readFileSync(new URL('../../supabase/migrations/20261223010000_beta_live_class_launch.sql', import.meta.url), 'utf8'));
 }, 30000);
 beforeEach(async () => {
-  await db.exec('truncate auth.users, public.teacher_classes, public.class_enrollments, public.studio_activities, public.beta_live_sessions, public.beta_live_seats, public.beta_live_responses cascade');
+  await db.exec('truncate auth.users, public.studio_activities, public.beta_live_sessions, public.beta_live_seats, public.beta_live_responses cascade');
   await db.query('insert into auth.users values($1, $2)', [teacher, beta]);
   for (let n = 1; n <= 8; n++) await db.query('insert into auth.users values($1, $2)', [student(n), { role: 'student' }]);
 });
 afterAll(async () => { await db.close(); });
 
 describe('beta classroom SQL lifecycle and authorization', () => {
-  it('discovers and admits only enrolled students to a linked Beta session', async () => {
-    const classId = '30000000-0000-4000-8000-000000000001';
-    await db.query('insert into public.teacher_classes values ($1, $2, $3, null)', [classId, teacher, 'Market practice']);
-    for (let n = 1; n <= 4; n++) {
-      await db.query('insert into public.class_enrollments values ($1, $2)', [classId, student(n)]);
-    }
-    await expect(command(teacher, 'create', null, { classId: student(8) })).rejects.toThrow('Classroom permission');
-    await expect(command(student(1), 'create', null, { classId })).rejects.toThrow('Beta teacher required');
-    const room = await command(teacher, 'create', null, { classId });
-    const id = room.id as string;
-    expect(room).toMatchObject({ class_id: classId, title: 'Market practice' });
-    expect((await command(teacher, 'create', null, { classId })).id).toBe(id);
-    await expect(create()).rejects.toThrow('End your current live session');
-    const discovery = 'select * from public.beta_live_student_classes()';
-    expect(await asUser(student(1), discovery)).toEqual([{ class_id: classId, session_id: id, session_title: 'Market practice' }]);
-    expect(await asUser(student(5), discovery)).toEqual([]);
-    await expect(join(5, room)).rejects.toThrow('Enrolled student required');
-    await expect(asUser(student(5), "select public.beta_live_room_command('join', $1, '{}')", [id])).rejects.toThrow('permission denied');
-    for (let n = 1; n <= 3; n++) await command(student(n), 'join', id);
-    await expect(command(student(4), 'join', id)).rejects.toThrow('three students maximum');
-    await db.query('delete from public.class_enrollments where student_id = $1', [student(1)]);
-    await expect(command(student(1), 'heartbeat', id)).rejects.toThrow('Classroom permission required');
-    expect(await asUser(student(1), discovery)).toEqual([]);
-    await command(teacher, 'end', id);
-    expect(await asUser(student(2), discovery)).toEqual([]);
-  });
   it('limits quick tools to the room owner and keeps timer state separate from lesson revision', async () => {
     const room = await create();
     const id = room.id as string;

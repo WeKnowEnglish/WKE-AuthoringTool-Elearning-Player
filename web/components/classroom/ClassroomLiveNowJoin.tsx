@@ -110,6 +110,10 @@ export function ClassroomLiveNowJoin({
     setBusy(true);
     setError(null);
     try {
+      if (session.runtime === 'beta') {
+        router.push(session.landingPath);
+        return;
+      }
       const result = await joinLiveSession(session, hubHref);
       router.push(result.path);
     } catch (err) {

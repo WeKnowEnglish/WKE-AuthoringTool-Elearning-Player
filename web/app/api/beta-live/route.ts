@@ -7,7 +7,7 @@ import type { BetaLiveSession } from '@/lib/beta-live/types';
 
 const command = z.object({
   action: z.enum(['create','join','snapshot','heartbeat','leave','end','present','answer','activities','content','quick_tool']),
-  sessionId: z.uuid().optional(), invitation: z.uuid().optional(),
+  sessionId: z.uuid().optional(), invitation: z.uuid().optional(), classId: z.uuid().optional(),
   title: z.string().trim().min(1).max(160).optional(),
   activityId: z.uuid().nullable().optional(), screenIndex: z.number().int().min(0).max(10000).optional(),
   revision: z.number().int().min(0).optional(), answer: z.string().max(2000).optional(),
@@ -39,7 +39,12 @@ export async function POST(request: Request) {
     return data as BetaLiveSession;
   };
   try {
-    if (body.action === 'create') return respond({ session: await run('create') });
+    if (body.action === 'create') {
+      if (!body.classId) return respond({ session: await run('create') });
+      const { data, error } = await db.rpc('beta_live_start_class', { class_key: body.classId });
+      if (error) throw error;
+      return respond({ session: data });
+    }
     if (body.action === 'activities') {
       const { data: allowed, error } = await db.rpc('beta_live_teacher', { uid: user.id });
       if (error || !allowed) return respond({ error: 'Beta teacher required' }, 403);

@@ -6,6 +6,7 @@ import type {
 
 export type StudentClassLiveSession = {
   classId: string;
+  runtime?: 'beta';
   classTitle: string;
   sessionId: string;
   joinCode: string;

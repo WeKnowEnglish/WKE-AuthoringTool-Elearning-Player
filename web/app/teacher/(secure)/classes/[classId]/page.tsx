@@ -1,4 +1,5 @@
 import type { ClassVocabularyListSummary } from "@/components/teacher/class-hub/ClassVocabularyListsPanel";
+import { StartBetaLive } from '@/components/beta-live/StartBetaLive';
 import { TeacherClassHubClient } from "@/components/teacher/class-hub/TeacherClassHubClient";
 import { listAssignableActivitiesForClass } from "@/lib/assignable-activities/registry";
 import { getTeacherTier, isTeacherBeta } from "@/lib/auth/roles";
@@ -157,6 +158,8 @@ export default async function TeacherClassDetailPage({ params }: Props) {
     });
 
   const archived = Boolean(teacherClass.archived_at);
+  const betaClassLaunch = !archived && isTeacherBeta(user) &&
+    !(await supabase.from('beta_live_sessions').select('class_id').limit(0)).error;
 
   return (
     <Suspense
@@ -168,6 +171,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
         </div>
       }
     >
+      {betaClassLaunch ? <StartBetaLive classId={classId} /> : null}
       <TeacherClassHubClient
         classId={classId}
         title={teacherClass.title}

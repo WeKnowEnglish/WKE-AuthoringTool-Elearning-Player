@@ -353,3 +353,74 @@
   padding: 0.25rem 0.5rem;
   background: #152529;
 }
+
+.surface[data-compact-media] {
+  position: relative;
+  background: linear-gradient(155deg, #425962, #2b424a);
+}
+
+[data-compact-media] .gallery[data-study] {
+  --tile-size: clamp(3.5rem, 11.5vw, 8rem);
+  flex: none;
+  padding: 0;
+  gap: 0.5rem;
+}
+[data-compact-media] .gallery[data-study] > .tile { margin-right: clamp(0.5rem, 2vw, 1.5rem); }
+[data-compact-media] .gallery[data-study] .others { gap: 0.5rem; }
+[data-compact-media] .gallery:not([data-study]) {
+  --tile-size: min(26rem, 46dvh, calc((100vw - 6rem) / var(--participant-count)));
+  flex-wrap: wrap;
+  align-content: center;
+  gap: clamp(0.5rem, 1.5vw, 1.5rem);
+  padding: 3.25rem 1rem 1rem;
+}
+
+.tileControl {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid #a3bec180;
+  border-radius: 0.5rem;
+  color: #f2f8f8;
+  background: #15292dd9;
+}
+.tileControl:hover { background: #365c63; }
+.tileControl:focus-visible { outline: 2px solid #b4cafa; outline-offset: -3px; }
+.callStatus {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #efbd62;
+  box-shadow: 0 0 0 2px #14282bb3;
+}
+.callStatus[data-connected] { background: #80d6a0; }
+.callMenu {
+  --media-edge: #69848a;
+  position: fixed;
+  z-index: 80;
+  width: min(17.5rem, calc(100vw - 1rem));
+  max-height: min(20rem, calc(100dvh - 1rem));
+  overflow: auto;
+  padding: 0.5rem;
+  border: 1px solid #749297;
+  border-radius: 0.75rem;
+  background: #223e45;
+  color: #edf6f5;
+  box-shadow: 0 5px 24px #10242b66;
+}
+.callMenu .devices { position: static; max-height: 8rem; width: 100%; margin-top: 0.5rem; }
+@media (min-width: 820px) and (min-height: 550px) {
+  [data-compact-media] .gallery[data-study] { padding-inline: 10rem; }
+}
+
+[data-compact-media] .tile[data-self] .name { top: 0.25rem; bottom: auto; max-width: calc(100% - 1.5rem); }
+
+[data-compact-media] .gallery[data-study][data-dock] { min-height: 2.25rem; }
+[data-compact-media] .gallery:not([data-study]) .others:has(> .empty) { position: absolute; bottom: 1rem; left: 0; right: 0; }

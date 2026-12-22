@@ -57,9 +57,9 @@ function MediaTrack({ track, audio, label, onRatio }: {
   </>;
 }
 
-function Tile({ participant, name, speaking, highlight }: { participant: DailyParticipant | null; name: string; speaking?: boolean; highlight?: "spin" | "winner" }) {
+function Tile({ participant, name, speaking, highlight, children }: { participant: DailyParticipant | null; name: string; speaking?: boolean; highlight?: "spin" | "winner"; children?: ReactNode }) {
   const video = playable(participant?.tracks.video);
-  return <div className={styles.tile} data-camera-tile data-speaking={speaking || undefined} data-picker={highlight}>
+  return <div className={styles.tile} data-camera-tile data-self={participant?.local || undefined} data-speaking={speaking || undefined} data-picker={highlight}>
     {video ? <MediaTrack track={video} label={`${name} camera`} /> : <div className={styles.avatar} aria-hidden="true">
       {name.slice(0, 1).toUpperCase()}
     </div>}
@@ -67,6 +67,7 @@ function Tile({ participant, name, speaking, highlight }: { participant: DailyPa
       {name}
       {participant?.tracks.audio.state !== "playable" ? <MicOff size={13} aria-label="Mic off" /> : null}
     </span>
+    {children}
   </div>;
 }
 
@@ -86,6 +87,8 @@ type Connection =
 type Props = Connection & {
   host: boolean; teacherId: string; study: boolean; dock: HTMLDivElement | null;
   className?: string;
+  trayHeader?: ReactNode;
+  roomActions?: (close: () => void) => ReactNode;
   inkSessionId?: string;
   betaInk?: Pick<ReturnType<typeof useClassroomInk>, 'ink' | 'send' | 'error'>;
   onBetaCall?: (call: DailyCall | null) => void;
@@ -97,7 +100,7 @@ type Props = Connection & {
   onPickerSound?: (landed: boolean) => void;
 };
 
-export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed, inkSessionId, betaInk, onBetaCall, onBetaShareFocus, onBetaLeave }: Props) {
+export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed, inkSessionId, betaInk, onBetaCall, onBetaShareFocus, onBetaLeave, trayHeader, roomActions }: Props) {
   const call = useRef<DailyCall | null>(null);
   const [joined, setReady] = useState(false);
   const [reconnecting, setRecovering] = useState(false);
@@ -106,6 +109,10 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const [activeSpeaker, setActiveSpeaker] = useState("");
   const [deviceChoiceMade, setDeviceChoiceMade] = useState(false);
   const [deviceMenu, setDeviceMenu] = useState(false);
+  const [controlPosition, setControlPosition] = useState<{left: number; top: number} | null>(null);
+  const controlButton = useRef<HTMLButtonElement>(null);
+  const controlPanel = useRef<HTMLDivElement>(null);
+  const compact = Boolean(trayHeader);
   const [devices, setDevices] = useState<DailyMediaDeviceInfo[]>([]);
   const [selection, setSelection] = useState<Record<string, string>>({});
   const [sharing, setSharing] = useState(false);
@@ -115,6 +122,25 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const [desktop, setDesktop] = useState(false);
   const [frame, setFrame] = useState<ReturnType<typeof rouletteFrame>>(null);
   const lastSound = useRef({ roll: 0, step: -1 });
+  useEffect(() => { setControlPosition(null); }, [study]);
+  useEffect(() => {
+    if (!controlPosition) return;
+    controlPanel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    const close = () => { setControlPosition(null); controlButton.current?.focus(); };
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); close(); } };
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !controlPanel.current?.contains(event.target) && !controlButton.current?.contains(event.target)) setControlPosition(null);
+    };
+    window.addEventListener('keydown', key);
+    window.addEventListener('resize', close);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('resize', close);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [controlPosition]);
+
   const managedCall = managed?.call;
   const ready = managed?.joined ?? joined;
   const recovering = managed?.reconnecting ?? reconnecting;
@@ -267,6 +293,7 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   const persistedInk = useClassroomInk(inkSessionId, sharing || Boolean(presentation));
   const { ink, send: sendInk, error: inkError } = betaInk ?? persistedInk;
   const focusedShare = Boolean(betaInk && presentation);
+  useEffect(() => { if (focusedShare) setControlPosition(null); }, [focusedShare]);
   useEffect(() => {
     onBetaShareFocus?.(focusedShare);
     return () => onBetaShareFocus?.(false);
@@ -376,6 +403,20 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
     </div> : null}
   </div> : null;
 
+  const selfControls = compact ? <button ref={controlButton} type="button" className={styles.tileControl}
+    aria-label="Classroom controls" title="Classroom controls" aria-expanded={Boolean(controlPosition)}
+    onClick={(event) => {
+      const box = event.currentTarget.getBoundingClientRect();
+      setControlPosition((current) => current ? null : {
+        left: Math.max(8, Math.min(box.right - 280, window.innerWidth - 288)),
+        top: Math.max(8, Math.min(box.bottom + 6, window.innerHeight - 330)),
+      });
+    }}><Settings2 size={19} aria-hidden="true" /></button> : null;
+  const selfTile = <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} highlight={highlight(local)}>
+    {compact ? <span className={styles.callStatus} role="status" aria-label={ready && !recovering ? 'Call connected' : 'Connecting video'} data-connected={ready && !recovering || undefined} /> : null}
+    {selfControls}
+  </Tile>;
+
   const shareStage = presentation ? (
         <div className={styles.share} data-screen-ink={supportsInk || undefined} data-focused-share={focusedShare || undefined}>
           {supportsInk ? (
@@ -401,14 +442,16 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
   ) : null;
 
   return <section aria-label="Class video and audio" data-media-provider="daily-call-object" data-media-phase={ready && !recovering ? "joined" : "connecting"}
-    data-media-error={problem ? true : undefined} className={`flex min-h-0 flex-1 flex-col ${className ?? ""} ${styles.surface}`}>
+    data-media-error={problem ? true : undefined} data-compact-media={compact || undefined} data-study={study || undefined}
+    style={compact ? { '--participant-count': Math.max(1, roster.length) } as React.CSSProperties : undefined} className={`flex min-h-0 flex-1 flex-col ${className ?? ""} ${styles.surface}`}>
+    {trayHeader}
     {recovering ? <p role="status" className={styles.problem}>Reconnecting to Daily…</p> : null}
     {problem ? <div className={styles.problem}>
       <p role="alert">{problem}</p>
       {!ready && onReconnect ? <button type="button" onClick={onReconnect}>Reconnect video</button> : null}
     </div> : null}
     <div className={styles.gallery} data-study={study || undefined} data-dock={inDock || undefined} data-class-roster={Boolean(managed) || undefined} data-beta-roster={Boolean(betaInk) || undefined}>
-      {!inDock ? <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} highlight={highlight(local)} /> : null}
+      {!inDock ? selfTile : null}
       {focusedShare ? createPortal(shareStage, document.body) : shareStage}
       <div className={styles.others}>
         {others.map((participant) => <Tile key={participant.session_id} participant={participant}
@@ -461,10 +504,12 @@ export function BetaDailyStudyMedia({ roomUrl, token, onReconnect, host, teacher
         ))}
       </FloatingClassVideo>
     ) : null}
+    {compact && controlPosition ? createPortal(<div ref={controlPanel} className={styles.callMenu} role="group" aria-label="Classroom controls"
+      style={controlPosition}>{controls}{roomActions?.(() => setControlPosition(null))}</div>, document.body) : null}
     {inDock ? createPortal(<div className={styles.dock} data-class-roster={Boolean(managed) || undefined} aria-label="Teacher self preview and call controls">
       {timer ? <div className={styles.dockTimer}>{timer}</div> : null}
-      <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} />
-      {controls}
-    </div>, dock) : controls}
+      {selfTile}
+      {!compact ? controls : null}
+    </div>, dock) : compact ? null : controls}
   </section>;
 }

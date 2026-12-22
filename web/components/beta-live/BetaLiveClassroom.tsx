@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { DailyCall } from '@daily-co/daily-js';
 import { useBetaDailyStudy, type BetaRoomView } from '@/lib/beta-live/use-beta-daily-study';
@@ -40,11 +40,13 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const [shareFocused, setShareFocused] = useState(false);
   const [panel, setPanel] = useState<'activities' | 'responses' | null>(null);
   const activityStage = useRef<HTMLElement>(null);
+  const videoStage = useRef<HTMLElement>(null);
   const focusStudyStage = useRef(false);
   useEffect(() => {
-    if (view === 'learn' && !panel && focusStudyStage.current) {
+    if (!panel && focusStudyStage.current) {
       focusStudyStage.current = false;
-      activityStage.current?.focus();
+      if (view === 'learn') activityStage.current?.focus();
+      else videoStage.current?.querySelector<HTMLButtonElement>('[aria-label="Classroom controls"]')?.focus();
     }
   }, [panel, view]);
   const [mobileVideoOpen, setMobileVideoOpen] = useState(false);
@@ -78,6 +80,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const generation = useRef(0);
   const host = admission?.host ?? session?.teacher_id === userId;
   const changeView = useCallback((nextView: BetaRoomView) => {
+    focusStudyStage.current = true;
     setView(nextView);
     setMobileVideoOpen(false);
   }, []);
@@ -240,6 +243,18 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     ? <BetaTimer timer={session.lesson_timer} offset={clockOffset} host={host} busy={toolBusy} onCommand={(command) => void quickTool(command)} />
     : null;
 
+  const roomActions = (close: () => void) => <div className={styles.roomMenu}>
+    {host ? <>
+      <p className="px-2 py-1 text-xs text-slate-200">{session?.student_count ?? 0}/3 students</p>
+      <button type="button" onClick={() => { changeView(view === 'meeting' ? 'learn' : 'meeting'); close(); }}>{view === 'meeting' ? 'Learn' : 'Meeting'}</button>
+      <button type="button" disabled={busy} onClick={() => { void openActivities(); close(); }}>Choose activity</button>
+      <button type="button" onClick={() => { setPanel('responses'); close(); }}>Responses{responses.length ? ` (${responses.length})` : ''}</button>
+      <button type="button" aria-label="Copy student invitation" onClick={() => { void copyInvitation(); close(); }}>Copy invitation</button>
+      {tools}
+      <button type="button" disabled={busy} className={styles.endAction} onClick={() => { void end(); close(); }}>End session</button>
+    </> : <button type="button" onClick={() => { setPanel('responses'); close(); }}>Answer</button>}
+  </div>;
+
   const feedback = <>
     {notice ? <p role="status" className="pointer-events-none fixed left-1/2 top-3 z-[60] w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-teal-200 bg-white px-4 py-2 text-center text-sm text-teal-950 shadow-lg">{notice}</p> : null}
     {error ? <p role="alert" className="fixed left-1/2 top-3 z-[60] w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-center text-sm text-amber-950 shadow-lg">{error}</p> : null}
@@ -252,7 +267,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       <h1 className="mt-2 text-2xl font-bold">{session?.status === 'ended' ? 'Session ended' : sessionTitle}</h1>
       <p className="mt-2 text-sm text-slate-600">One teacher · {session?.student_count ?? 0}/3 students</p>
       {session?.status !== 'ended' ? <>
-        <p className="mt-4 text-sm leading-relaxed text-slate-600">Join with your usual account. Set up your camera and microphone in the video panel, then switch between Meeting and Learn.</p>
+        <p className="mt-4 text-sm leading-relaxed text-slate-600">{customDaily ? host ? 'Allow camera access when prompted. Classroom controls are on your own video.' : 'Allow camera access when prompted. Your teacher controls the classroom view.' : 'Join with your usual account. Set up your camera and microphone in the video panel, then switch between Meeting and Learn.'}</p>
         <button disabled={busy} className="mt-6 min-h-11 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" onClick={() => void join()}>{busy ? 'Joining…' : 'Join / reconnect'}</button>
         {host && session ? <button className="mt-3 block min-h-11 w-full rounded-lg px-3 text-sm font-bold text-red-800 disabled:opacity-50" disabled={busy} onClick={() => void end()}>End session</button> : null}
       </> : <p className="mt-4 text-sm text-slate-600">This classroom has been closed by the teacher.</p>}
@@ -260,13 +275,13 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     </section>
   </main>;
 
-  return <div data-classroom-shell="beta" data-study-layout={studyLayout ? (host ? "teacher" : "learner") : undefined}
+  return <div data-classroom-shell="beta" data-compact-room={customDaily || undefined} data-room-view={view} data-study-layout={studyLayout ? (host ? "teacher" : "learner") : undefined}
     inert={shareFocused || undefined} aria-hidden={shareFocused || undefined} style={themeVars} className={`${classroomWorkspaceClass} ${styles.workspace}`}>
     {feedback}
     {/* This panel stays in the same React position in both views: resizing never rejoins video. */}
-    <aside aria-label={view === 'meeting' ? 'Meeting video' : 'Class video dock'}
-      className={`${classroomVideoShellClass(view === 'meeting' ? 'stage' : 'dock', true, mobileVideoOpen)} ${styles.video}`}>
-      <header className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 ${styles.header}`}>
+    <aside ref={videoStage} aria-label={view === 'meeting' ? 'Meeting video' : 'Class video dock'}
+      className={`${classroomVideoShellClass(view === 'meeting' ? 'stage' : 'dock', true, mobileVideoOpen, customDaily)} ${styles.video}`}>
+      {!customDaily ? <header className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 ${styles.header}`}>
         <div className={`min-w-0 ${styles.identity}`}>
           <span className={styles.brand}>WeKnow English</span>
           <div className="min-w-0">
@@ -287,14 +302,23 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           <button type="button" className={smallButton} onClick={() => void leave()}>Leave classroom</button>
           {view === 'learn' && mobileVideoOpen ? <button type="button" className={`${smallButton} sm:hidden`} onClick={() => setMobileVideoOpen(false)}>Hide video</button> : null}
         </div>
-      </header>
+      </header> : null}
       {customDaily ? <DailyStudyMedia key={admission.token} className={styles.media} roomUrl={admission.roomUrl} token={admission.token}
         host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock}
+        trayHeader={<header className={styles.compactHeader}>
+          <strong>WeKnow English</strong>
+          <h1 className="sr-only">{sessionTitle}</h1>
+          <div ref={setHeaderClock} className={styles.mediaDock} />
+          <button type="button" aria-label="Leave classroom" title="Leave classroom" onClick={() => void leave()}>
+            <LogOut size={18} aria-hidden="true" /><span className={styles.leaveLabel}>Leave classroom</span>
+          </button>
+        </header>}
+        roomActions={roomActions}
         betaInk={betaInk} onBetaCall={setDailyCall} onBetaShareFocus={setShareFocused} onBetaLeave={() => void leave()}
         roulette={session?.roulette} clockOffset={clockOffset} timer={timer} headerClock={headerClock}
         onPickerRoster={host ? setPickerRoster : undefined} onPickerSound={playPickerSound} onReconnect={() => void join()} />
         : <BetaLiveMedia className={styles.media} frameClassName={styles.frame} study={studyLayout} key={admission.token} roomUrl={admission.roomUrl} token={admission.token} theme={dailyTheme} onReconnect={() => void join()} />}
-      {studyEnabled && host && view === 'meeting' ? <nav aria-label="Meeting teaching actions"
+      {studyEnabled && !customDaily && host && view === 'meeting' ? <nav aria-label="Meeting teaching actions"
         className="flex shrink-0 items-center justify-center gap-2 border-t border-slate-300 bg-slate-50 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50"
           onClick={() => void openActivities()}><BookOpen size={17} aria-hidden="true" />Open activity</button>
@@ -331,14 +355,16 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       <div className={`pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex justify-center px-3 ${styles.controls}`}>
         <nav aria-label="Classroom controls" className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-xl backdrop-blur">
           {customDaily && host ? <div ref={setTeacherMediaDock} className={styles.mediaDock} /> : null}
+          {!customDaily ? <>
           {host ? <h2 className={styles.dockTitle}>Teacher tools</h2> : null}
           {host ? <div className={styles.duplicatePicker}><ClassroomControlButton label="Activities" active={panel === 'activities'} onClick={() => void openActivities()} /></div> : <ClassroomControlButton label="Lesson" active={!panel} onClick={() => setPanel(null)} />}
           <ClassroomControlButton label={host ? 'Responses' : 'Answer'} active={panel === 'responses'} badge={host && responses.length ? String(responses.length) : null} onClick={() => setPanel('responses')} />
           {host ? <button type="button" aria-label="Copy student invitation" className="min-w-[4.5rem] rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100" onClick={() => void copyInvitation()}>Copy invitation</button> : null}
+          </> : null}
         </nav>
       </div>
     </div>
-    {view === 'learn' && !mobileVideoOpen ? <button type="button" className="fixed bottom-20 right-3 z-40 min-h-11 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 shadow-md sm:hidden" onClick={() => setMobileVideoOpen(true)}>Video</button> : null}
+    {!customDaily && view === 'learn' && !mobileVideoOpen ? <button type="button" className="fixed bottom-20 right-3 z-40 min-h-11 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 shadow-md sm:hidden" onClick={() => setMobileVideoOpen(true)}>Video</button> : null}
 
     {panel === 'activities' && host ? <ClassroomPanel manageFocus={studyEnabled} title="My activities" onClose={() => setPanel(null)}>
       <p className="mb-3 text-sm text-slate-600">Choose a saved activity for everyone. Students follow the page you present.</p>

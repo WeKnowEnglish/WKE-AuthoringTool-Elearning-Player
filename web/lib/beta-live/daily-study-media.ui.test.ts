@@ -73,6 +73,31 @@ async function click(parent: HTMLElement, label: string) {
 }
 
 describe("Daily Beta Study media", () => {
+  it("opens working call controls from the self video and preserves the call across layouts", async () => {
+    const props = {
+      host: true, dock, teacherId:"host", roomUrl:"https://example.daily.co/test",
+      token:"test-only-token", onReconnect:vi.fn(),
+      trayHeader:createElement("header",null,"WeKnow English"),
+    };
+    await act(async () => root.render(createElement(BetaDailyStudyMedia,{...props,study:false})));
+    await act(async () => daily.handlers.get("joined-meeting")?.());
+    const trigger=node.querySelector<HTMLButtonElement>('[data-self] button[aria-label="Classroom controls"]')!;
+    expect(trigger).not.toBeNull();
+    expect(node.querySelector('[aria-label="Turn microphone on"]')).toBeNull();
+    await act(async () => trigger.click());
+    await click(document.body,"Turn microphone on");
+    await click(document.body,"Turn camera on");
+    expect(daily.mute).toHaveBeenCalledWith(true);
+    expect(daily.camera).toHaveBeenCalledWith(true);
+    await act(async () => window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})));
+    expect(document.body.querySelector('[role="group"][aria-label="Classroom controls"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    await act(async () => root.render(createElement(BetaDailyStudyMedia,{...props,study:true})));
+    expect(dock.querySelector('[data-camera-tile] button[aria-label="Classroom controls"]')).not.toBeNull();
+    expect(daily.join).toHaveBeenCalledOnce();
+    expect(daily.destroy).not.toHaveBeenCalled();
+  });
+
   it("takes a teacher share out of the learner gallery and restores it when sharing stops", async () => {
     vi.stubGlobal("MediaStream", class {});
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);

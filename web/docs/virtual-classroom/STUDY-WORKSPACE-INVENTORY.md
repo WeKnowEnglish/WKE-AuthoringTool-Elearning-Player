@@ -1,5 +1,23 @@
 # Study workspace inventory and handoff
 
+
+The December 23 Beta update uses the compact layout in Meeting and Learn. These placements describe the current Beta controls.
+
+| Function | Current Beta placement and behavior |
+| --- | --- |
+| Brand and Leave classroom | Inside the video tray. Learners follow the teacher's view. |
+| Mic, camera and devices | Classroom controls icon on the user's own video. Connection state stays on that video and connection errors stay visible. |
+| Teacher Meeting/Learn, activities, responses, invitation and End | Classroom controls menu on the teacher's video. Contextual activity choice and paging also remain beneath the activity. |
+| Learner private answer | Classroom controls menu on the learner's self-video opens Your answer. Responses retain existing row-level privacy. |
+| Shared screen and pens | The share fills the classroom window. Both roles have movable video trays. Teacher Stop sharing and screen pen permission stay in that floating tray. |
+| Learn whiteboard | Existing shared board appears when no activity is presented. Its pen permission and drawing tools stay on the board. |
+| Timer and picker | Existing teacher Tools actions remain available. A running timer keeps its existing shared display. |
+| Class launch and website entry | Beta reuses existing class sessions and enrollment records. The current invitation flow and three-student admission limit continue. |
+| Other tier features | Existing Full/native/compatibility controls keep their current entry points and entitlement checks. |
+
+The following notes record the initial December 20 slice.
+
+
 This is the first local Beta Study layout slice, based on the two December 20 Study references. Study is the existing Learn view. Meeting retains its existing layout. The earlier At the Market, Mia’s Morning and Meeting drafts are outside this slice. Patch 1 guest join remains in the separate `codex/classroom-guest-join` worktree.
 
 **Entry points checked.** Beta teacher: `/teacher/beta/live` → Start/resume → `/beta-live/[sessionId]`. Beta learner: the same room URL with the invitation, through student sign-in. Plus: standalone at `/teacher/virtual-classroom/host`, or host from a class page. Class-linked learners enter from their enrolled class and waiting/live flow. Main standalone guests use `/virtual-classroom/join`. The full room selects native for a ready class-linked runtime and compatibility for other rooms.

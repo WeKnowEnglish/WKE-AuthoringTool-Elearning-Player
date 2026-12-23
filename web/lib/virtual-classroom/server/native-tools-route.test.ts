@@ -1,0 +1,43 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const fake = vi.hoisted(() => ({native:true, apply:vi.fn(), legacy:vi.fn(), mirror:vi.fn(), roster:vi.fn(), after:[] as Promise<unknown>[]}));
+vi.mock("next/headers",()=>({cookies:async()=>({get:()=>undefined})}));
+vi.mock("next/server",async load=>({...await load<typeof import("next/server")>(),after:(fn:()=>Promise<unknown>)=>fake.after.push(fn())}));
+vi.mock("@/lib/virtual-classroom/session-cookie",()=>({vcHostMatchesJoinCode:()=>true,decodeVcMemberToken:()=>({role:"host",sessionId:"vcs_TEST",joinCode:"TEST",userId:"teacher"}),VC_HOST_COOKIE:"host",VC_MEMBER_COOKIE:"member"}));
+vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:"class-a",joinCode:"TEST",liveblocksRoomId:"old-room"})}));
+vi.mock("@/lib/virtual-classroom/server/tools",()=>({applyVcToolCommand:fake.legacy,VC_MEMBER_TOOL_TYPES:new Set(["SET_OWN_STATUS"])}));
+vi.mock("@/lib/virtual-classroom/server/runtime-mirror",()=>({mirrorVcRuntimePatchToLiveblocks:fake.mirror}));
+vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({
+  applyClassroomRuntimeCommand:fake.apply,
+  classroomRuntimeCommandAuthorityKind:()=>"tool",
+  classroomRuntimeCommandRequiresRoster:(cmd:{type:string})=>cmd.type==="PICK",
+  queueClassroomRuntimeSnapshotSync:vi.fn(),
+}));
+vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({
+  classroomRealtimeNativeShellPilotEnabled:()=>fake.native,classroomRealtimeNativeShellAuthorityReady:()=>fake.native,
+  classroomRealtimeParticipantRegistryPilotEnabled:()=>true,classroomRealtimeAuthorityPilotEnabled:()=>true,
+  classroomRealtimeToolAuthorityPilotEnabled:()=>true,classroomRealtimeStatusPilotEnabled:()=>true,
+}));
+vi.mock("@/lib/virtual-classroom/server/participant-registry",()=>({listActiveClassroomStudentIds:fake.roster}));
+vi.mock("@/lib/classroom-realtime/server/broadcast",()=>({broadcastClassroomRealtimeEvent:async()=>true,broadcastClassroomRuntimeUpdate:async()=>true}));
+vi.mock("@/lib/classroom-realtime/events",()=>({snapshotEvent:()=>({})}));
+import { POST } from "@/app/api/virtual-classroom/[sessionId]/tools/route";
+const send=(type="SET_TIMER_VISIBLE")=>POST(new Request("https://example.test/api/test",{method:"POST",body:JSON.stringify({type})}),{params:Promise.resolve({sessionId:"vcs_TEST"})});
+beforeEach(()=>{vi.resetAllMocks();fake.native=true;fake.after=[];fake.roster.mockResolvedValue([]);fake.apply.mockResolvedValue({handled:true,ok:true,patch:{},changed:[],snapshot:{stateVersion:1}});});
+it("commits native tools without writing or mirroring the old provider",async()=>{
+  const response=await send();await Promise.all(fake.after);
+  expect(response.status).toBe(200);expect(await response.json()).toMatchObject({compatibilityMirror:"disabled"});
+  expect(fake.legacy).not.toHaveBeenCalled();expect(fake.mirror).not.toHaveBeenCalled();
+});
+it("uses an authoritative empty roster instead of falling back to Liveblocks",async()=>{
+  expect((await send("PICK")).status).toBe(200);await Promise.all(fake.after);
+  expect(fake.apply).toHaveBeenCalledWith(expect.objectContaining({activeStudentIds:[]}));expect(fake.legacy).not.toHaveBeenCalled();
+});
+it("does not use an old provider when the native roster or command is unavailable",async()=>{
+  fake.roster.mockRejectedValue(new Error("Offline"));expect((await send("PICK")).status).toBe(503);
+  fake.apply.mockResolvedValue({handled:false});expect((await send()).status).toBe(400);
+  expect(fake.legacy).not.toHaveBeenCalled();expect(fake.mirror).not.toHaveBeenCalled();
+});
+it("preserves the deliberate compatibility mirror for unmigrated rooms",async()=>{
+  fake.native=false;expect((await send()).status).toBe(200);await Promise.all(fake.after);
+  expect(fake.mirror).toHaveBeenCalledOnce();
+});

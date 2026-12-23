@@ -79,8 +79,10 @@ export async function POST(request: Request) {
     const nativeSupabaseShell =
       Boolean(session.classId) &&
       classroomRealtimeNativeShellPilotEnabled() &&
-      classroomRealtimeNativeShellAuthorityReady() &&
-      Boolean(await getClassroomRuntimeSnapshot(session.id));
+      classroomRealtimeNativeShellAuthorityReady();
+    if (nativeSupabaseShell && !(await getClassroomRuntimeSnapshot(session.id))) {
+      return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
+    }
     if (!nativeSupabaseShell) {
       try {
         assertLiveblocksSecret();

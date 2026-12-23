@@ -48,6 +48,10 @@ export async function GET(
   }
 
   const snapshot = await getClassroomRuntimeSnapshot(session.id);
+  if (nativeAuthorityReady && !snapshot) {
+    return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
   if (readinessOnly) {
     return NextResponse.json(
       {

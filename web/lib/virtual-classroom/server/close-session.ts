@@ -3,17 +3,13 @@ import "server-only";
 import { clearDailyRoomOnSessionEnd } from "@/lib/daily/session-room";
 import type { VirtualClassroomSessionRecord } from "@/lib/virtual-classroom/domain";
 import {
-  deleteLiveblocksRooms,
-  markVcSessionEndedInStorage,
-} from "@/lib/virtual-classroom/server/liveblocks-session";
-import {
   endVirtualClassroomSession,
   listWhiteboardRoomsForClassSession,
 } from "@/lib/virtual-classroom/server/session";
 import { endClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
-import { classroomRealtimeLifecycleAuthorityPilotEnabled } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomRealtimeLifecycleAuthorityPilotEnabled, classroomRealtimeNativeShellAuthorityReady, classroomRealtimeNativeShellPilotEnabled } from "@/lib/classroom-realtime/shadow-mode";
 
-/** Full server-side teardown for a Virtual Classroom session (DB + Liveblocks + Daily). */
+/** End durable room state and Daily; retain cleanup for unmigrated learning tools. */
 export async function finalizeVirtualClassroomSessionClose(
   session: Pick<
     VirtualClassroomSessionRecord,
@@ -25,6 +21,7 @@ export async function finalizeVirtualClassroomSessionClose(
 
   const lifecycleAuthority = Boolean(session.classId) &&
     classroomRealtimeLifecycleAuthorityPilotEnabled();
+  const native = Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
   if (lifecycleAuthority) {
     const endedSnapshot = await endClassroomRuntimeSnapshot({
       sessionId: session.id,
@@ -33,9 +30,13 @@ export async function finalizeVirtualClassroomSessionClose(
     if (!endedSnapshot) {
       throw new Error("Could not persist the classroom's final realtime state.");
     }
-    await markVcSessionEndedInStorage(session.liveblocksRoomId);
+    if (!native) {
+      const legacy = await import("./liveblocks-session");
+      await legacy.markVcSessionEndedInStorage(session.liveblocksRoomId);
+    }
   } else {
-    await markVcSessionEndedInStorage(session.liveblocksRoomId);
+    const legacy = await import("./liveblocks-session");
+    await legacy.markVcSessionEndedInStorage(session.liveblocksRoomId);
     await endClassroomRuntimeSnapshot({
       sessionId: session.id,
       actorUserId,
@@ -53,6 +54,19 @@ export async function finalizeVirtualClassroomSessionClose(
     // Non-fatal once DB row is ended.
   }
 
-  const whiteboardRooms = await listWhiteboardRoomsForClassSession(session.id);
-  await deleteLiveblocksRooms([session.liveblocksRoomId, ...whiteboardRooms]);
+  if (!native) {
+    const legacy = await import("./liveblocks-session");
+    const whiteboardRooms = await listWhiteboardRoomsForClassSession(session.id);
+    await legacy.deleteLiveblocksRooms([session.liveblocksRoomId, ...whiteboardRooms]);
+  } else {
+    // Previously opened learning tools may still own legacy child rooms. Their
+    // optional cleanup must not prevent the native class or Daily call ending.
+    try {
+      const rooms = await listWhiteboardRoomsForClassSession(session.id);
+      if (rooms.length) {
+        const legacy = await import("./liveblocks-session");
+        await legacy.deleteLiveblocksRooms(rooms);
+      }
+    } catch { console.warn("[classroom] Legacy learning-tool cleanup needs retry."); }
+  }
 }

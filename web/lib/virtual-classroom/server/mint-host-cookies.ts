@@ -21,8 +21,10 @@ export async function mintHostCookiesForSession(input: {
   const nativeSupabaseShell =
     Boolean(input.session.classId) &&
     classroomRealtimeNativeShellPilotEnabled() &&
-    classroomRealtimeNativeShellAuthorityReady() &&
-    Boolean(await getClassroomRuntimeSnapshot(input.session.id));
+    classroomRealtimeNativeShellAuthorityReady();
+  if (nativeSupabaseShell && !(await getClassroomRuntimeSnapshot(input.session.id))) {
+    throw new Error("Classroom recovery state is unavailable. Please retry.");
+  }
 
   if (!nativeSupabaseShell) {
     await ensureVirtualClassroomHostRoom({

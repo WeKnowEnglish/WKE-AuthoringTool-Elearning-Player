@@ -721,9 +721,11 @@ function VirtualClassroomCompatibilityShell({ ctx }: { ctx: ClientContext }) {
 
 function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
   const nativeRequested = Boolean(ctx.classId) && classroomRealtimeNativeShellPilotEnabled();
+  const [nativeAttempt, setNativeAttempt] = useState(0);
   const [nativeBootstrap, setNativeBootstrap] = useState<{
     ready: boolean;
     snapshot: ClassroomRuntimeSnapshot | null;
+    failed?: boolean;
   } | null>(
     nativeRequested ? null : { ready: false, snapshot: null },
   );
@@ -742,6 +744,7 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
       },
     )
       .then(async (response) => {
+        if (!response.ok) throw new Error("Classroom recovery is unavailable.");
         const payload = (await response.json().catch(() => null)) as {
           nativeShellReady?: boolean;
           snapshot?: ClassroomRuntimeSnapshot;
@@ -753,11 +756,17 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
       })
       .catch((readinessError) => {
         if (!(readinessError instanceof DOMException && readinessError.name === "AbortError")) {
-          setNativeBootstrap({ ready: false, snapshot: null });
+          setNativeBootstrap({ ready: false, snapshot: null, failed: true });
         }
       });
     return () => controller.abort();
-  }, [ctx.sessionId, nativeRequested]);
+  }, [ctx.sessionId, nativeRequested, nativeAttempt]);
+
+  if (nativeBootstrap?.failed) return <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-slate-100 p-6 text-slate-700">
+    <p role="alert">Couldn’t reconnect to this classroom. Retry to continue.</p>
+    <button type="button" className="rounded-lg border bg-white px-4 py-2 font-bold"
+      onClick={() => { setNativeBootstrap(null); setNativeAttempt(value => value + 1); }}>Retry connection</button>
+  </div>;
 
   if (nativeRequested && nativeBootstrap === null) {
     return (

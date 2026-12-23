@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/virtual-classroom/[sessionId]/restore/route";
-const mocks = vi.hoisted(() => ({ session: vi.fn(), host: vi.fn(), student: vi.fn(), reader: vi.fn(), ensureHost: vi.fn(), ensureMember: vi.fn() }));
+const mocks = vi.hoisted(() => ({ native: false, snapshot: vi.fn(), session: vi.fn(), host: vi.fn(), student: vi.fn(), reader: vi.fn(), ensureHost: vi.fn(), ensureMember: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("@/lib/virtual-classroom/server/session", () => ({ getVirtualClassroomSessionById: mocks.session }));
 vi.mock("@/lib/virtual-classroom/server/access", () => ({ requireVirtualClassroomSessionHost: mocks.host }));
@@ -8,12 +8,13 @@ vi.mock("@/lib/whiteboard/product/access", () => ({ requireWhiteboardStudent: mo
 vi.mock("@/lib/virtual-classroom/server/runtime-access", () => ({ authorizeVirtualClassroomRuntimeReader: mocks.reader }));
 vi.mock("@/lib/virtual-classroom/server/host-bootstrap", () => ({ ensureVirtualClassroomHostRoom: mocks.ensureHost }));
 vi.mock("@/lib/virtual-classroom/server/liveblocks-session", () => ({ ensureVcMember: mocks.ensureMember }));
-vi.mock("@/lib/classroom-realtime/shadow-mode", () => ({ classroomRealtimeNativeShellAuthorityReady: () => false, classroomRealtimeNativeShellPilotEnabled: () => false }));
-vi.mock("@/lib/virtual-classroom/server/runtime-snapshot", () => ({ getClassroomRuntimeSnapshot: vi.fn() }));
+vi.mock("@/lib/classroom-realtime/shadow-mode", () => ({ classroomRealtimeNativeShellAuthorityReady: () => mocks.native, classroomRealtimeNativeShellPilotEnabled: () => mocks.native }));
+vi.mock("@/lib/virtual-classroom/server/runtime-snapshot", () => ({ getClassroomRuntimeSnapshot: mocks.snapshot }));
 const session = { id: "vcs_TEST01", joinCode: "TEST01", liveblocksRoomId: "wke-vc-session-TEST01", classId: "class-a", classPhase: "live", title: "Class", status: "active", endedAt: null };
 const restore = () => POST(new Request("https://preview.example/api/virtual-classroom/vcs_TEST01/restore", { method: "POST", body: JSON.stringify({ userId: "forged", role: "host" }) }), { params: Promise.resolve({ sessionId: session.id }) });
 beforeEach(() => {
   vi.resetAllMocks(); process.env.VIRTUAL_CLASSROOM_COOKIE_SECRET = "restore-test-secret";
+  mocks.native = false; mocks.snapshot.mockResolvedValue({status:"active"});
   mocks.session.mockResolvedValue(session);
   mocks.host.mockRejectedValue(new Error("Not host"));
   mocks.student.mockResolvedValue({ userId: "student-a", displayName: "Mia" });
@@ -56,5 +57,14 @@ describe("classroom restore endpoint", () => {
   it("makes temporary provider failure retryable without claiming recovery", async () => {
     mocks.ensureMember.mockRejectedValue(new Error("Temporarily unavailable"));
     expect((await restore()).status).toBe(503);
+  });
+  it.each(["host", "member"])("restores the native %s without creating or repairing a Liveblocks room", async role => {
+    mocks.native = true;
+    if (role === "host") mocks.host.mockResolvedValue({userId:"teacher-a",displayName:"Teacher"});
+    expect((await restore()).status).toBe(200);
+    expect(mocks.ensureHost).not.toHaveBeenCalled(); expect(mocks.ensureMember).not.toHaveBeenCalled();
+    mocks.snapshot.mockResolvedValue(null);
+    expect((await restore()).status).toBe(503);
+    expect(mocks.ensureHost).not.toHaveBeenCalled(); expect(mocks.ensureMember).not.toHaveBeenCalled();
   });
 });

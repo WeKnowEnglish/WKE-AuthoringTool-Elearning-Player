@@ -1,5 +1,7 @@
 # Shared classroom implementation
 
+For the subsequent backend removal work, see [Liveblocks retirement](./classroom-liveblocks-retirement.md).
+
 Local branch: `codex/classroom-unified`, based on `59cf62d8`.
 Worktree: `work/classroom-unified` inside the Lesson Player repository.
 

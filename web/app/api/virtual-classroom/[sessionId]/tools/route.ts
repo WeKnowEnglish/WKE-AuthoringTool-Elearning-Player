@@ -32,6 +32,8 @@ import {
   classroomRealtimeParticipantRegistryPilotEnabled,
   classroomRealtimeStatusPilotEnabled,
   classroomRealtimeToolAuthorityPilotEnabled,
+  classroomRealtimeNativeShellAuthorityReady,
+  classroomRealtimeNativeShellPilotEnabled,
 } from "@/lib/classroom-realtime/shadow-mode";
 import { listActiveClassroomStudentIds } from "@/lib/virtual-classroom/server/participant-registry";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
@@ -139,6 +141,7 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   let activeStudentIds: string[] | undefined;
+  const native = Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
   if (
     classroomRealtimeParticipantRegistryPilotEnabled() &&
     session.classId &&
@@ -151,8 +154,9 @@ export async function POST(request: Request, context: RouteContext) {
       );
       // Empty can mean a just-joined participant has not written attendance yet;
       // retain Liveblocks as the safe fallback until the registry is populated.
-      if (ids.length) activeStudentIds = ids;
+      if (ids.length || native) activeStudentIds = ids;
     } catch {
+      if (native) return NextResponse.json({ error: "Classroom roster is unavailable. Please retry." }, { status: 503 });
       // Retain Liveblocks fallback.
     }
   }
@@ -179,7 +183,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (authorityResult.handled) {
     after(async () => {
       await Promise.all([
-        mirrorVcRuntimePatchToLiveblocks({
+        native ? Promise.resolve() : mirrorVcRuntimePatchToLiveblocks({
           roomId: session.liveblocksRoomId,
           patch: authorityResult.patch,
         }),
@@ -202,9 +206,11 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({
       ok: true,
       authority: "supabase",
-      compatibilityMirror: "scheduled",
+      compatibilityMirror: native ? "disabled" : "scheduled",
     });
   }
+
+  if (native) return NextResponse.json({ error: "This command is unavailable in this classroom." }, { status: 400 });
 
   const result = await timer.measure("liveblocks_command", () =>
     applyVcToolCommand({

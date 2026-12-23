@@ -1,15 +1,11 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { LiveObject, toPlainLson, type PlainLsonObject } from "@liveblocks/client";
-import { Liveblocks } from "@liveblocks/node";
 import { generateJoinCode } from "@/lib/board-game/liveblocks/join-code";
-import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
 import {
   classroomRealtimeNativeShellAuthorityReady,
   classroomRealtimeNativeShellPilotEnabled,
 } from "@/lib/classroom-realtime/shadow-mode";
-import { createVirtualClassroomInitialStorage } from "@/lib/virtual-classroom/liveblocks/initial-storage";
 import {
   classSessionIdFromJoinCode,
   toVirtualClassroomRoomId,
@@ -18,7 +14,6 @@ import {
   encodeVcMemberToken,
   formatVcHostCookie,
 } from "@/lib/virtual-classroom/session-cookie";
-import { ensureVcMember } from "@/lib/virtual-classroom/server/liveblocks-session";
 import {
   createInitialClassroomRuntimeSnapshot,
   seedClassroomRuntimeSnapshot,
@@ -44,48 +39,10 @@ export type HostVirtualClassroomResult = {
   dailyRoomUrl: string | null;
 };
 
-type EnsureHostRoomInput = {
-  sessionId: string;
-  joinCode: string;
-  roomId: string;
-  classId: string | null;
-  title: string;
-  teacher: { userId: string; displayName: string };
-};
-
-/**
- * Idempotently provision or repair the collaboration room behind a persisted
- * classroom session. A teacher reopening a valid session can therefore recover
- * from a partial first launch instead of being stranded on "room not found."
- */
-export async function ensureVirtualClassroomHostRoom(
-  input: EnsureHostRoomInput,
-): Promise<void> {
-  const secret = assertLiveblocksSecret();
-  const liveblocks = new Liveblocks({ secret });
-  await liveblocks.getOrCreateRoom(input.roomId, { defaultAccesses: [] });
-
-  const initial = createVirtualClassroomInitialStorage({
-    sessionId: input.sessionId,
-    joinCode: input.joinCode,
-    classId: input.classId ?? "",
-    hostUserId: input.teacher.userId,
-    title: input.title,
-  });
-  const root = new LiveObject(initial);
-  const plain = toPlainLson(root) as PlainLsonObject;
-  try {
-    await liveblocks.initializeStorageDocument(input.roomId, plain);
-  } catch {
-    // Expected when an already-initialized room is being reopened.
-  }
-
-  await ensureVcMember({
-    roomId: input.roomId,
-    userId: input.teacher.userId,
-    displayName: input.teacher.displayName,
-    role: "host",
-  });
+/** Compatibility adapter, loaded only for an explicitly legacy session. */
+export async function ensureVirtualClassroomHostRoom(input: import("./legacy-host-room").EnsureHostRoomInput): Promise<void> {
+  const legacy = await import("./legacy-host-room");
+  await legacy.ensureVirtualClassroomHostRoom(input);
 }
 
 /** Shared bootstrap for class-linked and one-off Virtual Classroom hosts. */
@@ -106,10 +63,10 @@ export async function bootstrapVirtualClassroomHost(input: {
     Boolean(input.classId) &&
     classroomRealtimeNativeShellPilotEnabled() &&
     classroomRealtimeNativeShellAuthorityReady();
-  // Liveblocks remains the recovery transport when the native runtime cannot
-  // be seeded. Validate it before persisting the session so a configuration
-  // error cannot leave an active classroom with no usable room.
-  assertLiveblocksSecret();
+  if (!nativeSupabaseShellRequested) {
+    const legacy = await import("./legacy-host-room");
+    legacy.assertLegacyClassroomConfigured();
+  }
   const joinCode = generateJoinCode();
   const sessionId = classSessionIdFromJoinCode(joinCode);
   const roomId = toVirtualClassroomRoomId(joinCode);
@@ -138,16 +95,22 @@ export async function bootstrapVirtualClassroomHost(input: {
     classPhase,
   });
 
-  // Phase-one Supabase migration: seed recovery state without changing the
-  // current Liveblocks runtime transport.  A missing local migration must not
-  // prevent a teacher from starting an existing classroom.
+  // A native room requires durable state before entry. It must never silently
+  // start another provider when persistence is unavailable.
   const runtimeSeed = await seedClassroomRuntimeSnapshot(
     createInitialClassroomRuntimeSnapshot({
       sessionId,
       actorUserId: input.teacher.userId,
     }),
-  );
-  const nativeSupabaseShell = nativeSupabaseShellRequested && runtimeSeed.ok;
+  ).catch(async (error) => {
+    await updateVirtualClassroomSessionPhase(sessionId, "ended").catch(() => null);
+    throw error;
+  });
+  if (nativeSupabaseShellRequested && !runtimeSeed.ok) {
+    await updateVirtualClassroomSessionPhase(sessionId, "ended").catch(() => null);
+    throw new Error("Classroom recovery state is unavailable. Please retry.");
+  }
+  const nativeSupabaseShell = nativeSupabaseShellRequested;
 
   if (!nativeSupabaseShell) {
     try {

@@ -62,7 +62,7 @@ describe("Daily connection recovery lifecycle", () => {
     await join();
     expect(mocks.createFrame).not.toHaveBeenCalled();
     expect(mocks.createCallObject).toHaveBeenCalledOnce();
-    expect(mocks.createCallObject).toHaveBeenCalledWith({ startAudioOff: true, startVideoOff: true });
+    expect(mocks.createCallObject).toHaveBeenCalledWith({ startAudioOff: true, startVideoOff: false });
     expect(hook.customMedia).toEqual(customMedia);
     expect(hook.customCall).toBe(calls[0]);
     expect(hook.phase).toBe("joined");

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { BetaDailyStudyMedia } from "@/components/beta-live/BetaDailyStudyMedia";
+import { ClassroomDailyMedia } from "./ClassroomDailyMedia";
+import { ClassroomRoomHeader, useClassroomShareFocus } from "../ClassroomRoom";
+import roomStyles from "../ClassroomRoom.module.css";
 import { useDailyCall } from "@/components/virtual-classroom/daily/useDailyCall";
 import { dailyResumeKey, parseDailyResume } from "@/lib/daily/recovery";
 import { dailyThemeFromTeacherTheme } from "@/lib/daily/theme-from-teacher";
@@ -67,6 +69,7 @@ export function DailyVideoDock({
   onLeaveClassroom,
 }: Props) {
   const isStage = layout === "stage";
+  const onShareFocus = useClassroomShareFocus();
   const [mobileVideoOpen, setMobileVideoOpen] = useState(false);
   const teacherTheme = useSyncExternalStore(
     teacherThemeStore.subscribe,
@@ -135,10 +138,24 @@ export function DailyVideoDock({
   const joined = phase === "joined";
   const prejoinReady = phase === "prejoin";
   useEffect(() => {
-    if (!customMedia || !isHost) return;
+    if (!customMedia) return;
     setRecording(customMedia.recording);
     setTranscribing(customMedia.transcribing);
-  }, [customMedia, isHost]);
+  }, [customMedia]);
+  useEffect(() => {
+    if (!customCall) return;
+    const recordingStarted = () => setRecording(true);
+    const recordingStopped = () => setRecording(false);
+    const transcriptionStarted = () => setTranscribing(true);
+    const transcriptionStopped = () => setTranscribing(false);
+    customCall.on("recording-started", recordingStarted).on("recording-stopped", recordingStopped)
+      .on("transcription-started", transcriptionStarted).on("transcription-stopped", transcriptionStopped);
+    return () => {
+      if (customCall.isDestroyed()) return;
+      customCall.off("recording-started", recordingStarted).off("recording-stopped", recordingStopped)
+        .off("transcription-started", transcriptionStarted).off("transcription-stopped", transcriptionStopped);
+    };
+  }, [customCall]);
   useEffect(() => {
     // Unlock as soon as Daily Prebuilt is up (prejoin lobby or joined).
     // Waiting only for joined-meeting deadlocks under our overlay.
@@ -434,18 +451,29 @@ export function DailyVideoDock({
     </div>
   );
 
+  const activeMediaControls = recording || transcribing ? (
+    <div role="status" className="flex flex-wrap items-center gap-2">
+      {recording ? isHost
+        ? <button type="button" disabled={recordBusy} onClick={() => void toggleRecording()}>Stop recording</button>
+        : <span>Recording</span> : null}
+      {transcribing ? isHost
+        ? <button type="button" disabled={transcriptBusy} onClick={() => void toggleTranscription()}>Stop transcript</button>
+        : <span>Transcribing</span> : null}
+    </div>
+  ) : null;
+
   // Single shell + containerRef — Learn = in-flow full-height left rail; Meeting = fixed stage.
   const guestJoinControl = isHost && !sessionEnded && guestJoin ? (
     <div className="flex min-w-0 items-center gap-2">
       <div className="min-w-0">
-        {guestJoin.title ? <p className="truncate text-sm font-bold">{guestJoin.title}</p> : null}
+        {!customMedia && guestJoin.title ? <p className="truncate text-sm font-bold">{guestJoin.title}</p> : null}
         <p className="text-xs font-semibold" style={{ color: "var(--teacher-accent)" }}>Live</p>
       </div>
       <GuestJoinPanel key={guestJoin.joinCode} joinCode={guestJoin.joinCode} />
     </div>
   ) : null;
 
-  const shellClass = classroomVideoShellClass(layout, mobileDocumentMode, mobileVideoOpen, Boolean(customMedia));
+  const shellClass = `${classroomVideoShellClass(layout, mobileDocumentMode, mobileVideoOpen, Boolean(customMedia))} ${roomStyles.video}`;
 
   const frameHeightClass = "relative min-h-0 w-full flex-1 overflow-hidden";
 
@@ -637,7 +665,7 @@ export function DailyVideoDock({
             Reconnecting video… Your lesson stays open.
           </p>
         ) : null}
-        {showDockChrome ? (
+        {showDockChrome && !customMedia ? (
           <div
             className="relative flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2"
             style={{
@@ -692,13 +720,22 @@ export function DailyVideoDock({
           style={{ backgroundColor: "var(--teacher-bg)" }}
         >
           {customMedia ? (
-            <BetaDailyStudyMedia
+            <ClassroomDailyMedia
               managed={{ call: customCall, joined, reconnecting }}
               host={isHost}
               teacherId={customMedia.teacherId}
               study={!isStage}
               dock={studyDock}
               inkSessionId={sessionId}
+              className={roomStyles.media}
+              trayHeader={<ClassroomRoomHeader title={guestJoin?.title ?? undefined} onLeave={onLeaveClassroom}>
+                {guestJoinControl}
+                {activeMediaControls}
+              </ClassroomRoomHeader>}
+              roomActions={() => controlButtons}
+              activeMediaControls={activeMediaControls}
+              onShareFocus={onShareFocus}
+              onLeave={onLeaveClassroom}
             />
           ) : null}
         </div>

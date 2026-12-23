@@ -77,6 +77,11 @@ export async function POST(request: Request, context: RouteContext) {
           { status: 409 },
         );
       }
+      if (!ensured.session.joinCode && !ensured.session.liveblocksRoomId) {
+        // The class already has a Beta room. Keep the existing authenticated
+        // admission contract instead of minting legacy cookies for its UUID.
+        return NextResponse.json({ sessionId: ensured.session.id, runtime: "beta" });
+      }
       if (mode === "live" && ensured.session.classPhase !== "live") {
         throw new Error(
           "The classroom room opened, but its live status was not published.",

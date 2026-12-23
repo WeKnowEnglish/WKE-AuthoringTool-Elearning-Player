@@ -319,20 +319,20 @@
   max-width: 100%;
 }
 
-.gallery[data-beta-roster] {
+.gallery[data-compact-roster] {
   --tile-size: clamp(3.5rem, min(19vmin, 19vw), 12rem);
   align-items: center;
 }
 
-.gallery[data-beta-roster] > .tile { margin-right: 0; }
-.gallery[data-beta-roster] .others { align-items: center; }
-.gallery[data-beta-roster] .tile {
+.gallery[data-compact-roster] > .tile { margin-right: 0; }
+.gallery[data-compact-roster] .others { align-items: center; }
+.gallery[data-compact-roster] .tile {
   flex: none;
   width: var(--tile-size);
   height: var(--tile-size);
   aspect-ratio: 1;
 }
-.gallery[data-beta-roster] .tile video { position: absolute; inset: 0; }
+.gallery[data-compact-roster] .tile video { position: absolute; inset: 0; }
 
 .share[data-focused-share] {
   position: fixed;

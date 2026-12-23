@@ -378,6 +378,46 @@
 .roomMenu > button:hover { background: #ffffff14; }
 .roomMenu > button:focus-visible { outline: 2px solid #b4cafa; }
 .roomMenu .endAction { color: #ffc3bd; }
+
+/* Full/Plus supplies its existing activity and tools to the same compact room. */
+.workspace[data-compact-room] > [data-class-activity] {
+  min-height: 0;
+  min-width: 0;
+  padding: 0.375rem;
+}
+.workspace[data-compact-room] > [data-class-activity] > main {
+  gap: 0.375rem;
+  padding: 0.375rem;
+  overflow: auto;
+  border: 1px solid var(--study-edge);
+  border-radius: 0.75rem;
+  background: #fcf9ff;
+}
+.workspace[data-compact-room] [data-classroom-tool-tray] {
+  position: static;
+  flex: none;
+  padding: 0.375rem 0 0;
+}
+.workspace[data-compact-room] > [data-class-study-dock]:empty { display: none; }
+@media (min-width: 1100px) and (min-height: 550px) {
+  .workspace[data-compact-room]:has(> [data-class-study-video]):has(> [data-class-study-dock]:not(:empty)) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(12rem, 18vw, 17rem);
+    gap: 0.375rem;
+  }
+  .workspace[data-compact-room] > [data-class-study-video] { grid-column: 1 / -1; }
+  .workspace[data-compact-room] > [data-class-activity] { grid-area: 2 / 1; }
+  .workspace[data-compact-room] > [data-class-study-dock]:not(:empty) {
+    grid-area: 2 / 2;
+    align-self: end;
+    min-width: 0;
+    margin: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid #95aeb2;
+    border-radius: 0.75rem;
+    background: #e1ebed;
+  }
+}
 @media (min-width: 820px) and (min-height: 550px) {
   .compactHeader {
     position: absolute;

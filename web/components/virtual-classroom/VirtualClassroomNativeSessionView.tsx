@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DailyVideoDock } from "@/components/virtual-classroom/daily/DailyVideoDock";
-import { classroomWorkspaceClass } from "@/components/virtual-classroom/classroom-layout";
+import { ClassroomRoom } from "@/components/virtual-classroom/ClassroomRoom";
 import { ClassroomDiagnosticsExportButton } from "@/components/virtual-classroom/ClassroomDiagnosticsExportButton";
 import { GlobalTimerBannerContent } from "@/components/virtual-classroom/GlobalTimerPanel";
 import { StudentSessionChromeContent } from "@/components/virtual-classroom/StudentSessionChrome";
@@ -447,19 +447,14 @@ export function VirtualClassroomNativeSessionView(props: Props) {
   const isMeeting = runtime.uiMode === "meeting";
   const openClassroomPen = async () => {
     if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
-    if (whiteboardLive || (classId && window.location.hostname === "preview.weknowenglish.online")) {
-      setLearnStage("whiteboard");
-    }
-    else await launchWhiteboard();
+    setLearnStage("whiteboard");
   };
   const whiteboardLive = runtime.activeActivity.kind === "whiteboard";
   const currentPickIds = runtime.picker.currentStudentIds;
 
   return (
-    <div
-      data-classroom-shell="supabase-native"
-      className={classroomWorkspaceClass}
-    >
+    <ClassroomRoom host={role === "host"} view={isMeeting ? "meeting" : "learn"}
+      data-classroom-shell="supabase-native">
       {error ? (
         <p className="fixed left-1/2 top-3 z-50 max-w-md -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-sm text-red-700 shadow-lg">
           {error}
@@ -503,7 +498,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         onEndSession={role === "host" ? () => void endSession() : undefined}
         endSessionBusy={busy === "end"}
         navigationBusy={busy === "tools"}
-        onLeaveClassroom={role === "member" ? leaveSession : undefined}
+        onLeaveClassroom={leaveSession}
       />
 
       {!isMeeting ? (
@@ -593,6 +588,6 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         </div>
       ) : null}
       {role === "host" ? <div data-class-study-dock ref={setStudyDock} /> : null}
-    </div>
+    </ClassroomRoom>
   );
 }

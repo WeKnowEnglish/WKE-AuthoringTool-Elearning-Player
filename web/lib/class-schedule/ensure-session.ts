@@ -64,6 +64,23 @@ export async function ensureClassSessionForClock(input: {
   const mode = input.mode ?? "auto";
   let active = await getActiveVirtualClassroomForClass(input.classId);
 
+  // Beta uses this class directory too. Its owning controller must resume/end
+  // the actual room; the scheduling clock must not replace its directory row.
+  if (active && !active.joinCode && !active.liveblocksRoomId) {
+    const db = createServiceRoleSupabase();
+    if (!db) throw new Error("Could not check the active classroom. Please retry.");
+    const { data: beta, error } = await db.from("beta_live_sessions")
+      .select("status,expires_at").eq("id", active.id).maybeSingle();
+    if (error) throw error;
+    if (beta?.status === "active" && Date.parse(beta.expires_at) > nowMs) {
+      return { session: active, created: false, promoted: false, phase: active.classPhase };
+    }
+    // Provider expiry closes media; clear only its expired/ended directory entry
+    // so an old UUID cannot trap the next scheduled or explicitly started class.
+    await updateVirtualClassroomSessionPhase(active.id, "ended");
+    active = null;
+  }
+
   // An explicitly opened extra class stays in charge until the teacher ends it.
   if (mode === 'auto' && active?.sessionKind === 'extra' && active.classPhase === 'live') {
     return { session: active, created: false, promoted: false, phase: 'live' };

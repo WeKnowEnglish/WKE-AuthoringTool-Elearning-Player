@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { hasPreviewClassVideo, resolveBetaPreviewMode } from "@/lib/beta-live/preview-mode";
+import { usesUnifiedClassroom } from "@/lib/virtual-classroom/room-policy";
 import { createClassroomInk, inkCommand } from "@/lib/virtual-classroom/ink";
 import { VC_HOST_COOKIE, VC_MEMBER_COOKIE } from "@/lib/virtual-classroom/session-cookie";
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
@@ -15,11 +15,10 @@ function reply(body: unknown, status = 200) {
 async function getAccess(context: Context) {
   const { sessionId } = await context.params;
   const session = await getVirtualClassroomSessionById(sessionId);
-  if (!session || !hasPreviewClassVideo(resolveBetaPreviewMode({
-    origin: process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_ORIGIN,
+  if (!session || !usesUnifiedClassroom({
     study: process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT,
     media: process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA,
-  }), session)) return { error: reply({ error: "Drawing is unavailable in this room." }, 404) };
+  })) return { error: reply({ error: "Drawing is unavailable in this room." }, 404) };
   const jar = await cookies();
   const participant = await authorizeVirtualClassroomRuntimeReader({
     session,

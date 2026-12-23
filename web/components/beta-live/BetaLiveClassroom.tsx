@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { DailyCall } from '@daily-co/daily-js';
 import { useBetaDailyStudy, type BetaRoomView } from '@/lib/beta-live/use-beta-daily-study';
@@ -13,12 +13,13 @@ import { BetaLiveMedia } from './BetaLiveMedia';
 import { BetaTimer, BetaTools } from './BetaQuickTools';
 import type { BetaPreviewMode } from '@/lib/beta-live/preview-mode';
 import type { BetaQuickTool } from '@/lib/beta-live/quick-tools';
-import styles from './BetaStudyWorkspace.module.css';
-import { classroomVideoShellClass, classroomWorkspaceClass } from '@/components/virtual-classroom/classroom-layout';
+import styles from '@/components/virtual-classroom/ClassroomRoom.module.css';
+import { ClassroomRoom, ClassroomRoomHeader } from '@/components/virtual-classroom/ClassroomRoom';
+import { classroomVideoShellClass } from '@/components/virtual-classroom/classroom-layout';
 import { ClassroomControlButton, ClassroomPanel } from '@/components/virtual-classroom/ClassroomControls';
 import { resolveTeacherThemeCssVars, teacherThemeStore } from '@/lib/teacher-theme';
 import { dailyThemeFromTeacherTheme } from '@/lib/daily/theme-from-teacher';
-const DailyStudyMedia = dynamic(() => import('./BetaDailyStudyMedia').then(m => m.BetaDailyStudyMedia), { ssr: false });
+const DailyStudyMedia = dynamic(() => import('@/components/virtual-classroom/daily/ClassroomDailyMedia').then(m => m.ClassroomDailyMedia), { ssr: false });
 const Activity = dynamic(() => import('./BetaLiveActivity').then(m => m.BetaLiveActivity), { ssr: false });
 type Snapshot = { session: BetaLiveSession; responses?: BetaLiveResponse[]; serverNow?: number };
 type Admission = Snapshot & { token: string; roomUrl: string; host: boolean };
@@ -84,7 +85,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     setView(nextView);
     setMobileVideoOpen(false);
   }, []);
-  const betaInk = useBetaDailyStudy(dailyCall, host, session?.teacher_id ?? '', view, changeView);
+  const sharedInkController = useBetaDailyStudy(dailyCall, host, session?.teacher_id ?? '', view, changeView);
   const apply = useCallback((snapshot: Snapshot) => {
     if (sessionRef.current && snapshot.session.revision < sessionRef.current.revision) return;
     // Compatibility rooms still open Learn through activity snapshots.
@@ -275,8 +276,8 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     </section>
   </main>;
 
-  return <div data-classroom-shell="beta" data-compact-room={customDaily || undefined} data-room-view={view} data-study-layout={studyLayout ? (host ? "teacher" : "learner") : undefined}
-    inert={shareFocused || undefined} aria-hidden={shareFocused || undefined} style={themeVars} className={`${classroomWorkspaceClass} ${styles.workspace}`}>
+  return <ClassroomRoom host={host} view={view} compact={customDaily} studyLayout={studyLayout} data-classroom-shell="beta"
+    inert={shareFocused || undefined} aria-hidden={shareFocused || undefined} style={themeVars}>
     {feedback}
     {/* This panel stays in the same React position in both views: resizing never rejoins video. */}
     <aside ref={videoStage} aria-label={view === 'meeting' ? 'Meeting video' : 'Class video dock'}
@@ -305,16 +306,11 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       </header> : null}
       {customDaily ? <DailyStudyMedia key={admission.token} className={styles.media} roomUrl={admission.roomUrl} token={admission.token}
         host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock}
-        trayHeader={<header className={styles.compactHeader}>
-          <strong>WeKnow English</strong>
-          <h1 className="sr-only">{sessionTitle}</h1>
+        trayHeader={<ClassroomRoomHeader title={sessionTitle} onLeave={() => void leave()}>
           <div ref={setHeaderClock} className={styles.mediaDock} />
-          <button type="button" aria-label="Leave classroom" title="Leave classroom" onClick={() => void leave()}>
-            <LogOut size={18} aria-hidden="true" /><span className={styles.leaveLabel}>Leave classroom</span>
-          </button>
-        </header>}
+        </ClassroomRoomHeader>}
         roomActions={roomActions}
-        betaInk={betaInk} onBetaCall={setDailyCall} onBetaShareFocus={setShareFocused} onBetaLeave={() => void leave()}
+        sharedInkController={sharedInkController} onCall={setDailyCall} onShareFocus={setShareFocused} onLeave={() => void leave()}
         roulette={session?.roulette} clockOffset={clockOffset} timer={timer} headerClock={headerClock}
         onPickerRoster={host ? setPickerRoster : undefined} onPickerSound={playPickerSound} onReconnect={() => void join()} />
         : <BetaLiveMedia className={styles.media} frameClassName={styles.frame} study={studyLayout} key={admission.token} roomUrl={admission.roomUrl} token={admission.token} theme={dailyTheme} onReconnect={() => void join()} />}
@@ -344,7 +340,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           </div>
         </section>
         <section ref={activityStage} tabIndex={-1} aria-label="Shared learning activity" className={`relative flex min-h-0 flex-1 flex-col overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm ${styles.activity}`}>
-          {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : customDaily ? <ClassroomLearnBoard controller={betaInk} host={host} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+          {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : customDaily ? <ClassroomLearnBoard controller={sharedInkController} host={host} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <BookOpen className="h-10 w-10 text-teal-700" aria-hidden />
             <h2 className="text-xl font-bold text-slate-900">Ready to learn</h2>
             <p className="max-w-sm text-sm text-slate-600">{host ? 'Choose an activity from My activities, or switch to Meeting to share your screen.' : 'Your teacher will open an activity here. Your video call stays connected.'}</p>
@@ -400,5 +396,5 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
         {responses.find(r => r.user_id === userId) ? <p className="mt-3 text-sm text-slate-600">Saved response: {responses.find(r => r.user_id === userId)?.answer}</p> : null}
       </form>}
     </ClassroomPanel> : null}
-  </div>;
+  </ClassroomRoom>;
 }

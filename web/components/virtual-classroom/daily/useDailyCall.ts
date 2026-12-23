@@ -254,7 +254,7 @@ export function useDailyCall(input: {
       if (!current() || !containerRef.current) return;
       const call = payload.customMedia ? Daily.createCallObject({
         startAudioOff: resumeRef.current?.audioOff ?? true,
-        startVideoOff: resumeRef.current?.videoOff ?? true,
+        startVideoOff: resumeRef.current?.videoOff ?? false,
       }) : Daily.createFrame(containerRef.current, {
         iframeStyle: { width: "100%", height: "100%", border: "0", borderRadius: "0" },
         showLeaveButton: false, showFullscreenButton: false,

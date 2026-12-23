@@ -33,11 +33,28 @@ it("opens a blank shared board from a legacy snapshot for a currently admitted l
   expect(await response.json()).toEqual({ ink: createClassroomInk(false), version: 1 });
 });
 
-it("protects preview and enrollment boundaries before fetching drawings", async () => {
+it("protects participant boundaries before fetching drawings in every room kind", async () => {
   expect((await GET(new Request(route), context)).status).toBe(403);
   expect(mocks.snapshot).not.toHaveBeenCalled();
   mocks.session.mockResolvedValue({ classId: "class-fixture", sessionKind: "scheduled" });
+  expect((await GET(new Request(route), context)).status).toBe(403);
+  expect(mocks.snapshot).not.toHaveBeenCalled();
+});
+
+it.each([
+  { classId: "class-fixture", sessionKind: "scheduled" },
+  { classId: null, sessionKind: "extra" },
+])("serves the same authorized board on production for $sessionKind rooms", async (session) => {
+  vi.stubEnv("APP_ORIGIN", "https://weknowenglish.online");
+  mocks.session.mockResolvedValue(session);
+  mocks.reader.mockResolvedValue({ role: "member", userId: "fixture-student" });
+  expect((await GET(new Request(route), context)).status).toBe(200);
+});
+
+it("honors the explicit renderer rollback before fetching drawing state", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA", "false");
   expect((await GET(new Request(route), context)).status).toBe(404);
+  expect(mocks.snapshot).not.toHaveBeenCalled();
 });
 
 it("uses the server-authenticated role and identity for writes", async () => {

@@ -113,9 +113,9 @@ export function VirtualClassroomLearnStage({
   activeActivity,
 }: Props) {
   const isHost = role === "host";
-  const showDefaultBoard = learnStage === "whiteboard" ||
-    (learnStage === "activity" && !learnActivity && !activeActivity?.kind);
-  const classInk = useClassroomInk(classId ? sessionId : undefined, showDefaultBoard);
+  const showDefaultBoard = !whiteboardLive && (learnStage === "whiteboard" ||
+    (learnStage === "activity" && !learnActivity && !activeActivity?.kind));
+  const classInk = useClassroomInk(sessionId, showDefaultBoard);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [boundSteps, setBoundSteps] = useState<VirtualClassroomLearnActivity[]>([]);
   const [bank, setBank] = useState<BankItem[]>([]);

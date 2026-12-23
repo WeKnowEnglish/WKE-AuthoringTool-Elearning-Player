@@ -299,7 +299,7 @@ export function VirtualClassroomLearnControlsContent({
   return (
     <>
       {/* Bottom-center controls tab */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
+      <div data-classroom-tool-tray className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
         <nav
           className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-xl backdrop-blur"
           aria-label="Classroom controls"

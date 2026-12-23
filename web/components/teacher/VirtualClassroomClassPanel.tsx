@@ -95,7 +95,13 @@ export function VirtualClassroomClassPanel({
         userId?: string;
         displayName?: string;
         classPhase?: string;
+        runtime?: "beta";
       };
+      if (response.ok && payload.runtime === "beta" && payload.sessionId) {
+        router.push(`/beta-live/${encodeURIComponent(payload.sessionId)}`);
+        router.refresh();
+        return;
+      }
       if (
         !response.ok ||
         !payload.sessionId ||
@@ -132,6 +138,10 @@ export function VirtualClassroomClassPanel({
   const reopen = async () => {
     const sessionId = liveState?.sessionId ?? activeSession?.sessionId;
     if (!sessionId) return;
+    if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(sessionId)) {
+      router.push(`/beta-live/${encodeURIComponent(sessionId)}`);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {

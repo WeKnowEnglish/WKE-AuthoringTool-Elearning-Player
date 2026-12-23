@@ -10,7 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DailyVideoDock } from "@/components/virtual-classroom/daily/DailyVideoDock";
-import { classroomWorkspaceClass } from "@/components/virtual-classroom/classroom-layout";
+import { ClassroomRoom } from "@/components/virtual-classroom/ClassroomRoom";
 import { GlobalTimerBanner } from "@/components/virtual-classroom/GlobalTimerPanel";
 import { StudentSessionChrome } from "@/components/virtual-classroom/StudentSessionChrome";
 import { useLobbyPresence } from "@/components/virtual-classroom/useLobbyPresence";
@@ -497,10 +497,7 @@ export function VirtualClassroomSessionView({
   const isMeeting = uiMode === "meeting";
   const openClassroomPen = async () => {
     if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
-    if (activeActivity?.kind === "whiteboard" || (classId && window.location.hostname === "preview.weknowenglish.online")) {
-      setLearnStage("whiteboard");
-    }
-    else await launchWhiteboard();
+    setLearnStage("whiteboard");
   };
 
   if (ended || status === "ended") {
@@ -546,10 +543,8 @@ export function VirtualClassroomSessionView({
   }
 
   return (
-    <div
-      data-classroom-shell="liveblocks-compat"
-      className={classroomWorkspaceClass}
-    >
+    <ClassroomRoom host={role === "host"} view={isMeeting ? "meeting" : "learn"}
+      data-classroom-shell="liveblocks-compat">
       <ClassroomConnectionStatus sessionId={sessionId} role={role} />
       {busy === "tools" ? <p role="status" className="pointer-events-none fixed left-1/2 top-3 z-50 -translate-x-1/2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700 shadow">Updating classroom…</p> : null}
       {error ? (
@@ -601,7 +596,7 @@ export function VirtualClassroomSessionView({
         onEndSession={role === "host" ? () => void endSession() : undefined}
         endSessionBusy={busy === "end"}
         navigationBusy={busy === "tools"}
-        onLeaveClassroom={role === "member" ? leaveSession : undefined}
+        onLeaveClassroom={leaveSession}
       />
 
       {!isMeeting ? (
@@ -694,7 +689,7 @@ export function VirtualClassroomSessionView({
       </div>
       ) : null}
       {role === "host" ? <div data-class-study-dock ref={setStudyDock} /> : null}
-    </div>
+    </ClassroomRoom>
   );
 }
 

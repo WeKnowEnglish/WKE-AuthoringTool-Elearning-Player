@@ -6,6 +6,13 @@ describe('Beta preview video replacement', () => {
   it('defaults the actual preview application to the new Daily renderer', () => {
     expect(resolveBetaPreviewMode({ origin })).toEqual({ study: true, media: 'daily' });
   });
+  it('enables the approved Beta room on the canonical production origin', () => {
+    const origin = 'https://weknowenglish.online';
+    expect(resolveBetaPreviewMode({origin,allowProduction:true})).toEqual({study:true,media:'daily'});
+    expect(resolveBetaPreviewMode({origin,allowProduction:true,media:'false'})).toEqual({study:true,media:'prebuilt'});
+    expect(resolveBetaPreviewMode({origin,allowProduction:true,study:'false'})).toEqual({study:false,media:'prebuilt'});
+    expect(resolveBetaPreviewMode({origin:'https://weknowenglish.online.example.org',allowProduction:true})).toBeNull();
+  });
   it('rolls back the video independently of the Study layout', () => {
     expect(resolveBetaPreviewMode({ origin, media: 'false' })).toEqual({ study: true, media: 'prebuilt' });
     expect(resolveBetaPreviewMode({ origin, study: 'false' })).toEqual({ study: false, media: 'prebuilt' });

@@ -22,6 +22,7 @@ export default async function BetaLiveRoomPage({ params, searchParams }: {
   const { data: initialSession } = await db.from('beta_live_sessions').select('*').eq('id',sessionId).maybeSingle();
   const previewMode = resolveBetaPreviewMode({
     origin: process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_ORIGIN,
+    allowProduction: true,
     study: process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT,
     media: process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA,
   });

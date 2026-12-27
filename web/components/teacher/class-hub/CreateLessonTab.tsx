@@ -1,5 +1,6 @@
 "use client";
 
+import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -123,7 +124,7 @@ export function CreateLessonTab({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-neutral-200 bg-white px-4 py-4 shadow-sm">
+      <TeacherPanel className="">
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
           Plan lesson
         </p>
@@ -152,12 +153,12 @@ export function CreateLessonTab({
           <p className="mt-3 text-sm text-amber-800">Unarchive the class to create lessons.</p>
         )}
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
-      </section>
+      </TeacherPanel>
 
       <ClassVocabularyListsPanel archived={archived} lists={vocabularyLists} />
 
       {showTemplates && !archived ? (
-        <section className="rounded-xl border border-teal-200 bg-teal-50/50 p-4 shadow-sm">
+        <TeacherPanel className="bg-teal-50/50">
           <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
             Choose a starting point
           </p>
@@ -192,15 +193,15 @@ export function CreateLessonTab({
               </button>
             ))}
           </div>
-        </section>
+        </TeacherPanel>
       ) : null}
 
       {lessons.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-center shadow-sm">
+        <TeacherPanel className="border-dashed border-neutral-300 px-5 py-10 text-center">
           <p className="text-sm text-neutral-600">
             No lesson plans yet. Choose a template to plan the first one.
           </p>
-        </section>
+        </TeacherPanel>
       ) : (
         <ul className="space-y-2">
           {lessons.map((lesson) => (

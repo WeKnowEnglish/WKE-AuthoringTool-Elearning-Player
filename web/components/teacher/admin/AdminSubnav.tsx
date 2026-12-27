@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TeacherSectionLinks } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 
 export function AdminSubnav({
   active,
@@ -38,25 +38,5 @@ export function AdminSubnav({
     { id: "diagnostics" as const, href: "/teacher/admin/diagnostics", label: "Diagnostics" },
   ];
 
-  return (
-    <nav className="flex flex-wrap gap-1.5" aria-label="Admin sections">
-      {items.map((item) => {
-        const selected = active === item.id;
-        return (
-          <Link
-            key={item.id}
-            href={item.href}
-            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
-              selected
-                ? "bg-neutral-900 text-white"
-                : "border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
-            }`}
-            aria-current={selected ? "page" : undefined}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <TeacherSectionLinks label="Admin sections" items={items.map(item => ({ ...item, selected: active === item.id }))} />;
 }

@@ -1,3 +1,4 @@
+import { TeacherPageHeader } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import Link from "next/link";
 import { AdminSubnav } from "@/components/teacher/admin/AdminSubnav";
 import { countPendingAccessRequests } from "@/lib/data/admin-users";
@@ -19,13 +20,7 @@ export default async function TeacherAdminHubPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-900">Admin</h1>
-        <p className="mt-1 max-w-2xl text-sm text-neutral-600">
-          Manage teacher access requests, teacher tiers, student PIN recovery, parent lesson
-          packages, teacher communications, and WKE Library contributions.
-        </p>
-      </div>
+      <TeacherPageHeader title="Admin" description="Manage teacher access requests, teacher tiers, student PIN recovery, parent lesson packages, teacher communications, and WKE Library contributions." />
 
       <AdminSubnav active="hub" />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
@@ -203,7 +204,7 @@ export function VirtualClassroomClassPanel({
   const joinCode = liveState?.joinCode ?? activeSession?.joinCode;
 
   return (
-    <section className="space-y-3 rounded-xl border border-teal-200 bg-white p-4 shadow-sm">
+    <TeacherPanel className="space-y-3">
       <div>
         <h2 className="text-lg font-semibold text-slate-900">Virtual Classroom</h2>
         <p className="text-sm text-slate-600">
@@ -345,6 +346,6 @@ export function VirtualClassroomClassPanel({
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
         </>
       )}
-    </section>
+    </TeacherPanel>
   );
 }

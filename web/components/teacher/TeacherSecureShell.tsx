@@ -1,18 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { Suspense, useMemo, useSyncExternalStore } from "react";
 import { SignOutForm } from "@/components/auth/SignOutForm";
 import { TeacherToolkitFloat } from "@/components/classroom-tools/TeacherToolkitFloat";
-import { TeacherPrimaryTabs } from "@/components/teacher/TeacherPrimaryTabs";
+import { TeacherWorkspaceFrame } from "./workspace/TeacherWorkspaceUI";
+import { TeacherWorkspaceNavigation } from "./workspace/TeacherWorkspaceNavigation";
 import {
   TeacherNavDropdown,
   TeacherNavMenuDivider,
@@ -35,9 +28,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Hide the teacher chrome after the pointer leaves it this long (LTC only). */
-const HEADER_RECESS_MS = 5000;
-
 function isWordPackEditorPath(pathname: string): boolean {
   return /^\/teacher\/word-packs\/[^/]+$/.test(pathname);
 }
@@ -46,16 +36,6 @@ function isActivityBuilderWorkspacePath(pathname: string): boolean {
   return (
     pathname.startsWith("/teacher/activity-builder/") &&
     pathname !== "/teacher/activity-builder"
-  );
-}
-
-function isLearningTrackCompilerPath(pathname: string): boolean {
-  return (
-    pathname === "/teacher/activity-builder/learning-tracks" ||
-    pathname.startsWith("/teacher/activity-builder/learning-tracks/") ||
-    // Practice workspace hosts LTC (auto-hide chrome like the old compiler).
-    (pathname !== "/teacher/activity-builder/tracks/new" &&
-      /^\/teacher\/activity-builder\/tracks\/[^/]+$/.test(pathname))
   );
 }
 
@@ -157,245 +137,32 @@ function TeacherSettingsMenu({
   );
 }
 
-function TeacherChromeHeader({
-  userEmail,
-  teacherTier,
-  teacherBeta,
-  isAdmin,
-  realIsAdmin,
-}: {
-  userEmail: string;
-  teacherTier: TeacherTier;
-  teacherBeta: boolean;
-  isAdmin: boolean;
-  realIsAdmin: boolean;
-}) {
-  const previewAsTeacherLight = useSyncExternalStore(
-    adminTeacherPreviewStore.subscribe,
-    adminTeacherPreviewStore.getSnapshot,
-    adminTeacherPreviewStore.getServerSnapshot,
-  );
-
-  return (
-    <header data-beta-navigation={teacherBeta && !isAdmin ? "true" : undefined} className="teacher-chrome-header relative z-40 w-full min-w-0 shrink-0 overflow-visible border-b px-2 py-1 sm:px-3">
-      {realIsAdmin && previewAsTeacherLight ? (
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-950">
-          <span>Previewing Teacher Beta</span>
-          <button
-            type="button"
-            className="rounded border border-amber-400 bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide hover:bg-amber-100"
-            onClick={() =>
-              adminTeacherPreviewStore.setPreviewAsTeacherLight(false)
-            }
-          >
-            Exit preview
-          </button>
-        </div>
-      ) : null}
-      <div className={`grid w-full min-w-0 items-center gap-x-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] ${teacherBeta && !isAdmin ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-1"}`}>
-        <div className={`${teacherBeta && !isAdmin ? "hidden sm:flex" : "flex"} min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 sm:justify-self-start`}>
-          <Link
-            href="/teacher/classes"
-            className="teacher-chrome-link shrink-0 text-sm font-bold sm:text-base"
-          >
-            Teacher
-          </Link>
-        </div>
-        <div className="flex min-w-0 max-w-full justify-center justify-self-center overflow-visible sm:col-start-2 sm:row-start-1">
-          <Suspense
-            fallback={
-              <nav className="flex gap-1" aria-hidden>
-                <span className="teacher-tab rounded-full border px-2 py-1 text-xs opacity-50">
-                  …
-                </span>
-              </nav>
-            }
-          >
-            <TeacherPrimaryTabs
-              teacherTier={teacherTier}
-              isAdmin={isAdmin}
-              isBeta={teacherBeta}
-            />
-          </Suspense>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs sm:justify-self-end sm:text-sm">
-          <TeacherSettingsMenu userEmail={userEmail} isAdmin={realIsAdmin} />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function TeacherChromeHeaderDrawer({
-  userEmail,
-  teacherTier,
-  teacherBeta,
-  isAdmin,
-  realIsAdmin,
-}: {
-  userEmail: string;
-  teacherTier: TeacherTier;
-  teacherBeta: boolean;
-  isAdmin: boolean;
-  realIsAdmin: boolean;
-}) {
-  const [headerOpen, setHeaderOpen] = useState(true);
-  const headerHoverRef = useRef(false);
-  const headerNearRef = useRef(false);
-  const headerRecessTimerRef = useRef<number | null>(null);
-
-  const clearHeaderRecessTimer = () => {
-    if (headerRecessTimerRef.current != null) {
-      window.clearTimeout(headerRecessTimerRef.current);
-      headerRecessTimerRef.current = null;
-    }
-  };
-
-  const openHeaderDrawer = () => {
-    clearHeaderRecessTimer();
-    setHeaderOpen(true);
-  };
-
-  const scheduleHeaderRecess = () => {
-    if (headerHoverRef.current || headerNearRef.current) return;
-    if (headerRecessTimerRef.current != null) return;
-    headerRecessTimerRef.current = window.setTimeout(() => {
-      headerRecessTimerRef.current = null;
-      if (!headerHoverRef.current && !headerNearRef.current) {
-        setHeaderOpen(false);
-      }
-    }, HEADER_RECESS_MS);
-  };
-
-  useEffect(() => {
-    scheduleHeaderRecess();
-    return () => clearHeaderRecessTimer();
-    // Mount-only idle recess for LTC chrome.
-  }, []);
-
-  return (
-    <div
-      className="teacher-chrome-header-drawer"
-      data-open={headerOpen ? "true" : "false"}
-    >
-      <div
-        className="teacher-chrome-header-hotzone"
-        aria-hidden
-        onPointerEnter={() => {
-          headerNearRef.current = true;
-          openHeaderDrawer();
-        }}
-        onPointerLeave={() => {
-          headerNearRef.current = false;
-          scheduleHeaderRecess();
-        }}
-      />
-      <div
-        className="teacher-chrome-header-panel"
-        onPointerEnter={() => {
-          headerHoverRef.current = true;
-          openHeaderDrawer();
-        }}
-        onPointerLeave={() => {
-          headerHoverRef.current = false;
-          scheduleHeaderRecess();
-        }}
-      >
-        <TeacherChromeHeader
-          userEmail={userEmail}
-          teacherTier={teacherTier}
-          teacherBeta={teacherBeta}
-          isAdmin={isAdmin}
-          realIsAdmin={realIsAdmin}
-        />
-      </div>
-    </div>
-  );
-}
-
+/** One presentation shell for every teacher tier; server permissions stay unchanged. */
 export function TeacherSecureShell({
-  userEmail,
-  teacherTier = "plus",
-  teacherBeta = false,
-  isAdmin = false,
-  children,
+  userEmail, teacherTier = "plus", teacherBeta = false, isAdmin = false, children,
 }: Props) {
   const pathname = usePathname();
   const immersiveLiveClass = isVirtualClassroomLivePath(pathname);
-  const lockToViewport =
-    immersiveLiveClass ||
-    isWordPackEditorPath(pathname) ||
-    isActivityBuilderWorkspacePath(pathname);
-  const theme = useSyncExternalStore(
-    teacherThemeStore.subscribe,
-    teacherThemeStore.getSnapshot,
-    teacherThemeStore.getServerSnapshot,
-  );
-  const previewAsTeacherLight = useSyncExternalStore(
-    adminTeacherPreviewStore.subscribe,
-    adminTeacherPreviewStore.getSnapshot,
-    adminTeacherPreviewStore.getServerSnapshot,
-  );
-  const themeVars = useMemo(
-    () => resolveTeacherThemeCssVars(theme) as React.CSSProperties,
-    [theme],
-  );
-  const effectiveTier: TeacherTier =
-    isAdmin && previewAsTeacherLight ? "light" : teacherTier;
-  const effectiveTeacherBeta = teacherBeta || (isAdmin && previewAsTeacherLight);
-  const effectiveIsAdmin = isAdmin && !previewAsTeacherLight;
-  const bottomNavigation = effectiveTeacherBeta && !effectiveIsAdmin && !immersiveLiveClass;
-  const autoHideChrome = isLearningTrackCompilerPath(pathname) && !bottomNavigation;
-
-  return (
-    <div
-      data-teacher-root
-      data-teacher-themed="true"
-      data-bottom-navigation={bottomNavigation ? "true" : undefined}
-      data-teacher-chrome-autohide={autoHideChrome ? "true" : undefined}
-      className={
-        lockToViewport
-          ? "flex h-dvh max-w-full flex-col overflow-hidden"
-          : "min-h-screen w-full max-w-full overflow-x-hidden"
-      }
-      style={themeVars}
-    >
-      {immersiveLiveClass ? null : autoHideChrome ? (
-        <TeacherChromeHeaderDrawer
-          userEmail={userEmail}
-          teacherTier={effectiveTier}
-          teacherBeta={effectiveTeacherBeta}
-          isAdmin={effectiveIsAdmin}
-          realIsAdmin={isAdmin}
-        />
-      ) : (
-        <TeacherChromeHeader
-          userEmail={userEmail}
-          teacherTier={effectiveTier}
-          teacherBeta={effectiveTeacherBeta}
-          isAdmin={effectiveIsAdmin}
-          realIsAdmin={isAdmin}
-        />
-      )}
-      <div
-        data-teacher-content
-        className={
-          immersiveLiveClass
-            ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-0"
-            : lockToViewport
-              ? isActivityBuilderWorkspacePath(pathname)
-                ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-0"
-                : "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden px-4 pt-2 pb-3 sm:px-6 lg:px-8"
-              : "w-full min-w-0 max-w-full overflow-x-hidden px-4 pt-0 pb-8 sm:px-6 lg:px-8"
-        }
-        style={{
-          backgroundColor: "var(--teacher-bg)",
-          color: "var(--teacher-fg)",
-        }}
-      >
+  const focused = isWordPackEditorPath(pathname) || isActivityBuilderWorkspacePath(pathname);
+  const theme = useSyncExternalStore(teacherThemeStore.subscribe, teacherThemeStore.getSnapshot, teacherThemeStore.getServerSnapshot);
+  const previewAsTeacherLight = useSyncExternalStore(adminTeacherPreviewStore.subscribe, adminTeacherPreviewStore.getSnapshot, adminTeacherPreviewStore.getServerSnapshot);
+  const themeVars = useMemo(() => resolveTeacherThemeCssVars(theme) as React.CSSProperties, [theme]);
+  const previewing = isAdmin && previewAsTeacherLight;
+  const effectiveTier = previewing ? "light" : teacherTier;
+  const effectiveBeta = teacherBeta || previewing;
+  return <div data-teacher-root data-teacher-themed="true" style={themeVars}>
+    {immersiveLiveClass ? <div data-teacher-content className="flex h-dvh min-w-0 flex-col overflow-hidden">{children}</div> :
+      <TeacherWorkspaceFrame focused={focused}
+        settings={<TeacherSettingsMenu userEmail={userEmail} isAdmin={isAdmin} />}
+        navigation={<Suspense fallback={<p className="p-3">Loading navigation…</p>}>
+          <TeacherWorkspaceNavigation teacherTier={effectiveTier} isBeta={effectiveBeta} isAdmin={isAdmin && !previewing} />
+        </Suspense>}
+        preview={previewing ? <div role="status" className="flex items-center justify-between gap-3 border-b border-amber-300 bg-amber-50 px-5 py-2 text-sm text-amber-950">
+          <span>Previewing Teacher Beta</span>
+          <button type="button" className="rounded border border-amber-400 px-3 py-1 font-semibold" onClick={() => adminTeacherPreviewStore.setPreviewAsTeacherLight(false)}>Exit preview</button>
+        </div> : null}>
         {children}
-      </div>
-      {immersiveLiveClass || (effectiveTeacherBeta && !effectiveIsAdmin) ? null : <TeacherToolkitFloat />}
-    </div>
-  );
+      </TeacherWorkspaceFrame>}
+    {immersiveLiveClass || (effectiveBeta && (!isAdmin || previewing)) ? null : <TeacherToolkitFloat />}
+  </div>;
 }

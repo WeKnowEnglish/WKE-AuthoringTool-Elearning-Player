@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { TeacherOptionsMenu, TeacherPageHeader, TeacherSectionLinks } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { ArchiveClassButton } from "@/components/teacher/ArchiveClassButton";
 import { RenameClassButton } from "@/components/teacher/class-hub/RenameClassButton";
 import { ClassHubHistoryOverlay } from "@/components/teacher/class-hub/ClassHubHistoryOverlay";
@@ -51,6 +52,7 @@ const TAB_LABELS: Record<ClassHubTab, string> = {
 };
 
 export type TeacherClassHubClientProps = {
+  liveAction?: React.ReactNode;
   classId: string;
   title: string;
   joinCode: string;
@@ -100,6 +102,7 @@ export type TeacherClassHubClientProps = {
 };
 
 export function TeacherClassHubClient({
+  liveAction,
   classId,
   title,
   joinCode,
@@ -169,90 +172,29 @@ export function TeacherClassHubClient({
 
   return (
     <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Link
-          href="/teacher/classes"
-          className="shrink-0 text-sm font-medium text-blue-700 underline underline-offset-2"
-        >
-          <span className="sm:hidden" aria-hidden>←</span><span className="hidden sm:inline">← Classes</span><span className="sr-only sm:hidden">Back to classes</span>
-        </Link>
-        <span className="hidden h-4 w-px shrink-0 bg-neutral-200 sm:block" aria-hidden />
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h1 className="text-lg font-bold text-neutral-900 sm:text-2xl">{title}</h1>
-          <RenameClassButton classId={classId} title={title} disabled={archived} />
-          <span className="hidden rounded-full border border-neutral-300 bg-neutral-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-neutral-700 sm:inline">
-            {classKind === "trial" ? "Trial" : "Regular"}
-          </span>
-          <button
-            type="button"
-            onClick={() => void copyJoinLink()}
-            title="Copy join link"
-            aria-label={
-              codeCopied
-                ? "Join link copied"
-                : `Copy join link for class code ${joinCode}`
-            }
-            className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold tracking-widest transition ${
-              codeCopied
-                ? "border-emerald-400 bg-emerald-50 text-emerald-800"
-                : "border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100"
-            }`}
-          >
-            {codeCopied ? "Copied!" : joinCode}
+      <TeacherPageHeader title={title}
+        eyebrow={<Link href="/teacher/classes">Classes /</Link>}
+        description={<div className="flex flex-wrap items-center gap-3">
+          <span>{studentCount} student{studentCount === 1 ? "" : "s"} · {classKind === "trial" ? "Trial" : "Regular"}{archived ? " · Archived" : ""}</span>
+          {!isLight && pendingSentenceTotal > 0 ? <button type="button" className="text-amber-800 underline" onClick={() => setTab("students")}>{pendingSentenceTotal} sentence{pendingSentenceTotal === 1 ? "" : "s"} waiting for review</button> : null}
+          {!isLight && activeSession ? <Link href={`/teacher/virtual-classroom/${activeSession.sessionId}`} className="font-semibold text-teal-800 underline">Classroom live</Link> : null}
+        </div>}
+        actions={<>
+          {liveAction}
+          {!isLight && !liveAction && !archived ? <Link href={classHubTabHref(classId, "teach", teacherTier)} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 text-sm font-semibold text-white">{activeSession ? "Open live class" : "Go live"}</Link> : null}
+          <button type="button" onClick={() => void copyJoinLink()} title="Copy join link"
+            aria-label={codeCopied ? "Join link copied" : `Copy join link for class code ${joinCode}`}
+            className="min-h-11 rounded-lg border border-teal-300 bg-teal-50 px-4 text-sm font-semibold text-teal-900">
+            {codeCopied ? "Copied!" : "Copy class invitation"}
           </button>
-        </div>
-        <p className="hidden min-w-0 text-sm text-neutral-600 sm:block">
-          <span className="hidden text-neutral-300 sm:inline" aria-hidden>
-            ·{" "}
-          </span>
-          {studentCount} student{studentCount === 1 ? "" : "s"}
-          {archived ? " · Archived" : ""}
-          {!isLight && pendingSentenceTotal > 0 ? (
-            <>
-              {" "}
-              ·{" "}
-              <button
-                type="button"
-                onClick={() => setTab("students")}
-                className="font-medium text-amber-800 underline decoration-amber-300 underline-offset-2"
-              >
-                {pendingSentenceTotal} sentence{pendingSentenceTotal === 1 ? "" : "s"} waiting for
-                review
-              </button>
-            </>
-          ) : null}
-          {!isLight && activeSession ? (
-            <>
-              {" "}
-              ·{" "}
-              <Link
-                href={`/teacher/virtual-classroom/${activeSession.sessionId}`}
-                className="font-medium text-teal-800 underline-offset-2 hover:underline"
-              >
-                Classroom live
-              </Link>
-            </>
-          ) : null}
-        </p>
-        <details className="relative ml-auto shrink-0 sm:hidden">
-          <summary className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-2 py-2 text-xs font-semibold">More</summary>
-          <div className="absolute right-0 z-30 mt-1 grid min-w-44 gap-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg">
-            <p className="text-xs text-neutral-600">{classKind === "trial" ? "Trial" : "Regular"} · {studentCount} students{archived ? " · Archived" : ""}</p>
-            <button type="button" onClick={() => setHistoryOpen(true)} className="rounded border border-neutral-300 px-3 py-2 text-sm font-semibold">Class history</button>
-            <ArchiveClassButton classId={classId} archived={archived} />
-          </div>
-        </details>
-        <div className="ml-auto hidden shrink-0 flex-wrap items-center gap-2 sm:flex">
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            className="rounded border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
-          >
-            {betaMode ? "Class history" : "History"}
-          </button>
-          <ArchiveClassButton classId={classId} archived={archived} />
-        </div>
-      </div>
+          <TeacherOptionsMenu label="Class options">
+              <p className="text-xs">Class code <span className="font-mono font-bold">{joinCode}</span></p>
+              <RenameClassButton classId={classId} title={title} disabled={archived} />
+              <button type="button" onClick={() => setHistoryOpen(true)} className="min-h-11 rounded border px-3 text-sm font-semibold">Class history</button>
+              <ArchiveClassButton classId={classId} archived={archived} />
+          </TeacherOptionsMenu>
+        </>}
+      />
 
       <ClassHubHistoryOverlay
         classId={classId}
@@ -268,31 +210,10 @@ export function TeacherClassHubClient({
         <TeacherTrialDiscoveryCard key={classId} discovery={trialDiscovery} />
       ) : null}
 
-      {tabs.length > 1 ? (
-        <nav
-          className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1"
-          aria-label="Class sections"
-        >
-          {tabs.map((tab) => {
-            const selected = activeTab === tab;
-            return (
-              <Link
-                key={tab}
-                href={classHubTabHref(classId, tab, teacherTier)}
-                scroll={false}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                  selected
-                    ? "bg-white text-neutral-900 shadow-sm ring-1 ring-neutral-200"
-                    : "text-neutral-600 hover:bg-white/70 hover:text-neutral-900"
-                }`}
-                aria-current={selected ? "page" : undefined}
-              >
-                {betaMode ? tab === "students" ? "Students & Results" : tab === "lesson" ? "Activities" : "Class settings" : TAB_LABELS[tab]}
-              </Link>
-            );
-          })}
-        </nav>
-      ) : null}
+      {tabs.length > 1 ? <TeacherSectionLinks label="Class sections" items={tabs.map(tab => ({
+        id: tab, href: classHubTabHref(classId, tab, teacherTier), selected: activeTab === tab,
+        label: betaMode ? tab === "students" ? "Students & Results" : tab === "lesson" ? "Activities" : "Class settings" : TAB_LABELS[tab],
+      }))} /> : null}
 
       {activeTab === "teach" ? (
         <TeachTab

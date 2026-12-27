@@ -1,5 +1,6 @@
 "use client";
 
+import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -252,7 +253,7 @@ export function ClassHomeworkPanel({
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <TeacherPanel className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-neutral-900">Homework</h3>
@@ -369,7 +370,7 @@ export function ClassHomeworkPanel({
           })}
         </ul>
       )}
-    </section>
+    </TeacherPanel>
   );
 }
 
@@ -669,7 +670,7 @@ function HomeworkEditor({
   };
 
   return (
-    <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <TeacherPanel className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
@@ -1158,7 +1159,7 @@ function HomeworkEditor({
         }}
         onCancel={() => setConfirmEmptyAssign(false)}
       />
-    </section>
+    </TeacherPanel>
   );
 }
 

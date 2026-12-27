@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { TeacherPageHeader } from "./workspace/TeacherWorkspaceUI";
+import styles from "./workspace/TeacherWorkspace.module.css";
 import { useState } from "react";
 import { Plus, ChevronRight, Users } from "lucide-react";
 import type { TeacherClassSummary } from "@/lib/data/teacher-classes";
@@ -17,24 +19,9 @@ export function TeacherClassesWorkspace({
   const archived = classes.filter((item) => item.archived_at);
   const visible = classes.filter((item) => showArchived || !item.archived_at);
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 py-5 sm:py-7">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-            Classes
-          </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Manage students, assign work and review results.
-          </p>
-        </div>
-        <Link
-          href="/teacher/classes/new"
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-700 px-4 text-sm font-semibold text-white"
-        >
-          <Plus className="h-4 w-4" />
-          New class
-        </Link>
-      </header>
+    <div className="mx-auto w-full max-w-6xl space-y-5">
+      <TeacherPageHeader title="Classes" description="Manage students, assign work and review results."
+        actions={<Link href="/teacher/classes/new" className={styles.primaryAction}><Plus size={18} aria-hidden="true" />New class</Link>} />
       {notice ? (
         <p
           role="status"
@@ -65,9 +52,9 @@ export function TeacherClassesWorkspace({
             <li key={item.id}>
               <Link
                 href={`/teacher/classes/${item.id}`}
-                className="flex min-h-24 items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 hover:border-violet-300"
+                className="flex min-h-24 items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 hover:border-teal-400"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
                   <Users className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -95,6 +82,6 @@ export function TeacherClassesWorkspace({
             : "Create your first class, then share its join code with students."}
         </div>
       )}
-    </main>
+    </div>
   );
 }

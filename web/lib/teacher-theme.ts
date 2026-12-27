@@ -64,14 +64,14 @@ type TintTokens = {
 
 const SURFACES: Record<TeacherThemeMode, SurfaceTokens> = {
   light: {
-    bg: "#f4f4f5",
+    bg: "#faf8f5",
     elevated: "#ffffff",
-    panel: "#fafafa",
+    panel: "#fcfbf8",
     input: "#ffffff",
-    border: "#d4d4d8",
+    border: "#d3dce0",
     borderStrong: "#a1a1aa",
-    fg: "#18181b",
-    muted: "#52525b",
+    fg: "#142d45",
+    muted: "#536778",
     subtle: "#71717a",
     warnBg: "#fffbeb",
     warnFg: "#78350f",

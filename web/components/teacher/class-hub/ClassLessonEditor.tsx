@@ -1,5 +1,6 @@
 "use client";
 
+import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { useMemo, useRef, useState, useTransition, type ComponentProps } from "react";
 import Link from "next/link";
 import {
@@ -260,7 +261,7 @@ export function ClassLessonEditor({
 
   if (editorKind) {
     return (
-      <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+      <TeacherPanel className="">
         <ClassLessonStepEditor
           step={editingStep}
           kind={editorKind}
@@ -285,12 +286,12 @@ export function ClassLessonEditor({
             setEditingStepId(null);
           }}
         />
-      </section>
+      </TeacherPanel>
     );
   }
 
   return (
-    <section className="space-y-5 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <TeacherPanel className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
@@ -660,6 +661,6 @@ export function ClassLessonEditor({
           Archive
         </button>
       </div>
-    </section>
+    </TeacherPanel>
   );
 }

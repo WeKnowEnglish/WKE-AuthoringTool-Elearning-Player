@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { TeacherViewSwitch } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { ClassRosterTable } from "@/components/teacher/ClassRosterTable";
 import {
   ClassHomeworkPanel,
@@ -58,24 +62,15 @@ export function StudentsHomeworkTab({
   homeworkCompletions,
 }: Props) {
   const isLight = teacherTier === "light";
+  const [view, setView] = useState<"roster" | "homework">("roster");
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-neutral-200 bg-white px-4 py-4 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-          Students &amp; homework
-        </p>
-        <h2 className="mt-1 text-xl font-bold text-neutral-900">
-          {isLight ? "Assign and track" : "Manage the class"}
-        </h2>
-        <p className="mt-1 max-w-2xl text-sm text-neutral-600">
-          {isLight
-            ? "Review mastery at a glance and assign quizzes, flashcards, or practice."
-            : "Review the roster and assign offline work."}
-        </p>
-      </section>
-
-      <section className="space-y-2">
+      <TeacherViewSwitch label="Students and homework" items={[
+        { id: "roster", label: "Roster", selected: view === "roster", onSelect: () => setView("roster") },
+        { id: "homework", label: "Homework", selected: view === "homework", onSelect: () => setView("homework") },
+      ]} />
+      <section aria-label="Class roster" hidden={view !== "roster"} className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-lg font-semibold text-neutral-900">Roster</h3>
           {!isLight && pendingSentenceTotal > 0 ? (
@@ -93,6 +88,7 @@ export function StudentsHomeworkTab({
         />
       </section>
 
+      <div hidden={view !== "homework"} aria-label="Class homework">
       <ClassHomeworkPanel
         classId={classId}
         archived={archived}
@@ -110,6 +106,7 @@ export function StudentsHomeworkTab({
         }))}
         completions={homeworkCompletions}
       />
+      </div>
     </div>
   );
 }

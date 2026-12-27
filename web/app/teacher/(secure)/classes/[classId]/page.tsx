@@ -170,8 +170,8 @@ export default async function TeacherClassDetailPage({ params }: Props) {
         </div>
       }
     >
-      {betaClassLaunch ? <StartBetaLive classId={classId} /> : null}
       <TeacherClassHubClient
+        liveAction={betaClassLaunch ? <StartBetaLive classId={classId} compact /> : undefined}
         classId={classId}
         title={teacherClass.title}
         joinCode={teacherClass.join_code}

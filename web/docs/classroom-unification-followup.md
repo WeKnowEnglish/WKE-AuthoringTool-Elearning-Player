@@ -36,3 +36,32 @@ Brady decided every class participant must sign in; anonymous guest entry is no 
 Signed-in participants simplify the next cutover, but migration 128 restricts the private Supabase Realtime channel to the room creator, owning teacher, and class-linked enrolled learners. A signed-in one-off student using a valid code is not automatically enrolled. To remove the remaining Liveblocks compatibility shell, either use class-linked native rooms for enrolled students, or add a durable server-written standalone membership table tied to a real auth.users UUID, with RLS authorization on the session's private channel, current membership checks at every route, expiry/revoke/leave/end semantics, and a per-room immutable provider decision for new rooms. No public channel, broad authenticated role grant, or anonymous identity fallback. Keep old active sessions on their old provider until ended. Also move Learn activity pack reads onto authoritative runtime snapshots rather than Liveblocks storage and verify legacy child tools separately. The next migration and config change require explicit review before any shared database change or hosted rollout.
 
 Native saved-activity pack endpoint is now migrated: authorized native class-linked rooms read the durable snapshot (no fallback on missing state). Compatibility rooms still read their explicit old provider until cutover. Five focused tests passed for native read, missing state, whiteboard/no active pack, denied access and compatibility. Remaining native standalone membership/provider gate and legacy child-tool migration still require separate implementation.
+
+
+## Dec 28: isolate Liveblocks compatibility; standalone admission preparation
+
+The class-linked native join, restore and teacher-tool routes now load old provider
+modules only for explicit compatibility paths. The command types and member
+allowlist live in a provider-neutral module. Native tests assert the legacy
+adapter is not even loaded, not just that its methods are not called. This
+does not change the classroom appearance, provider selection, or old room state.
+
+The separate migration `20261228100000_native_standalone_classroom_memberships.sql`
+is a staged prerequisite, not a cutover:
+- Default false immutable standalone-provider marker, no legacy migration.
+- Service-only admission using exact join code, signed-in Auth UUID, no
+  class-linked room admission, expiry and host-scoped durable revocation.
+- Private topic policies scoped to one admitted member and room; member
+  broadcast receive and presence only, no member-originated state broadcasts.
+- The service adapter deliberately has no runtime caller yet. Never flip the
+  flag or remove the old provider until host bootstrap, admission, restore,
+  current access, Daily token, attendance/presence, runtime/tool routes,
+  reconnect and close all consistently choose that immutable provider.
+- Realtime authorization can be cached on a connected socket; confirm
+  revocation/disconnect and room end on actual hosted connections before
+  enabling the new provider. Do not rely on a database row alone to prove
+  instantaneous removal.
+- Test two signed-in accounts in active, expired, revoked, wrong-code and
+  ended one-off rooms; verify existing classes, old rooms and private answers
+  remain unaffected. No migration application or realtime dashboard changes
+  are authorized by preparation. Do not run a bulk database push.

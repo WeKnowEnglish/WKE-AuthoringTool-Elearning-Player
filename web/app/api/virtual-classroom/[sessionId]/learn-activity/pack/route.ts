@@ -1,7 +1,8 @@
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { classroomRealtimeNativeShellPilotEnabled, classroomRealtimeNativeShellAuthorityReady } from "@/lib/classroom-realtime/shadow-mode";
+import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import { getStudioActivityById } from "@/lib/studio-activities/load";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
 import {
@@ -15,7 +16,7 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 
 /**
  * Session members load the pack for the shared Learn activity stage.
- * Auth: VC host cookie or member cookie for this session.
+ * Auth: current signed-in host or admitted member for this session.
  */
 export async function GET(_request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
@@ -31,14 +32,27 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!reader) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
 
   try {
-    const liveblocks = getLiveblocksServerClient();
-    const storage = (await liveblocks.getStorageDocument(
-      session.liveblocksRoomId,
-      "json",
-    )) as { runtime?: { learnActivity?: unknown } };
-    const learnActivity = normalizeVirtualClassroomLearnActivity(
-      storage?.runtime?.learnActivity,
-    );
+    const native = Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() &&
+      classroomRealtimeNativeShellAuthorityReady();
+    let learnActivity;
+    if (native) {
+      // The native room commits Learn navigation to the durable snapshot.
+      // A delayed or missing snapshot must not silently read a legacy room.
+      const snapshot = await getClassroomRuntimeSnapshot(session.id);
+      if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
+      if (snapshot.status === "ended") return NextResponse.json({ error: "This classroom has ended." }, { status: 410 });
+      learnActivity = snapshot.learnStage === "activity" ? normalizeVirtualClassroomLearnActivity(snapshot.learnActivity) : null;
+    } else {
+      // Existing compatibility sessions still use their old runtime until
+      // standalone membership and the provider cutover are reviewed.
+      const { getLiveblocksServerClient } = await import("@/lib/live-game/server/liveblocks-client");
+      const liveblocks = getLiveblocksServerClient();
+      const storage = (await liveblocks.getStorageDocument(
+        session.liveblocksRoomId,
+        "json",
+      )) as { runtime?: { learnActivity?: unknown } };
+      learnActivity = normalizeVirtualClassroomLearnActivity(storage?.runtime?.learnActivity);
+    }
     if (!learnActivity) {
       return NextResponse.json(
         { error: "No activity is shared on the Learn stage yet." },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeacherAssignmentCta } from "@/components/digital-packs/TeacherAssignmentCta";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { DigitalPackPlayer } from "@/components/digital-packs/PackPlayer";
@@ -19,9 +20,9 @@ export default function DayInMyLifePage() {
       <nav className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold text-violet-900" aria-label="Pack links">
         <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/resources/daily-routines">All Daily Routines resources</Link>
         <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={MORNING_ROUTINES_PATH}>Previous pack: Morning Routines</Link>
-        <Link className="inline-flex min-h-11 items-center rounded-lg border border-violet-300 bg-white px-3" prefetch={false} href={WHOLE_DAY_TEACHER_PATH}>Open teacher assignment options</Link>
       </nav>
       <DigitalPackPlayer pack={WHOLE_DAY} />
+      <TeacherAssignmentCta teacherPath={WHOLE_DAY_TEACHER_PATH} />
     </main>
     <SiteFooter />
   </div>;

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Privacy-safe marketing analytics.
  * Never pass names, emails, birth dates, join codes, answers, chat, audio, or UGC.
  */
@@ -50,6 +50,8 @@ function sanitizeProps(props: MarketingEventProps = {}): MarketingEventProps {
   return allowed;
 }
 
+import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
+import { publicPageGroup } from "@/lib/traffic/conversion";
 import { sendTeacherMarketingEvent } from "./google-analytics";
 
 /**
@@ -63,6 +65,10 @@ export function trackMarketingEvent(
   if (!isBrowser()) return;
   if (!(MARKETING_EVENT_NAMES as readonly string[]).includes(name)) return;
   sendTeacherMarketingEvent(name);
+  if (publicPageGroup(window.location.pathname)) {
+    if (name === "free_activity_start" || name === "sample_lesson_open") trackTeacherConversion("activity_preview");
+    if (name === "free_activity_view") trackTeacherConversion("resource_preview");
+  }
 
   const payload = {
     name,

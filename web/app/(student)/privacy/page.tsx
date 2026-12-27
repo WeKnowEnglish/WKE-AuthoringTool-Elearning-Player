@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             to change it; declining disables collection and clears this site&apos;s Google
             Analytics cookies. Separately, our own service records first-touch referral
             and campaign information and resource-download events to understand acquisition
-            and operate downloads. These records are separate from Google Analytics consent.
+            and operate downloads. Our first-party teacher acquisition report also records pseudonymous browser milestones (including public activity interaction and download access), signup outcome categories, email confirmation and first saved teacher activity or class. It uses our existing referral cookie and coarse landing, source and device groups; it does not store signup form values, student participation, or raw referring URLs in the funnel. Access to the report is restricted to administrators. These records are separate from Google Analytics consent.
           </p>
           <p>Learn about <a href="https://policies.google.com/technologies/partner-sites" className="font-extrabold underline">Google&apos;s use of information from partner sites</a>.</p>
           <h2 className="pt-2 text-xl font-extrabold text-kid-ink">Children</h2>

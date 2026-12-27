@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
+import { publicPageGroup } from "@/lib/traffic/conversion";
 
 const WAKE = "I wake up.";
 const BRUSH = "I brush my teeth.";
@@ -60,7 +62,15 @@ export function PublicLessonSample({ quiz, lessonHref = "#teacher-lesson-plans" 
   const countId = useId();
   const focusTarget = useRef<HTMLHeadingElement>(null);
   const shouldFocus = useRef(false);
-  // This public sample never saves, posts, or tracks responses.
+  const interacted = useRef(false);
+  function markInteraction() {
+    if (!interacted.current && publicPageGroup(window.location.pathname)) {
+      interacted.current = true;
+      trackTeacherConversion("activity_preview");
+      trackTeacherConversion("activity_play");
+    }
+  }
+  // This public sample never saves, posts, or tracks responses. Only the fixed activity-interaction milestone is recorded.
   const [index, setIndex] = useState(0);
   const [selection, setSelection] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
@@ -81,7 +91,7 @@ export function PublicLessonSample({ quiz, lessonHref = "#teacher-lesson-plans" 
   }
 
   return (
-    <section id={quiz.id} aria-labelledby={titleId} className="scroll-mt-4 overflow-hidden rounded-2xl border border-violet-200 bg-white text-slate-950 shadow-xl">
+    <section id={quiz.id} aria-labelledby={titleId} onClickCapture={e => { if (e.target instanceof Element && e.target.closest("button")) markInteraction(); }} className="scroll-mt-4 overflow-hidden rounded-2xl border border-violet-200 bg-white text-slate-950 shadow-xl">
       <div className="border-b border-violet-100 bg-violet-50 px-4 py-4 sm:flex sm:items-start sm:justify-between sm:gap-4 sm:px-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-violet-800">Play a classroom sample</p>

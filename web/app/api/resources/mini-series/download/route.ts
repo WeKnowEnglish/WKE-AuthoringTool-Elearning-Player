@@ -1,19 +1,30 @@
+import { findLessonBySlug, findPackBySlug, parseMiniSeriesResourceId } from "@/lib/lesson-plans/mini-series-manifest";
+import { parseCompanionResourceId } from "@/lib/lesson-plans/teacher-companions";
 import { NextResponse } from "next/server";
 import { verifyResourceDownloadToken } from "@/lib/lesson-plans/download-token";
-import { recordResourceDownloadEvent } from "@/lib/lesson-plans/record-download-event";
+import { recordResourceDownloadEvent, type ResourceDownloadEventInput } from "@/lib/lesson-plans/record-download-event";
 import { resolveMiniSeriesDownload } from "@/lib/lesson-plans/resolve-mini-series-download";
 import { readTrafficAttribution } from "@/lib/traffic/read-attribution";
 
+export async function HEAD(request: Request) {
+  const response = await GET(request);
+  return new Response(null, { status: response.status, headers: response.headers });
+}
+
 export async function GET(request: Request) {
+  const record = (event: ResourceDownloadEventInput) => request.method === "HEAD" ? Promise.resolve() : recordResourceDownloadEvent(event, request);
   const url = new URL(request.url);
   const token = url.searchParams.get("token");
   const resource = url.searchParams.get("resource");
-  const attribution = await readTrafficAttribution();
+  const attribution = await readTrafficAttribution().catch(() => null);
+  const ref = resource ? parseMiniSeriesResourceId(resource) : null;
+  const known = resource && (parseCompanionResourceId(resource) || ref?.kind === "library" || (ref?.kind === "pack" && findPackBySlug(ref.packSlug)) || (ref?.kind === "lesson" && findLessonBySlug(ref.lessonSlug)));
+  const loggedResource = known ? resource ?? "unknown" : "unknown";
   const userAgent = request.headers.get("user-agent");
   const payload = resource ? verifyResourceDownloadToken(token) : null;
 
   if (!resource) {
-    await recordResourceDownloadEvent({
+    await record({
       email: null,
       resourceId: "unknown",
       filename: null,
@@ -26,9 +37,9 @@ export async function GET(request: Request) {
   }
 
   if (!payload) {
-    await recordResourceDownloadEvent({
+    await record({
       email: null,
-      resourceId: resource,
+      resourceId: loggedResource,
       filename: null,
       byteSize: null,
       status: "unauthorized",
@@ -44,9 +55,9 @@ export async function GET(request: Request) {
   try {
     const file = await resolveMiniSeriesDownload(resource);
     if (!file) {
-      await recordResourceDownloadEvent({
+      await record({
         email: payload.email,
-        resourceId: resource,
+        resourceId: loggedResource,
         filename: null,
         byteSize: null,
         status: "not_found",
@@ -56,9 +67,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Resource not found." }, { status: 404 });
     }
 
-    await recordResourceDownloadEvent({
+    await record({
       email: payload.email,
-      resourceId: resource,
+      resourceId: loggedResource,
       filename: file.filename,
       byteSize: file.body.byteLength,
       status: "success",
@@ -75,9 +86,9 @@ export async function GET(request: Request) {
       },
     });
   } catch {
-    await recordResourceDownloadEvent({
+    await record({
       email: payload.email,
-      resourceId: resource,
+      resourceId: loggedResource,
       filename: null,
       byteSize: null,
       status: "error",

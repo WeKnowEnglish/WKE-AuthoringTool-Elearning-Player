@@ -5,6 +5,8 @@ import {
   type MarketingEventProps,
 } from "@/lib/seo/marketing-events";
 
+vi.mock("@/lib/traffic/conversion-client", () => ({ trackTeacherConversion: vi.fn() }));
+
 describe("marketing events", () => {
   const store = new Map<string, string>();
 

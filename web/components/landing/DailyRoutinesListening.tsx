@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, RotateCcw, Volume2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
+import { publicPageGroup } from "@/lib/traffic/conversion";
 import { ROUTINES_LISTENING, ROUTINES_TEACHER_PATH, STEPS, storyTranscript } from "@/lib/lesson-plans/daily-routines-listening";
 
 const { cards, stories } = ROUTINES_LISTENING;
@@ -15,6 +17,14 @@ const primary = button + " bg-violet-700 text-white hover:bg-violet-800";
 const quiet = button + " border border-violet-200 bg-white text-violet-950 hover:bg-violet-50";
 
 export function DailyRoutinesListening() {
+  const interacted = useRef(false);
+  function markInteraction() {
+    if (!interacted.current && publicPageGroup(window.location.pathname)) {
+      interacted.current = true;
+      trackTeacherConversion("activity_preview");
+      trackTeacherConversion("activity_play");
+    }
+  }
   const titleId = useId();
   const orderId = useId();
   const audio = useRef<HTMLAudioElement>(null);
@@ -66,7 +76,7 @@ export function DailyRoutinesListening() {
   }
 
   return (
-    <section id="daily-routines-listening" aria-labelledby={titleId} className="scroll-mt-4 overflow-hidden rounded-2xl border border-violet-200 bg-white text-slate-950 shadow-sm">
+    <section id="daily-routines-listening" aria-labelledby={titleId} onClickCapture={e => { if (e.target instanceof Element && e.target.closest("button, summary")) markInteraction(); }} className="scroll-mt-4 overflow-hidden rounded-2xl border border-violet-200 bg-white text-slate-950 shadow-sm">
       <div className="border-b border-violet-100 bg-violet-50 px-4 py-4 sm:px-6">
         <p className="!mt-0 !text-xs !font-bold uppercase tracking-widest !text-violet-800">A1 listening practice · 3–5 min</p>
         <h2 id={titleId} className="!mt-1 text-2xl font-extrabold tracking-tight">Listen to two mornings</h2>

@@ -80,7 +80,7 @@ test("signed-out phone can finish all twelve Morning Routines activities", async
 
 test("teacher assignment options preserve the normal sign-in return",async({page})=>{
   await page.goto(packUrl);
-  await page.getByRole("link",{name:"Open teacher assignment options"}).click();
+  await page.getByRole("link",{name:"Already a teacher? Sign in"}).click();
   await page.waitForURL(u=>u.pathname==="/login"&&u.searchParams.get("portal")==="teacher");
   expect(new URL(page.url()).searchParams.get("next")).toBe(teacherUrl);
 });

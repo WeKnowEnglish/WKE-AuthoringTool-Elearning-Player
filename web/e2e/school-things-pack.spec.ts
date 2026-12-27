@@ -83,7 +83,7 @@ async function completePack(page: Page) {
 test("a phone-sized browser can open School Things and finish all twelve activities",async({page})=>{
   await page.setViewportSize({width:320,height:890});
   await page.goto("/resources/school-things");
-  await page.getByRole("link",{name:"Open the School Things digital pack"}).click();
+  await page.getByRole("link",{name:"Try the School Things digital pack (no account needed)"}).click();
   await page.waitForURL(`**${route}`);
   await expect(page).toHaveTitle(/School Things/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${route}$`));
@@ -91,7 +91,7 @@ test("a phone-sized browser can open School Things and finish all twelve activit
 });
 test("teacher sign-in points back to the pack builder",async({page})=>{
   await page.goto(route);
-  await page.getByRole("link",{name:"Open teacher assignment options"}).click();
+  await page.getByRole("link",{name:"Already a teacher? Sign in"}).click();
   await page.waitForURL(u=>u.pathname==="/login"&&u.searchParams.get("portal")==="teacher");
   expect(new URL(page.url()).searchParams.get("next")).toBe(teacher);
 });

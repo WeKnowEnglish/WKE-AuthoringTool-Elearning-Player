@@ -36,7 +36,7 @@ for (const [device, viewport] of [
     await expect(page.getByRole("link", { name: "Open the WKE Library" })).toHaveAttribute(
       "href", "/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary",
     );
-    await expect(page.getByRole("link", { name: "Explore Teacher Beta" })).toHaveAttribute("href", "/teacher/signup");
+    await expect(page.getByRole("link", { name: "Create a free teacher account" })).toHaveAttribute("href", "/teacher/signup");
 
     await expect.poll(() => page.evaluate(() => Object.values(sessionStorage).some((value) => value.includes("homepage_view")))).toBe(true);
     await expect.poll(() => page.evaluate(() => document.cookie)).not.toContain("wke_attr_ping=");
@@ -48,8 +48,15 @@ for (const [device, viewport] of [
     }));
     const initialClientState = await readClientState();
     const unexpectedRequests: string[] = [];
+    const conversionEvents: string[] = [];
     page.on("request", (request) => {
       const { origin: targetOrigin, pathname } = new URL(request.url());
+      if (targetOrigin === origin && pathname === "/api/traffic/conversion" && request.method() === "POST") {
+        const payload = request.postDataJSON();
+        if (Object.keys(payload).length !== 1 || !["landing_view", "activity_preview", "activity_play"].includes(payload.event)) unexpectedRequests.push("Unexpected conversion event payload");
+        else conversionEvents.push(payload.event);
+        return;
+      }
       if (targetOrigin === origin && pathname === "/api/diagnostics/events") {
         if (cards.some(({ answer }) => request.postData()?.includes(answer))) {
           unexpectedRequests.push("Sample answer in app diagnostics");
@@ -99,6 +106,7 @@ for (const [device, viewport] of [
       sessionStorage.getItem("wke:app-diagnostics:v1"),
     ].join("\n"));
     for (const { answer } of cards) expect(diagnosticQueues).not.toContain(answer);
+    await expect.poll(() => conversionEvents.includes("activity_play")).toBe(true);
     expect(unexpectedRequests).toEqual([]);
   });
 }

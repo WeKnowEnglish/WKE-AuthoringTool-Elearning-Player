@@ -1,3 +1,4 @@
+import { teacherSignupDestination } from "@/lib/auth/teacher-signup-destination";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -33,6 +34,8 @@ export async function GET(request: Request) {
     loginErr.searchParams.set("next", nextPath);
   } else {
     loginErr.searchParams.set("portal", "teacher");
+    const intended = teacherSignupDestination(nextPath);
+    if (intended !== "/teacher/beta") loginErr.searchParams.set("next", intended);
   }
   if (err) {
     loginErr.searchParams.set(

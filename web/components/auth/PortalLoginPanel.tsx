@@ -500,7 +500,7 @@ export function PortalLoginPanel({
           </form>
         </>
       : teacherMode === "sign_up" ?
-        <TeacherSignupForm onCancel={() => setTeacherMode("sign_in")} />
+        <TeacherSignupForm nextPath={nextPath} onCancel={() => setTeacherMode("sign_in")} />
       : <form
           onSubmit={onTeacherSubmit}
           className="space-y-3"

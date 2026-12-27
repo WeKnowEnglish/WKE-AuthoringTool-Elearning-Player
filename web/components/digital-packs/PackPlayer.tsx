@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import type { DigitalPack, PackActivity } from "@/lib/digital-packs/types";
+import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
+import { isPublicDigitalPracticePath } from "@/lib/traffic/conversion";
 import { activityItemCount, sameOrder } from "@/lib/digital-packs/types";
 
 const keyBtn = "min-h-11 rounded-xl border border-violet-200 bg-white px-3 py-2 text-sm font-bold text-violet-950 hover:bg-violet-50 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:opacity-50";
@@ -36,6 +38,13 @@ export function DigitalPackPlayer({ pack }: { pack: DigitalPack }) {
   const activityKey = `${lesson.id}-${activity.id}`;
   const total = pack.lessons.reduce((n, l) => n + l.activities.length, 0);
 
+  const trackedPlay = useRef(false);
+  function markPlay() {
+    if (!trackedPlay.current && isPublicDigitalPracticePath(window.location.pathname)) {
+      trackedPlay.current = true;
+      trackTeacherConversion("activity_play");
+    }
+  }
   const lessonHeadingId = useId();
   const activityHeadingId = useId();
   const moveFocus = useRef(false);
@@ -67,7 +76,7 @@ export function DigitalPackPlayer({ pack }: { pack: DigitalPack }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 text-slate-950">
+    <div className="mx-auto w-full max-w-5xl space-y-4 text-slate-950" onClickCapture={e => { if (e.target instanceof Element && e.target.closest("button, summary")) markPlay(); }} onPlayCapture={markPlay} onChangeCapture={markPlay}>
       <header className="rounded-3xl border border-violet-200 bg-violet-100 px-5 py-6 sm:px-8">
         <p className="text-xs font-bold uppercase tracking-widest text-violet-950">{pack.subtitle} · {pack.cefr} · {pack.level}</p>
         <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-5xl">{pack.title}</h1>

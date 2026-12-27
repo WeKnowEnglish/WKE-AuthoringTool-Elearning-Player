@@ -4,6 +4,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ origin: "htt
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { signUp: mocks.signup }, rpc: mocks.rpc }) }));
 vi.mock("@/lib/rate-limit/memory", () => ({ rateLimitAllow: mocks.allow }));
 vi.mock("@/lib/traffic/read-attribution", () => ({ readTrafficAttribution: mocks.attribution }));
+vi.mock("@/lib/traffic/record-conversion", () => ({ conversionContext: async () => null, recordConversion: async () => {} }));
 import { signUpTeacherBeta } from "./teacher-beta";
 
 const input = { fullName: "Test Teacher", email: "TEACHER@example.test", school: "Test School", reason: "Try vocabulary practice in my class", password: "a-strong-password" };
@@ -33,6 +34,12 @@ describe("teacher beta signup", () => {
         data: { full_name: input.fullName, school: input.school, teacher_beta_signup: true },
       },
     });
+  });
+  it("preserves a known digital pack destination and rejects arbitrary paths", async () => {
+    await signUpTeacherBeta(input, "/teacher/activity-builder/animals");
+    expect(mocks.signup.mock.calls[0][0].options.emailRedirectTo).toBe("http://localhost:3000/auth/callback?next=%2Fteacher%2Factivity-builder%2Fanimals");
+    await signUpTeacherBeta(input, "//site.example");
+    expect(mocks.signup.mock.calls[1][0].options.emailRedirectTo).toBe("http://localhost:3000/auth/callback?next=%2Fteacher%2Fbeta");
   });
   it("signs up with name, email, and password without an access application", async () => {
     expect(await signUpTeacherBeta({ fullName: input.fullName, email: input.email, password: input.password })).toEqual({ ok: true, signedIn: false });

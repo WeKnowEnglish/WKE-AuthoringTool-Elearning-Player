@@ -111,7 +111,7 @@ for(const batch of batches) test.describe(batch.name,()=>{
     test(`${entry.name}: complete 12 activities from the teaching resource`,async({page})=>{
       await page.setViewportSize({width:320,height:880});
       await page.goto(entry.companionPath);
-      await page.getByRole("link",{name:`Open the ${entry.name} digital pack`}).click();
+      await page.getByRole("link",{name:`Try the ${entry.name} digital pack (no account needed)`}).click();
       await page.waitForURL(`**${entry.practicePath}`);
       await expect.poll(() => page.title(), {timeout: 20_000}).toContain(entry.name);
       // During client navigation, Next can briefly retain the previous page's metadata.
@@ -126,7 +126,7 @@ for(const batch of batches) test.describe(batch.name,()=>{
     for(const [key] of catalog){
       const entry=COMMUNICATION_PACKS[key];
       await page.goto(entry.practicePath);
-      await page.getByRole("link",{name:"Open teacher assignment options"}).click();
+      await page.getByRole("link",{name:"Already a teacher? Sign in"}).click();
       await page.waitForURL(u=>u.pathname==="/login"&&u.searchParams.get("portal")==="teacher");
       expect(new URL(page.url()).searchParams.get("next")).toBe(entry.teacherPath);
     }

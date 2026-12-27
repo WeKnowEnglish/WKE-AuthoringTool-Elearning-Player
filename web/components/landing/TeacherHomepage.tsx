@@ -69,7 +69,7 @@ export function TeacherHomepage() {
                 eventProps={{ cta: "homepage_beta", userRole: "teacher" }}
                 className={`${focus} inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-violet-950 outline-white hover:bg-violet-100`}
               >
-                Explore Teacher Beta <span aria-hidden="true">→</span>
+                Create a free teacher account <span aria-hidden="true">→</span>
               </TrackedMarketingLink>
             </div>
           </div>

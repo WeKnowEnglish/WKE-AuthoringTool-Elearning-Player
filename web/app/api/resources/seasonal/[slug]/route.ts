@@ -1,3 +1,5 @@
+import { recordResourceDownloadEvent } from "@/lib/lesson-plans/record-download-event";
+import { readTrafficAttribution } from "@/lib/traffic/read-attribution";
 import { mediaUrl } from "@/lib/media/public-media-url";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -32,7 +34,7 @@ function pdfHeaders(filename: string, length: string | number) {
     "Content-Type": "application/pdf",
     "Content-Disposition": `attachment; filename="${filename}"`,
     "Content-Length": String(length),
-    "Cache-Control": "private, max-age=300",
+    "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
     // Index the descriptive teacher page, not a second PDF result.
     "X-Robots-Tag": "noindex",
@@ -70,9 +72,26 @@ async function serveFromStorage(filename: string, head: boolean) {
       await upstream.body?.cancel();
       return unavailable(503, head);
     }
-    return new Response(head ? null : upstream.body, {
-      headers: pdfHeaders(filename, length),
-    });
+    if (head) return new Response(null, { headers: pdfHeaders(filename, length) });
+    // Buffer the allowlisted, bounded file before recording success. A truncated
+    // or aborted upstream is an error, not a successful delivery response.
+    const reader = upstream.body!.getReader();
+    const bytes = new Uint8Array(Number(length));
+    let offset = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (offset + value.byteLength > bytes.byteLength) {
+          await reader.cancel();
+          return unavailable(503, false);
+        }
+        bytes.set(value, offset);
+        offset += value.byteLength;
+      }
+    } finally { reader.releaseLock(); }
+    if (offset !== bytes.byteLength || new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") return unavailable(503, false);
+    return new Response(bytes, { headers: pdfHeaders(filename, length) });
   } catch {
     return unavailable(503, head);
   }
@@ -95,8 +114,22 @@ async function serve(context: Context, head = false) {
   }
 }
 
-export function GET(_request: Request, context: Context) {
-  return serve(context);
+export async function GET(request: Request, context: Context) {
+  const { slug } = await context.params;
+  const filename = FILES.get(slug) ?? null;
+  let response: Response;
+  try { response = await serve(context); } catch { response = unavailable(503, false); }
+  const status = response.status === 200 ? "success" : response.status === 404 ? "not_found" : "error";
+  await recordResourceDownloadEvent({
+    email: null,
+    resourceId: filename ? `seasonal:${slug}` : "seasonal:unknown",
+    filename,
+    byteSize: status === "success" ? Number(response.headers.get("content-length")) : null,
+    status,
+    userAgent: request.headers.get("user-agent"),
+    attribution: await readTrafficAttribution().catch(() => null),
+  }, request);
+  return response;
 }
 
 export function HEAD(_request: Request, context: Context) {

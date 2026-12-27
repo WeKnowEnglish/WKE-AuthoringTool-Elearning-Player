@@ -1,10 +1,12 @@
+import Link from "next/link";
+import { TeacherConversionReport } from "@/components/teacher/admin/TeacherConversionReport";
 import { AdminSubnav } from "@/components/teacher/admin/AdminSubnav";
 import {
   listRecentResourceDownloads,
+  resourceDownloadLabel,
   listRecentTrafficArrivals,
   type TrafficSourceCount,
 } from "@/lib/data/admin-traffic";
-import { miniSeriesDownloadLabel } from "@/lib/lesson-plans/mini-series-manifest";
 import { formatTrafficSource } from "@/lib/traffic/attribution";
 
 export const metadata = {
@@ -30,10 +32,14 @@ const DOWNLOAD_STATUS: Record<string, string> = {
   error: "Failed",
 };
 
-export default async function TeacherAdminTrafficPage() {
+export default async function TeacherAdminTrafficPage({ searchParams }: { searchParams: Promise<{ funnel?: string; days?: string; downloads?: string }> }) {
+  const params = await searchParams;
+  const environment = params.funnel === "preview" || params.funnel === "qa" ? params.funnel : "production";
+  const days = params.days === "7" ? 7 : params.days === "90" ? 90 : 30;
+  const downloadEnvironment = params.downloads === "legacy" ? "legacy" : environment;
   const [listed, downloads] = await Promise.all([
     listRecentTrafficArrivals(),
-    listRecentResourceDownloads(),
+    listRecentResourceDownloads(downloadEnvironment, days),
   ]);
 
   return (
@@ -41,13 +47,14 @@ export default async function TeacherAdminTrafficPage() {
       <div>
         <h1 className="text-2xl font-bold text-neutral-900">Traffic sources</h1>
         <p className="mt-1 max-w-2xl text-sm text-neutral-600">
-          First visit in the last 30 days, plus each lesson-plan file request. The referring site
+          First-touch arrivals in the last 30 days (including historical unclassified traffic), plus the filtered public resource funnel and file requests below. The referring site
           is the host only, so a Google visit shows as google.com. Direct means they typed the
           address, used a bookmark, or the previous site hid the source.
         </p>
       </div>
 
       <AdminSubnav active="traffic" />
+      <TeacherConversionReport environment={environment} days={days} />
 
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-neutral-900">Arrivals</h2>
@@ -89,24 +96,28 @@ export default async function TeacherAdminTrafficPage() {
         )}
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold text-neutral-900">Lesson-plan downloads</h2>
+      <section id="resource-downloads" className="space-y-4">
+        <h2 className="text-lg font-bold text-neutral-900">Public resource file requests</h2>
         <p className="text-sm text-neutral-600">
-          Sent means the file was built and returned. Email unlocks that never clicked a file do
-          not appear here.
+          Sent means the server prepared a complete file response (not proof that a person saved it). Counts are requests, not unique people. Seasonal PDFs and gated lesson packs are included. Email unlocks and browser clicks are separate funnel milestones.
         </p>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <Link href={`?funnel=${environment}&days=${days}#resource-downloads`} aria-current={downloadEnvironment !== "legacy" ? "true" : undefined} className="rounded border px-3 py-2 font-semibold">{environment} files</Link>
+          <Link href={`?funnel=${environment}&days=${days}&downloads=legacy#resource-downloads`} aria-current={downloadEnvironment === "legacy" ? "true" : undefined} className="rounded border px-3 py-2 font-semibold">Historical unclassified files</Link>
+        </div>
+        <p className="text-xs text-neutral-600">Explicit QA and preview file requests are excluded from production. Historical files are not assumed to be external traffic. Untagged automation or testing may still appear in production.</p>
         {!downloads.ok ? (
           <p className="text-sm text-red-600" role="alert">
             {downloads.error}
           </p>
         ) : downloads.total === 0 ? (
           <p className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-3 py-4 text-sm text-neutral-600">
-            No lesson-plan downloads in the last 30 days.
+            No recorded file requests for {downloadEnvironment} in the last {days} days.
           </p>
         ) : (
           <div className="space-y-6">
             <p className="text-sm text-neutral-600">
-              {downloads.total} download{downloads.total === 1 ? "" : "s"}
+              {downloads.total} file request{downloads.total === 1 ? "" : "s"}: {downloads.successes} sent, {downloads.failures} failed
               {downloads.capped ? " (showing the latest 1,000)" : ""}.
             </p>
             <SourceTable title="File and result" rows={downloads.byResource} />
@@ -123,7 +134,7 @@ export default async function TeacherAdminTrafficPage() {
                 return (
                   <li key={`${row.createdAt}-${index}`} className="px-4 py-3">
                     <p className="text-sm font-semibold text-neutral-900">
-                      {miniSeriesDownloadLabel(row.resourceId)} · {DOWNLOAD_STATUS[row.status] ?? row.status}
+                      {resourceDownloadLabel(row.resourceId)} · {DOWNLOAD_STATUS[row.status] ?? row.status}
                       {size ? ` · ${size}` : ""}
                     </p>
                     <p className="mt-1 text-sm text-neutral-700">{row.email ?? "No email"}</p>

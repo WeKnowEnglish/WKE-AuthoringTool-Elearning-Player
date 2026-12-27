@@ -43,12 +43,12 @@ export function TeacherCompanionPage({ pack }: { pack: TeacherCompanion }) {
       {pack.slug === "school-things" && <aside className="my-6 rounded-2xl border border-violet-200 bg-violet-50 p-5">
         <h2 className="!mt-0">School Things: Borrow and Return</h2>
         <p>Practise eight classroom objects, listen to short borrowing conversations, and try a partner role-play.</p>
-        <Link className="inline-flex min-h-11 items-center font-bold" href={SCHOOL_THINGS_PRACTICE_PATH}>Open the School Things digital pack</Link>
+        <Link className="inline-flex min-h-11 items-center font-bold" href={SCHOOL_THINGS_PRACTICE_PATH}>Try the School Things digital pack (no account needed)</Link>
       </aside>}
       {digital && <aside className="my-6 rounded-2xl border border-violet-200 bg-violet-50 p-5">
         <h2 className="!mt-0">{digital.name} digital pack</h2>
         <p>{digital.summary}</p>
-        <Link className="inline-flex min-h-11 items-center font-bold" href={digital.practicePath}>Open the {digital.name} digital pack</Link>
+        <Link className="inline-flex min-h-11 items-center font-bold" href={digital.practicePath}>Try the {digital.name} digital pack (no account needed)</Link>
       </aside>}
       {hasPublicQuiz && <div className="not-prose my-8"><DailyRoutinesSample lessonHref="#teacher-lesson-plans" /></div>}
       {hasPublicQuiz && <div className="not-prose my-8"><DailyRoutinesListening /></div>}
@@ -68,7 +68,7 @@ export function TeacherCompanionPage({ pack }: { pack: TeacherCompanion }) {
         <h2 className="!mt-0">Continue with digital practice</h2>
         <p>{pack.note}</p>
         <Link href={pack.practiceHref} className="inline-flex min-h-11 items-center font-extrabold">{pack.practiceLabel}</Link>
-        <p className="!text-sm">Teacher sign-in is required to assign practice. <Link href="/teacher/signup">Create a Teacher Beta account</Link>.</p>
+        <p className="!text-sm">Try the digital practice first. When you are ready to assign it, create a free Teacher Beta account from the activity.</p>
       </aside>}
 
       <nav aria-label="More classroom resources" className="mt-8">

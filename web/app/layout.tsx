@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TeacherConversionTracker } from "@/components/traffic/TeacherConversionTracker";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { AppDiagnosticsInit } from "@/components/app-diagnostics/AppDiagnosticsInit";
@@ -38,6 +39,7 @@ export default function RootLayout({
       <body className="min-h-full font-sans antialiased">
         <AppDiagnosticsInit />
         <TrafficArrivalPing />
+        <TeacherConversionTracker />
         <TeacherAnalytics />
         {children}
       </body>

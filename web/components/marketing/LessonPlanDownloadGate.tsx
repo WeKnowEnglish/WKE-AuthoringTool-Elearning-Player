@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
+import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
 import { trackMarketingEvent } from "@/lib/seo/marketing-events";
 import { MINI_SERIES_LIBRARY, MINI_SERIES_PACKS } from "@/lib/lesson-plans/mini-series-manifest";
 
@@ -18,6 +19,8 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
   const [access, setAccess] = useState<Access | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  const viewed = useRef(false);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -26,8 +29,21 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
     } catch { /* Storage is optional. */ }
   }, []);
 
+  useEffect(() => {
+    if (!hydrated || access || !form.current || viewed.current || typeof IntersectionObserver === "undefined") return;
+    const observe = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !viewed.current) {
+        viewed.current = true;
+        trackTeacherConversion("download_unlock_viewed");
+        observe.disconnect();
+      }
+    });
+    observe.observe(form.current);
+    return () => observe.disconnect();
+  }, [hydrated, access]);
+
   async function unlock(event: React.FormEvent) {
-    event.preventDefault(); setLoading(true); setError("");
+    event.preventDefault(); trackTeacherConversion("download_unlock_submitted"); setLoading(true); setError("");
     try {
       const response = await fetch("/api/resources/mini-series/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, sourcePage }) });
       const data = await response.json() as { token?: string; expiresAt?: number; error?: string };
@@ -36,7 +52,7 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
       setAccess(next);
       try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Downloads still work without storage. */ }
       trackMarketingEvent("resource_download_unlock", { cta: "mini_series_library", landingPage: sourcePage, userRole: "teacher" });
-    } catch { setError("Network error. Please try again."); } finally { setLoading(false); }
+    } catch { trackTeacherConversion("download_unlock_request_failed"); setError("Network error. Please try again."); } finally { setLoading(false); }
   }
 
   function href(resource: string) {
@@ -49,7 +65,7 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
   return <section id="teacher-lesson-plans" aria-labelledby="teacher-lesson-plans-heading" className="not-prose mt-10">
     <h2 id="teacher-lesson-plans-heading" className="text-2xl font-extrabold">{catalog === "mini-series" ? "ESL Mini-Series lesson plans" : "Download your teaching materials"}</h2>
     <p className="mt-3 text-sm leading-relaxed text-slate-600">{catalog === "mini-series" ? "Six topic packs, each with two mini-series. Each mini-series contains three 50-minute lessons." : "Preview the classroom packs, then enter your email to unlock the free downloads."} No account is required.</p>
-    {!access ? <form onSubmit={unlock} className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-5">
+    {!access ? <form ref={form} onSubmit={unlock} onInvalidCapture={() => trackTeacherConversion("download_unlock_validation_blocked")} className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-5">
       <label htmlFor="mini-series-email" className="block text-sm font-extrabold">Email address</label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id="mini-series-email" type="email" autoComplete="email" disabled={!hydrated || loading} required value={email} onChange={event => setEmail(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base" /><button disabled={!hydrated || loading} type="submit" className="min-h-11 rounded-lg bg-teal-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{loading ? "Unlocking…" : "Unlock free downloads"}</button></div>
       {error && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{error}</p>}

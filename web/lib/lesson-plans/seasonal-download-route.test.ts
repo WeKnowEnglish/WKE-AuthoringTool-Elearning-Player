@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, HEAD } from "@/app/api/resources/seasonal/[slug]/route";
 
+const record = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+vi.mock("@/lib/lesson-plans/record-download-event", () => ({ recordResourceDownloadEvent: record }));
+vi.mock("@/lib/traffic/read-attribution", () => ({ readTrafficAttribution: async () => null }));
 vi.mock("node:fs/promises", () => {
   const missing = Object.assign(new Error("File not bundled"), { code: "ENOENT" });
   return {
@@ -17,6 +20,7 @@ describe("seasonal downloads with external media storage", () => {
   const fetchMock = vi.fn();
   beforeEach(() => {
     fetchMock.mockReset();
+    record.mockClear();
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("WKE_SEASONAL_PDF_BASE_URL", "https://media.example.test/winter-printables/v1/");
   });
@@ -32,6 +36,8 @@ describe("seasonal downloads with external media storage", () => {
     }));
     const response = await GET(request, route());
     expect(response.status).toBe(200);
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({resourceId:"seasonal:christmas-winter-worksheets-ks1",email:null,byteSize:payload.length,status:"success"}), request);
     expect(await response.text()).toBe(payload);
     expect(response.headers.get("x-robots-tag")).toBe("noindex");
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf"');
@@ -48,11 +54,13 @@ describe("seasonal downloads with external media storage", () => {
     expect(response.headers.get("content-length")).toBe("240");
     expect(await response.text()).toBe("");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "HEAD" });
+    expect(record).not.toHaveBeenCalled();
   });
 
   it("keeps unknown names from reaching storage", async () => {
     expect((await GET(request, route("not-a-pack"))).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({resourceId:"seasonal:unknown",status:"not_found"}), request);
   });
 
   it("fails cleanly if approved HTTPS media storage was not configured", async () => {
@@ -71,6 +79,12 @@ describe("seasonal downloads with external media storage", () => {
     fetchMock.mockResolvedValueOnce(new Response("%PDF-test", { headers: { "Content-Length": "9", "Content-Type": "application/pdf" } }));
     expect((await GET(request, route())).status).toBe(200);
     expect(fetchMock.mock.calls[0]?.[0]?.href).toBe("https://media.example.test/site_media/assets/seasonal-printables/20261213-v1/WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf");
+  });
+
+  it("records an upstream truncation as an error, not a sent file", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("%PDF-partial", {headers:{"Content-Length":"50","Content-Type":"application/pdf"}}));
+    expect((await GET(request, route())).status).toBe(503);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({status:"error",byteSize:null}),request);
   });
 
   it("will not provide a web error page as a PDF", async () => {

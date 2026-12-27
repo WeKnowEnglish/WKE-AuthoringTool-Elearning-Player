@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { teacherSignupDestination } from "@/lib/auth/teacher-signup-destination";
+import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import { signUpTeacherBeta } from "@/lib/actions/teacher-beta";
 
 /** Public signup grants Beta after email confirmation; existing accounts sign in. */
-export function TeacherSignupForm({ onCancel }: { onCancel: () => void }) {
+export function TeacherSignupForm({ onCancel, nextPath }: { onCancel: () => void; nextPath?: string }) {
   const hydrated = useClientHydrated();
+  useEffect(() => { trackTeacherConversion("signup_form_opened"); }, []);
   const [fields, setFields] = useState({ fullName: "", email: "", school: "", password: "", website: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -14,20 +17,21 @@ export function TeacherSignupForm({ onCancel }: { onCancel: () => void }) {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    trackTeacherConversion("signup_submit_clicked");
     setError("");
     setLoading(true);
     try {
-      const result = await signUpTeacherBeta(fields);
+      const result = await signUpTeacherBeta(fields, nextPath);
       if (!result.ok) { setError(result.error); return; }
       setFields((value) => ({ ...value, password: "" }));
       if (result.signedIn) {
         // A fresh document request observes newly issued authentication cookies.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/teacher/beta");
+        window.location.assign(teacherSignupDestination(nextPath));
         return;
       }
       setSubmitted(true);
     } catch {
+      trackTeacherConversion("signup_request_failed");
       setError("Signup is temporarily unavailable. Please try again later.");
     } finally { setLoading(false); }
   }
@@ -35,7 +39,7 @@ export function TeacherSignupForm({ onCancel }: { onCancel: () => void }) {
   if (submitted) return (
     <div role="status" className="space-y-3 rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4">
       <h2 className="text-lg font-extrabold text-emerald-950">Check your email</h2>
-      <p className="text-sm text-emerald-900">If this email can be registered, you will receive a confirmation link. Confirm your email to receive automatic Teacher Beta access. Then sign in to start your first lesson.</p>
+      <p className="text-sm text-emerald-900">If this email can be registered, you will receive a confirmation link. Confirm your email to receive automatic Teacher Beta access. Then sign in to continue to your teaching materials.</p>
       <p className="text-sm text-emerald-900">Already registered? Sign in or use the password reset option. Check your spam folder if the email does not arrive.</p>
       <button type="button" className="text-sm font-bold underline" onClick={onCancel}>Back to teacher sign in</button>
     </div>
@@ -43,7 +47,7 @@ export function TeacherSignupForm({ onCancel }: { onCancel: () => void }) {
 
   const inputClass = "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2";
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form onSubmit={onSubmit} onInvalidCapture={() => trackTeacherConversion("signup_validation_blocked")} className="space-y-3">
       <div>
         <h2 className="text-lg font-extrabold text-kid-ink">Teacher sign up</h2>
         <p className="mt-1 text-sm text-kid-ink/75">Sign up for automatic Teacher Beta access. Confirm your email to start creating activities, using the WKE Library, and managing your own classes. No application review is needed.</p>

@@ -5,11 +5,10 @@ import { useEffect, useState } from "react";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
 
-export function VirtualClassroomJoinClient() {
+export function VirtualClassroomJoinClient({ initialJoinCode = "" }: { initialJoinCode?: string }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
-  const [joinCode, setJoinCode] = useState("");
-  const [displayName, setDisplayName] = useState("");
+  const [joinCode, setJoinCode] = useState(initialJoinCode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +25,6 @@ export function VirtualClassroomJoinClient() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             joinCode: joinCode.trim().toUpperCase(),
-            displayName: displayName.trim() || undefined,
           }),
         },
         {
@@ -51,6 +49,11 @@ export function VirtualClassroomJoinClient() {
         oneOff?: boolean;
         landing?: "waiting" | "live";
       };
+      if (response.status === 401) {
+        const next = "/virtual-classroom/join?code=" + encodeURIComponent(joinCode.trim().toUpperCase());
+        router.push("/login?next=" + encodeURIComponent(next));
+        return;
+      }
       if (
         !response.ok ||
         !payload.sessionId ||
@@ -91,8 +94,8 @@ export function VirtualClassroomJoinClient() {
     >
       <h1 className="text-3xl font-extrabold text-slate-900">Join Virtual Classroom</h1>
       <p className="text-slate-600">
-        Enter the session code from your teacher. Class sessions need a signed-in enrolled student;
-        one-off sessions only need a display name.
+        Enter the session code from your teacher while signed in to your WeKnow English account.
+        Scheduled classes also require enrollment.
       </p>
       <label className="text-sm font-semibold text-slate-800">
         Session code
@@ -102,17 +105,6 @@ export function VirtualClassroomJoinClient() {
           maxLength={6}
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono tracking-widest"
           placeholder="ABC234"
-        />
-      </label>
-      <label className="text-sm font-semibold text-slate-800">
-        Display name
-        <span className="ml-1 font-normal text-slate-500">(for one-off / guest joins)</span>
-        <input
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          maxLength={40}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-          placeholder="Sam"
         />
       </label>
       <button

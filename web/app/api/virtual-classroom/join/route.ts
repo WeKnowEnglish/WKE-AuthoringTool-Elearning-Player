@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { getAppRole } from "@/lib/auth/roles";
 import { NextResponse } from "next/server";
 import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
@@ -19,8 +19,6 @@ import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runt
 
 type Body = {
   joinCode?: string;
-  /** Required for one-off / guest joins. */
-  displayName?: string;
 };
 
 export async function POST(request: Request) {
@@ -38,6 +36,13 @@ export async function POST(request: Request) {
     if (!isValidJoinCode(joinCode)) {
       return NextResponse.json({ error: "Invalid join code." }, { status: 400 });
     }
+
+    // All classroom join codes require a current WKE account. A display name
+    // or a previously signed guest cookie is never an account identity.
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user?.id) return NextResponse.json({ error: "Sign in to join a classroom.", code: "auth_required" }, { status: 401 });
+    if (!getAppRole(user)) return NextResponse.json({ error: "Sign in with an active WeKnow English account." }, { status: 403 });
 
     const session = await timer.measure("loadSession", () =>
       getVirtualClassroomSessionByJoinCode(joinCode),
@@ -101,36 +106,17 @@ export async function POST(request: Request) {
           const student = await requireWhiteboardStudent(session.classId);
           return { userId: student.userId, displayName: student.displayName };
         }
-        // One-off: guests allowed (optionally signed-in).
-        const supabase = await createClient();
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        const guestName = body.displayName?.trim().slice(0, 40);
-        if (user?.id) {
-          return {
-            userId: user.id,
-            displayName:
-              guestName ||
-              (user.user_metadata?.display_name as string | undefined)?.trim() ||
-              user.email?.split("@")[0] ||
-              "Student",
-          };
-        }
-        if (!guestName || guestName.length < 2) {
-          throw new Error("Enter a display name to join this one-off session.");
-        }
         return {
-          userId: `guest-${randomBytes(16).toString("hex")}`,
-          displayName: guestName,
+          userId: user.id,
+          displayName: (user.user_metadata?.display_name as string | undefined)?.trim() ||
+            user.email?.split("@")[0] || "Student",
         };
       });
       userId = identity.userId;
       displayName = identity.displayName;
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unauthorized";
-      const status = message.includes("display name") ? 400 : 403;
-      return NextResponse.json({ error: message }, { status });
+      return NextResponse.json({ error: message }, { status: 403 });
     }
 
     try {

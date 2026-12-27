@@ -795,7 +795,7 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
 }
 
 /** Ensures context still matches before rendering the selected classroom shell. */
-export function VirtualClassroomSessionGate() {
+export function VirtualClassroomSessionGate({ currentUserId }: { currentUserId?: string } = {}) {
   const router = useRouter();
   const [bootstrapped, setBootstrapped] = useState(false);
   const [restoreError, setRestoreError] = useState<string | null>(null);
@@ -807,7 +807,7 @@ export function VirtualClassroomSessionGate() {
     const match = path.match(/virtual-classroom\/([^/]+)/i);
     const sessionIdFromPath = match?.[1] ? decodeURIComponent(match[1]) : "";
     const stored = getVirtualClassroomContext();
-    if (stored?.sessionId === sessionIdFromPath) {
+    if (stored?.sessionId === sessionIdFromPath && (!currentUserId || stored.userId === currentUserId)) {
       setCtx(stored);
       setBootstrapped(true);
       return;
@@ -852,7 +852,7 @@ export function VirtualClassroomSessionGate() {
     window.addEventListener("online", online);
     void restore();
     return () => { controller.abort(); if (timer) clearTimeout(timer); window.removeEventListener("online", online); };
-  }, [router, restoreAttempt]);
+  }, [router, restoreAttempt, currentUserId]);
 
   if (!bootstrapped) {
     return (

@@ -1,3 +1,4 @@
+import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import {
@@ -5,8 +6,6 @@ import {
   getReadyClassLessonForClass,
 } from "@/lib/data/class-lessons";
 import {
-  decodeVcMemberToken,
-  vcHostMatchesJoinCode,
   VC_HOST_COOKIE,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
@@ -29,14 +28,10 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 
   const cookieStore = await cookies();
-  const member = decodeVcMemberToken(cookieStore.get(VC_MEMBER_COOKIE)?.value);
-  const hostOk = vcHostMatchesJoinCode(
-    cookieStore.get(VC_HOST_COOKIE)?.value,
-    session.joinCode,
-  );
-  if (!hostOk && member?.sessionId !== session.id) {
-    return NextResponse.json({ error: "Not authorized." }, { status: 403 });
-  }
+  const reader = await authorizeVirtualClassroomRuntimeReader({
+    session, hostCookie: cookieStore.get(VC_HOST_COOKIE)?.value, memberCookie: cookieStore.get(VC_MEMBER_COOKIE)?.value
+  });
+  if (!reader) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
 
   if (!session.classLessonId) {
     return NextResponse.json({

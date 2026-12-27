@@ -18,5 +18,5 @@ export default async function TeacherVirtualClassroomSessionPage() {
   if (!user || !isTeacher(user) || !canHostLive(user)) {
     redirect("/teacher/classes?notice=live_requires_plus");
   }
-  return <VirtualClassroomSessionGate />;
+  return <VirtualClassroomSessionGate currentUserId={user.id} />;
 }

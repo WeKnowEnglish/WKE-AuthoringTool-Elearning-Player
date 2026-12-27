@@ -8,9 +8,8 @@ import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
 import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
 import { verifyLiveGamePlayerToken, LIVE_GAME_PLAYER_COOKIE_NAME } from "@/lib/live-game/server/player-session";
 import { withLiveGameServerTiming } from "@/lib/live-game/server/server-timing";
-import { canAccessVirtualClassroomRoom } from "@/lib/virtual-classroom/auth-policy";
+import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import {
-  decodeVcMemberToken,
   VC_HOST_COOKIE,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
@@ -85,23 +84,16 @@ export async function POST(request: Request) {
         const session = await timer.measure("vc_session_lookup", () =>
           getVirtualClassroomSessionByJoinCode(joinCode),
         );
-        if (session?.status === "ended") {
-          authorized = false;
-        } else {
-          authorized = canAccessVirtualClassroomRoom({
-            room: authRequest.room,
-            role: authRequest.role,
-            hostCookie,
-            memberCookie,
-          });
+        if (session && session.liveblocksRoomId === authRequest.room) {
+          const reader = await authorizeVirtualClassroomRuntimeReader({ session, hostCookie, memberCookie });
+          if (reader?.userId) {
+            authorized = true;
+            authRequest.userId = reader.userId;
+            authRequest.displayName = reader.displayName ?? "Student";
+            authRequest.role = reader.role === "host" ? "host" : "player";
+            timer.setContext({ role: authRequest.role });
+          }
         }
-      }
-      const member = decodeVcMemberToken(memberCookie);
-      if (authorized && member?.roomId === authRequest.room) {
-        authRequest.userId = member.userId;
-        authRequest.displayName = member.displayName;
-        authRequest.role = member.role === "host" ? "host" : "player";
-        timer.setContext({ role: authRequest.role });
       }
     } else if (product === "whiteboard") {
       const hostCookie = cookieStore.get(WHITEBOARD_HOST_COOKIE)?.value ?? null;

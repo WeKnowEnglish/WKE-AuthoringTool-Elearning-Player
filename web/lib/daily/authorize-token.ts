@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { isStudent, isTeacher } from "@/lib/auth/roles";
+import { getAppRole, isStudent, isTeacher } from "@/lib/auth/roles";
 import { evaluateSessionJoinability } from "@/lib/daily/join-window";
 import { resolveDailyScheduleBind } from "@/lib/daily/schedule-bind";
 import type { VirtualClassroomSessionWithDaily } from "@/lib/daily/session-room";
@@ -47,7 +47,7 @@ export async function resolveDailyIdentity(
     session.joinCode,
   );
   const member = decodeVcMemberToken(cookieStore.get(VC_MEMBER_COOKIE)?.value);
-  const memberOk = member?.sessionId === session.id;
+  const memberOk = member?.sessionId === session.id && member.joinCode === session.joinCode && member.roomId === session.liveblocksRoomId && member.role === "member";
 
   if (!hostOk && !memberOk) {
     return {
@@ -100,7 +100,14 @@ export async function resolveDailyIdentity(
     };
   }
 
-  if (user?.id && session.classId && memberOk) {
+  if (!user?.id) {
+    return { ok: false, status: 401, code: "auth_required", message: "Sign in to connect classroom video." };
+  }
+  if (!memberOk || member?.userId !== user.id || !getAppRole(user)) {
+    return { ok: false, status: 403, code: "not_authorized", message: "Join with your signed-in classroom account first." };
+  }
+
+  if (user.id && session.classId && memberOk) {
     try {
       await requireWhiteboardStudent(session.classId);
     } catch (error) {
@@ -145,20 +152,12 @@ export async function resolveDailyIdentity(
     };
   }
 
-  if (!session.classId && memberOk && member) {
-    return {
-      ok: true,
-      userId: member.userId,
-      displayName: member.displayName || "Guest",
-      role: "guest",
-    };
-  }
 
   return {
     ok: false,
     status: 401,
     code: "auth_required",
-    message: "Sign in or join the session to connect video.",
+    message: "Sign in and join the session to connect video.",
   };
 }
 

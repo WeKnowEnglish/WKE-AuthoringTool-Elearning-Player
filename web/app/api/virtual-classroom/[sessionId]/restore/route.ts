@@ -45,8 +45,8 @@ export async function POST(_request: Request, context: RouteContext) {
       try { participant = { ...await requireWhiteboardStudent(session.classId), role: "member" }; }
       catch { return NextResponse.json({ error: "Sign in with an account enrolled in this class." }, { status: 403 }); }
     } else {
-      // Guests need their original signed membership; never create a new guest
-      // identity or elevate a supplied user id during recovery.
+      // One-off participants need the original membership AND a matching signed-in account.
+      // Never create an anonymous identity or elevate a supplied user id during recovery.
       const reader = await authorizeVirtualClassroomRuntimeReader({ session,
         hostCookie: cookieStore.get(VC_HOST_COOKIE)?.value,
         memberCookie: cookieStore.get(VC_MEMBER_COOKIE)?.value });

@@ -2,8 +2,6 @@ import { cookies } from "next/headers";
 import { after } from "next/server";
 import { NextResponse } from "next/server";
 import {
-  decodeVcMemberToken,
-  vcHostMatchesJoinCode,
   VC_HOST_COOKIE,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
@@ -14,7 +12,7 @@ import {
   type VcToolCommand,
 } from "@/lib/virtual-classroom/server/tools";
 import { mirrorVcRuntimePatchToLiveblocks } from "@/lib/virtual-classroom/server/runtime-mirror";
-import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
+import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import {
   applyClassroomRuntimeCommand,
   classroomRuntimeCommandAuthorityKind,
@@ -94,50 +92,16 @@ export async function POST(request: Request, context: RouteContext) {
   timer.setContext({ commandType: command.type, classId: session.classId });
 
   const cookieStore = await cookies();
-  const hostOk = vcHostMatchesJoinCode(
-    cookieStore.get(VC_HOST_COOKIE)?.value,
-    session.joinCode,
-  );
-  const member = decodeVcMemberToken(cookieStore.get(VC_MEMBER_COOKIE)?.value);
-  const isHost = hostOk || member?.role === "host";
-  const isMemberOfSession =
-    member?.sessionId === sessionId || member?.joinCode === session.joinCode;
-
-  let actorUserId: string | undefined;
+  const reader = await timer.measure("current_account_authorization", () => authorizeVirtualClassroomRuntimeReader({
+    session, hostCookie: cookieStore.get(VC_HOST_COOKIE)?.value, memberCookie: cookieStore.get(VC_MEMBER_COOKIE)?.value,
+  }));
+  if (!reader?.userId) return NextResponse.json({ error: "Sign in and join the classroom first." }, { status: 403 });
+  const isHost = reader.role === "host";
+  const actorUserId = reader.userId;
   if (VC_MEMBER_TOOL_TYPES.has(command.type)) {
-    if (!isHost && !isMemberOfSession) {
-      return NextResponse.json({ error: "Join the session first." }, { status: 403 });
-    }
-    // Students may only set their own status; force studentId from cookie.
-    if (command.type === "SET_OWN_STATUS" && !isHost) {
-      if (!member?.userId) {
-        return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
-      }
-      command = { ...command, studentId: member.userId };
-    }
-    actorUserId = member?.userId;
-  } else {
-    if (!isHost) {
-      return NextResponse.json({ error: "Host only." }, { status: 403 });
-    }
-    const signedSessionHost =
-      hostOk &&
-      member?.role === "host" &&
-      member.sessionId === session.id &&
-      member.joinCode === session.joinCode;
-    if (signedSessionHost) {
-      actorUserId = member.userId;
-    } else {
-      try {
-        const host = await timer.measure("host_authorization", () =>
-          requireVirtualClassroomSessionHost(session),
-        );
-        actorUserId = host.userId;
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Unauthorized";
-        return NextResponse.json({ error: message }, { status: 403 });
-      }
-    }
+    if (command.type === "SET_OWN_STATUS" && !isHost) command = { ...command, studentId: actorUserId };
+  } else if (!isHost) {
+    return NextResponse.json({ error: "Host only." }, { status: 403 });
   }
 
   let activeStudentIds: string[] | undefined;

@@ -48,11 +48,11 @@ describe("classroom restore endpoint", () => {
     mocks.session.mockResolvedValue({ ...session, classPhase: "waiting" });
     expect(await (await restore()).json()).toMatchObject({ landing: "waiting" });
   });
-  it("requires original verified membership for one-off guests", async () => {
+  it("requires original verified membership for signed-in one-off participants", async () => {
     mocks.session.mockResolvedValue({ ...session, classId: null });
     expect((await restore()).status).toBe(403);
-    mocks.reader.mockResolvedValue({ role: "member", userId: "guest-original", displayName: "Guest" });
-    expect(await (await restore()).json()).toMatchObject({ userId: "guest-original", role: "member" });
+    mocks.reader.mockResolvedValue({ role: "member", userId: "student-original", displayName: "Student" });
+    expect(await (await restore()).json()).toMatchObject({ userId: "student-original", role: "member" });
   });
   it("makes temporary provider failure retryable without claiming recovery", async () => {
     mocks.ensureMember.mockRejectedValue(new Error("Temporarily unavailable"));

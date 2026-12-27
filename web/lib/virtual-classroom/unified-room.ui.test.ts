@@ -57,7 +57,7 @@ async function render() { await act(async () => root.render(createElement(Harnes
 it("keeps host guest access and active recording stop controls beside the shared header", async () => {
   await render();
   expect(node.textContent).toContain("WeKnow English");
-  expect(node.textContent).toContain("Guest code");
+  expect(node.textContent).toContain("Classroom code");
   expect(node.textContent).toContain("DEMO12");
   expect(node.querySelector('[aria-label="Teacher self preview and call controls"]')).not.toBeNull();
   expect(node.textContent).toContain("Stop recording");
@@ -66,9 +66,9 @@ it("keeps host guest access and active recording stop controls beside the shared
   expect(state.leave).toHaveBeenCalledOnce(); expect(state.end).not.toHaveBeenCalled();
 });
 it("keeps guest controls out of enrolled rooms and learner views", async () => {
-  props.guest = false; await render(); expect(node.textContent).not.toContain("Guest code");
+  props.guest = false; await render(); expect(node.textContent).not.toContain("Classroom code");
   props.host = false; props.guest = true; await render();
-  expect(node.textContent).not.toContain("Guest code");
+  expect(node.textContent).not.toContain("Classroom code");
   expect(node.querySelector('[data-class-study-dock]')).toBeNull();
 });
 it("keeps recording and transcription visible to learners without host Stop permissions", async () => {

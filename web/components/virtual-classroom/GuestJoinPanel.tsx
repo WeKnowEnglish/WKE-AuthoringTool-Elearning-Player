@@ -8,7 +8,9 @@ export function GuestJoinPanel({ joinCode }: { joinCode: string }) {
   const [joinLink, setJoinLink] = useState("");
 
   async function copyJoinLink() {
-    const link = new URL("/virtual-classroom/join", window.location.origin).href;
+    const url = new URL("/virtual-classroom/join", window.location.origin);
+    url.searchParams.set("code", joinCode);
+    const link = url.href;
     try {
       await navigator.clipboard.writeText(link);
       setCopyStatus("copied");
@@ -56,8 +58,9 @@ export function GuestJoinPanel({ joinCode }: { joinCode: string }) {
           {copyStatus === "copied" ? "Join link copied." : copyStatus === "manual" ? "Copy this link manually." : ""}
         </p>
         <div className="mt-3 border-t border-[var(--teacher-border)] pt-2">
-          <p className="text-xs font-semibold text-[var(--teacher-muted)]">Guest code</p>
+          <p className="text-xs font-semibold text-[var(--teacher-muted)]">Classroom code</p>
           <code className="mt-1 block select-all text-lg font-bold tracking-widest">{joinCode}</code>
+          <p className="mt-1 text-xs">Students sign in to join.</p>
         </div>
       </div>
     </details>

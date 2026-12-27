@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const fake = vi.hoisted(()=>({native:true,snapshot:vi.fn()}));
 vi.mock("next/headers",()=>({cookies:async()=>({get:()=>undefined})}));
 vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:"class-a"})}));
-vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({resolveVirtualClassroomRuntimeReader:()=>({role:"host",userId:"teacher"})}));
+vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({authorizeVirtualClassroomRuntimeReader:async()=>({role:"host",userId:"teacher"})}));
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({getClassroomRuntimeSnapshot:fake.snapshot}));
 vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({classroomRealtimeNativeShellAuthorityReady:()=>fake.native}));
 import { GET } from "@/app/api/virtual-classroom/[sessionId]/runtime/route";

@@ -51,8 +51,10 @@ export async function authorizeVirtualClassroomRuntimeReader(input: {
   session: VirtualClassroomSessionRecord;
   hostCookie: string | null | undefined;
   memberCookie: string | null | undefined;
+  /** Only the session metadata endpoint may report that a signed-in member’s classroom ended. */
+  allowEndedMetadata?: boolean;
 }): Promise<VirtualClassroomRuntimeReader | null> {
-  if (input.session.status !== "active" || input.session.endedAt) return null;
+  if (!input.allowEndedMetadata && (input.session.status !== "active" || input.session.endedAt)) return null;
   const reader = resolveVirtualClassroomRuntimeReader(input);
   if (!reader) return null;
   try {
@@ -68,13 +70,10 @@ export async function authorizeVirtualClassroomRuntimeReader(input: {
     }
     const auth = await createClient();
     const { data: { user }, error } = await auth.auth.getUser();
-    if (error && error.name !== "AuthSessionMissingError") return null;
-    if (user) {
-      if (!getAppRole(user) || user.id !== reader.userId) return null;
-    } else if (!reader.userId?.startsWith("guest-")) {
-      return null;
-    }
-    return reader;
+    if (error || !user || !getAppRole(user) || user.id !== reader.userId) return null;
+    return { role: "member", userId: user.id,
+      displayName: (user.user_metadata?.display_name as string | undefined)?.trim() ||
+        reader.displayName || "Student" };
   } catch {
     return null;
   }

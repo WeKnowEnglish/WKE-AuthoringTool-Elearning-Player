@@ -4,7 +4,7 @@ import {
   VC_HOST_COOKIE,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
-import { resolveVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
+import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 import { classroomRealtimeNativeShellAuthorityReady } from "@/lib/classroom-realtime/shadow-mode";
@@ -30,7 +30,7 @@ export async function GET(
   timer.setContext({ classId: session.classId });
 
   const cookieStore = await cookies();
-  const reader = resolveVirtualClassroomRuntimeReader({
+  const reader = await authorizeVirtualClassroomRuntimeReader({
     session,
     hostCookie: cookieStore.get(VC_HOST_COOKIE)?.value,
     memberCookie: cookieStore.get(VC_MEMBER_COOKIE)?.value,

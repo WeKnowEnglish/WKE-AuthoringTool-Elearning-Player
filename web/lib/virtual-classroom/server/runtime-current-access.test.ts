@@ -74,9 +74,9 @@ describe("Virtual Classroom current membership", () => {
     user("student-b", "student");
     expect(await authorize(member("student-a"))).toBeNull();
   });
-  it("allows anonymous one-off guests issued by the join endpoint", async () => {
+  it("denies anonymous one-off guests even with a formerly valid member token", async () => {
     mocks.auth.mockResolvedValue({ data: { user: null }, error: { name: "AuthSessionMissingError" } });
-    expect(await authorize(member("guest-server-generated"), null, { classId: null })).toMatchObject({ role: "member" });
+    expect(await authorize(member("guest-server-generated"), null, { classId: null })).toBeNull();
     expect(await authorize(member("student-a"), null, { classId: null })).toBeNull();
   });
   it("denies a suspended teacher's one-off member cookie", async () => {

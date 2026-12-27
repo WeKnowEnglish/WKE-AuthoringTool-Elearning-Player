@@ -24,6 +24,7 @@ vi.mock("@/lib/virtual-classroom/server/runtime-snapshot", () => ({
   endClassroomRuntimeSnapshot: fake.endSnapshot,
 }));
 vi.mock("@/lib/daily/session-room", () => ({ clearDailyRoomOnSessionEnd: fake.daily }));
+vi.mock("@/lib/supabase/server",()=>({createClient:async()=>({auth:{getUser:async()=>({data:{user:{id:"synthetic-student",app_metadata:{role:"student"}}}})}})}));
 vi.mock("@/lib/whiteboard/product/access", () => ({ requireWhiteboardStudent: fake.student }));
 vi.mock("@/lib/env/liveblocks-server", () => ({ assertLiveblocksSecret: () => { throw new Error("Liveblocks unavailable"); } }));
 import { bootstrapVirtualClassroomHost } from "./host-bootstrap";

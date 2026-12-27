@@ -2,13 +2,11 @@ import { getAppRole } from "@/lib/auth/roles";
 import { NextResponse } from "next/server";
 import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
-import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
 import { createClient } from "@/lib/supabase/server";
 import {
   encodeVcMemberToken,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
-import { ensureVcMember } from "@/lib/virtual-classroom/server/liveblocks-session";
 import { getVirtualClassroomSessionByJoinCode } from "@/lib/virtual-classroom/server/session";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
 import {
@@ -90,6 +88,7 @@ export async function POST(request: Request) {
     }
     if (!nativeSupabaseShell) {
       try {
+        const { assertLiveblocksSecret } = await import("@/lib/env/liveblocks-server");
         assertLiveblocksSecret();
       } catch (error) {
         const message = error instanceof Error ? error.message : "Liveblocks is not configured.";
@@ -121,6 +120,7 @@ export async function POST(request: Request) {
 
     try {
       if (!nativeSupabaseShell) {
+        const { ensureVcMember } = await import("@/lib/virtual-classroom/server/liveblocks-session");
         await timer.measure("ensureMember", () =>
           ensureVcMember({
             roomId: session.liveblocksRoomId,

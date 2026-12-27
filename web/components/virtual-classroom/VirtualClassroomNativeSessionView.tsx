@@ -45,7 +45,7 @@ import type {
   VirtualClassroomLearnActivity,
   VirtualClassroomLearnStage as LearnStageId,
   VirtualClassroomUiMode,
-} from "@/lib/virtual-classroom/liveblocks/initial-storage";
+} from "@/lib/virtual-classroom/runtime-contract";
 import type { VirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
 import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 

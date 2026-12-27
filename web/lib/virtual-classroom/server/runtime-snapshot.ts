@@ -64,7 +64,7 @@ import { broadcastClassroomRuntimeUpdate } from "@/lib/classroom-realtime/server
 import { createLatestOnlyWorkQueue } from "@/lib/classroom-realtime/server/latest-only-queue";
 import { normalizeVirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
 import { applyInkCommand, createClassroomInk, type ClassroomInk, type InkCommand } from "@/lib/virtual-classroom/ink";
-import type { VcToolCommand } from "@/lib/virtual-classroom/server/tools";
+import type { VcToolCommand } from "@/lib/virtual-classroom/tool-command";
 
 type RuntimeSnapshotRow = {
   session_id: string;

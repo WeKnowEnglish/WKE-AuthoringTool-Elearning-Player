@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { VirtualClassroomSessionGate } from "@/components/virtual-classroom/VirtualClassroomSessionView";
 import { canHostLive, isTeacher } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
+import { TeacherClassroomWindowGate } from '@/components/teacher/TeacherClassroomWindowGate';
 
 export const dynamic = "force-dynamic";
 
@@ -18,5 +19,5 @@ export default async function TeacherVirtualClassroomSessionPage() {
   if (!user || !isTeacher(user) || !canHostLive(user)) {
     redirect("/teacher/classes?notice=live_requires_plus");
   }
-  return <VirtualClassroomSessionGate currentUserId={user.id} />;
+  return <TeacherClassroomWindowGate><VirtualClassroomSessionGate currentUserId={user.id} /></TeacherClassroomWindowGate>;
 }

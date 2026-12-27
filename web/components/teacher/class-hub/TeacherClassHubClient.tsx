@@ -1,4 +1,5 @@
 "use client";
+import { TeacherClassroomLink } from "@/components/teacher/TeacherClassroomLink";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -177,7 +178,7 @@ export function TeacherClassHubClient({
         description={<div className="flex flex-wrap items-center gap-3">
           <span>{studentCount} student{studentCount === 1 ? "" : "s"} · {classKind === "trial" ? "Trial" : "Regular"}{archived ? " · Archived" : ""}</span>
           {!isLight && pendingSentenceTotal > 0 ? <button type="button" className="text-amber-800 underline" onClick={() => setTab("students")}>{pendingSentenceTotal} sentence{pendingSentenceTotal === 1 ? "" : "s"} waiting for review</button> : null}
-          {!isLight && activeSession ? <Link href={`/teacher/virtual-classroom/${activeSession.sessionId}`} className="font-semibold text-teal-800 underline">Classroom live</Link> : null}
+          {!isLight && activeSession ? <TeacherClassroomLink href={`/teacher/virtual-classroom/${activeSession.sessionId}`} className="font-semibold text-teal-800 underline">Classroom live</TeacherClassroomLink> : null}
         </div>}
         actions={<>
           {liveAction}

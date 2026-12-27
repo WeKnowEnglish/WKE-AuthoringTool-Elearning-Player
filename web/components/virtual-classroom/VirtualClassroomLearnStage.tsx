@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRoomResource } from "@/lib/classroom-resources/client";
+import { useClassroomTeaching } from './ClassroomTeachingContext';
 import { ClassroomActivityChooser, ClassroomActivityTrigger } from "./ClassroomActivityChooser";
 import { RoomResourceStage } from "@/components/classroom-resources/RoomResourceStage";
 
@@ -114,7 +115,9 @@ export function VirtualClassroomLearnStage({
   const nativeActivity = useRoomResource(sessionId, true);
   const showDefaultBoard = !whiteboardLive && (learnStage === "whiteboard" ||
     (learnStage === "activity" && !learnActivity && !activeActivity?.kind));
-  const classInk = useClassroomInk(sessionId, showDefaultBoard && !nativeActivity.room.resource_id);
+  const teaching = useClassroomTeaching();
+  const persistedInk = useClassroomInk(teaching?.available ? undefined : sessionId, showDefaultBoard && !nativeActivity.room.resource_id);
+  const classInk = teaching?.available ? { ...teaching.controller, supported: true } : persistedInk;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [boundSteps, setBoundSteps] = useState<VirtualClassroomLearnActivity[]>([]);
   const [bank, setBank] = useState<BankItem[]>([]);

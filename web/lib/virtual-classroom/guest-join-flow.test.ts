@@ -89,6 +89,8 @@ let container: HTMLDivElement;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.name = 'wke-classroom-guest-flow-test';
+  vi.spyOn(window, 'open').mockReturnValue(null);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubEnv("NEXT_PUBLIC_CLASSROOM_REALTIME_SHADOW", "false");
   vi.stubEnv("VIRTUAL_CLASSROOM_COOKIE_SECRET", "local-test-cookie-signing-secret");
@@ -121,6 +123,8 @@ afterEach(async () => {
   Reflect.deleteProperty(navigator, "clipboard");
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  window.name = '';
+  vi.restoreAllMocks();
 });
 
 async function visit(path: string, page: ReactNode) {

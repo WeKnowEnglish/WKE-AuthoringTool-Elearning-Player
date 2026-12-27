@@ -7,6 +7,7 @@ import { presentationElementsForSlide } from '@/lib/learning-tracks/presentation
 import type { LearningTrackPresentationSlide } from '@/lib/learning-tracks/composition-types';
 import { blankSlide } from '@/lib/classroom-resources/model';
 import { useResourceDocument } from '@/lib/classroom-resources/client';
+import { ClassroomPageInk } from '@/components/virtual-classroom/ClassroomPageInk';
 
 const WritingEditor = dynamic(() => import('./SharedWritingEditor').then(module => module.SharedWritingEditor), { ssr: false });
 const SlideEditor = dynamic(() => import('@/components/teacher/activity-builder/PresentationSlideCanvasEditor').then(module => module.PresentationSlideCanvasEditor), { ssr: false });
@@ -38,11 +39,11 @@ export function ResourceWorkspace({ id, roomId, host, slideIndex = 0, onSlide, o
     {error ? <p role="alert" className="mx-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{error} Keep this page open while it retries, or download a copy.</p> : null}
     {loaded ? loaded.resource.kind === 'document'
       ? <div className="min-h-0 flex-1 overflow-auto p-2"><WritingEditor doc={loaded.doc} editable={loaded.editable} /></div>
-      : <SlideDeck doc={loaded.doc} editable={host && loaded.editable} slideIndex={slideIndex} onSlide={onSlide} header={header} /> : null}
+      : <SlideDeck resourceId={id} doc={loaded.doc} editable={host && loaded.editable} slideIndex={slideIndex} onSlide={onSlide} header={header} /> : null}
   </section>;
 }
 
-function SlideDeck({ doc, editable, slideIndex, onSlide, header }: { doc: Y.Doc; editable: boolean; slideIndex: number; onSlide?: (index: number) => Promise<void>; header: ReactNode }) {
+function SlideDeck({ resourceId, doc, editable, slideIndex, onSlide, header }: { resourceId: string; doc: Y.Doc; editable: boolean; slideIndex: number; onSlide?: (index: number) => Promise<void>; header: ReactNode }) {
   const [slides, setSlides] = useState<LearningTrackPresentationSlide[]>([]);
   const [editing, setEditing] = useState(!onSlide);
   const [localIndex, setLocalIndex] = useState(0);
@@ -74,12 +75,12 @@ function SlideDeck({ doc, editable, slideIndex, onSlide, header }: { doc: Y.Doc;
     </div> : null}
     </div>
     {error ? <p role="alert" className="p-2 text-sm text-red-800">{error}</p> : null}
-    {slide && editing && editable ? <div className="min-h-0 flex-1 overflow-hidden"><SlideEditor key={slide.id} slide={slide} onChange={value => doc.getMap('slides').set(value.id, value)} /></div>
-      : slide ? <SlideSurface slide={slide} /> : <p role="status" className="p-4">Opening slides…</p>}
+    {slide && editing && editable ? <div className="min-h-0 flex-1 overflow-hidden"><ClassroomPageInk hidden pageKey={`resource:${resourceId}:${slide.id}`} /><SlideEditor key={slide.id} slide={slide} onChange={value => doc.getMap('slides').set(value.id, value)} /></div>
+      : slide ? <SlideSurface slide={slide} pageKey={`resource:${resourceId}:${slide.id}`} /> : <p role="status" className="p-4">Opening slides…</p>}
   </div>;
 }
 
-function SlideSurface({ slide }: { slide: LearningTrackPresentationSlide }) {
+function SlideSurface({ slide, pageKey }: { slide: LearningTrackPresentationSlide; pageKey: string }) {
   return <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2" style={{ containerType: 'size' }}>
     <div aria-label="Presented slide" className="relative aspect-video max-w-5xl overflow-hidden rounded-lg border border-slate-200 shadow-sm" style={{ backgroundColor: slide.backgroundColor, containerType: 'inline-size', width: 'max(0px, min(calc(100cqw - 1rem), calc((100cqh - 1rem) * 16 / 9)))' }}>
       {presentationElementsForSlide(slide).map(element => <div key={element.id} className="absolute" style={{ left: `${element.xPercent}%`, top: `${element.yPercent}%`, width: `${element.widthPercent}%`, height: `${element.heightPercent}%`, zIndex: 10 + element.zIndex }}>
@@ -87,6 +88,7 @@ function SlideSurface({ slide }: { slide: LearningTrackPresentationSlide }) {
           style={{ color: element.textColor, fontSize: `clamp(12px, calc(${element.textSizePx} * 100cqw / 960), ${element.textSizePx}px)`, lineHeight: 1.2 }}>{element.text}</div>
           : <div className="h-full w-full" style={{ backgroundColor: element.fillColor, borderRadius: element.shape === 'ellipse' ? '9999px' : '.5rem' }} />}
       </div>)}
+      <ClassroomPageInk pageKey={pageKey} />
     </div>
   </div>;
 }

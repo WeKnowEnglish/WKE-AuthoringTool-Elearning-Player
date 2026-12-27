@@ -93,7 +93,9 @@ describe("Daily Beta Study media", () => {
     expect(document.body.querySelector('[role="group"][aria-label="Classroom controls"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);
     await act(async () => root.render(createElement(BetaDailyStudyMedia,{...props,study:true})));
-    expect(dock.querySelector('[data-camera-tile] button[aria-label="Classroom controls"]')).not.toBeNull();
+    expect(dock.querySelector('[data-camera-tile] button[aria-label="Classroom controls"]')).toBeNull();
+    expect(dock.querySelector('[aria-label="Turn microphone on"]')).not.toBeNull();
+    expect(dock.textContent).toContain('Teacher tools');
     expect(daily.join).toHaveBeenCalledOnce();
     expect(daily.destroy).not.toHaveBeenCalled();
   });

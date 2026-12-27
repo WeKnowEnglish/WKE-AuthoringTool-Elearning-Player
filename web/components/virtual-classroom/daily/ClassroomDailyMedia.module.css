@@ -424,3 +424,13 @@
 
 [data-compact-media] .gallery[data-study][data-dock] { min-height: 2.25rem; }
 [data-compact-media] .gallery:not([data-study]) .others:has(> .empty) { position: absolute; bottom: 1rem; left: 0; right: 0; }
+.controlLabel { display: none; }
+.expandedControls .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+.expandedControls .icon { width: auto; height: auto; min-height: 2.25rem; padding: .375rem; gap: .25rem; font-size: .6875rem; text-align: left; }
+.expandedControls .controlLabel { display: inline; }
+.teacherTools { display: grid; min-height: 0; gap: .5rem; overflow-y: auto; overscroll-behavior: contain; padding: .25rem; color: #183e3c; }
+.teacherTools h2 { margin: 0; font-size: .8125rem; font-weight: 750; }
+.teacherTools button { color: inherit; }
+.teacherTools > div:not(:last-child) button { min-height: 2rem; font-size: .75rem; }
+.dock { max-height: calc(100dvh - 13rem); grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+.dock .tile { max-height: 18dvh; }

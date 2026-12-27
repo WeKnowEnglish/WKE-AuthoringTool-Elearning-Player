@@ -281,7 +281,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     </section>
   </main>;
 
-  return <ClassroomRoom host={host} view={view} compact={customDaily} studyLayout={studyLayout} data-classroom-shell="beta"
+  return <ClassroomRoom inkController={sharedInkController} host={host} view={view} compact={customDaily} studyLayout={studyLayout} data-classroom-shell="beta"
     inert={shareFocused || undefined} aria-hidden={shareFocused || undefined} style={themeVars}>
     {feedback}
     {/* This panel stays in the same React position in both views: resizing never rejoins video. */}

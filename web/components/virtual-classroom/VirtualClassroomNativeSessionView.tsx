@@ -445,15 +445,11 @@ export function VirtualClassroomNativeSessionView(props: Props) {
     });
   };
   const isMeeting = runtime.uiMode === "meeting";
-  const openClassroomPen = async () => {
-    if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
-    setLearnStage("whiteboard");
-  };
   const whiteboardLive = runtime.activeActivity.kind === "whiteboard";
   const currentPickIds = runtime.picker.currentStudentIds;
 
   return (
-    <ClassroomRoom host={role === "host"} view={isMeeting ? "meeting" : "learn"}
+    <ClassroomRoom inkSessionId={sessionId} host={role === "host"} view={isMeeting ? "meeting" : "learn"}
       data-classroom-shell="supabase-native">
       {error ? (
         <p className="fixed left-1/2 top-3 z-50 max-w-md -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-sm text-red-700 shadow-lg">
@@ -580,7 +576,6 @@ export function VirtualClassroomNativeSessionView(props: Props) {
             hasWordCardsActivity={runtime.activeActivity.kind === "word_cards"}
             whiteboardLive={whiteboardLive}
             onCommand={runToolCommand}
-            onOpenPen={() => { if (role === "host") void openClassroomPen(); }}
             source="supabase"
             timer={runtime.timer}
             status={runtime.classroomStatus}

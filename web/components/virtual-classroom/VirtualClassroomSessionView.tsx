@@ -496,10 +496,6 @@ export function VirtualClassroomSessionView({
   }, [sessionId]);
 
   const isMeeting = uiMode === "meeting";
-  const openClassroomPen = async () => {
-    if (isMeeting) await runToolCommand({ type: "SET_UI_MODE", mode: "learn" });
-    setLearnStage("whiteboard");
-  };
 
   if (ended || status === "ended") {
     return (
@@ -544,7 +540,7 @@ export function VirtualClassroomSessionView({
   }
 
   return (
-    <ClassroomRoom host={role === "host"} view={isMeeting ? "meeting" : "learn"}
+    <ClassroomRoom inkSessionId={sessionId} host={role === "host"} view={isMeeting ? "meeting" : "learn"}
       data-classroom-shell="liveblocks-compat">
       <ClassroomConnectionStatus sessionId={sessionId} role={role} />
       {busy === "tools" ? <p role="status" className="pointer-events-none fixed left-1/2 top-3 z-50 -translate-x-1/2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700 shadow">Updating classroom…</p> : null}
@@ -685,7 +681,6 @@ export function VirtualClassroomSessionView({
           hasWordCardsActivity={activeActivity?.kind === "word_cards"}
           whiteboardLive={activeActivity?.kind === "whiteboard"}
           onCommand={runToolCommand}
-          onOpenPen={() => { if (role === "host") void openClassroomPen(); }}
         />
       </div>
       ) : null}

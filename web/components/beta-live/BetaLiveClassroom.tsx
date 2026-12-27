@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useRoomResource } from '@/lib/classroom-resources/client';
-import { ResourcePicker } from '@/components/classroom-resources/ResourcePicker';
+import { ClassroomActivityChooser, ClassroomActivityTrigger } from '@/components/virtual-classroom/ClassroomActivityChooser';
 import { RoomResourceStage } from '@/components/classroom-resources/RoomResourceStage';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -335,7 +335,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
             <span className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white">Activities</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {host ? <button type="button" disabled={busy} className={`min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 disabled:opacity-50 ${styles.chooseActivity}`} onClick={() => void openActivities()}>Choose activity</button> : null}
+            {host ? <ClassroomActivityTrigger disabled={busy} className={styles.chooseActivity} onClick={() => void openActivities()} /> : null}
             {view === 'learn' ? tools : null}
             {host && session?.activity_id && !nativeActivity.room.resource_id ? <>
               <button type="button" aria-label="Previous" title="Previous page" disabled={busy || session.screen_index <= 0} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 disabled:opacity-40" onClick={() => void present(session.activity_id, session.screen_index - 1)}><ChevronLeft className="h-4 w-4" /></button>
@@ -370,11 +370,13 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     </div>
     {!customDaily && view === 'learn' && !mobileVideoOpen ? <button type="button" className="fixed bottom-20 right-3 z-40 min-h-11 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 shadow-md sm:hidden" onClick={() => setMobileVideoOpen(true)}>Video</button> : null}
 
-    {panel === 'activities' && host ? <ClassroomPanel manageFocus={studyEnabled} title="My activities" onClose={() => setPanel(null)}>
-      <div className="mb-4"><ResourcePicker roomId={sessionId} disabled={busy} onSelect={async id => {
+    {panel === 'activities' && host ? <ClassroomActivityChooser roomId={sessionId} disabled={busy}
+      onClose={() => setPanel(null)} whiteboardLabel={customDaily ? "Whiteboard" : "Blank classroom"}
+      onWhiteboard={() => { void present(null).then(ok => { if (ok) showStudyActivity(); }); }}
+      onSelectResource={async id => {
         if (!(await present(null))) throw new Error('Could not switch activities. Please retry.');
         await nativeActivity.select(id); showStudyActivity();
-      }} /></div>
+      }}>
       <p className="mb-3 text-sm text-slate-600">Or choose a saved lesson activity. Students follow the page you present.</p>
       <label className="block text-sm font-bold text-slate-800">Activity
         <select value={session?.activity_id || ''} disabled={busy} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal" onChange={async e => {
@@ -391,7 +393,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
         className="mt-3 min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50"
         onClick={showStudyActivity}>Return to current activity</button> : null}
       {!activities.length ? <p className="mt-3 text-sm text-slate-600">Save an activity from the WKE Library to My activities before teaching.</p> : null}
-    </ClassroomPanel> : null}
+    </ClassroomActivityChooser> : null}
     {panel === 'responses' && session ? <ClassroomPanel manageFocus={studyLayout} title={host ? 'Student responses' : 'Your answer'} onClose={() => setPanel(null)}>
       {host ? <>
         <p className="text-xs text-slate-600">Use responses to check understanding and give feedback. Only you see all student answers.</p>

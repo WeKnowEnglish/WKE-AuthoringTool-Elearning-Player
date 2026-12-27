@@ -14,8 +14,8 @@ export function ClassroomLearnBoard({ controller, host }: { controller: Pick<Ret
 
   return (
     <section aria-label="Shared whiteboard" className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 text-xs text-slate-800">
-        <strong className="mr-auto">Class whiteboard</strong>
+      <div className="order-last flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800" aria-label="Whiteboard controls">
+        <strong className="sr-only">Class whiteboard</strong>
         {host && ink ? <>
           <button className="rounded border border-slate-200 px-2 py-1" type="button"
             aria-pressed={ink.studentPens} onClick={() => void send({ action: "student_pens", enabled: !ink.studentPens })}>

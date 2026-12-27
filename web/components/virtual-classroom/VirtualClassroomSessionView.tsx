@@ -20,6 +20,7 @@ import { ClassroomConnectionStatus, VirtualClassroomRoomShell } from "@/componen
 import { launchWhiteboardInLearn } from "@/lib/virtual-classroom/client/launch-whiteboard";
 import {
   collabDiagnosticExportEnabled,
+  collabDiagnosticPanelEnabled,
   exportCollabDiagnosticEvents,
 } from "@/lib/collab-diagnostics/client";
 import { diagnosticFetch, recordAppDiagnostic } from "@/lib/app-diagnostics/client";
@@ -553,7 +554,7 @@ export function VirtualClassroomSessionView({
         </p>
       ) : null}
 
-      {shadowHealth.enabled ? (
+      {role === "host" && collabDiagnosticPanelEnabled() && shadowHealth.enabled ? (
         <div className="fixed bottom-3 left-3 z-50 rounded-lg border border-slate-300 bg-white/95 px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm">
           <p>Realtime pilot</p>
           <p className={shadowHealth.snapshot === "loaded" ? "text-emerald-700" : "text-rose-700"}>

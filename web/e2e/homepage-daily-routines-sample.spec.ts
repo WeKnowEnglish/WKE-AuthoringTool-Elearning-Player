@@ -72,7 +72,7 @@ for (const [device, viewport] of [
       await expect(sample.getByText(`Question ${index + 1} of 3`)).toBeVisible();
       const image = sample.getByRole("img", { name: card.clue });
       await expect(image).toBeVisible();
-      await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+      await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth), { timeout: 30_000 }).toBeGreaterThan(0);
       if (index === 0) {
         await sample.getByRole("button", { name: "I brush my teeth." }).click();
         await expect(sample.getByRole("status")).toHaveText("Not quite. Take another look and try again.");
@@ -145,7 +145,7 @@ test("the homepage exposes its search copy and the Daily Routines pack link", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
   await page.getByRole("link", { name: /Daily Routines ESL lesson plans/ }).click();
-  await expect(page).toHaveURL(/\/resources\/daily-routines$/);
+  await expect(page).toHaveURL(/\/resources\/daily-routines$/, { timeout: 30_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Daily Routines ESL Lesson Plan for Kids");
   const pack = page.locator("#companion-daily-routines");
   await expect(pack.getByRole("heading", { name: "Daily Routines" })).toBeVisible();

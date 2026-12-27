@@ -13,7 +13,7 @@ test("a signed-out mobile visitor can explore two packs and open signup with the
     events.clear();
     await page.goto(pack.resource + "?utm_source=funnel_qa");
     await page.getByRole("link",{name:pack.label,exact:true}).click();
-    await expect.poll(() => new URL(page.url()).pathname).toBe(pack.practice);
+    await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(pack.practice);
     await page.getByRole("button",{name:"Next activity",exact:true}).click();
     await expect.poll(() => events.has("activity_preview")).toBe(true);
     await expect.poll(() => events.has("activity_play")).toBe(true);

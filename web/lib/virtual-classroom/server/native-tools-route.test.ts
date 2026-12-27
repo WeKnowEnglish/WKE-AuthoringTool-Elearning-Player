@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const fake = vi.hoisted(() => ({native:true, apply:vi.fn(), legacy:vi.fn(), mirror:vi.fn(), roster:vi.fn(), after:[] as Promise<unknown>[]}));
+const fake = vi.hoisted(() => ({native:true, legacyAdapterLoads:0, mirrorAdapterLoads:0, apply:vi.fn(), legacy:vi.fn(), mirror:vi.fn(), roster:vi.fn(), after:[] as Promise<unknown>[]}));
 vi.mock("next/headers",()=>({cookies:async()=>({get:()=>undefined})}));
 vi.mock("next/server",async load=>({...await load<typeof import("next/server")>(),after:(fn:()=>Promise<unknown>)=>fake.after.push(fn())}));
 vi.mock("@/lib/virtual-classroom/session-cookie",()=>({vcHostMatchesJoinCode:()=>true,decodeVcMemberToken:()=>({role:"host",sessionId:"vcs_TEST",joinCode:"TEST",userId:"teacher"}),VC_HOST_COOKIE:"host",VC_MEMBER_COOKIE:"member"}));
 vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({authorizeVirtualClassroomRuntimeReader:async()=>({role:"host",userId:"teacher"})}));
 vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:"class-a",joinCode:"TEST",liveblocksRoomId:"old-room"})}));
-vi.mock("@/lib/virtual-classroom/server/tools",()=>({applyVcToolCommand:fake.legacy,VC_MEMBER_TOOL_TYPES:new Set(["SET_OWN_STATUS"])}));
-vi.mock("@/lib/virtual-classroom/server/runtime-mirror",()=>({mirrorVcRuntimePatchToLiveblocks:fake.mirror}));
+vi.mock("@/lib/virtual-classroom/server/tools",()=>{fake.legacyAdapterLoads++;return {applyVcToolCommand:fake.legacy};});
+vi.mock("@/lib/virtual-classroom/server/runtime-mirror",()=>{fake.mirrorAdapterLoads++;return {mirrorVcRuntimePatchToLiveblocks:fake.mirror};});
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({
   applyClassroomRuntimeCommand:fake.apply,
   classroomRuntimeCommandAuthorityKind:()=>"tool",
@@ -28,6 +28,7 @@ it("commits native tools without writing or mirroring the old provider",async()=
   const response=await send();await Promise.all(fake.after);
   expect(response.status).toBe(200);expect(await response.json()).toMatchObject({compatibilityMirror:"disabled"});
   expect(fake.legacy).not.toHaveBeenCalled();expect(fake.mirror).not.toHaveBeenCalled();
+  expect(fake.legacyAdapterLoads).toBe(0);expect(fake.mirrorAdapterLoads).toBe(0);
 });
 it("uses an authoritative empty roster instead of falling back to Liveblocks",async()=>{
   expect((await send("PICK")).status).toBe(200);await Promise.all(fake.after);
@@ -37,8 +38,15 @@ it("does not use an old provider when the native roster or command is unavailabl
   fake.roster.mockRejectedValue(new Error("Offline"));expect((await send("PICK")).status).toBe(503);
   fake.apply.mockResolvedValue({handled:false});expect((await send()).status).toBe(400);
   expect(fake.legacy).not.toHaveBeenCalled();expect(fake.mirror).not.toHaveBeenCalled();
+  expect(fake.legacyAdapterLoads).toBe(0);expect(fake.mirrorAdapterLoads).toBe(0);
 });
 it("preserves the deliberate compatibility mirror for unmigrated rooms",async()=>{
   fake.native=false;expect((await send()).status).toBe(200);await Promise.all(fake.after);
   expect(fake.mirror).toHaveBeenCalledOnce();
+});
+
+it("loads the legacy adapter only for a deliberate compatibility command",async()=>{
+  fake.native=false;fake.apply.mockResolvedValue({handled:false});fake.legacy.mockResolvedValue({ok:true});
+  expect((await send()).status).toBe(200);await Promise.all(fake.after);
+  expect(fake.legacyAdapterLoads).toBe(1);expect(fake.legacy).toHaveBeenCalledOnce();
 });

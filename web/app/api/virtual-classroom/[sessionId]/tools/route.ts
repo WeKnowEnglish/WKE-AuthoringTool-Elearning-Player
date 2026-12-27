@@ -7,11 +7,9 @@ import {
 } from "@/lib/virtual-classroom/session-cookie";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 import {
-  applyVcToolCommand,
   VC_MEMBER_TOOL_TYPES,
   type VcToolCommand,
-} from "@/lib/virtual-classroom/server/tools";
-import { mirrorVcRuntimePatchToLiveblocks } from "@/lib/virtual-classroom/server/runtime-mirror";
+} from "@/lib/virtual-classroom/tool-command";
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import {
   applyClassroomRuntimeCommand,
@@ -147,10 +145,10 @@ export async function POST(request: Request, context: RouteContext) {
   if (authorityResult.handled) {
     after(async () => {
       await Promise.all([
-        native ? Promise.resolve() : mirrorVcRuntimePatchToLiveblocks({
+        native ? Promise.resolve() : import("@/lib/virtual-classroom/server/runtime-mirror").then(({ mirrorVcRuntimePatchToLiveblocks }) => mirrorVcRuntimePatchToLiveblocks({
           roomId: session.liveblocksRoomId,
           patch: authorityResult.patch,
-        }),
+        })),
         authorityResult.changed.length
           ? broadcastClassroomRealtimeEvent({
               type: "runtime:patch",
@@ -176,6 +174,7 @@ export async function POST(request: Request, context: RouteContext) {
 
   if (native) return NextResponse.json({ error: "This command is unavailable in this classroom." }, { status: 400 });
 
+  const { applyVcToolCommand } = await import("@/lib/virtual-classroom/server/tools");
   const result = await timer.measure("liveblocks_command", () =>
     applyVcToolCommand({
       roomId: session.liveblocksRoomId,

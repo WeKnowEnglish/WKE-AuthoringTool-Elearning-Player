@@ -11,7 +11,6 @@ import { ensureVirtualClassroomHostRoom } from "@/lib/virtual-classroom/server/h
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
-import { ensureVcMember } from "@/lib/virtual-classroom/server/liveblocks-session";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import {
   classroomRealtimeNativeShellAuthorityReady,
@@ -73,7 +72,10 @@ export async function POST(_request: Request, context: RouteContext) {
         title: session.title,
         teacher: participant,
       });
-      else await ensureVcMember({ roomId: session.liveblocksRoomId, ...participant });
+      else {
+        const { ensureVcMember } = await import("@/lib/virtual-classroom/server/liveblocks-session");
+        await ensureVcMember({ roomId: session.liveblocksRoomId, ...participant });
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Room unavailable.";
       return NextResponse.json({ error: message }, { status: 503 });

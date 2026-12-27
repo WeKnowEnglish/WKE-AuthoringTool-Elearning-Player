@@ -8,6 +8,7 @@ vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({getClassroomRunt
 vi.mock("@/lib/live-game/server/liveblocks-client",()=>({getLiveblocksServerClient:()=>({getStorageDocument:m.storage})}));
 vi.mock("@/lib/supabase/service-role-client",()=>({createServiceRoleSupabase:()=>({})}));
 vi.mock("@/lib/studio-activities/load",()=>({getStudioActivityById:m.activity}));
+vi.mock("@liveblocks/client",()=>{throw new Error("Provider-neutral activity read imported Liveblocks client");});
 import {GET} from "@/app/api/virtual-classroom/[sessionId]/learn-activity/pack/route";
 const choice={activityId:"activity-a",format:"learning_track",title:"Saved track",playPath:"/pilots/track"};
 const request=()=>GET(new Request("https://preview.example/api/test"),{params:Promise.resolve({sessionId:"vcs_TEST"})});

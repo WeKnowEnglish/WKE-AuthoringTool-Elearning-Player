@@ -9,7 +9,7 @@ import {
   VC_HOST_COOKIE,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
-import { normalizeVirtualClassroomLearnActivity } from "@/lib/virtual-classroom/liveblocks/initial-storage";
+import { normalizeVirtualClassroomLearnActivity } from "@/lib/virtual-classroom/runtime-contract";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 
 type RouteContext = { params: Promise<{ sessionId: string }> };

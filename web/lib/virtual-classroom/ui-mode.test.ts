@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeVirtualClassroomUiMode } from "@/lib/virtual-classroom/liveblocks/initial-storage";
+import { normalizeVirtualClassroomUiMode } from "@/lib/virtual-classroom/runtime-contract";
 
 describe("normalizeVirtualClassroomUiMode", () => {
   it("accepts learn", () => {

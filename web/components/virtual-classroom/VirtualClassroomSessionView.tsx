@@ -40,7 +40,7 @@ import {
   type VirtualClassroomLearnActivity,
   type VirtualClassroomLearnStage as LearnStageId,
   type VirtualClassroomUiMode,
-} from "@/lib/virtual-classroom/liveblocks/initial-storage";
+} from "@/lib/virtual-classroom/runtime-contract";
 import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 import {

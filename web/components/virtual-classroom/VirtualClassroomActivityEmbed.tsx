@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { StudioActivityFormat } from "@/lib/studio-activities/types";
 import { spacePackToLessonScreens } from "@/lib/teacher-space/pack-to-screens";
-import type { VirtualClassroomLearnActivity } from "@/lib/virtual-classroom/liveblocks/initial-storage";
+import type { VirtualClassroomLearnActivity } from "@/lib/virtual-classroom/runtime-contract";
 
 const LessonPlayer = dynamic(
   () =>

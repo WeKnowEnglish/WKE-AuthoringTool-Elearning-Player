@@ -14,7 +14,7 @@ import type { StudioActivityFormat } from "@/lib/studio-activities/types";
 import type {
   VirtualClassroomLearnActivity,
   VirtualClassroomLearnStage,
-} from "@/lib/virtual-classroom/liveblocks/initial-storage";
+} from "@/lib/virtual-classroom/runtime-contract";
 import { useClassroomInk } from "@/lib/virtual-classroom/client/use-classroom-ink";
 import { ClassroomLearnBoard } from "./ClassroomLearnBoard";
 import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";

@@ -10,7 +10,7 @@ export function teacherWorkspaceNavigation({ teacherTier, isBeta, isAdmin }: {
 }): TeacherNavigationGroup[] {
   if (isBeta && !isAdmin) return [
     { label: "Classes", links: TEACHER_BETA_LINKS.filter(item => item.label === "Classes") },
-    { label: "Activities", links: TEACHER_BETA_LINKS.filter(item => ["My activities", "Create", "WKE Library"].includes(item.label)) },
+    { label: "Activities", links: [...TEACHER_BETA_LINKS.filter(item => ["My activities", "Create", "WKE Library"].includes(item.label)), { label: "Documents & slides", href: "/teacher/classroom-activities" }] },
     { label: "Live teaching", links: TEACHER_BETA_LINKS.filter(item => item.label === "Live teaching") },
     { label: "Help", links: [
       ...TEACHER_BETA_LINKS.filter(item => item.label === "Start here"),
@@ -26,6 +26,7 @@ export function teacherWorkspaceNavigation({ teacherTier, isBeta, isAdmin }: {
     { label: "Activity Builder", links: [
       { label: "WKE Library", href: "/teacher/activity-builder/library" },
       { label: "Track builder", href: "/teacher/activity-builder/tracks" },
+      { label: "Documents & slides", href: "/teacher/classroom-activities" },
       { label: "Vocabulary lists", href: "/teacher/activity-builder/vocabulary-lists" },
       { label: "Quiz builder", href: "/teacher/activity-builder/quizzes" },
       { label: "Hotspots", href: "/teacher/activity-builder/hotspots" },

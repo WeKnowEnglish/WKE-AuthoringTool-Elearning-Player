@@ -2,6 +2,9 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useRoomResource } from '@/lib/classroom-resources/client';
+import { ResourcePicker } from '@/components/classroom-resources/ResourcePicker';
+import { RoomResourceStage } from '@/components/classroom-resources/RoomResourceStage';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { DailyCall } from '@daily-co/daily-js';
@@ -80,6 +83,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
   const dailyTheme = useMemo(() => dailyThemeFromTeacherTheme(theme), [theme]);
   const generation = useRef(0);
   const host = admission?.host ?? session?.teacher_id === userId;
+  const nativeActivity = useRoomResource(sessionId, Boolean(admission));
   const changeView = useCallback((nextView: BetaRoomView) => {
     focusStudyStage.current = true;
     setView(nextView);
@@ -178,6 +182,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     try {
       const snapshot = await send('present', { activityId, screenIndex });
       if (attempt !== generation.current) return false;
+      if (nativeActivity.room.resource_id) await nativeActivity.select(null);
       apply(snapshot);
       return true;
     } catch (e) {
@@ -332,7 +337,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           <div className="flex flex-wrap items-center gap-2">
             {host ? <button type="button" disabled={busy} className={`min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 disabled:opacity-50 ${styles.chooseActivity}`} onClick={() => void openActivities()}>Choose activity</button> : null}
             {view === 'learn' ? tools : null}
-            {host && session?.activity_id ? <>
+            {host && session?.activity_id && !nativeActivity.room.resource_id ? <>
               <button type="button" aria-label="Previous" title="Previous page" disabled={busy || session.screen_index <= 0} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 disabled:opacity-40" onClick={() => void present(session.activity_id, session.screen_index - 1)}><ChevronLeft className="h-4 w-4" /></button>
               <span className="text-xs font-semibold text-slate-600">{length ? `${session.screen_index + 1} / ${length}` : ''}</span>
               <button type="button" aria-label="Next" title="Next page" disabled={busy || session.screen_index + 1 >= length} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 disabled:opacity-40" onClick={() => void present(session.activity_id, session.screen_index + 1)}><ChevronRight className="h-4 w-4" /></button>
@@ -340,12 +345,15 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           </div>
         </section>
         <section ref={activityStage} tabIndex={-1} aria-label="Shared learning activity" className={`relative flex min-h-0 flex-1 flex-col overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm ${styles.activity}`}>
-          {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : customDaily ? <ClassroomLearnBoard controller={sharedInkController} host={host} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+          <RoomResourceStage id={nativeActivity.room.resource_id} roomId={sessionId} host={host} slideIndex={nativeActivity.room.slide_index}
+            onSlide={index => nativeActivity.slide(nativeActivity.room.resource_id!, index)} onClose={async () => { await nativeActivity.select(null); await openActivities(); }}>
+            {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : customDaily ? <ClassroomLearnBoard controller={sharedInkController} host={host} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <BookOpen className="h-10 w-10 text-teal-700" aria-hidden />
             <h2 className="text-xl font-bold text-slate-900">Ready to learn</h2>
             <p className="max-w-sm text-sm text-slate-600">{host ? 'Choose an activity from My activities, or switch to Meeting to share your screen.' : 'Your teacher will open an activity here. Your video call stays connected.'}</p>
             {host ? <button type="button" className={`min-h-11 rounded-lg bg-teal-800 px-4 text-sm font-bold text-white ${styles.emptyPicker}`} onClick={() => void openActivities()}>Open My activities</button> : null}
           </div>}
+          </RoomResourceStage>
         </section>
       </main>
       <div className={`pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex justify-center px-3 ${styles.controls}`}>
@@ -363,7 +371,11 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     {!customDaily && view === 'learn' && !mobileVideoOpen ? <button type="button" className="fixed bottom-20 right-3 z-40 min-h-11 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 shadow-md sm:hidden" onClick={() => setMobileVideoOpen(true)}>Video</button> : null}
 
     {panel === 'activities' && host ? <ClassroomPanel manageFocus={studyEnabled} title="My activities" onClose={() => setPanel(null)}>
-      <p className="mb-3 text-sm text-slate-600">Choose a saved activity for everyone. Students follow the page you present.</p>
+      <div className="mb-4"><ResourcePicker roomId={sessionId} disabled={busy} onSelect={async id => {
+        if (!(await present(null))) throw new Error('Could not switch activities. Please retry.');
+        await nativeActivity.select(id); showStudyActivity();
+      }} /></div>
+      <p className="mb-3 text-sm text-slate-600">Or choose a saved lesson activity. Students follow the page you present.</p>
       <label className="block text-sm font-bold text-slate-800">Activity
         <select value={session?.activity_id || ''} disabled={busy} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal" onChange={async e => {
           const activityId = e.target.value || null;

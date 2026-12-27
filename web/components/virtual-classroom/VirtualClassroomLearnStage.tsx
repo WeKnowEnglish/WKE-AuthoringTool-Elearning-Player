@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRoomResource } from "@/lib/classroom-resources/client";
+import { ResourcePicker } from "@/components/classroom-resources/ResourcePicker";
+import { RoomResourceStage } from "@/components/classroom-resources/RoomResourceStage";
 
 import { useEffect, useState } from "react";
 import type { ActiveActivityRef } from "@/lib/activity-runtime/active-activity-routing";
@@ -113,9 +116,11 @@ export function VirtualClassroomLearnStage({
   activeActivity,
 }: Props) {
   const isHost = role === "host";
+  const nativeActivity = useRoomResource(sessionId, true);
+  const [nativePicker, setNativePicker] = useState(false);
   const showDefaultBoard = !whiteboardLive && (learnStage === "whiteboard" ||
     (learnStage === "activity" && !learnActivity && !activeActivity?.kind));
-  const classInk = useClassroomInk(sessionId, showDefaultBoard);
+  const classInk = useClassroomInk(sessionId, showDefaultBoard && !nativeActivity.room.resource_id);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [boundSteps, setBoundSteps] = useState<VirtualClassroomLearnActivity[]>([]);
   const [bank, setBank] = useState<BankItem[]>([]);
@@ -210,7 +215,14 @@ export function VirtualClassroomLearnStage({
   };
 
   return (
+    <RoomResourceStage id={nativeActivity.room.resource_id} roomId={sessionId} host={isHost} slideIndex={nativeActivity.room.slide_index}
+      onSlide={index => nativeActivity.slide(nativeActivity.room.resource_id!, index)}
+      onClose={async () => { await nativeActivity.select(null); setNativePicker(true); }}>
     <section className="flex min-h-0 flex-1 flex-col gap-3">
+      {isHost ? <div className="shrink-0">
+        <button type="button" className="min-h-10 rounded-lg border border-teal-200 bg-teal-50 px-3 text-sm font-semibold text-teal-950" onClick={() => setNativePicker(!nativePicker)}>{nativePicker ? "Close activity choices" : "Documents & presentations"}</button>
+        {nativePicker ? <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3"><ResourcePicker roomId={sessionId} disabled={busy} onSelect={async id => { await nativeActivity.select(id); onSetStage("activity"); setNativePicker(false); }} /></div> : null}
+      </div> : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
@@ -259,7 +271,7 @@ export function VirtualClassroomLearnStage({
                 onSetStage("activity");
               }}
               className="rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100 disabled:opacity-50">
-              Shared document
+              Writing task &amp; collection
             </button>
             {learnStage === "activity" && <>
             <button
@@ -450,5 +462,6 @@ export function VirtualClassroomLearnStage({
         )}
       </div>
     </section>
+    </RoomResourceStage>
   );
 }

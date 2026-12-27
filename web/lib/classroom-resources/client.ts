@@ -3,12 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import { fromBase64, toBase64 } from './crdt';
 import type { ResourceRecord, RoomResource } from './model';
+import { createRoomCommands, ResourceRequestError } from './room-commands';
 
 export async function resourceRequest<T>(body: Record<string, unknown>, keepalive = false): Promise<T> {
   const response = await fetch('/api/classroom-resources', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Could not open classroom activity');
+  if (!response.ok) throw new ResourceRequestError(result.error || 'Could not open classroom activity', response.status);
   return result;
 }
 export function useRoomResource(roomId: string, enabled: boolean) {
@@ -33,14 +34,17 @@ export function useRoomResource(roomId: string, enabled: boolean) {
     void refresh();
     return () => { disposed = true; clearTimeout(timer); };
   }, [roomId, enabled, apply]);
-  const select = useCallback(async (id: string | null) => {
-    const result = await resourceRequest<{ room: RoomResource }>({ action: 'select', roomId, id, revision: current.current.revision });
-    apply(result.room);
+  const command = useRef<ReturnType<typeof createRoomCommands> | null>(null);
+  useEffect(() => {
+    command.current = createRoomCommands(() => current.current, apply,
+      body => resourceRequest({ ...body, roomId }),
+      () => resourceRequest({ action: 'room', roomId }));
+    return () => { command.current = null; };
   }, [apply, roomId]);
-  const slide = useCallback(async (id: string, index: number) => {
-    const result = await resourceRequest<{ room: RoomResource }>({ action: 'slide', roomId, id, index, revision: current.current.revision });
-    apply(result.room);
-  }, [apply, roomId]);
+  const select = useCallback((id: string | null) => command.current
+    ? command.current({ action: 'select', id }) : Promise.reject(new Error('Opening classroom. Try again shortly.')), []);
+  const slide = useCallback((id: string, index: number) => command.current
+    ? command.current({ action: 'slide', id, index }) : Promise.reject(new Error('Opening classroom. Try again shortly.')), []);
   return { room, select, slide, error };
 }
 

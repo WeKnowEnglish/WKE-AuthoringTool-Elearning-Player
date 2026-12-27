@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type * as Y from 'yjs';
 import { ChevronLeft, ChevronRight, Plus, Pencil, Eye, Trash2, Download } from 'lucide-react';
 import { presentationElementsForSlide } from '@/lib/learning-tracks/presentation-elements';
@@ -12,9 +12,10 @@ const WritingEditor = dynamic(() => import('./SharedWritingEditor').then(module 
 const SlideEditor = dynamic(() => import('@/components/teacher/activity-builder/PresentationSlideCanvasEditor').then(module => module.PresentationSlideCanvasEditor), { ssr: false });
 const button = 'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800 disabled:opacity-40';
 
-export function ResourceWorkspace({ id, roomId, host, slideIndex = 0, onSlide, onPending }: {
+export function ResourceWorkspace({ id, roomId, host, slideIndex = 0, onSlide, onPending, actions }: {
   id: string; roomId?: string; host: boolean; slideIndex?: number;
   onSlide?: (index: number) => Promise<void>; onPending?: (pending: boolean) => void;
+  actions?: ReactNode;
 }) {
   const { loaded, error, status } = useResourceDocument(id, roomId, onPending);
   const download = () => {
@@ -27,20 +28,21 @@ export function ResourceWorkspace({ id, roomId, host, slideIndex = 0, onSlide, o
     anchor.download = loaded.resource.kind === 'document' ? 'class-document.xml' : 'class-presentation.json'; anchor.click();
     URL.revokeObjectURL(url);
   };
-  return <section aria-label="Classroom activity" className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-2 pt-2">
-      <h2 className="truncate text-sm font-bold text-slate-900">{loaded?.resource.title || 'Classroom activity'}</h2>
+  const header = <>
+      <h2 className="max-w-48 truncate text-sm font-bold text-slate-900">{loaded?.resource.title || 'Classroom activity'}</h2>
       <div className="flex items-center gap-2"><span role="status" className="text-xs text-slate-600">{status}</span>
-        <button type="button" title="Download a copy" aria-label="Download a copy" className={button} onClick={download} disabled={!loaded}><Download size={16} /></button></div>
-    </div>
+        <button type="button" title="Download a copy" aria-label="Download a copy" className={button} onClick={download} disabled={!loaded}><Download size={16} /></button>{actions}</div>
+    </>;
+  return <section aria-label="Classroom activity" className="flex min-h-0 min-w-0 flex-1 flex-col">
+    {loaded?.resource.kind !== 'presentation' ? <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 p-2">{header}</div> : null}
     {error ? <p role="alert" className="mx-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{error} Keep this page open while it retries, or download a copy.</p> : null}
     {loaded ? loaded.resource.kind === 'document'
       ? <div className="min-h-0 flex-1 overflow-auto p-2"><WritingEditor doc={loaded.doc} editable={loaded.editable} /></div>
-      : <SlideDeck doc={loaded.doc} editable={host && loaded.editable} slideIndex={slideIndex} onSlide={onSlide} /> : null}
+      : <SlideDeck doc={loaded.doc} editable={host && loaded.editable} slideIndex={slideIndex} onSlide={onSlide} header={header} /> : null}
   </section>;
 }
 
-function SlideDeck({ doc, editable, slideIndex, onSlide }: { doc: Y.Doc; editable: boolean; slideIndex: number; onSlide?: (index: number) => Promise<void> }) {
+function SlideDeck({ doc, editable, slideIndex, onSlide, header }: { doc: Y.Doc; editable: boolean; slideIndex: number; onSlide?: (index: number) => Promise<void>; header: ReactNode }) {
   const [slides, setSlides] = useState<LearningTrackPresentationSlide[]>([]);
   const [editing, setEditing] = useState(!onSlide);
   const [localIndex, setLocalIndex] = useState(0);
@@ -60,7 +62,9 @@ function SlideDeck({ doc, editable, slideIndex, onSlide }: { doc: Y.Doc; editabl
     finally { setBusy(false); }
   };
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-    {editable ? <div role="toolbar" aria-label="Presentation tools" className="flex shrink-0 flex-wrap items-center justify-center gap-1 p-2">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 p-2">
+    {header}
+    {editable ? <div role="toolbar" aria-label="Presentation tools" className="flex flex-wrap items-center justify-center gap-1">
       <button className={button} type="button" title="Previous slide" aria-label="Previous slide" disabled={busy || index === 0} onClick={() => void navigate(index - 1)}><ChevronLeft size={17} /></button>
       <span className="px-2 text-xs tabular-nums">{index + 1} / {slides.length}</span>
       <button className={button} type="button" title="Next slide" aria-label="Next slide" disabled={busy || index >= slides.length - 1} onClick={() => void navigate(index + 1)}><ChevronRight size={17} /></button>
@@ -68,8 +72,9 @@ function SlideDeck({ doc, editable, slideIndex, onSlide }: { doc: Y.Doc; editabl
       <button className={button} type="button" title="Add slide" aria-label="Add slide" disabled={slides.length >= 100 || busy} onClick={() => { const next = blankSlide(); doc.getMap('slides').set(next.id, next); setEditing(true); void navigate(slides.length); }}><Plus size={17} /></button>
       <button className={button} type="button" title="Delete slide" aria-label="Delete slide" disabled={slides.length <= 1 || busy} onClick={() => { if (slide) doc.getMap('slides').delete(slide.id); }}><Trash2 size={17} /></button>
     </div> : null}
+    </div>
     {error ? <p role="alert" className="p-2 text-sm text-red-800">{error}</p> : null}
-    {slide && editing && editable ? <div className="min-h-80 flex-1 overflow-auto"><SlideEditor key={slide.id} slide={slide} onChange={value => doc.getMap('slides').set(value.id, value)} /></div>
+    {slide && editing && editable ? <div className="min-h-0 flex-1 overflow-hidden"><SlideEditor key={slide.id} slide={slide} onChange={value => doc.getMap('slides').set(value.id, value)} /></div>
       : slide ? <SlideSurface slide={slide} /> : <p role="status" className="p-4">Opening slides…</p>}
   </div>;
 }

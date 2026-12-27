@@ -81,6 +81,7 @@ if (!process.argv.includes('--build-only')) http.createServer(async(req,res)=>{
     }
     if(body.action==='select'||body.action==='slide'){
       if(!host)return send({error:'Teacher only'},403);
+      if(body.revision!==binding.revision||body.action==='slide'&&binding.resource_id!==body.id)return send({error:'Classroom changed. Retry your selection.'},409);
       const next={resource_id:body.id,slide_index:body.action==='slide'?body.index:0,revision:binding.revision+1};bindings.set(body.roomId,next);return send({room:next});
     }
     const resource=resources.get(body.id);if(!resource)return send({error:'Activity unavailable'},404);

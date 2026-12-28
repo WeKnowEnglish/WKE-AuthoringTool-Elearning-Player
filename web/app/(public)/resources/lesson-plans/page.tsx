@@ -5,8 +5,8 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { getPublicLessonPlans, LESSON_PLAN_HUB } from "@/lib/lesson-plans/public-lesson-plans";
 
 export const metadata = buildPublicMetadata({
-  title: "Free A1 and A2 ESL Lesson Plans: 36 Online Lessons",
-  description: "Browse twelve three-lesson English mini-series for grades 3-7, with actual objectives, learning checks, final speaking or writing tasks, and free editable Word downloads after email unlock.",
+  title: "Free ESL Lesson Plans for Kids: 36 A1–A2 Lessons",
+  description: "Explore 36 A1–A2 ESL lessons for grades 3–7, with goals, learning checks and final tasks. Download 12 editable Word mini-series free after email unlock.",
   pathname: LESSON_PLAN_HUB,
 });
 const breadcrumbs = [{ name: "Home", path: "/" }, { name: "Resources", path: "/resources" }, { name: "Lesson plans", path: LESSON_PLAN_HUB }];
@@ -16,7 +16,7 @@ export default function LessonPlanHubPage() {
   return <MarketingPageShell breadcrumbs={breadcrumbs}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildBreadcrumbJsonLd(breadcrumbs)).replace(/</g, "\\u003c") }} />
     <header className="rounded-3xl border border-teal-200 bg-teal-50 p-6">
-      <h1>Free ESL lesson plans for A1 and A2 learners</h1>
+      <h1>Free ESL lesson plans for kids: 36 A1–A2 lessons</h1>
       <p>Plan three connected online lessons rather than searching for three unrelated activities. Each mini-series has three 50-minute lessons with a learning goal, a quick check and a final oral or written product.</p>
       <p className="text-sm font-bold">12 editable Word mini-series · 36 lessons · Grades 3–7 · Free after email unlock, no account required.</p>
     </header>
@@ -37,6 +37,7 @@ export default function LessonPlanHubPage() {
       <p>Our classroom companion packs contain slides, worksheets, vocabulary and speaking activities. They complement these longer lesson sequences.</p>
       <Link href="/resources">Browse teaching materials and unlock the free Word files</Link>
     </aside>
+    <p>Planning your next small-group class? Follow the <Link href="/teach-english-online">45-minute online ESL lesson example</Link> or prepare vocabulary practice with the <Link href="/articles/create-esl-vocabulary-activities">word-list activity guide</Link>.</p>
     <p>Ready to teach online? <Link href="/teacher/signup">Explore free Teacher Beta</Link> or <Link href="/english-teaching-platform">see the teaching platform</Link>.</p>
   </MarketingPageShell>;
 }

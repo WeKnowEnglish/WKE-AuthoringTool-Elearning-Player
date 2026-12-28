@@ -9,9 +9,9 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
 const pathname = "/teach-english-online";
-const title = "How to Teach English Online to Kids: Activities and Tools";
+const title = "How to Teach English Online to Kids: 45-Minute Group Lesson";
 const description =
-  "Plan, deliver, assign and review online English lessons for children using interactive activities and a connected teaching workflow.";
+  "Plan a 45-minute small-group online ESL lesson for children, with speaking turns, an example language task, a learning check and a practical homework follow-up.";
 
 export const metadata: Metadata = buildPublicMetadata({
   title,
@@ -29,7 +29,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd(breadcrumbs);
 const articleJsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "How to teach English online to children",
+  headline: title,
   description,
   author: {
     "@type": "Person",
@@ -42,7 +42,7 @@ const articleJsonLd = {
     url: SITE_URL,
   },
   datePublished: "2026-07-27",
-  dateModified: "2026-07-27",
+  dateModified: "2026-12-28",
   mainEntityOfPage: `${SITE_URL}${pathname}`,
 };
 
@@ -65,9 +65,9 @@ export default function TeachEnglishOnlinePage() {
         <AuthorByline
           reviewStatus="editor-reviewed"
           datePublished="27 July 2026"
-          dateModified="27 July 2026"
+          dateModified="28 December 2026"
         />
-        <h1>How to teach English online to children</h1>
+        <h1>How to teach English online to kids: a 45-minute small-group lesson</h1>
         <p>
           Teaching English online to kids works when the lesson has a clear language goal, fast
           participation, and a path for practice after class — not when the hour is a long
@@ -77,9 +77,9 @@ export default function TeachEnglishOnlinePage() {
           This guide walks through a practical workflow:{" "}
           <strong>create → teach live → assign → practise → review</strong>. Below you
           can also download ready-made{" "}
-          <a href="#teacher-lesson-plans">ESL mini-series lesson plans</a> for online
+          <Link href="/resources/lesson-plans">ESL mini-series lesson plans</Link> for online
           classes. For the wider tool landscape, see{" "}
-          <Link href="/resources/what-is-edtech">What is EdTech?</Link>. Parents supporting home
+          <Link href="/articles/what-is-edtech">What is EdTech?</Link>. Parents supporting home
           learning should also see{" "}
           <a href="/english-learning-for-kids-at-home">
             English learning for kids at home
@@ -129,7 +129,9 @@ export default function TeachEnglishOnlinePage() {
           and whether the objective is ready to extend or needs reteaching.
         </p>
 
-        <h2>A sample online lesson structure (45–60 minutes)</h2>
+        <h2>A practical 45-minute online ESL lesson for 1–3 learners</h2>
+        <p><strong>Example objective:</strong> learners can ask for one item at a market and respond using a short, polite exchange. Choose four to six familiar food words. Have the <Link href="/resources/fruit-and-vegetables">At the Market classroom pack</Link> or a few pictures ready, then display a model question and answer.</p>
+        <p>With three learners, rotate the roles of customer, shopkeeper and listener, so everyone has a reason to speak or listen. For one learner, take the shopkeeper role yourself. Adjust timings for age and language level rather than treating this as the only way to teach.</p>
         <div className="not-prose overflow-x-auto">
           <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
             <thead>
@@ -142,53 +144,59 @@ export default function TeachEnglishOnlinePage() {
             <tbody className="font-semibold text-kid-ink/80">
               <tr className="border-b border-kid-ink/10">
                 <td className="py-2 pr-4">Connect</td>
-                <td className="py-2 pr-4">3–5 min</td>
-                <td className="py-2">Greetings, routine question, devices ready</td>
+                <td className="py-2 pr-4">5 min</td>
+                <td className="py-2">Greet each learner and check audio; ask what food they know</td>
               </tr>
               <tr className="border-b border-kid-ink/10">
                 <td className="py-2 pr-4">Warm-up</td>
                 <td className="py-2 pr-4">5 min</td>
-                <td className="py-2">Known language game or flash review</td>
+                <td className="py-2">Name familiar produce; use a short word chain</td>
               </tr>
               <tr className="border-b border-kid-ink/10">
                 <td className="py-2 pr-4">Present</td>
-                <td className="py-2 pr-4">7–10 min</td>
-                <td className="py-2">Target language with clear examples</td>
+                <td className="py-2 pr-4">7 min</td>
+                <td className="py-2">Model &quot;Can I have an apple, please?&quot; and a short reply</td>
               </tr>
               <tr className="border-b border-kid-ink/10">
                 <td className="py-2 pr-4">Practice</td>
-                <td className="py-2 pr-4">10–15 min</td>
-                <td className="py-2">Interactive controlled practice</td>
+                <td className="py-2 pr-4">10 min</td>
+                <td className="py-2">Choose or name pictures; rehearse questions with a partner</td>
+              </tr>
+              <tr className="border-b border-kid-ink/10">
+                <td className="py-2 pr-4">Speak</td>
+                <td className="py-2 pr-4">10 min</td>
+                <td className="py-2">Rotate customer, shopkeeper and listener in a short role-play</td>
               </tr>
               <tr className="border-b border-kid-ink/10">
                 <td className="py-2 pr-4">Check</td>
                 <td className="py-2 pr-4">5 min</td>
-                <td className="py-2">Quick interactive check / exit ticket</td>
+                <td className="py-2">Each learner asks for a different item and responds once</td>
               </tr>
               <tr>
                 <td className="py-2 pr-4">Assign</td>
                 <td className="py-2 pr-4">3 min</td>
-                <td className="py-2">Show homework screen; confirm “done” means</td>
+                <td className="py-2">Model the follow-up task; the learner explains what to do</td>
               </tr>
             </tbody>
           </table>
         </div>
 
+        <p><strong>Support:</strong> leave the question frame and two picture choices visible. For more challenge, ask a learner to offer a substitute when an item is unavailable. If a microphone fails, let the learner choose a picture or type a short response, then return to oral practice when audio works.</p>
+        <p><strong>After class:</strong> use the <Link href="/resources/fruit-and-vegetables/market-practice">free Market digital activities</Link> to revisit the same language. Ask a student to make one new request at the next meeting; completing a quiz is not proof of independent speaking.</p>
+        <p>Want the full three-lesson sequence rather than a single lesson? Read the <Link href="/resources/lesson-plans/a1-fruits-and-vegetables">Fruits and Vegetables A1 lesson plans</Link>, or use the <Link href="/articles/create-esl-vocabulary-activities">vocabulary activity creation guide</Link> to prepare practice from your own words.</p>
         <LessonPlanDownloadGate />
 
         <h2>How We Know English fits this workflow</h2>
         <p>
-          Build an activity once, then teach it live, assign it as homework, place it in a student
-          learning path and track what students understand — without stitching together five
-          different tools. Browse ready-to-use practice on{" "}
+          Prepare activity content, teach it during a live lesson, assign follow-up practice and look at responses from your class. Choose the tools that fit the objective and check the available options in your account. Browse ready-to-use practice on{" "}
           <a href="/esl-activities-for-kids">ESL activities for kids</a>.
         </p>
 
         <PillarCtaRow
           primaryHref="/esl-activities-for-kids"
           primaryLabel="Explore free activities"
-          secondaryHref="/login?portal=teacher"
-          secondaryLabel="Start teaching"
+          secondaryHref="/teacher/signup"
+          secondaryLabel="Start free Teacher Beta"
         />
       </MarketingPageShell>
     </>

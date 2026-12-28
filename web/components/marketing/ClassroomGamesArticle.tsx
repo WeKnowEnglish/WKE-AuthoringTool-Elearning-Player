@@ -39,7 +39,7 @@ export function ClassroomGamesArticle({ markdown, edition = "games" }: { markdow
     <header className={styles.hero}>
       <span aria-hidden="true" className={styles.heroRing} />
       <p className={styles.eyebrow}><BookOpen size={17} aria-hidden="true" /> The classroom ideas collection</p>
-      <h1>{warmups ? "Warm-up activities for any classroom" : "11 no-prep and low-prep ESL games for kids"}</h1>
+      <h1>{warmups ? "Warm-up activities for any classroom" : "11 no-prep and low-prep English games for kids (ESL)"}</h1>
       <p className={styles.subtitle}>{warmups ? "Eight short ways to retrieve, speak, notice and think at the start of a lesson." : "Small setup. Plenty to say. Games for online and offline lessons."}</p>
       <p className={styles.byline}>{warmups ? "WeKnow English teaching ideas · Editorial review copy" : "From Brady Myers’s classroom collection · WeKnow English"}</p>
       <div className={styles.tags}><span>{warmups ? "8 warm-ups · 2–5 minutes" : "11 games"}</span><span>Online + offline</span><span>Language support included</span></div>
@@ -53,6 +53,7 @@ export function ClassroomGamesArticle({ markdown, edition = "games" }: { markdow
           <li><a href="#game-2">Beginner speaking: 10 Questions</a></li>
           <li><a href="#game-6">Vocabulary review: Name 5</a></li>
         </ol>
+        <p>Choose familiar words and adjust the time to your class. The quick-start games above need no prepared materials; the Taboo activity below needs a word and three forbidden words.</p>
         <p>Teaching an animal unit? Use 10 Questions after the <Link href="/resources/animals">Animals ESL lesson</Link>. These three games use familiar words and need no materials prepared in advance.</p>
         <p>Teaching online? Try these activities in the <Link href="/english-teaching-platform">WeKnow English classroom</Link> or <Link href="/teacher/signup">start with free Teacher Beta</Link>.</p>
       </nav>

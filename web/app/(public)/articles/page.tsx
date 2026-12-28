@@ -27,6 +27,12 @@ export default function ArticlesPage() {
         <p>Games from Brady’s classroom collection, with instructions, language support, and quick checks for understanding.</p>
         <span className="mt-4 inline-flex items-center gap-2 font-extrabold text-teal-900">Read the guide <ArrowUpRight size={18} aria-hidden="true" /></span>
       </Link>
+      <Link href="/articles/create-esl-vocabulary-activities" className="mt-5 block rounded-2xl border border-teal-200 bg-teal-50 p-6 !no-underline">
+        <span className="text-xs font-extrabold uppercase tracking-wider text-teal-800">Vocabulary teaching workflow</span>
+        <h2 className="!mt-3">How to create ESL vocabulary activities from one word list</h2>
+        <p>Work through six food words, three kinds of digital practice and one speaking task, then see the guided teacher workspace.</p>
+        <span className="mt-4 inline-flex items-center font-extrabold">Read the guide</span>
+      </Link>
       <div className="mt-5 grid gap-5 sm:grid-cols-2">{articles.map(article => <Link key={article.slug} href={article.pathname} className="block rounded-2xl border border-slate-200 bg-white p-6 !no-underline">
         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Teaching with technology</span>
         <h2 className="!mt-3 !text-xl">{article.title}</h2><p className="!text-sm">{article.description}</p>

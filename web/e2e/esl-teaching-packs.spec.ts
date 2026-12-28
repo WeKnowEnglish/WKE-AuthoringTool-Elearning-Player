@@ -50,7 +50,7 @@ test("all nine imported quick checks offer retries, feedback and a teaching hand
 
 test("the revised no-prep guide preserves its URL and jumps to real games", async ({ page }) => {
   await page.goto("/articles/no-prep-english-games");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("11 no-prep and low-prep ESL games for kids");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("11 no-prep and low-prep English games for kids (ESL)");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://weknowenglish.online/articles/no-prep-english-games");
   const chooser = page.getByRole("navigation", { name: "Start with a no-prep ESL game" });
   await chooser.getByRole("link", { name: "Beginner speaking: 10 Questions" }).click();

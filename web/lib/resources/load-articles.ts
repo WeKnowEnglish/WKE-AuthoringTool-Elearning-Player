@@ -158,5 +158,5 @@ export function getResourceSitemapSources(): SitemapEntrySource[] {
   const teachingPacks = TEACHER_COMPANIONS.map((pack) => ({
     path: `/resources/${pack.slug}`, published: true, indexable: true,
   }));
-  return [hub, { path: "/articles", published: true, indexable: true }, { path: "/articles/no-prep-english-games", published: true, indexable: true, lastModified: "2026-12-12" }, ...teachingPacks, ...articles];
+  return [hub, { path: "/articles", published: true, indexable: true }, { path: "/articles/no-prep-english-games", published: true, indexable: true, lastModified: "2026-12-28" }, ...teachingPacks, ...articles];
 }

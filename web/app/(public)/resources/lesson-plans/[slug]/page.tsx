@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const plan = getPublicLessonPlan((await params).slug);
   return plan ? buildPublicMetadata({
-    title: plan.title + ": " + plan.cefr + " ESL Lesson Plans (3 Lessons)",
+    title: plan.title + " ESL Lesson Plans (" + plan.cefr + "): 3 Online Lessons",
     description: plan.description,
     pathname: plan.pathname,
   }) : { robots: { index: false, follow: false } };
@@ -28,7 +28,7 @@ export default async function LessonPlanPage({ params }: Props) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildBreadcrumbJsonLd(breadcrumbs)).replace(/</g, "\\u003c") }} />
     <header className="rounded-3xl border border-teal-200 bg-teal-50 p-6">
       <p className="text-sm font-bold uppercase tracking-wide text-teal-800">{plan.cefr} · {plan.gradeBand} · 3 × 50 minutes</p>
-      <h1>{plan.title}: {plan.cefr} ESL lesson plans</h1>
+      <h1>{plan.title}: {plan.cefr} ESL lesson plans for kids</h1>
       <p>{plan.description}</p>
       <p><strong>Final learning product:</strong> {plan.finalProduct}.</p>
       <Link href={plan.downloadHref} className="inline-flex rounded-xl bg-teal-800 px-4 py-3 font-bold !text-white !no-underline">Unlock the free editable Word file</Link>
@@ -52,6 +52,7 @@ export default async function LessonPlanPage({ params }: Props) {
       <h2 className="!mt-0">Pair with a shorter classroom pack</h2>
       <p>For an extra speaking activity, worksheet or slide deck, try <Link href={"/resources/" + companion.slug}>{companion.title}</Link>. Practice online with <Link href={companion.practiceHref}>{companion.practiceLabel}</Link>.</p>
     </aside>}
+    <p>For a classroom delivery example, see <Link href="/teach-english-online">how to teach a small-group online English lesson</Link>.</p>
     <p><Link href={plan.downloadHref}>Get the editable mini-series</Link> or <Link href={LESSON_PLAN_HUB}>explore all twelve lesson plans</Link>.</p>
     <aside className="rounded-2xl border border-teal-200 bg-teal-50 p-5">
       <h2 className="!mt-0">Bring your lesson into an online classroom</h2>

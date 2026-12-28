@@ -293,6 +293,9 @@ type LearningTrackPresentationElementBase = {
   widthPercent: number;
   heightPercent: number;
   zIndex: number;
+  opacity?: number;
+  borderColor?: string;
+  borderWidthPx?: number;
 };
 
 export type LearningTrackPresentationTextElement =
@@ -302,6 +305,10 @@ export type LearningTrackPresentationTextElement =
     textColor: string;
     textSizePx: number;
     showCard: boolean;
+    textAlign?: "left" | "center" | "right";
+    fontWeight?: "normal" | "bold";
+    fontStyle?: "normal" | "italic";
+    fillColor?: string;
   };
 
 export type LearningTrackPresentationShapeElement =
@@ -311,9 +318,19 @@ export type LearningTrackPresentationShapeElement =
     fillColor: string;
   };
 
+export type LearningTrackPresentationImageElement =
+  LearningTrackPresentationElementBase & {
+    kind: "image";
+    mediaAssetId: string;
+    imageUrl: string;
+    imageFit: "cover" | "contain";
+    alt: string;
+  };
+
 export type LearningTrackPresentationElement =
   | LearningTrackPresentationTextElement
-  | LearningTrackPresentationShapeElement;
+  | LearningTrackPresentationShapeElement
+  | LearningTrackPresentationImageElement;
 
 /** Informational, non-graded deck shown between practice activities. */
 export type LearningTrackPresentationSettings = {

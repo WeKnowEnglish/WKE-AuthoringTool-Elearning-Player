@@ -17,5 +17,5 @@ it.each(['app/live-game','app/api/live-game','app/secret-roles','app/api/secret-
 });
 
 it('does not advertise retired launchers in the pilot catalog', () => {
-  expect(PILOT_CATALOG.filter(entry => isRetiredFeaturePath(entry.href))).toEqual([]);
+  expect(PILOT_CATALOG.filter(entry => entry.href && isRetiredFeaturePath(entry.href))).toEqual([]);
 });

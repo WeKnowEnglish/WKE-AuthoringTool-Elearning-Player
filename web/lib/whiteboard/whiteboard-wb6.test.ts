@@ -40,15 +40,15 @@ import { normalizeTeacherWhiteboardCommand } from "@/lib/whiteboard/server/norma
  * Individual + group smoke paths must stay green (unit level).
  */
 describe("whiteboard WB-6 regression (individual + group)", () => {
-  it("registers whiteboard as an enabled VC activity with interaction config", () => {
+  it("retains historical whiteboard interaction config without exposing the legacy launcher", () => {
     const wb = getVcActivity("whiteboard");
-    expect(wb?.enabled).toBe(true);
+    expect(wb?.enabled).toBe(false);
     expect(WHITEBOARD_INTERACTION_CONFIG.pushToStudent).toBe(true);
     expect(WHITEBOARD_INTERACTION_CONFIG.allowRevision).toBe(true);
     expect(WHITEBOARD_INTERACTION_CONFIG.reviewModes).toEqual(
       expect.arrayContaining(["show", "compare"]),
     );
-    expect(listEnabledVcActivities().some((a) => a.kind === "whiteboard")).toBe(true);
+    expect(listEnabledVcActivities().some((a) => a.kind === "whiteboard")).toBe(false);
   });
 
   it("keeps shared command aliases for the classroom smoke path", () => {

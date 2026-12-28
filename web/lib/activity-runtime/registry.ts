@@ -13,7 +13,7 @@ export type RegisteredVcActivity = {
   kind: VirtualClassroomActivityKind;
   label: string;
   description: string;
-  /** Chunk 1+ for document; whiteboard already enabled. */
+  /** Expose only currently supported launchers. */
   enabled: boolean;
   interaction: ActivityInteractionConfig;
   teacherLaunchHint: string;
@@ -28,8 +28,8 @@ const REGISTRY: RegisteredVcActivity[] = [
     enabled: false,
     interaction: WHITEBOARD_INTERACTION_CONFIG,
     teacherLaunchHint:
-      "Configure mode, worksheet, and timer in the Virtual Classroom whiteboard panel",
-    studentJoinHint: "Enter whiteboard when the teacher launches it",
+      "Historical whiteboard rounds remain available for review; use the native classroom board for new work.",
+    studentJoinHint: "Use the native classroom board for new work.",
   },
   {
     kind: "document",

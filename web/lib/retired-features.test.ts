@@ -6,7 +6,7 @@ import { resolvePostLoginPath } from './auth/post-login-path';
 
 it.each(['/live-game/host?class=fixture', '/secret-roles/old-round', '/teacher/secret-roles/old-round', '/board-game/multiplayer/join/ABC123'])('does not resume a retired feature after sign-in: %s', path => {
   expect(isRetiredFeaturePath(path)).toBe(true);
-  expect(resolvePostLoginPath({role:'teacher',next:path})).toBe('/teacher/classes');
+  expect(resolvePostLoginPath({role:'teacher',next:path})).toBe('/teacher');
   expect(resolvePostLoginPath({role:'student',next:path})).toBe('/primary');
 });
 it.each(['/teacher/classes','/teacher/virtual-classroom/vcs_FIXTURE','/beta-live/fixture','/teacher/classroom-activities','/board-game','/api/virtual-classroom/vcs_FIXTURE/runtime','/api/virtual-classroom/vcs_FIXTURE/ink','/api/classroom-resources','/teacher/whiteboard/review/old-round'])('preserves supported classroom and historical paths: %s', path => {

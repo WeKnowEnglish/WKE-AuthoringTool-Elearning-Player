@@ -21,7 +21,7 @@ import { getPendingSentenceCountsForClass } from "@/lib/data/teacher-sentence-su
 import { listMyTeacherSpaceItems } from "@/lib/data/teacher-space";
 import { getTrialStudentDiscoveryForClass } from "@/lib/data/trial-availability";
 import { playPathForStudioActivity } from "@/lib/studio-activities/paths";
-import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 import { getActiveVirtualClassroomForClass } from "@/lib/virtual-classroom/server/session";
 import { listVirtualClassroomSessionHistoryForClass } from "@/lib/virtual-classroom/server/session-history";
 import { listClassWhiteboardHistory } from "@/lib/whiteboard/server/history";
@@ -40,10 +40,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
   const teacherClass = await getTeacherClass(classId);
   if (!teacherClass) notFound();
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getRequestAuth();
   const teacherTier = getTeacherTier(user) ?? "plus";
 
   const [

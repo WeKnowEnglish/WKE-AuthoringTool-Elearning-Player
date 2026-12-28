@@ -13,6 +13,7 @@ import type {
   StudentClassSchedule,
 } from "@/lib/class-schedule/types";
 import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 
 type SlotRow = {
   id: string;
@@ -53,23 +54,19 @@ function mapSlotRow(row: SlotRow): ClassMeetingSlot | null {
   };
 }
 
-async function requireTeacherUserId(): Promise<string> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+async function requireTeacherContext() {
+  const { supabase, user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user)) {
     throw new Error("Teacher authentication required.");
   }
-  return user.id;
+  return { supabase, teacherId: user.id };
 }
 
 export const listMeetingSlotsForClass = cache(async function listMeetingSlotsForClass(
   classId: string,
 ): Promise<ClassMeetingSlot[]> {
   noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
+  const { supabase } = await requireTeacherContext();
 
   const { data, error } = await supabase
     .from("class_meeting_slots")
@@ -91,9 +88,8 @@ export const listMeetingSlotsForClass = cache(async function listMeetingSlotsFor
 /** Desk calendar: one teacher-owned query, no roster or private learner records. */
 export async function listMeetingSlotsForTeacherClasses(classIds: string[]): Promise<ClassMeetingSlot[]> {
   noStore();
-  const teacherId = await requireTeacherUserId();
+  const { supabase, teacherId } = await requireTeacherContext();
   if (!classIds.length) return [];
-  const supabase = await createClient();
   const { data, error } = await supabase.from("class_meeting_slots")
     .select("id,class_id,teacher_id,weekday,start_time,duration_minutes,timezone")
     .eq("teacher_id", teacherId).in("class_id", classIds);

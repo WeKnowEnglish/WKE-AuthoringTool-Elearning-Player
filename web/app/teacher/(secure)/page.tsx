@@ -17,15 +17,29 @@ async function DeskData({requested}: {requested?: string}) {
   const classResult = await listTeacherClasses().then(classes=>({classes:classes.filter(row=>row.teacher_id===user?.id),failed:false}),()=>({classes:[],failed:true}));
   const active = classResult.classes.filter(row=>!row.archived_at);
   const ids = active.map(row=>row.id);
-  const [work,calendar] = await Promise.all([
-    classResult.failed ? Promise.resolve({items:[],hasAssignedWork:null,failed:true}) : loadBetaTeachingWork(ids).then(result=>({...result,failed:false}),()=>({items:[],hasAssignedWork:null,failed:true})),
-    beta ? Promise.resolve({meetings:[],status:"restricted" as const}) : classResult.failed ? Promise.resolve({meetings:[],status:"unavailable" as const}) : loadDeskMeetings(ids).then(meetings=>({meetings,status:"loaded" as const}),()=>({meetings:[],status:"unavailable" as const})),
-  ]);
-  const selectedId = chooseDeskClass(ids,calendar.meetings,requested);
-  const [lessons,session] = canHost && selectedId ? await Promise.all([
-    listClassLessonsWithStepsForClass(selectedId).then(rows=>({ready:rows.filter(row=>row.status==="ready" && row.steps.length>0),failed:false}),()=>({ready:[],failed:true})),
-    getActiveVirtualClassroomForClass(selectedId).catch(()=>null),
-  ]) : [{ready:[],failed:false},null] as const;
+  const workPromise = classResult.failed
+    ? Promise.resolve({items:[],hasAssignedWork:null,failed:true})
+    : loadBetaTeachingWork(ids).then(result=>({...result,failed:false}),()=>({items:[],hasAssignedWork:null,failed:true}));
+  const calendarPromise = beta
+    ? Promise.resolve({meetings:[],status:"restricted" as const})
+    : classResult.failed
+      ? Promise.resolve({meetings:[],status:"unavailable" as const})
+      : loadDeskMeetings(ids).then(meetings=>({meetings,status:"loaded" as const}),()=>({meetings:[],status:"unavailable" as const}));
+
+  // Recent homework is independent of which class is selected. Start the
+  // launch data as soon as the requested or calendar-selected class is known.
+  // Never query launch data for an unowned or archived requested class.
+  async function loadLaunch(selectedId: string | null) {
+    const [lessons,session] = canHost && selectedId ? await Promise.all([
+      listClassLessonsWithStepsForClass(selectedId).then(rows=>({ready:rows.filter(row=>row.status==="ready" && row.steps.length>0),failed:false}),()=>({ready:[],failed:true})),
+      getActiveVirtualClassroomForClass(selectedId).catch(()=>null),
+    ]) : [{ready:[],failed:false},null] as const;
+    return { selectedId, lessons, session };
+  }
+  const launchPromise = requested && ids.includes(requested)
+    ? loadLaunch(requested)
+    : calendarPromise.then(calendar => loadLaunch(chooseDeskClass(ids,calendar.meetings)));
+  const [work,calendar,{selectedId,lessons,session}] = await Promise.all([workPromise,calendarPromise,launchPromise]);
   return <TeachingDesk classes={classResult.classes} classesFailed={classResult.failed} homework={work.items} hasAssignedWork={work.hasAssignedWork} workFailed={work.failed}
     schedule={calendar.status} meetings={calendar.meetings} selectedId={selectedId} beta={beta} canHost={canHost} readyLessons={[...lessons.ready]} lessonsFailed={lessons.failed}
     activeSession={session ? {sessionId:session.id,joinCode:session.joinCode,classLessonId:session.classLessonId} : null}/>;

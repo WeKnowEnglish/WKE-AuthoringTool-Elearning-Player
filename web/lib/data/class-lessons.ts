@@ -15,17 +15,15 @@ import type {
   StudentClassMaterial,
 } from "@/lib/class-lessons/types";
 import { createClient } from "@/lib/supabase/server";
+import { getRequestAuth } from "@/lib/auth/request-auth";
 import { normalizeLessonVocabularySources } from "@/lib/class-lessons/vocabulary";
 
-async function requireTeacherUserId(): Promise<string> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+async function requireTeacherContext() {
+  const { supabase, user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user)) {
     throw new Error("Teacher authentication required.");
   }
-  return user.id;
+  return { supabase, teacherId: user.id };
 }
 
 function isMissingClassLessonsTable(error: { message?: string; code?: string } | null): boolean {
@@ -109,8 +107,7 @@ export const listClassLessonsForClass = cache(async function listClassLessonsFor
   classId: string,
 ): Promise<ClassLessonSummary[]> {
   noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
+  const { supabase } = await requireTeacherContext();
 
   const { data: lessons, error } = await supabase
     .from("class_lessons")
@@ -239,8 +236,7 @@ export async function listPublishedClassMaterialsForStudentClass(
 
 export async function getClassLesson(lessonId: string): Promise<ClassLesson | null> {
   noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
+  const { supabase } = await requireTeacherContext();
 
   const { data: lesson, error } = await supabase
     .from("class_lessons")
@@ -254,11 +250,15 @@ export async function getClassLesson(lessonId: string): Promise<ClassLesson | nu
   }
   if (!lesson) return null;
 
-  const { data: steps, error: stepsError } = await supabase
-    .from("class_lesson_steps")
-    .select("id, lesson_id, position, kind, title, phase, duration_minutes, teacher_action, student_action, config")
-    .eq("lesson_id", lessonId)
-    .order("position", { ascending: true });
+  // Both reads depend on the lesson IDs, not on one another.
+  const [{ data: steps, error: stepsError }, provenance] = await Promise.all([
+    supabase
+      .from("class_lesson_steps")
+      .select("id, lesson_id, position, kind, title, phase, duration_minutes, teacher_action, student_action, config")
+      .eq("lesson_id", lessonId)
+      .order("position", { ascending: true }),
+    supabase.from("curriculum_lesson_imports").select("provenance").eq("class_lesson_id", lessonId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
 
   if (stepsError) {
     if (isMissingClassLessonsTable(stepsError)) return null;
@@ -270,7 +270,6 @@ export async function getClassLesson(lessonId: string): Promise<ClassLesson | nu
     .filter((row): row is NonNullable<typeof row> => Boolean(row));
 
   const result = mapLesson(lesson as LessonRow, mappedSteps);
-  const provenance = await supabase.from("curriculum_lesson_imports").select("provenance").eq("class_lesson_id", lessonId).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (provenance.error && !["42P01", "PGRST205"].includes(provenance.error.code ?? "")) throw provenance.error;
   result.courseProvenance = provenance.data?.provenance ?? null;
   return result;
@@ -293,8 +292,7 @@ export async function listClassLessonsWithStepsForClass(
   classId: string,
 ): Promise<ClassLesson[]> {
   noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
+  const { supabase } = await requireTeacherContext();
 
   const { data: lessons, error } = await supabase
     .from("class_lessons")
@@ -311,11 +309,15 @@ export async function listClassLessonsWithStepsForClass(
   if (!rows.length) return [];
 
   const lessonIds = rows.map((row) => row.id);
-  const { data: steps, error: stepsError } = await supabase
-    .from("class_lesson_steps")
-    .select("id, lesson_id, position, kind, title, phase, duration_minutes, teacher_action, student_action, config")
-    .in("lesson_id", lessonIds)
-    .order("position", { ascending: true });
+  // Both reads depend on the lesson IDs, not on one another.
+  const [{ data: steps, error: stepsError }, provenance] = await Promise.all([
+    supabase
+      .from("class_lesson_steps")
+      .select("id, lesson_id, position, kind, title, phase, duration_minutes, teacher_action, student_action, config")
+      .in("lesson_id", lessonIds)
+      .order("position", { ascending: true }),
+    supabase.from("curriculum_lesson_imports").select("class_lesson_id, provenance").in("class_lesson_id", lessonIds).order("created_at", { ascending: false }),
+  ]);
 
   if (stepsError) {
     if (isMissingClassLessonsTable(stepsError)) return [];
@@ -331,7 +333,6 @@ export async function listClassLessonsWithStepsForClass(
     stepsByLesson.set(row.lesson_id, list);
   }
 
-  const provenance = await supabase.from("curriculum_lesson_imports").select("class_lesson_id, provenance").in("class_lesson_id", lessonIds).order("created_at", { ascending: false });
   if (provenance.error && !["42P01", "PGRST205"].includes(provenance.error.code ?? "")) throw provenance.error;
   return rows.map((row) => ({ ...mapLesson(row, stepsByLesson.get(row.id) ?? []), courseProvenance: provenance.data?.find(p => p.class_lesson_id === row.id)?.provenance ?? null }));
 }

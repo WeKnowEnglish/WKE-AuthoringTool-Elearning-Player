@@ -4,7 +4,6 @@ import {
   normalizeTeacherClassKind,
   type TeacherClassKind,
 } from "@/lib/class-schedule/class-kind";
-import { createClient } from "@/lib/supabase/server";
 import { cache } from "react";
 import { getRequestAuth } from "@/lib/auth/request-auth";
 
@@ -42,18 +41,17 @@ export type TeacherClassSummary = TeacherClassRow & {
   enrollmentCount: number;
 };
 
-async function requireTeacherUserId(): Promise<string> {
-  const { user } = await getRequestAuth();
+async function requireTeacherContext() {
+  const { supabase, user } = await getRequestAuth();
   if (!user?.id || !isTeacher(user)) {
     throw new Error("Teacher authentication required.");
   }
-  return user.id;
+  return { supabase, teacherId: user.id };
 }
 
 /** Assignment pickers need class names, not roster counts or student records. */
 export const listTeacherClassOptions = cache(async () => {
-  const teacherId = await requireTeacherUserId();
-  const { supabase } = await getRequestAuth();
+  const { supabase, teacherId } = await requireTeacherContext();
   const { data, error } = await supabase
     .from("teacher_classes")
     .select("id,title")
@@ -64,50 +62,76 @@ export const listTeacherClassOptions = cache(async () => {
   return (data ?? []) as { id: string; title: string }[];
 });
 
+/** Count-only FK embedding avoids a second network read and loading enrollment IDs.
+ * Both tables remain behind the same signed-in Supabase RLS policies.
+ */
 export const listTeacherClasses = cache(
   async function listTeacherClasses(): Promise<TeacherClassSummary[]> {
     noStore();
-    await requireTeacherUserId();
-    const supabase = await createClient();
+    const { supabase } = await requireTeacherContext();
 
+    const embedded = await supabase
+      .from("teacher_classes")
+      .select("*,class_enrollments(count)")
+      .order("created_at", { ascending: false });
+
+    if (!embedded.error) {
+      const rows = (embedded.data ?? []) as Array<TeacherClassRow & { class_enrollments?: unknown }>;
+      const normalized = rows.map(({ class_enrollments, ...row }) => ({
+        row: normalizeTeacherClassRow(row),
+        count: readEmbeddedEnrollmentCount(class_enrollments),
+      }));
+      if (normalized.every(({ count }) => count !== null)) {
+        return normalized.map(({ row, count }) => ({ ...row, enrollmentCount: count! }));
+      }
+      // An unexpected relation payload is not proof there are zero enrollments.
+      return readEnrollmentCounts(supabase, normalized.map(({ row }) => row));
+    }
+
+    // Older PostgREST/configurations can reject the aggregate or the relationship.
+    // Preserve the prior query in those specific cases; never mask access errors.
+    if (!["PGRST123", "PGRST200", "PGRST201"].includes(embedded.error.code ?? "")) throw embedded.error;
     const { data: classes, error } = await supabase
       .from("teacher_classes")
       .select("*")
       .order("created_at", { ascending: false });
-
     if (error) throw error;
-    const rows = ((classes ?? []) as TeacherClassRow[]).map(
-      normalizeTeacherClassRow,
-    );
-    if (!rows.length) return [];
-
-    const classIds = rows.map((row) => row.id);
-    const { data: enrollments, error: enrollmentError } = await supabase
-      .from("class_enrollments")
-      .select("class_id")
-      .in("class_id", classIds);
-
-    if (enrollmentError) throw enrollmentError;
-
-    const counts = new Map<string, number>();
-    for (const row of enrollments ?? []) {
-      const classId = row.class_id as string;
-      counts.set(classId, (counts.get(classId) ?? 0) + 1);
-    }
-
-    return rows.map((row) => ({
-      ...row,
-      enrollmentCount: counts.get(row.id) ?? 0,
-    }));
+    return readEnrollmentCounts(supabase, ((classes ?? []) as TeacherClassRow[]).map(normalizeTeacherClassRow));
   },
 );
+
+function readEmbeddedEnrollmentCount(value: unknown): number | null {
+  if (!Array.isArray(value)) return null;
+  if (!value.length) return 0;
+  if (value.length !== 1 || !value[0] || typeof value[0] !== "object") return null;
+  const count = (value[0] as { count?: unknown }).count;
+  const parsed = typeof count === "string" && /^\d+$/.test(count) ? Number(count) : count;
+  return typeof parsed === "number" && Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
+async function readEnrollmentCounts(
+  supabase: Awaited<ReturnType<typeof requireTeacherContext>>["supabase"],
+  rows: TeacherClassRow[],
+): Promise<TeacherClassSummary[]> {
+  if (!rows.length) return [];
+  const { data: enrollments, error } = await supabase
+    .from("class_enrollments")
+    .select("class_id")
+    .in("class_id", rows.map((row) => row.id));
+  if (error) throw error;
+  const counts = new Map<string, number>();
+  for (const row of enrollments ?? []) {
+    const classId = row.class_id as string;
+    counts.set(classId, (counts.get(classId) ?? 0) + 1);
+  }
+  return rows.map((row) => ({ ...row, enrollmentCount: counts.get(row.id) ?? 0 }));
+}
 
 export async function getTeacherClass(
   classId: string,
 ): Promise<TeacherClassRow | null> {
   noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
+  const { supabase } = await requireTeacherContext();
 
   const { data, error } = await supabase
     .from("teacher_classes")
@@ -141,8 +165,7 @@ export async function getClassRoster(
   classId: string,
 ): Promise<ClassRosterStudent[]> {
   noStore();
-  await requireTeacherUserId();
-  const supabase = await createClient();
+  const { supabase } = await requireTeacherContext();
 
   const { data: enrollments, error } = await supabase
     .from("class_enrollments")

@@ -2,15 +2,17 @@
 
 import styles from "./ClassHub.module.css";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { backClassHub, navigateClassHub } from "@/lib/teacher/class-hub-history";
 import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
-import Link from "next/link";
 import { ClassLessonEditor } from "@/components/teacher/class-hub/ClassLessonEditor";
 import {
   ClassVocabularyListsPanel,
   type ClassVocabularyListSummary,
 } from "@/components/teacher/class-hub/ClassVocabularyListsPanel";
+import { ClassCoursePlan } from "./ClassCoursePlan";
+import type { ClassCoursePlanning } from "@/lib/class-lessons/course-planning";
+import { createLessonFromCourseMap } from "@/lib/actions/course-map";
 import { createClassLesson } from "@/lib/actions/class-lessons";
 import {
   CLASS_LESSON_TEMPLATES,
@@ -26,23 +28,18 @@ type Props = {
   classId: string;
   archived: boolean;
   lessons: ClassLesson[];
+  coursePlanning?: ClassCoursePlanning;
   studioActivities: StudioActivityOption[];
   liveGameSets: LiveGameQuestionSetOption[];
   vocabularyLists: ClassVocabularyListSummary[];
   initialLessonId?: string | null;
 };
 
-function formatUpdatedAt(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
 export function CreateLessonTab({
   classId,
   archived,
   lessons: initialLessons,
+  coursePlanning,
   studioActivities,
   liveGameSets,
   vocabularyLists,
@@ -64,6 +61,7 @@ export function CreateLessonTab({
   const [showTemplates, setShowTemplates] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const importOperations = useRef(new Map<string,string>());
 
   useEffect(() => {
     setLessons(initialLessons);
@@ -91,6 +89,23 @@ export function CreateLessonTab({
     });
   };
 
+  const prepare = (mapId:string, revision:number, plannedLessonId:string) => {
+    if (archived || isPending) return;
+    const key = [mapId,revision,plannedLessonId].join(":");
+    const op = importOperations.current.get(key) ?? crypto.randomUUID();
+    importOperations.current.set(key,op); setError(null);
+    startTransition(async()=>{
+      try {
+        const result=await createLessonFromCourseMap({operationId:op,mapId,revision,plannedLessonId,classId,includeLesson:true});
+        if(!result.ok){setError(result.error);return;}
+        if(!result.lesson){setError("Lesson saved but could not be loaded. Retry to recover the same draft.");return;}
+        const lesson=result.lesson;
+        setLessons(current=>[lesson,...current.filter(item=>item.id!==lesson.id)]);
+        if(viewing(null))navigateClassHub(classId,lessonHref(lesson.id));
+      } catch {setError("Connection interrupted. Retry to recover the same draft.");}
+    });
+  };
+
   return <>
     {lessons.filter(lesson => visitedLessonIds.includes(lesson.id) || lesson.id === activeLessonId).map(lesson => (
       <div key={lesson.id} hidden={lesson.id !== activeLessonId}>
@@ -115,8 +130,7 @@ export function CreateLessonTab({
         />
       </div>
     ))}
-    {!activeLesson ? (
-    <div className={styles.lessonOverview}>
+    <div className={styles.lessonOverview} hidden={Boolean(activeLesson)}>
       <section className={styles.lessonActions} aria-label="Lesson actions">{!archived ? (
           <div className="flex flex-wrap items-center gap-3">
           <button
@@ -127,14 +141,11 @@ export function CreateLessonTab({
           >
             {showTemplates ? "Close templates" : "New lesson"}
           </button>
-          <Link href={`/teacher/libraries/course-map?classId=${classId}`} className={styles.launchSecondary}>
-            From course map
-          </Link>
           </div>
         ) : (
           <p className="mt-3 text-sm text-amber-800">Unarchive the class to create lessons.</p>
         )}
-        {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
+        {error ? <p role="alert" className="mt-2 text-sm text-red-600">{error}</p> : null}
       </section>
 
       {showTemplates && !archived ? (
@@ -176,58 +187,8 @@ export function CreateLessonTab({
         </TeacherPanel>
       ) : null}
 
-      {lessons.length === 0 ? (
-        <TeacherPanel className="!p-3 text-center">
-          <p className="text-sm text-neutral-600">
-            No lessons yet. Choose New lesson to start.
-          </p>
-        </TeacherPanel>
-      ) : (
-        <ul className={styles.lessonList}>
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <button
-                type="button"
-                onClick={() => navigateClassHub(classId, lessonHref(lesson.id))}
-                className={styles.lessonRow}
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold text-neutral-900">{lesson.title}</h3>
-                    <span
-                      data-class-state={lesson.status === "ready" ? "success" : undefined}
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        lesson.status === "ready"
-                          ? "bg-teal-100 text-teal-900"
-                          : "bg-neutral-100 text-neutral-700"
-                      }`}
-                    >
-                      {lesson.status === "ready" ? "Ready" : "Draft"}
-                    </span>
-                    {lesson.publishedAt ? (
-                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-900">
-                        On Classroom
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-sm text-neutral-600">
-                    {lesson.steps.length} step{lesson.steps.length === 1 ? "" : "s"} · Updated{" "}
-                    {formatUpdatedAt(lesson.updatedAt)}
-                  </p>
-                  {lesson.objective ? (
-                    <p className="mt-1 line-clamp-1 text-xs text-neutral-500">
-                      {lesson.objective}
-                    </p>
-                  ) : null}
-                </div>
-                <span className={styles.lessonEdit}>Edit →</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ClassCoursePlan classId={classId} archived={archived} lessons={lessons} planning={coursePlanning} onOpen={id=>navigateClassHub(classId,lessonHref(id))} onPrepare={prepare} pending={isPending} />
       <ClassVocabularyListsPanel archived={archived} lists={vocabularyLists} />
     </div>
-    ) : null}
   </>;
 }

@@ -15,6 +15,8 @@ import {
   getCourseMap,
 } from "@/lib/course-map/server";
 import { loadPosterModuleForEditor } from "@/lib/grammar-builder/editor/load-poster-module-for-editor";
+import { getClassLesson } from "@/lib/data/class-lessons";
+import type { ClassLesson } from "@/lib/class-lessons/types";
 import { isUuid } from "@/lib/class-lessons/vocabulary";
 
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
@@ -87,7 +89,8 @@ export async function createLessonFromCourseMap(input: {
   plannedLessonId: string;
   classId: string;
   existingLessonId?: string;
-}): Promise<Result<{ lessonId: string; href: string }>> {
+  includeLesson?: boolean;
+}): Promise<Result<{ lessonId: string; href: string; lesson?: ClassLesson }>> {
   try {
     if (
       ![
@@ -136,9 +139,12 @@ export async function createLessonFromCourseMap(input: {
         "Could not load the imported lesson. Retry to recover the same draft.",
       );
     revalidatePath(`/teacher/classes/${input.classId}`);
+    const lesson = input.includeLesson ? await getClassLesson(data) : undefined;
+    if (input.includeLesson && !lesson) throw new Error("The lesson was created, but could not be loaded. Retry to recover the same draft.");
     return {
       ok: true,
       lessonId: data,
+      ...(lesson ? {lesson} : {}),
       href: `/teacher/classes/${input.classId}?tab=lesson&lessonId=${data}`,
     };
   } catch (error) {

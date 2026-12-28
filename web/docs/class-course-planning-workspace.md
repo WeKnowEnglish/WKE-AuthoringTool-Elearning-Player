@@ -1,0 +1,14 @@
+# Class course planning workspace
+
+The class Lessons tab now organizes the saved course sequence, reusable course maps, independent class plans, and the next preparation action. It uses existing class lesson/import APIs and never treats a curriculum draft as a scheduled class.
+
+## Persistence and responsibilities
+
+- `curriculum_maps` already persists the teacher's ordered units/lessons and course resources. The Class tab reads owner-filtered summaries, not the course's complete resource content. Current resources are edited in the existing course map editor at the selected map and lesson.
+- `curriculum_lesson_imports` already records a class lesson's source map, planned lesson and immutable revision. The class view groups actual imports via that provenance. The Prepare lesson button uses the existing idempotent import RPC and loads the resulting class lesson in the real editor. A map is preview-only until at least one saved class lesson links it. Multiple maps and multiple imported copies are visible; removed/archived course nodes remain accessible as independent plans.
+- `class_lessons` and its steps persist the teachable plan. Adding a material uses the existing Activity Bank step picker, vocabulary support, review/release, homework, and publish controls. Create material opens the existing authoring chooser in another tab; refresh Activity Bank before attaching newly saved content. A course resource reference is **not** automatically a runnable class step. Imported vocabulary is still available via the existing vocabulary workflow.
+- The next class meeting is the existing owner-filtered next-seven-days calendar (regular slots plus trial occurrences). Beta schedule access remains restricted. Suggested next to prepare is the first ordered course item without a Ready class plan; it is not a claim of delivery or student progress. The currently active room's actual linked lesson takes precedence.
+
+## Remaining model gaps (not implemented)
+
+There is no explicit persistent class-to-course assignment independent of lesson import, and no persistent mapping between a future dated class occurrence and a selected class lesson. If teachers need to pin a roadmap before importing anything, consider one owner-checked class-course assignment table with class/map keys and an explicit selection action. If teachers need to schedule the next lesson ahead of the meeting, add a separate occurrence-to-class-lesson mapping keyed by class and occurrence, preserving actual slot recurrence/timezone and checking class ownership; bind it to the existing launch preflight rather than silently changing sessions. A durable notion of taught/completed should be based on explicit lesson/session evidence, not title matching or Ready status. These require a separately reviewed schema change; no migration is needed for the workspace itself.

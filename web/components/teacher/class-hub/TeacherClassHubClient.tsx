@@ -24,6 +24,7 @@ import type { TeacherTier } from "@/lib/auth/roles";
 import type { StudentClassroomTabSettings } from "@/lib/classroom/classroom-tabs";
 import type { ClassHomework, HomeworkCompletionSummary } from "@/lib/class-homework/types";
 import type { ClassPost } from "@/lib/class-posts/types";
+import type { ClassCoursePlanning } from "@/lib/class-lessons/course-planning";
 import type { ClassMeetingSlot } from "@/lib/class-schedule/types";
 import type { TrialStudentDiscovery } from "@/lib/class-schedule/trial-types";
 import type { ClassScheduleGroupingBoard } from "@/lib/class-schedule/preference-types";
@@ -78,6 +79,7 @@ export type TeacherClassHubClientProps = {
   whiteboardHistory: WhiteboardRoundHistoryItem[];
   vcSessionHistory: VirtualClassroomSessionHistoryItem[];
   lessons: ClassLesson[];
+  coursePlanning?: ClassCoursePlanning;
   studioActivities: StudioActivityOption[];
   homeworkTrackDrafts: HomeworkTrackDraftOption[];
   vocabularyLists: ClassVocabularyListSummary[];
@@ -123,6 +125,7 @@ export function TeacherClassHubClient({
   whiteboardHistory,
   vcSessionHistory,
   lessons,
+  coursePlanning,
   studioActivities,
   homeworkTrackDrafts,
   vocabularyLists,
@@ -316,7 +319,7 @@ export function TeacherClassHubClient({
 
       {mounted("lesson") ? <div hidden={activeTab !== "lesson"}>
         <CreateLessonTab
-          classId={classId} archived={archived} lessons={lessons} studioActivities={studioActivities}
+          classId={classId} archived={archived} lessons={lessons} studioActivities={studioActivities} coursePlanning={coursePlanning}
           liveGameSets={liveGameSets} vocabularyLists={vocabularyLists} initialLessonId={activeTab === "lesson" ? lessonId : rememberedLessonId}
         />
       </div> : null}

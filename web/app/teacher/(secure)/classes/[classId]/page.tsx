@@ -25,6 +25,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getActiveVirtualClassroomForClass } from "@/lib/virtual-classroom/server/session";
 import { listVirtualClassroomSessionHistoryForClass } from "@/lib/virtual-classroom/server/session-history";
 import { listClassWhiteboardHistory } from "@/lib/whiteboard/server/history";
+import { listCourseMaps } from "@/lib/course-map/server";
+import { summarizePlanningCourse } from "@/lib/class-lessons/course-planning";
+import { loadDeskMeetings } from "@/lib/data/teacher-desk-meetings";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
@@ -62,6 +65,8 @@ export default async function TeacherClassDetailPage({ params }: Props) {
     scheduleGroupingBoard,
     spaceItems,
     trialDiscovery,
+    planningMaps,
+    planningMeetings,
   ] = await Promise.all([
     getClassRoster(classId),
     getClassMasteryOverview(classId),
@@ -88,6 +93,8 @@ export default async function TeacherClassDetailPage({ params }: Props) {
     teacherClass.class_kind === "trial"
       ? getTrialStudentDiscoveryForClass(classId)
       : Promise.resolve(null),
+    listCourseMaps().then(maps=>({maps:maps.map(summarizePlanningCourse),failed:false}),()=>({maps:[],failed:true})),
+    isTeacherBeta(user) || teacherClass.archived_at ? Promise.resolve({meeting:null,status:"restricted" as const}) : loadDeskMeetings([classId]).then(meetings=>({meeting:meetings[0] ?? null,status:"loaded" as const}),()=>({meeting:null,status:"unavailable" as const})),
   ]);
 
   const packQuizzes = activityCards
@@ -183,6 +190,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
         whiteboardHistory={whiteboardHistory}
         vcSessionHistory={vcSessionHistory}
         lessons={lessons}
+        coursePlanning={{maps:planningMaps.maps,mapsFailed:planningMaps.failed,meeting:planningMeetings.meeting,schedule:planningMeetings.status,activeLessonId:activeVc?.classLessonId ?? null}}
         studioActivities={studioActivityOptions}
         homeworkTrackDrafts={homeworkTrackDrafts}
         vocabularyLists={vocabularyLists}

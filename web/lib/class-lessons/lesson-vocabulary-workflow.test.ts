@@ -125,7 +125,8 @@ describe("teacher lesson vocabulary workflow", () => {
     await act(async () => { root.unmount(); }); root = createRoot(container);
     await render();
     await waitForText("Bakery vocabulary · 2 words");
-    expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(4);
+    expect([...container.querySelectorAll('a[target="_blank"]')].filter(link=>["Preview","Open material"].includes(link.textContent?.trim()??""))).toHaveLength(4);
+    expect(container.querySelector('a[href="/teacher/beta/create"][target="_blank"]')).not.toBeNull();
     expect((state.saved as ClassLesson).steps).toHaveLength(2);
   });
 

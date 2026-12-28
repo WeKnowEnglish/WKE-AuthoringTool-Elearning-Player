@@ -294,13 +294,7 @@ export function ClassLessonEditor({
     <TeacherPanel className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            Lesson planner
-          </p>
-          <h2 className="text-xl font-bold text-neutral-900">Plan the learning first</h2>
-          <p className="mt-1 text-sm text-neutral-600">
-            Define the goal, sequence the learning, then connect the materials you need.
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Class lesson</p><h2 className="text-xl font-bold text-neutral-900">{title || "Untitled lesson"}</h2>
         </div>
         <button
           type="button"
@@ -420,6 +414,14 @@ export function ClassLessonEditor({
       </div>
 
       <div className="space-y-3">
+        <section className="rounded-xl border border-neutral-200 p-3 space-y-2" aria-label="Lesson materials">
+          <div className="flex flex-wrap items-center justify-between gap-1"><h3 className="font-semibold">Lesson materials</h3><span className="text-xs text-neutral-500">{steps.filter(step=>step.kind!=="custom").length} connected steps · {vocabularySources.length} vocabulary sources</span></div>
+          {!archivedClass ? <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy||steps.length>=20} onClick={()=>{setEditingStepId(null);setEditorKind("studio_activity");}} className="min-h-11 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-900 disabled:opacity-50">Add existing material</button>
+            <Link href="/teacher/beta/create" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold">Create material ↗</Link>
+          </div>:null}
+          {!archivedClass?<p className="text-xs text-neutral-500">Create in a new tab, then choose Add existing material and refresh the Activity Bank to connect it.</p>:null}
+        </section>
         <LessonVocabularyPanel
           sources={vocabularySources}
           usedSourceIds={usedSourceIds}

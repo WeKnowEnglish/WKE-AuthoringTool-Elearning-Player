@@ -1,0 +1,57 @@
+.workspace {display:grid;gap:12px;min-width:0;color:var(--teacher-fg)}
+.meeting,.next,.course {border:1px solid var(--teacher-border);background:var(--teacher-elevated);border-radius:11px;min-width:0}
+.meeting,.next,.courseHeader,.mapDetails {display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;min-width:0}
+.meeting>svg {color:var(--hub-accent-ink);flex:none}
+.meeting>div,.next>div,.courseHeader>div,.mapDetails>div,.plannedTitle>div {min-width:0;flex:1;overflow-wrap:anywhere}
+.meeting strong,.courseHeader h3 {font-size:15px;font-weight:730}
+.meeting p,.courseHeader p,.next p,.mapDetails span,.rowMeta,.plannedTitle p,.notice,.objective {font-size:13px;color:var(--teacher-muted);line-height:1.42}
+.next {border-color:var(--hub-accent-border);background:var(--hub-accent-subtle)}
+.next h3 {font-size:clamp(17px,2vw,21px);font-weight:750}
+.kicker {display:block;color:var(--hub-accent-ink);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.025em}
+.note {font-size:11px;color:var(--teacher-muted)}
+.primary,.miniLink {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:680;line-height:1.2;text-align:center;flex:none}
+.primary {background:var(--teacher-primary-btn);color:var(--teacher-primary-btn-fg);border:1px solid var(--teacher-primary-btn)}
+.primary:disabled {opacity:.5;cursor:wait}
+.miniLink {color:var(--hub-accent-ink);background:var(--teacher-elevated);border:1px solid var(--teacher-border)}
+.primary:hover:not(:disabled),.miniLink:hover {filter:brightness(.96)}
+.course {padding:0 10px 10px;display:grid;gap:7px}
+.courseHeader {padding:8px 2px 5px}
+.courseHeader h3 {display:flex;align-items:center;gap:6px}
+.courseHeader h3 svg {flex:none;color:var(--hub-accent-ink)}
+.selectCourse {display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;min-width:0}
+.selectCourse select {flex:1;min-width:0;width:100%;min-height:44px;padding:7px;border:1px solid var(--teacher-border-strong);border-radius:8px;background:var(--teacher-input);color:var(--teacher-fg)}
+.mapDetails {background:var(--hub-accent-subtle);border-radius:8px;padding:8px}
+.mapDetails strong,.mapDetails span {display:block}
+.unit {border:1px solid var(--teacher-border);border-radius:8px;min-width:0}
+.unit summary {display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:44px;padding:8px 10px;background:var(--teacher-panel);border-radius:8px}
+.unit summary strong {font-size:15px;overflow-wrap:anywhere}
+.unit summary>span:first-child {min-width:0;flex:1}
+.unit summary::after {content:"+";font-size:18px;font-weight:700;color:var(--hub-accent-ink)}
+.unit[open] summary::after {content:"−"}
+.planned {padding:8px 10px;border-top:1px solid var(--teacher-border);display:grid;gap:6px}
+.plannedTitle {display:flex;align-items:flex-start;gap:8px}
+.plannedTitle strong {font-size:14px}
+.badge {display:inline-flex;font-size:11px;font-weight:650;border-radius:6px;padding:4px 6px;color:var(--teacher-muted);background:var(--teacher-panel);max-width:100%;flex:none}
+.badge[data-ready="true"] {color:var(--hub-success-ink);background:var(--hub-success-bg)}
+.lessonRow {display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%;min-height:44px;border:1px solid var(--teacher-border);border-radius:8px;background:var(--teacher-elevated);padding:8px 9px}
+.lessonRow:hover {background:var(--hub-accent-subtle)}
+.lessonRow>svg {flex:none;color:var(--hub-accent-ink)}
+.rowText {min-width:0;flex:1;overflow-wrap:anywhere}
+.rowText strong {font-size:14px}
+.objective {display:block;overflow-wrap:anywhere}
+.rowActions {display:flex;flex-wrap:wrap;gap:6px}
+.notice {padding:6px 2px}
+.workspace :is(button,a,summary,select):focus-visible {outline:2px solid var(--hub-accent-ink);outline-offset:2px}
+@media(max-width:620px) {
+ .next {align-items:flex-start;flex-direction:column;gap:6px}
+ .next>.primary {align-self:flex-start}
+ .courseHeader {flex-wrap:wrap;gap:5px}
+ .meeting {gap:7px}
+ .meeting>.miniLink {padding-inline:6px}
+ .course {padding-inline:8px}
+ .planned {padding-inline:8px}
+ .lessonRow {flex-wrap:wrap;gap:5px}
+ .rowText {flex-basis:100%}
+ .lessonRow>svg {margin-left:auto}
+}
+@media(max-width:340px) {.meeting {flex-wrap:wrap}.meeting>div {flex-basis:calc(100% - 30px)}.mapDetails{flex-wrap:wrap}}

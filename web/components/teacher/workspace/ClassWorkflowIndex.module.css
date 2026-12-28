@@ -1,0 +1,22 @@
+.page {max-width:64rem;margin-inline:auto;display:grid;gap:12px;color:var(--teacher-fg);min-width:0}
+.header {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.header h1 {font-size:clamp(24px,3vw,34px);font-weight:750;line-height:1.15}
+.action {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 11px;border:1px solid var(--teacher-border);border-radius:8px;background:var(--teacher-elevated);color:var(--teacher-accent,var(--teacher-fg));font-size:14px;font-weight:650;text-decoration:none}
+.action:hover {background:var(--teacher-panel)}
+.list {border:1px solid var(--teacher-border);border-radius:12px;background:var(--teacher-elevated);min-width:0;padding:4px 12px 8px}
+.list h2,.tools h2 {font-size:16px;font-weight:700}
+.all {display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--teacher-accent,var(--teacher-fg));text-decoration:underline;text-underline-offset:3px}
+.row {display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 0}
+.identity {display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.identity>svg {flex:none;color:var(--teacher-accent,var(--teacher-fg))}
+.identity strong {font-size:15px;overflow-wrap:anywhere}
+.actions {display:flex;gap:6px;flex-wrap:wrap}
+.action svg {flex:none}
+.tools {display:grid;gap:6px}
+.tools .action {font-size:13px}
+@media(max-width:640px) {
+ .row {display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+ .row .actions {margin-left:29px}
+ .action {padding-inline:10px}
+}
+@media(max-width:340px) {.row .actions {margin-left:0}.action {padding-inline:6px;gap:4px;font-size:13px}}

@@ -77,3 +77,38 @@
 .errorText { color: var(--teacher-error-fg); }
 .liveCode { border: 1px solid var(--teacher-border); background: var(--teacher-panel); color: var(--teacher-fg); }
 .input { border: 1px solid var(--teacher-border-strong); background: var(--teacher-input); color: var(--teacher-fg); }
+/* Compact class chrome: keep identity and actions together, not three stacked toolbars. */
+.header {gap:10px;padding:0 0 10px}
+.hub {gap:12px}
+.subviewHeading h2 {font-size:18px}
+@media(max-width:640px) {
+ .header {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;row-gap:3px;padding-bottom:8px}
+ .identity {display:contents}
+ .backLink {grid-column:1;grid-row:1;min-height:44px;gap:3px}
+ .titleGroup {grid-column:2;grid-row:1;width:auto;min-height:44px;gap:6px}
+ .classIcon {display:none}
+ .title {font-size:23px;line-height:1.1}
+ .meta {grid-column:1;grid-row:2;align-self:center;min-width:0;padding:0;width:auto;font-size:12px;gap:4px}
+ .headerActions {grid-column:2;grid-row:2;justify-content:flex-end;gap:5px}
+ .invite,.options>summary {padding:6px 8px;font-size:12px;gap:4px}
+ .invite svg,.options>summary svg {width:16px;height:16px}
+ .copyError {grid-column:1/-1}
+ .optionsPanel>button,.optionsPanel>a {min-height:44px}
+ .hub {gap:10px}
+}
+@media(max-width:340px) {
+ .title {font-size:20px}
+ .headerActions {grid-column:1/-1;grid-row:3;justify-content:flex-end}
+ .meta {grid-column:1/-1}
+}
+.lessonOverview {display:grid;gap:10px;min-width:0}
+.lessonActions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 4px}
+.lessonActions .launchPrimary,.lessonActions .launchSecondary,.vocabPanel .launchSecondary {padding:6px 11px;border-radius:8px;font-size:13px}
+.lessonList {display:grid;border:1px solid var(--teacher-border);border-radius:11px;background:var(--teacher-elevated);min-width:0}
+.lessonList>li+li {border-top:1px solid var(--teacher-border)}
+.lessonRow {display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;text-align:left;color:var(--teacher-fg);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.lessonRow:hover {background:var(--hub-accent-subtle)}
+.lessonEdit {font-size:13px;font-weight:650;color:var(--hub-accent-ink);white-space:nowrap;flex:none}
+.vocabPanel {border:1px solid var(--teacher-border);background:var(--teacher-elevated);border-radius:11px;padding:9px 12px;display:grid;gap:7px}
+.vocabPanel h2 {color:var(--teacher-fg);font-size:15px}
+.vocabPanel p {font-size:13px}

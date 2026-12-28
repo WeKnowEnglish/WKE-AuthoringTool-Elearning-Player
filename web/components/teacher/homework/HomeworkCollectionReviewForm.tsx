@@ -60,12 +60,12 @@ export function HomeworkCollectionReviewForm({
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-4">
+    <div data-review-form className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-4">
       <h3 className="text-sm font-extrabold text-violet-950">Teacher review</h3>
       {parts.length ? (
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <div data-review-grades className="mt-3 grid gap-3 md:grid-cols-2">
           {parts.map((part) => (
-            <div key={part.id} className="rounded-lg border border-violet-200 bg-white p-3">
+            <div key={part.id} data-review-grade className="rounded-lg border border-violet-200 bg-white p-3">
               <label className="text-xs font-bold text-stone-800">
                 {part.label} score
                 <span className="mt-1 flex items-center gap-2">
@@ -85,10 +85,10 @@ export function HomeworkCollectionReviewForm({
       )}
       <label className="mt-3 block text-xs font-bold text-stone-800">
         Overall feedback
-        <textarea rows={3} maxLength={2000} value={feedback} onChange={(event) => setFeedback(event.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-normal" />
+        <textarea rows={2} maxLength={2000} value={feedback} onChange={(event) => setFeedback(event.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-normal" />
       </label>
-      {notice ? <p className={`mt-2 text-xs font-bold ${notice.includes("saved") ? "text-emerald-700" : "text-rose-700"}`}>{notice}</p> : null}
-      <button type="button" disabled={pending} onClick={save} className="mt-3 rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{pending ? "Saving…" : "Save review"}</button>
+      {notice ? <p role="status" className={`mt-2 text-xs font-bold ${notice.includes("saved") ? "text-emerald-700" : "text-rose-700"}`}>{notice}</p> : null}
+      <button type="button" data-review-save disabled={pending} onClick={save} className="mt-3 rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{pending ? "Saving…" : "Save review"}</button>
     </div>
   );
 }

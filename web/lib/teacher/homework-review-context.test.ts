@@ -1,0 +1,9 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const m=vi.hoisted(()=>({auth:vi.fn(),cls:vi.fn(),homework:vi.fn(),roster:vi.fn()}));
+vi.mock("server-only",()=>({}));vi.mock("next/navigation",()=>({notFound:()=>{throw new Error("not_found");}}));
+vi.mock("@/lib/auth/request-auth",()=>({getRequestAuth:m.auth}));vi.mock("@/lib/data/class-homework",()=>({getClassHomework:m.homework}));vi.mock("@/lib/data/teacher-classes",()=>({getTeacherClass:m.cls,getClassRoster:m.roster}));
+import { loadTeacherHomeworkReviewContext } from "./homework-review-context";
+beforeEach(()=>{vi.clearAllMocks();m.auth.mockResolvedValue({user:{id:"owner",app_metadata:{role:"teacher"}}});m.cls.mockResolvedValue({id:"class",teacher_id:"owner"});m.homework.mockResolvedValue({id:"work",classId:"class",teacherId:"owner"});m.roster.mockResolvedValue([{studentId:"student",displayName:"Learner"}]);});
+it("returns the roster only for the owner of the exact homework and class",async()=>{expect((await loadTeacherHomeworkReviewContext("class","work")).roster).toHaveLength(1);expect(m.roster).toHaveBeenCalledWith("class");});
+it.each([null,{id:"learner",app_metadata:{role:"student"}},{id:"owner",app_metadata:{role:"teacher",teacher_access_status:"suspended"}}])("denies unauthorized account before reading homework or roster",async user=>{m.auth.mockResolvedValue({user});await expect(loadTeacherHomeworkReviewContext("class","work")).rejects.toThrow("not_found");expect(m.homework).not.toHaveBeenCalled();expect(m.roster).not.toHaveBeenCalled();});
+it("denies a foreign teacher/class mismatch even if the data helper returns a row",async()=>{m.homework.mockResolvedValue({id:"work",classId:"elsewhere",teacherId:"other"});await expect(loadTeacherHomeworkReviewContext("class","work")).rejects.toThrow("not_found");expect(m.roster).not.toHaveBeenCalled();});

@@ -119,6 +119,7 @@ export type TeacherAssessmentAttemptSummary = {
   correct: number;
   itemTotal: number;
   objectiveTotal: number;
+  responses: Record<string, Record<string, string>>;
   recordings: AssessmentSpeakingRecording[];
   speakingReview: AssessmentSpeakingReview | null;
   updatedAt: string | null;
@@ -149,7 +150,7 @@ export async function listAssessmentResultsForTeacher(input: { classId: string; 
   if (!ids.length) return [];
   const [{ data: profiles }, { data: attempts, error: attemptsError }, { data: recordings, error: recordingsError }, { data: reviews, error: reviewsError }] = await Promise.all([
     supabase.from("student_profiles").select("user_id, display_name").in("user_id", ids),
-    supabase.from("class_assessment_attempts").select("student_id, status, answered_count, objective_correct, objective_total, updated_at, submitted_at").eq("homework_id", input.homeworkId),
+    supabase.from("class_assessment_attempts").select("student_id, status, answered_count, objective_correct, objective_total, responses, updated_at, submitted_at").eq("homework_id", input.homeworkId),
     supabase.from("assessment_speaking_recordings").select("id, student_id, part_id, response_id, duration_ms, storage_path").eq("homework_id", input.homeworkId),
     supabase.from("assessment_speaking_reviews").select("student_id, scores, feedback, reviewed_at").eq("homework_id", input.homeworkId),
   ]);
@@ -176,6 +177,7 @@ export async function listAssessmentResultsForTeacher(input: { classId: string; 
       correct: Number(row?.objective_correct ?? 0),
       itemTotal,
       objectiveTotal: Number(row?.objective_total ?? 0),
+      responses: sanitizeAssessmentResponses(definition, row?.responses),
       recordings: (recordingsByStudent.get(studentId) ?? []).sort((a, b) => a.partId.localeCompare(b.partId)),
       speakingReview: reviewsByStudent.get(studentId) ?? null,
       updatedAt: typeof row?.updated_at === "string" ? row.updated_at : null,

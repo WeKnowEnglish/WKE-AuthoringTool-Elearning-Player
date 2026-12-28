@@ -1,0 +1,84 @@
+.review { --review-paper: var(--teacher-elevated,#fff); --review-surface: var(--teacher-panel,#f5f4f1); --review-fg: var(--teacher-fg,#152e45); --review-muted: var(--teacher-muted,#536579); --review-border: var(--teacher-border,#d5dcdf); --review-accent: var(--teacher-primary-btn,#245b85); --review-accent-fg: var(--teacher-primary-btn-fg,#fff); min-width:0; max-width:100%; display:grid; gap:16px; color:var(--review-fg); }
+.heading { display:flex; flex-wrap:wrap; align-items:center; gap:12px; min-width:0; }
+.back, .navigation button { min-height:42px; display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:1px solid var(--review-border); background:var(--review-paper); border-radius:8px; font-weight:600; font-size:13px; color:var(--review-fg); text-decoration:none; white-space:nowrap; }
+.titleIcon { display:grid; place-items:center; width:58px; height:58px; border-radius:12px; background:var(--teacher-selected-bg,#e1edf2); color:var(--review-accent); flex:none; }
+.title { flex:1; min-width:min(160px,100%); overflow-wrap:anywhere; }
+.title h1 { font-size:clamp(22px,2.5vw,34px); font-weight:800; line-height:1.2; letter-spacing:-.03em; }
+.title p,.due,.description,.updated,.empty { color:var(--review-muted); font-size:13px; }
+.title .subtitle { font-size:15px; margin-top:2px; }
+.due { display:flex; align-items:center; gap:6px; border:1px solid var(--review-border); border-radius:8px; padding:8px 10px; background:var(--review-surface); }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); border:1px solid var(--review-border); border-radius:12px; background:var(--review-paper); }
+.stats>div { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; padding:12px 16px; border-inline-end:1px solid var(--review-border); font-size:14px; }
+.stats>div:last-child { border-inline-end:0; }
+.stats strong { font-size:20px; font-weight:800; }
+.stats small { color:var(--review-muted); font-size:12px; }
+.stats progress { width:100%; height:8px; max-width:190px; accent-color:var(--review-accent); }
+.description { line-height:1.5; overflow-wrap:anywhere; }
+.columns { min-width:0; display:grid; grid-template-columns:minmax(220px, .75fr) minmax(0,1.9fr); align-items:start; gap:14px; }
+.roster,.detail { min-width:0; border:1px solid var(--review-border); background:var(--review-paper); border-radius:12px; overflow:hidden; }
+.roster { position:sticky; top:0; }
+.filters { display:flex; flex-wrap:wrap; gap:6px; padding:13px; border-bottom:1px solid var(--review-border); }
+.filters button { border:1px solid var(--review-border); border-radius:999px; padding:7px 12px; min-height:38px; color:var(--review-fg); font-size:13px; font-weight:650; background:var(--review-paper); cursor:pointer; }
+.filters button[aria-pressed="true"] { background:var(--review-accent); color:var(--review-accent-fg); border-color:var(--review-accent); }
+.rosterScroll { max-height: min(62dvh,640px); overflow-y:auto; overscroll-behavior:contain; }
+.student { width:100%; text-align:left; display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:6px 9px; padding:11px 12px; min-height:68px; border-bottom:1px solid var(--review-border); color:var(--review-fg); background:transparent; cursor:pointer; }
+.student:last-child { border-bottom:0; }
+.student:hover,.student[aria-current="true"] { background:var(--teacher-selected-bg,#e1edf2); }
+.selectionMark { width:22px;height:22px; display:grid;place-items:center; border:1px solid var(--review-border); border-radius:5px; color:var(--review-muted); grid-row:span 2; }
+.student[aria-current="true"] .selectionMark { background:var(--review-accent); color:var(--review-accent-fg); border-color:var(--review-accent); }
+.studentName { overflow-wrap:anywhere; font-size:14px;font-weight:700; }
+.studentName small { display:block; font-size:11px; font-weight:400; color:var(--review-muted); }
+.badges { grid-column:2; display:flex; flex-wrap:wrap; gap:4px; }
+.badge { font-size:11px; font-weight:650; padding:3px 7px; border-radius:7px; background:var(--review-surface); color:var(--review-fg); white-space:normal; }
+.badge[data-status="submitted"] { background:#e0f2e5; color:#12653a; }
+.badge[data-status="pending"],.badge[data-status="in_progress"] { background:#fceec8; color:#795300; }
+.badge[data-status="incorrect"] { background:#fce5e7; color:#a22230; }
+.score { font-size:13px; font-weight:700; color:var(--review-fg); white-space:nowrap; grid-row:1 / span 2; grid-column:3; }
+.detail { padding:clamp(12px,2vw,20px); scroll-margin-top:10px; }
+.detailHeader { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--review-border); padding-bottom:10px; }
+.detailIdentity,.navigation { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
+.detailIdentity h2 { font-size:clamp(18px,2vw,24px); overflow-wrap:anywhere;font-weight:800; }
+.navigation button:disabled { opacity:.45; cursor:not-allowed; }
+.updated { margin:8px 0 12px; }
+.empty { padding:18px 12px; }
+.studentDetail { min-width:0; display:grid; gap:12px; }
+.studentDetail[hidden] { display:none; }
+.part { min-width:0; border:1px solid var(--review-border); border-radius:10px; padding:12px; background:var(--review-surface); overflow-wrap:anywhere; }
+.part>header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; border-bottom:1px solid var(--review-border); padding-bottom:9px; margin-bottom:10px; }
+.part>header h3 { font-size:16px; font-weight:700; }
+.part>header span { color:var(--review-muted); font-size:12px; font-weight:650; }
+.answer { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--review-border); }
+.answer:last-child { border-bottom:0; }
+.answer>div { min-width:0; flex:1; }
+.answer dt { font-size:12px; color:var(--review-muted); margin-bottom:4px; }
+.answer dd { font-size:14px; font-weight:500; white-space:pre-wrap; overflow-wrap:anywhere; }
+.answer audio { max-width:100%; min-width:0; }
+.expected { color:var(--review-muted); font-size:12px; margin-top:3px; }
+/* Existing grading forms remain the data owners; theme their controls within this review surface only. */
+.review :global([class*="bg-violet-50"]),.review :global([class*="bg-neutral-50"]) { background:var(--review-surface); }
+.review :global([class*="bg-white"]) { background:var(--review-paper); }
+.review :global([class*="border-violet-200"]),.review :global([class*="border-stone-300"]),.review :global([class*="border-neutral-300"]),.review :global([class*="border-neutral-200"]) { border-color:var(--review-border); }
+.review :global([class*="text-violet-950"]),.review :global([class*="text-violet-800"]),.review :global([class*="text-neutral-900"]),.review :global([class*="text-neutral-800"]),.review :global([class*="text-stone-800"]),.review :global([class*="text-neutral-700"]) { color:var(--review-fg); }
+.review :global([class*="text-neutral-500"]),.review :global([class*="text-stone-500"]),.review :global([class*="text-neutral-600"]),.review :global([class*="text-stone-600"]) { color:var(--review-muted); }
+.review :global(button[class*="bg-violet-"]) { background:var(--review-accent); color:var(--review-accent-fg); min-height:42px; }
+.review :is(input,textarea,select) { color:var(--review-fg); background:var(--review-paper); max-width:100%; }
+.review :global([class*="grid-cols-3"]) { grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr)); }
+@media(max-width:760px){ .columns{grid-template-columns:minmax(0,1fr);} .roster{position:static;} .rosterScroll{max-height:min(37dvh,285px);} .heading{gap:8px;} .titleIcon{display:none;} .title{flex-basis:calc(100% - 112px);} .due{margin-inline-start:auto;font-size:12px;} .stats>div{padding:8px 12px;} .stats{grid-template-columns:repeat(2,minmax(0,1fr));} .stats>div:first-child{grid-column:1 / -1;border-bottom:1px solid var(--review-border);border-inline-end:0;} .stats strong{font-size:17px;} .stats>div:last-child{border-inline-end:0;} .detail{padding:12px;} .student{min-height:58px;} }
+@media(max-width:340px){ .heading .back span { display:none; } .title{flex-basis:calc(100% - 50px);} .answer{flex-direction:column;} .student{gap:4px 6px;padding:8px;} .filters{padding:8px;} }
+.partTabs { min-width:0; display:grid; gap:9px; }
+.partNavigation { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--review-border); }
+.partNavigation button { padding:8px 10px; min-height:42px; border-bottom:3px solid transparent; font-size:13px; font-weight:650; color:var(--review-muted); overflow-wrap:anywhere; cursor:pointer; }
+.partNavigation button[aria-pressed="true"] { border-color:var(--review-accent); color:var(--review-fg); background:var(--teacher-selected-bg,#e1edf2); border-radius:7px 7px 0 0; }
+.partSelect { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-weight:650; font-size:13px; color:var(--review-muted); }
+.partSelect select { flex:1; min-width:0; border:1px solid var(--review-border); border-radius:8px; min-height:42px; padding:6px 10px; }
+.stats progress { appearance:none; -webkit-appearance:none; border:0; border-radius:999px; overflow:hidden; background:var(--review-surface); }
+.stats progress::-webkit-progress-bar { background:var(--review-surface); border-radius:999px; }
+.stats progress::-webkit-progress-value { background:#75a982; border-radius:999px; }
+.stats progress::-moz-progress-bar { background:#75a982; border-radius:999px; }
+.review :global([data-review-form]) { margin-top:0; padding:12px; }
+.review :global([data-review-grades]) { grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); gap:8px; margin-top:8px; }
+.review :global([data-review-grade]) { display:grid; grid-template-columns:minmax(105px, .75fr) minmax(0,1.5fr); gap:10px; align-items:end; padding:9px; }
+.review :global([data-review-grade]>label) { margin-top:0; min-width:0; }
+.review :global([data-review-grade] input) { min-width:0; }
+.review :global([data-review-save]) { display:block; margin-inline-start:auto; }
+@media(max-width:420px){ .review :global([data-review-grade]){grid-template-columns:minmax(0,1fr);} }

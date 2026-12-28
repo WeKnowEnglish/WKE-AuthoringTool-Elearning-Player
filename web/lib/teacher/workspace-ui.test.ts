@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, createElement } from "react";
+import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const route = vi.hoisted(() => ({ pathname: "/teacher/classes", query: "" }));
@@ -40,10 +40,15 @@ describe("teacher workspace interactions", () => {
     expect(container.querySelector('a[href="/teacher/activity-builder/hotspots"]')?.parentElement?.hidden).toBe(true);
   });
   it("keeps a homework draft mounted when moving between Roster and Homework", async () => {
-    await act(async () => root.render(createElement(StudentsHomeworkTab, {
+    function StudentViews() {
+      const [view, changeView] = useState<"roster" | "homework">("roster");
+      return createElement(StudentsHomeworkTab, {
       classId: "synthetic", archived: false, teacherTier: "light", roster: [], masteryByStudentId: {}, pendingSentencesByStudentId: {},
       pendingSentenceTotal: 0, wordPacks: [], homework: [], packQuizzes: [], packFlashcardSets: [], studioActivities: [], homeworkTrackDrafts: [], homeworkCompletions: [],
-    })));
+        view, onViewChange: changeView,
+      });
+    }
+    await act(async () => root.render(createElement(StudentViews)));
     const click = async (text: string) => act(async () => [...container.querySelectorAll("button")].find(item => item.textContent === text)!.click());
     await click("Homework");
     const draft = container.querySelector('input[aria-label="Homework draft"]') as HTMLInputElement;
@@ -51,7 +56,11 @@ describe("teacher workspace interactions", () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(draft, "Synthetic draft");
       draft.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await click("Roster"); await click("Homework");
+    expect(draft.closest("[hidden]")).toBeNull();
+    await click("Roster");
+    expect(draft.closest("[hidden]")).not.toBeNull();
+    await click("Homework");
+    expect(draft.closest("[hidden]")).toBeNull();
     expect(container.querySelector('input[aria-label="Homework draft"]')).toBe(draft);
     expect(draft.value).toBe("Synthetic draft");
   });

@@ -1,0 +1,18 @@
+# Parent search-intent sprint — 28 December 2026
+
+Base: 6d0301b9. Parent search map: https://chatgpt.com/space/page_540aadfd9c0081919d2b2e9663e4fdea.
+
+## Changes
+- /parents: Online English Classes for Kids - Speaking & Learning Support. Prioritizes optional adult inquiry with one-time email consent above the directory; genuinely conditional trial times, not an availability or price guarantee.
+- /vi/parents: Lớp tiếng Anh online cho trẻ em - Luyện giao tiếp cùng giáo viên. Vietnamese body, language switch, navigation, inquiry and consent, step-by-step path, activity links and trust links. The shared document shell still has English root language; the full Vietnamese landing is explicitly marked lang=vi. Linked materials and directory are identified as English, and login has its existing VI toggle. No redirect based on guessed geography or browser language.
+- Both use reciprocal en/vi hreflang, x-default English, self-canonical, correct Open Graph locale, and one sitemap entry each. Preview retains existing X-Robots-Tag. Sitemap 72 → 73. Directory remains excluded from sitemap while inventory may be empty; no fabricated offer.
+- Existing /english-learning-for-kids-at-home adds a useful concrete example and direct links to actual A1 readers (The New Student, Where Is Milo?), morning and market activities, both parent pages, and updates the page heading/title. Class-code joining remains linked. The adult contact form still posts only email, consent, purpose=parent_classes, placement=families, website honeypot to the existing endpoint. No changes to data model, API, privacy policy, account creation, or actual enrollment.
+- Existing create-account CTA had a next=/parents/teachers path which safeParentPath drops; now links directly to /parent/login, actual portal entry. Directory still requests a teacher-specific trial via the permitted /parent/book-trial/wke/:handle login destination.
+- GA on /vi/parents stays off because the existing optional analytics consent notice is English; no expansion of marketing trackers. Existing first-party attribution/arrival and adult inquiry purpose are unchanged. Aggregate lead source/placement works, but contact rows don't distinguish EN and VI; use Search Console page and country metrics, and approved tagged adult campaigns. A later localized analytics notice and safe locale aggregation would improve language comparison.
+
+## P1 next steps
+1. After preview verification and promotion, inspect /parents and /vi/parents in Search Console and request indexing for actual public URLs, not preview. Compare parent impressions, clicks, CTR, inquiry and teacher-confirmed trial counts; do not equate views with new students.
+2. Confirm real course capacity with Brady. If teachers and dates are genuinely available, write a single Cambridge YLE landing and one debate/speaking landing with transparent goals, age/level, schedule, and availability. Keep them off sitemap until real, distinct content exists. Avoid geographic doorway pages and unverified claims like “fluent in six months.”
+3. Release a small, illustrated and approved Reading Journeys batch with unique reading pages; all 180 drafts are not yet released. Add actual graded reader links to parent and teacher resources once shipped.
+4. Expand beginner teacher training from a useful first module and practical teaching examples; separate it from existing teaching platform/45-minute lesson how-to, and do not claim an accredited credential or free price.
+5. Preserve no-prep article, free lesson plans, platform and released vocabulary guide. Monitor the existing grammar poster opportunity and build useful supporting content based on actual search queries; do not mass-clone thin pages.

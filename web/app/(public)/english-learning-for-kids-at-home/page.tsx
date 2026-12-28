@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthorByline } from "@/components/marketing/AuthorByline";
 import { FreeActivityList } from "@/components/marketing/FreeActivityList";
 import { MarketingPageShell } from "@/components/marketing/MarketingPageShell";
@@ -7,7 +8,7 @@ import { buildPublicMetadata } from "@/lib/seo/build-metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
 
 const pathname = "/english-learning-for-kids-at-home";
-const title = "English Learning for Kids at Home";
+const title = "English Learning for Kids at Home: Free Activities & a Weekly Routine";
 const description =
   "Structured English practice for kids at home — short sessions, clear goals, and interactive activities parents can guide without re-teaching grammar from scratch.";
 
@@ -37,13 +38,15 @@ export default function EnglishLearningAtHomePage() {
         <AuthorByline
           reviewStatus="editor-reviewed"
           datePublished="27 July 2026"
-          dateModified="27 July 2026"
+          dateModified="28 December 2026"
         />
-        <h1>Structured English practice for kids at home</h1>
+        <h1>English learning for kids at home: A simple weekly routine</h1>
         <p>
           Home English practice works best when it is short, predictable, and connected to what
           your child is learning at school — not random screen time with unclear goals.
         </p>
+
+        <p>Try this with a child who is learning English as an additional language: choose a familiar topic, model one useful sentence, and let your child try it in their own words. There is no need to turn every practice session into a grammar lesson. If you are looking for classes or teacher-guided support, <Link href="/parents">explore English learning options for families</Link> or <Link href="/vi/parents" hrefLang="vi" lang="vi">xem thông tin dành cho phụ huynh bằng tiếng Việt</Link>.</p>
 
         <h2>A simple weekly routine</h2>
         <ol>
@@ -72,6 +75,9 @@ export default function EnglishLearningAtHomePage() {
         </p>
         <FreeActivityList />
 
+        <h2>Try a short reading and speaking activity</h2>
+        <p>Read <Link href="/easy-readers/the-new-student">The New Student</Link> or <Link href="/easy-readers/where-is-milo">Where Is Milo?</Link> together at A1 level. Ask a simple question about the characters, then invite your child to retell one event using their own words. For everyday speaking practice, try <Link href="/resources/daily-routines/morning-routines">Morning Routines</Link> or <Link href="/resources/fruit-and-vegetables/market-practice">At the Market</Link>.</p>
+
         <h2>If your child has a class code</h2>
         <p>
           Enrolled students should <a href="/join-class">join their class</a> or{" "}
@@ -89,8 +95,8 @@ export default function EnglishLearningAtHomePage() {
         <PillarCtaRow
           primaryHref="/esl-activities-for-kids"
           primaryLabel="Browse ESL activities"
-          secondaryHref="/join-class"
-          secondaryLabel="Join a class"
+          secondaryHref="/parents"
+          secondaryLabel="Ask about online classes"
         />
       </MarketingPageShell>
     </>

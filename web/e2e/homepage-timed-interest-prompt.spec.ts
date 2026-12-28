@@ -50,7 +50,7 @@ test("user can bypass prompt via teacher signup, family and resource routes", as
   await expect(page).toHaveURL(/\/login\?portal=teacher&mode=signup/);
   await expect(page.getByRole("dialog",{name:"Find your next step."})).toHaveCount(0);
   await page.goto("/parents");
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Build confidence in English.");
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Online English classes for kids.");
   await expect(page.getByRole("complementary",{name:"Find your next step"})).toHaveCount(0);
   await page.goto("/resources");
   await expect(page.getByRole("complementary",{name:"Find your next step"})).toHaveCount(0);

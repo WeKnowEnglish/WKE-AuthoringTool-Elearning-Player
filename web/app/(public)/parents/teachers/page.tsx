@@ -6,9 +6,9 @@ import { listTeachersAcceptingTrials } from "@/lib/data/trial-teachers";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: "Find a teacher | Parents | We Know English",
+  title: "Find an English teacher - Trial Options for Families",
   description:
-    "Browse We Know English teachers who are accepting trial bookings for families.",
+    "Browse listed We Know English teachers and request a trial if an available time is offered.",
   pathname: "/parents/teachers",
 });
 
@@ -26,15 +26,15 @@ export default async function ParentsTeachersDirectoryPage() {
           Teachers accepting trials
         </h1>
         <p className="mt-3 max-w-2xl text-base font-semibold text-[var(--landing-body-muted)]">
-          Sign in as a parent, then book an open time. You can request a trial before your child
-          has a student account.
+          If a teacher has an available time, sign in as a parent to request a trial. Your child
+          does not need a student account.
         </p>
 
         {teachers.length === 0 ? (
           <p className="mt-10 rounded-2xl border-2 border-dashed border-kid-ink/20 bg-white p-8 text-center text-sm font-semibold text-kid-ink/70">
             No teachers are listed for trials yet. Check back soon, or{" "}
-            <Link href="/contact" className="font-extrabold underline">
-              contact us
+            <Link href="/parents" className="font-extrabold underline">
+              ask about English classes
             </Link>
             .
           </p>
@@ -55,7 +55,7 @@ export default async function ParentsTeachersDirectoryPage() {
                   </p>
                 ) : (
                   <p className="mt-2 flex-1 text-sm font-semibold text-kid-ink/50">
-                    Trial and placement chats available.
+                    View the teacher’s classroom page for details.
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -63,7 +63,7 @@ export default async function ParentsTeachersDirectoryPage() {
                     href={`/parent/login?next=${encodeURIComponent(`/parent/book-trial/wke/${teacher.handle}`)}`}
                     className="inline-flex rounded-lg border-2 border-kid-ink bg-kid-ink px-3 py-2 text-xs font-extrabold text-white"
                   >
-                    Book a trial
+                    Request a trial
                   </Link>
                   <Link
                     href={`/wke/${teacher.handle}`}

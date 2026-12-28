@@ -91,11 +91,11 @@ for (const width of [320, 390, 1440]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("An online ESL classroom built for teachers.");
     await page.getByRole("link", { name: /Parents: find English classes/ }).click();
     await expect(page).toHaveURL(/\/parents$/, { timeout: 30_000 });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Build confidence in English.");
-    const findTeacher = page.getByRole("link", { name: "Find a teacher & book a trial" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Online English classes for kids.");
+    const findTeacher = page.getByRole("link", { name: "Explore teachers and trial options" });
     await expect(findTeacher).toHaveAttribute("href", "/parents/teachers");
     expect((await findTeacher.boundingBox())!.y + (await findTeacher.boundingBox())!.height).toBeLessThan(844);
-    await expect(page.getByRole("link", { name: "Create a parent account" })).toHaveAttribute("href", "/parent/login?next=/parents/teachers");
+    await expect(page.getByRole("link", { name: "Create a parent account" })).toHaveAttribute("href", "/parent/login");
     await expect(page.getByRole("link", { name: "Start learning", exact: true })).toHaveAttribute("href", "/students");
     await expect(page.getByRole("link", { name: "Parent portal sign in", exact: true }).first()).toHaveAttribute("href", "/parent/login");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://weknowenglish.online/parents");

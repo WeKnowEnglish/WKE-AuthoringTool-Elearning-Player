@@ -68,7 +68,7 @@ describe("teacher search intent routes", () => {
     expect(renderToStaticMarkup(createElement(Articles))).toContain(path);
     const urls = toSitemapEntries(collectSitemapSources()).map(item => item.url);
     expect(urls.filter(url => url === "https://weknowenglish.online" + path)).toHaveLength(1);
-    expect(urls).toHaveLength(72);
+    expect(urls).toHaveLength(73);
     expect(publicPageGroup(path)).toBe("/articles/*");
     expect(isPublicDigitalPracticePath(path)).toBe(false);
   });

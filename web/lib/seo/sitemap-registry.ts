@@ -45,6 +45,7 @@ export function getStaticPublicSitemapSources(): SitemapEntrySource[] {
     { path: "/about", published: true, indexable: true },
     { path: "/contact", published: true, indexable: true },
     { path: "/parents", published: true, indexable: true },
+    { path: "/vi/parents", published: true, indexable: true },
     { path: "/easy-readers/the-new-student", published: true, indexable: true },
     { path: "/easy-readers/where-is-milo", published: true, indexable: true },
     { path: "/privacy", published: true, indexable: true },

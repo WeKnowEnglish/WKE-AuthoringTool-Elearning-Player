@@ -6,15 +6,15 @@ import { LandingHeader } from "@/components/landing/LandingHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { TrackedMarketingLink } from "@/components/landing/HomepageAnalytics";
 import { AdultContactForm } from "@/components/marketing/AdultContactForm";
-import { buildPublicMetadata } from "@/lib/seo/build-metadata";
+import { buildParentLandingMetadata } from "@/lib/seo/parent-landings";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
 
 const pathname = "/parents";
-const title = "Parents | We Know English";
+const title = "Online English Classes for Kids - Speaking & Learning Support";
 const description =
-  "How We Know English works for families: structured English, book a trial with a teacher, then follow your child’s progress — without random screen time.";
+  "Help your child build confidence speaking English. Explore online teacher-guided lessons, ask about classes, and find free activities for practice at home.";
 
-export const metadata: Metadata = buildPublicMetadata({ title, description, pathname });
+export const metadata: Metadata = buildParentLandingMetadata("en", title, description);
 
 const breadcrumbJsonLd = buildBreadcrumbJsonLd([
   { name: "Home", path: "/" },
@@ -23,7 +23,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
 
 const shell = "mx-auto max-w-[1320px] px-4 sm:px-8";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#236580]";
-const primary = `${focus} inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#226784] px-5 py-3 text-center text-sm leading-snug font-bold text-white hover:bg-[#19536c] sm:text-base`;
+
 const secondary = `${focus} inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-bold text-[#205b78] underline-offset-4 hover:underline`;
 
 export default function ParentsLandingPage() {
@@ -38,27 +38,28 @@ export default function ParentsLandingPage() {
         <main>
           <section aria-labelledby="family-heading" className={`${shell} grid items-center gap-4 py-5 sm:gap-6 sm:py-12 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-12`}>
             <div className="min-w-0">
-              <p className="text-xs font-bold tracking-wider text-[#205b78] uppercase">For families</p>
-              <h1 id="family-heading" className="mt-2 max-w-[17ch] font-serif text-[clamp(2rem,4.6vw,4.125rem)] leading-[1.07] font-bold tracking-tight text-[#142e42]">Build confidence in English.</h1>
-              <p className="mt-3 max-w-[40ch] text-[clamp(1rem,1.6vw,1.25rem)] leading-6 text-[#385367] sm:mt-4 sm:leading-relaxed">Independent practice for students, and teacher-guided learning with support for families.</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-3"><p className="text-xs font-bold tracking-wider text-[#205b78] uppercase">For families</p><Link href="/vi/parents" hrefLang="vi" lang="vi" className={secondary}>Tiếng Việt</Link></div>
+              <h1 id="family-heading" className="mt-2 max-w-[17ch] font-serif text-[clamp(2rem,4.6vw,4.125rem)] leading-[1.07] font-bold tracking-tight text-[#142e42]">Online English classes for kids.</h1>
+              <p className="mt-3 max-w-[40ch] text-[clamp(1rem,1.6vw,1.25rem)] leading-6 text-[#385367] sm:mt-4 sm:leading-relaxed">Build confidence in English with teacher-guided practice, speaking activities and clear next steps. Families can also explore free activities for independent learning at home.</p>
               <div className="mt-4 flex flex-col items-start sm:mt-7 sm:gap-1">
+                <AdultContactForm purpose="parent_classes" placement="families" prominent />
                 <TrackedMarketingLink
                   href="/parents/teachers"
                   event="audience_parent_click"
                   eventProps={{ cta: "find_teacher" }}
-                  className={`${primary} w-full sm:w-auto`}
+                  className={secondary}
                 >
-                  Find a teacher &amp; book a trial <ArrowRight size={17} aria-hidden="true" />
+                  Explore teachers and trial options <ArrowRight size={17} aria-hidden="true" />
                 </TrackedMarketingLink>
                 <TrackedMarketingLink
-                  href="/parent/login?next=/parents/teachers"
+                  href="/parent/login"
                   event="audience_parent_click"
                   eventProps={{ cta: "create_account" }}
                   className={secondary}
                 >Create a parent account</TrackedMarketingLink>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-[#526876]">Browse teachers before signing in. Your child doesn’t need a student account to request a first trial.</p>
-              <AdultContactForm purpose="parent_classes" placement="families" />
+              <p className="mt-2 text-sm leading-relaxed text-[#526876]">Ask about classes without creating an account. You can browse teachers before signing in. If a trial time is available, your child does not need a student account to request it.</p>
+
             </div>
             <figure className="min-w-0 rounded-2xl border border-[#d4dedd] bg-white p-2 sm:p-3">
               <div className="relative aspect-video overflow-hidden rounded-xl bg-[#e7eceb] sm:aspect-[16/10]">
@@ -85,7 +86,7 @@ export default function ParentsLandingPage() {
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#e9ede3] text-[#4a7053]"><House size={25} aria-hidden="true" /></span>
                 <div className="min-w-0">
                   <h2 className="font-serif text-xl font-bold">Parents</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-[#526876]">Explore teachers accepting trials, and follow class updates once your child is enrolled and linked.</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#526876]">Ask about learning options, explore listed teachers, and follow class updates once your child is enrolled and linked.</p>
                   <Link href="/parent/login" className={secondary}>Parent portal sign in <ArrowRight size={16} aria-hidden="true" /></Link>
                 </div>
               </article>
@@ -93,12 +94,12 @@ export default function ParentsLandingPage() {
           </section>
 
           <section aria-labelledby="how-it-works" className={`${shell} pt-5 pb-7`}>
-            <h2 id="how-it-works" className="font-serif text-xl font-bold sm:text-2xl">How a trial works</h2>
+            <h2 id="how-it-works" className="font-serif text-xl font-bold sm:text-2xl">How to get started</h2>
             <ol className="mt-3 grid gap-2 sm:grid-cols-3 sm:gap-4">
               {[
-                { title: "Browse teachers", body: "See teachers who are accepting trials." },
-                { title: "Request a trial", body: "Sign in as a parent and choose an open time, if available." },
-                { title: "Meet and plan", body: "The teacher confirms the slot. Plan the next learning step together." },
+                { title: "Browse teachers", body: "Explore the teacher directory or send a question about your child’s learning goals." },
+                { title: "Request a trial", body: "If a trial time is available, sign in with a parent account and request it." },
+                { title: "Meet and plan", body: "Wait for the teacher’s confirmation. Discuss a suitable next learning step together." },
               ].map((step, index) => (
                 <li key={step.title} className="flex items-start gap-2 border-b border-[#d8e0df] py-2 sm:border-0">
                   <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#e6eff2] text-sm font-bold text-[#205b78]">{index + 1}</span>
@@ -106,6 +107,16 @@ export default function ParentsLandingPage() {
                 </li>
               ))}
             </ol>
+            <div className="mt-5 rounded-xl border border-[#d8e0df] bg-white p-4">
+              <h2 className="font-serif text-xl font-bold">Try a little English at home</h2>
+              <p className="mt-1 text-sm leading-relaxed text-[#526876]">Choose one short activity together. Ask your child to talk about their morning, read a short story, or ask a question using There is / There are.</p>
+              <div className="flex flex-wrap gap-x-5">
+                <Link href="/english-learning-for-kids-at-home" className={secondary}>Home English routine</Link>
+                <Link href="/easy-readers/the-new-student" className={secondary}>A1 reading: The New Student</Link>
+                <Link href="/resources/daily-routines/morning-routines" className={secondary}>Morning routines practice</Link>
+                <Link href="/grammar/there-is-there-are-questions-a1" className={secondary}>Ask questions in English</Link>
+              </div>
+            </div>
             <details className="mt-3 border-t border-[#d8e0df] py-2">
               <summary className={`${focus} min-h-11 cursor-pointer py-2 text-sm font-bold text-[#36566a]`}>Already in a class?</summary>
               <p className="text-sm leading-relaxed text-[#526876]">If your child’s teacher invited you by email, sign in with that exact address and open the invitation link to connect to your child’s account.</p>

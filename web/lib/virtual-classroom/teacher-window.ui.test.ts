@@ -39,6 +39,7 @@ it('closes a failed placeholder but never closes an existing connected room', ()
 });
 it('does not mount classroom media in the desk gate before a window is chosen', async () => {
   vi.spyOn(window, 'open').mockReturnValue(popup() as unknown as Window);
+  // eslint-disable-next-line react/no-children-prop -- Required children in the typed createElement fixture; this repo runs .ts tests.
   await act(async () => root.render(createElement(TeacherClassroomWindowGate, { children: createElement('div', { 'data-call-mounted': true }) })));
   expect(node.querySelector('[data-call-mounted]')).toBeNull();
   await act(async () => [...node.querySelectorAll('button')].find(b => b.textContent === 'Use this tab instead')!.click());
@@ -46,6 +47,7 @@ it('does not mount classroom media in the desk gate before a window is chosen', 
 });
 it('mounts the classroom directly in the teacher popup', async () => {
   window.name = 'wke-classroom-test';
+  // eslint-disable-next-line react/no-children-prop -- Required children in the typed createElement fixture; this repo runs .ts tests.
   await act(async () => root.render(createElement(TeacherClassroomWindowGate, { children: createElement('div', { 'data-call-mounted': true }) })));
   expect(node.querySelector('[data-call-mounted]')).not.toBeNull();
   expect(node.textContent).not.toContain('Open classroom window');

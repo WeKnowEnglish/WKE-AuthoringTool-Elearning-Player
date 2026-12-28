@@ -378,6 +378,8 @@
 .roomMenu > button:hover { background: #ffffff14; }
 .roomMenu > button:focus-visible { outline: 2px solid #b4cafa; }
 .roomMenu .endAction { color: #ffc3bd; }
+[data-teacher-tools] .roomMenu > p { color: #34565c; }
+[data-teacher-tools] .roomMenu .endAction { color: #9e2938; }
 
 /* Full/Plus supplies its existing activity and tools to the same compact room. */
 .workspace[data-compact-room] > [data-class-activity] {

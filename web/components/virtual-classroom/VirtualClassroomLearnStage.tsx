@@ -7,6 +7,7 @@ import { ClassroomActivityChooser, ClassroomActivityTrigger } from "./ClassroomA
 import { RoomResourceStage } from "@/components/classroom-resources/RoomResourceStage";
 
 import { useEffect, useState } from "react";
+import { createPortal } from 'react-dom';
 import type { ActiveActivityRef } from "@/lib/activity-runtime/active-activity-routing";
 import type { ClassLesson } from "@/lib/class-lessons/types";
 import { playPathForStudioActivity } from "@/lib/studio-activities/paths";
@@ -296,7 +297,7 @@ export function VirtualClassroomLearnStage({
           </div>
         )}
       </div>
-      {isHost ? <div className="flex shrink-0 justify-center border-t border-slate-200 bg-slate-50/80 p-1" data-classroom-activity-controls>
+      {isHost && teaching?.toolsTarget ? createPortal(<ClassroomActivityTrigger disabled={busy} onClick={openPicker} />, teaching.toolsTarget) : isHost ? <div className="flex shrink-0 justify-center border-t border-slate-200 bg-slate-50/80 p-1" data-classroom-activity-controls>
         <ClassroomActivityTrigger disabled={busy} onClick={openPicker} />
       </div> : null}
       {isHost && pickerOpen ? <ClassroomActivityChooser roomId={sessionId} disabled={busy}

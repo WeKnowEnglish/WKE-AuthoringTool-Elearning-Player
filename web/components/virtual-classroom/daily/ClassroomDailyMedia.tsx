@@ -516,7 +516,7 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
       {selfTile}
       {compact && host ? <>
         <div className={styles.expandedControls}>{controls}</div>
-        <div className={styles.teacherTools}>
+        <div className={styles.teacherTools} data-teacher-tools>
           <h2>Teacher tools</h2>
           <TeacherWritingControls />
           {roomActions?.(() => {})}

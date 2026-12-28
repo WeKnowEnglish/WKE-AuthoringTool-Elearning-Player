@@ -108,7 +108,7 @@ export function createInitialClassroomRuntimeSnapshot(input: {
     learnStage: "whiteboard",
     learnActivity: null,
     learnPresentation: null,
-    learnStudentPensEnabled: true,
+    learnStudentPensEnabled: false,
     announcement: null,
     activeActivity: {
       kind: null,

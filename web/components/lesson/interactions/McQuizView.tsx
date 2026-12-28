@@ -96,6 +96,7 @@ export function McQuizView({
   onBack,
   showBack,
   controlsPlacement,
+  homeworkPresentation = false,
 }: {
   parsed: Extract<ScreenPayload, { type: "interaction"; subtype: "mc_quiz" }>;
   muted: boolean;
@@ -104,6 +105,8 @@ export function McQuizView({
   onWrong: (selectedOptionId?: string) => void;
   /** @deprecated Correct answers never block on TTS now; kept for caller compatibility. */
   snappyCorrect?: boolean;
+  /** Only pack-quiz homework opts into compact page presentation. */
+  homeworkPresentation?: boolean;
 } & NavProps) {
   const stageFooter = isStageFooterNav(controlsPlacement);
   const shellClass = interactionLessonShellClass(controlsPlacement);
@@ -303,6 +306,7 @@ export function McQuizView({
 
   const optionButtons = (
     <div
+      data-homework-mcq-choices={homeworkPresentation || undefined}
       className={clsx(
         "grid grid-cols-2 gap-3",
         imageUrl && "md:h-full md:min-h-[min(52dvh,28rem)]",
@@ -331,13 +335,13 @@ export function McQuizView({
                   : undefined
             }
             className={clsx(
-              "!flex !min-h-[4.5rem] !min-w-0 h-full w-full items-center justify-center px-2 py-3 text-center sm:px-3 sm:py-4",
-              OPTION_VISUAL_CLASS[visual],
+              homeworkPresentation ? "!flex !min-h-12 !min-w-0 h-full w-full items-center justify-start gap-2 px-3 py-2 text-left" : "!flex !min-h-[4.5rem] !min-w-0 h-full w-full items-center justify-center px-2 py-3 text-center sm:px-3 sm:py-4",
+              homeworkPresentation && (visual === "idle" || visual === "dimmed") ? "bg-[var(--pl-card)] hover:bg-[var(--pl-bg)]" : OPTION_VISUAL_CLASS[visual],
               wrongOptionId === opt.id && "kid-animate-shake",
             )}
             onClick={() => pickOption(opt)}
           >
-            <OptionMark visual={visual} />
+            {homeworkPresentation && (visual === "idle" || visual === "dimmed") ? <span aria-hidden data-homework-choice-circle/> : <OptionMark visual={visual} />}
             <span className={clsx("max-w-full break-words hyphens-auto", optionLabelClass(opt.label))}>
               {opt.label}
             </span>
@@ -348,15 +352,15 @@ export function McQuizView({
   );
 
   return (
-    <div className={shellClass}>
+    <div className={shellClass} data-homework-mcq={homeworkPresentation || undefined}>
       {audioUrl ? (
         <audio ref={audioRef} src={mediaUrl(audioUrl)} preload="auto" className="hidden" />
       ) : null}
-      <KidPanel className={panelClass}>
+      <KidPanel className={panelClass} data-homework-mcq-panel={homeworkPresentation || undefined}>
         {parsed.body_text?.trim() ? (
           <p className="mb-2 text-base font-semibold text-kid-ink/70">{parsed.body_text.trim()}</p>
         ) : null}
-        <p
+        <p data-homework-mcq-prompt={homeworkPresentation || undefined}
           className={clsx(
             "mb-3 font-extrabold leading-snug text-kid-ink",
             stageFooter ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl",
@@ -382,12 +386,14 @@ export function McQuizView({
 
         {imageUrl ? (
           <div
+            data-homework-mcq-image-grid={homeworkPresentation || undefined}
             className={clsx(
               "mt-2 grid gap-4 md:grid-cols-2 md:items-stretch md:gap-5",
               stageFooter && "min-h-0 flex-1",
             )}
           >
             <div
+              data-homework-mcq-image={homeworkPresentation || undefined}
               className={clsx(
                 "relative aspect-square w-full overflow-hidden rounded-lg border-4 border-kid-ink bg-[#eef3f9] shadow-[inset_3px_-3px_2px_rgba(0,0,0,0.18)] sm:aspect-[4/3]",
                 stageFooter

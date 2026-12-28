@@ -111,6 +111,7 @@ export function HomeworkPackQuizPlayer({
           question={current}
           muted={muted}
           passed={passed}
+          homeworkPresentation
           snappyCorrect
           showBack={index > 0}
           onBack={() => {

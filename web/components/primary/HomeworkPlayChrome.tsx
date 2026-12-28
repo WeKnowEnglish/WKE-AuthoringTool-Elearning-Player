@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { createContext, useContext, type ReactNode } from "react";
+import { ArrowLeft, CalendarDays, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { PrimaryChrome } from "@/components/primary/PrimaryChrome";
+import styles from "./HomeworkPlayChrome.module.css";
 import { useAudioMuted } from "@/lib/audio/use-audio-muted";
 
 type Props = {
@@ -13,12 +14,16 @@ type Props = {
   instructions?: string | null;
   closed?: boolean;
   homeHref?: string;
+  /** Authorized class route, when the assignment belongs to a visible class. */
+  classHref?: string;
   /** Play surface width — use `wide` for multi-column / template homework. */
   frame?: "standard" | "wide";
   /** Due date + instructions block under the sticky bar. */
   showContext?: boolean;
   children: ReactNode;
 };
+
+const HomeworkHomeContext = createContext("/primary");
 
 const FRAME_MAX = {
   standard: "max-w-3xl",
@@ -36,6 +41,7 @@ export function HomeworkPlayChrome({
   instructions,
   closed = false,
   homeHref = "/primary",
+  classHref,
   frame = "standard",
   showContext = true,
   children,
@@ -46,57 +52,35 @@ export function HomeworkPlayChrome({
     (showContext && (Boolean(dueLabel) || Boolean(instructions))) || closed;
 
   return (
-    <PrimaryChrome className="min-h-dvh bg-[var(--pl-bg)]">
-      <header className="sticky top-0 z-20 border-b border-[var(--pl-border)] bg-white/95 backdrop-blur-sm">
-        <div
-          className={`mx-auto flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 ${maxWidth}`}
-        >
-          <Link
-            href={homeHref}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--pl-border)] bg-[var(--pl-bg)] px-3 text-sm font-extrabold text-[var(--pl-ink)] transition hover:border-[var(--pl-purple)] hover:bg-white"
-          >
-            ← Home
-          </Link>
-          <div className="min-w-0 flex-1 text-center">
-            <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--pl-purple)]">
-              {eyebrow}
-            </p>
-            <p className="truncate text-sm font-extrabold text-[var(--pl-ink)] sm:text-base">
-              {title}
-            </p>
+    <PrimaryChrome className={styles.player} data-homework-player data-band={homeHref === "/secondary" ? "secondary" : "primary"}>
+      <HomeworkHomeContext.Provider value={homeHref}>
+        <header className={styles.topbar}>
+          <div className={styles.topbarInner + " " + maxWidth}>
+            <Link href={classHref || homeHref} className={styles.back}><ArrowLeft size={19} aria-hidden/>{classHref ? "My class" : "Home"}</Link>
+            <span className={styles.topbarLabel}>Homework</span>
+            <div className={styles.topbarActions}>
+              {classHref ? <Link href={homeHref} className={styles.exit} aria-label="Exit to Home">Exit</Link> : null}
+              <button type="button" onClick={toggleMuted} aria-pressed={muted} aria-label={muted ? "Sound off" : "Sound on"} className={styles.sound}>
+                {muted ? <VolumeX size={19} aria-hidden/> : <Volume2 size={19} aria-hidden/>}
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={toggleMuted}
-            aria-pressed={muted}
-            aria-label={muted ? "Sound off" : "Sound on"}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--pl-border)] bg-[var(--pl-bg)] text-[var(--pl-ink)] transition hover:border-[var(--pl-purple)] hover:bg-white"
-          >
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </button>
-        </div>
-      </header>
-
-      <main className={`mx-auto w-full px-4 py-5 sm:px-6 sm:py-6 ${maxWidth}`}>
-        {showMetaBlock ? (
-          <div className="mb-5 space-y-2">
-            {showContext ? (
-              <p className="text-sm font-semibold text-[var(--pl-muted)]">Due {dueLabel}</p>
-            ) : null}
-            {showContext && instructions ? (
-              <p className="rounded-2xl border border-[var(--pl-border)] bg-[var(--pl-card)] px-4 py-3 text-sm text-[var(--pl-ink)] shadow-sm">
-                {instructions}
-              </p>
-            ) : null}
-            {closed ? (
-              <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900">
-                This assignment is closed. You can still review it.
-              </p>
-            ) : null}
+        </header>
+        <main className={styles.main + " " + maxWidth}>
+          <div className={styles.title}>
+            <p>{eyebrow}</p>
+            <h1>{title}</h1>
           </div>
-        ) : null}
-        {children}
-      </main>
+          {showMetaBlock ? <div className={styles.meta}>
+            {showContext && dueLabel ? <p className={styles.due}><CalendarDays size={16} aria-hidden/>{dueLabel === "No due date" ? dueLabel : "Due " + dueLabel}</p> : null}
+            {showContext && instructions ? <details className={styles.instructions} open>
+              <summary>Teacher instructions <ChevronDown size={14} aria-hidden/></summary><p>{instructions}</p>
+            </details> : null}
+            {closed ? <p className={styles.closed}>This assignment is closed. You can still review it.</p> : null}
+          </div> : null}
+          {children}
+        </main>
+      </HomeworkHomeContext.Provider>
     </PrimaryChrome>
   );
 }
@@ -112,14 +96,14 @@ export function HomeworkProgressBar({
 }) {
   const pct = Math.round((current / Math.max(1, total)) * 100);
   return (
-    <div className="rounded-2xl border border-[var(--pl-border)] bg-[var(--pl-card)] p-3 shadow-sm">
+    <div data-homework-progress className="rounded-2xl border border-[var(--pl-border)] bg-[var(--pl-card)] p-3 shadow-sm">
       <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-[var(--pl-muted)]">
         <span>{label}</span>
         <span className="tabular-nums">
           {current}/{total}
         </span>
       </div>
-      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--pl-bg)]">
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--pl-bg)]" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.max(0,Math.min(current,Math.max(1,total)))}>
         <div
           className="h-full rounded-full bg-[var(--pl-teal)] transition-[width] duration-300 ease-out"
           style={{ width: `${pct}%` }}
@@ -137,7 +121,7 @@ export function HomeworkFinishPanel({
   saveError,
   onRetry,
   retryLabel,
-  primaryHref = "/primary",
+  primaryHref,
   primaryLabel = "Back to Home",
   onPrimary,
 }: {
@@ -153,6 +137,7 @@ export function HomeworkFinishPanel({
   /** When set, primary action is a button (e.g. close overlay) instead of a link. */
   onPrimary?: () => void;
 }) {
+  const homeHref = useContext(HomeworkHomeContext);
   const primaryClassName =
     "inline-flex min-h-12 items-center justify-center rounded-2xl bg-[var(--pl-teal)] px-5 text-sm font-extrabold text-white transition hover:bg-[var(--pl-teal-hover)] active:scale-[0.98]";
 
@@ -174,7 +159,7 @@ export function HomeworkFinishPanel({
             {primaryLabel}
           </button>
         ) : (
-          <Link href={primaryHref} className={primaryClassName}>
+          <Link href={primaryHref ?? homeHref} className={primaryClassName}>
             {primaryLabel}
           </Link>
         )}

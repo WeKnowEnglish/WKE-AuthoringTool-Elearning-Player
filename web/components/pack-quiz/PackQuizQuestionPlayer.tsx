@@ -17,6 +17,7 @@ type Props = {
   onNext: () => void;
   /** Teacher preview: snappier MC / T/F feedback. */
   snappyCorrect?: boolean;
+  homeworkPresentation?: boolean;
 };
 
 /**
@@ -33,6 +34,7 @@ export function PackQuizQuestionPlayer({
   onWrong = () => undefined,
   onNext,
   snappyCorrect = true,
+  homeworkPresentation = false,
 }: Props) {
   if (question.format === "multiple_choice") {
     return (
@@ -42,6 +44,7 @@ export function PackQuizQuestionPlayer({
         muted={muted}
         passed={passed}
         snappyCorrect={snappyCorrect}
+        homeworkPresentation={homeworkPresentation}
         showBack={showBack}
         onBack={onBack}
         onPass={onPass}

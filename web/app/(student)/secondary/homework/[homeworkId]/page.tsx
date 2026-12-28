@@ -27,7 +27,7 @@ import { HomeworkJourneyOpenedBeacon } from "@/lib/homework-journey/diagnostics"
 import { getMyHomeworkWritingSubmission } from "@/lib/data/homework-writing-submissions";
 import { getMyHomeworkCollectionAttempt } from "@/lib/data/homework-collection-attempts";
 import { getMyHomeworkCollectionSpeakingRecordings } from "@/lib/data/homework-collection-speaking-recordings";
-import { learningBandFromUser } from "@/lib/student-classes/portal-paths";
+import { learningBandFromUser, resolveStudentClassroomPath, resolveStudentHomePath } from "@/lib/student-classes/portal-paths";
 
 export const metadata: Metadata = {
   title: "Homework | We Know English",
@@ -116,7 +116,8 @@ export default async function SecondaryHomeworkPage({ params }: Props) {
       dueLabel={formatDue(homework.dueAt)}
       instructions={homework.instructions || null}
       closed={homework.status === "closed"}
-      homeHref="/secondary"
+      classHref={resolveStudentClassroomPath(homework.classId, learningBandFromUser(user))}
+      homeHref={resolveStudentHomePath(learningBandFromUser(user))}
       frame={homeworkFrame(payload.type)}
     >
       <HomeworkJourneyOpenedBeacon
@@ -128,6 +129,7 @@ export default async function SecondaryHomeworkPage({ params }: Props) {
       />
       <HomeworkStartGate
         typeLabel={typeLabel}
+        closed={homework.status === "closed"}
         alreadyCompleted={Boolean(homework.completedAt)}
       >
       {payload.type === "external_note" ? (

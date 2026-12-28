@@ -37,7 +37,7 @@ import { HomeworkJourneyOpenedBeacon } from "@/lib/homework-journey/diagnostics"
 import { getMyHomeworkCollectionAttempt } from "@/lib/data/homework-collection-attempts";
 import { getMyHomeworkCollectionSpeakingRecordings } from "@/lib/data/homework-collection-speaking-recordings";
 import { getMyHomeworkTemplateSubmission } from "@/lib/data/homework-template-submissions";
-import { learningBandFromUser } from "@/lib/student-classes/portal-paths";
+import { learningBandFromUser, resolveStudentClassroomPath, resolveStudentHomePath } from "@/lib/student-classes/portal-paths";
 
 /**
  * Product C — teacher homework (pack quiz / flashcards / notes / Activity Bank).
@@ -149,6 +149,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
       dueLabel={formatDue(homework.dueAt)}
       instructions={homework.instructions || null}
       closed={homework.status === "closed"}
+      classHref={resolveStudentClassroomPath(homework.classId, learningBandFromUser(user))}
+      homeHref={resolveStudentHomePath(learningBandFromUser(user))}
       frame={homeworkFrame(payload.type)}
       showContext={payload.type !== "homework_template"}
     >
@@ -161,6 +163,7 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
       />
       <HomeworkStartGate
         typeLabel={typeLabel}
+        closed={homework.status === "closed"}
         alreadyCompleted={Boolean(homework.completedAt)}
       >
       {payload.type === "external_note" ? (

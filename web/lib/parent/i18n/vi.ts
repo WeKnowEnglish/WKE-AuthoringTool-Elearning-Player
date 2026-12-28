@@ -56,6 +56,8 @@ export const parentMessagesVi = {
   "login.errorPassword": "Mật khẩu phải có ít nhất 8 ký tự.",
   "login.errorName": "Nhập tên của bạn.",
   "login.errorCredentials": "Email hoặc mật khẩu không đúng.",
+  "login.emailLinkBrowser": "Trình duyệt này không thể hoàn tất đăng nhập. Email của bạn có thể đã được xác minh. Hãy thử đăng nhập bằng email và mật khẩu.",
+  "login.emailLinkInvalid": "Liên kết email không hợp lệ hoặc đã hết hạn. Nếu email đã được xác minh, hãy thử đăng nhập.",
   "login.errorGeneric": "Không kết nối được dịch vụ đăng nhập. Vui lòng thử lại.",
   "login.checkEmail":
     "Kiểm tra email để xác minh tài khoản, rồi quay lại lời mời này và đăng nhập.",

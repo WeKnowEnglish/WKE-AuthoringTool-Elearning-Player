@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ParentLoginPage(props: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next } = await props.searchParams;
+  const { next, error } = await props.searchParams;
   const destination = safeParentPath(next);
   const supabase = await createClient();
   const {
@@ -30,7 +30,7 @@ export default async function ParentLoginPage(props: {
 
   return (
     <ParentI18nBoundary locale={locale}>
-      <ParentLoginPageView nextPath={destination} />
+      <ParentLoginPageView nextPath={destination} emailLinkError={error} />
     </ParentI18nBoundary>
   );
 }

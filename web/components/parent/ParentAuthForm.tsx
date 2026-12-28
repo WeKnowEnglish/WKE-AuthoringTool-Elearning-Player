@@ -11,9 +11,10 @@ import { safeParentPath } from "@/lib/parent/parent-routes";
 type Props = {
   nextPath?: string;
   invitationMode?: boolean;
+  emailLinkError?: string;
 };
 
-export function ParentAuthForm({ nextPath, invitationMode = false }: Props) {
+export function ParentAuthForm({ nextPath, invitationMode = false, emailLinkError }: Props) {
   const { t } = useParentI18n();
   const [mode, setMode] = useState<"sign_in" | "create">("sign_in");
   const [displayName, setDisplayName] = useState("");
@@ -22,6 +23,7 @@ export function ParentAuthForm({ nextPath, invitationMode = false }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [showLinkError, setShowLinkError] = useState(Boolean(emailLinkError));
 
   const destination = safeParentPath(nextPath);
 
@@ -29,6 +31,7 @@ export function ParentAuthForm({ nextPath, invitationMode = false }: Props) {
     event.preventDefault();
     setBusy(true);
     setError("");
+    setShowLinkError(false);
     setMessage("");
     try {
       const normalizedEmail = email.trim().toLowerCase();
@@ -109,10 +112,11 @@ export function ParentAuthForm({ nextPath, invitationMode = false }: Props) {
         <AuthInput kind="password"><input id="parent-password" type="password" className={styles.input} value={password} onChange={event=>setPassword(event.target.value)} autoComplete={mode==="create"?"new-password":"current-password"} minLength={8} required aria-describedby={mode==="create"?"parent-password-rule":undefined} placeholder={t("login.passwordPlaceholder")} disabled={busy}/></AuthInput>
         {mode==="create"?<p id="parent-password-rule" className={styles.hint}>{t("login.passwordRule")}</p>:null}
       </div>
+      {showLinkError?<p role="alert" className={styles.message}>{t(emailLinkError==="email_link_signin_browser"?"login.emailLinkBrowser":emailLinkError==="email_link_unavailable"?"login.errorGeneric":"login.emailLinkInvalid")}</p>:null}
       {error?<p role="alert" className={styles.message}>{error}</p>:null}
       <button type="submit" disabled={busy} className={styles.primary}>{busy?t("login.busy"):mode==="create"?t(invitationMode?"login.submitCreateInvite":"login.submitCreate"):t(invitationMode?"login.submitSignInInvite":"login.submitSignIn")}</button>
     </form>
-    <div className={styles.switchRow}><button type="button" disabled={busy} className={styles.secondary} onClick={()=>{setMode(mode==="create"?"sign_in":"create");setError("");setMessage("");}}>{t(mode==="create"?"login.signInLink":"login.createLink")}</button></div>
+    <div className={styles.switchRow}><button type="button" disabled={busy} className={styles.secondary} onClick={()=>{setMode(mode==="create"?"sign_in":"create");setError("");setShowLinkError(false);setMessage("");}}>{t(mode==="create"?"login.signInLink":"login.createLink")}</button></div>
     {invitationMode?<p className={styles.notice}>{t("login.inviteHint")}</p>:null}
   </div>;
 }

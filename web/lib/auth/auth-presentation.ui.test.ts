@@ -103,6 +103,25 @@ describe("shared auth presentation — synthetic boundaries",()=>{
   expect(state.signUp).toHaveBeenCalledWith({email:"parent@example.invalid",password:"examplepass",options:{emailRedirectTo:expect.stringContaining("parent%2Finvitations%2Ffixture-only"),data:{display_name:"Example Parent"}}});
   expect(container.textContent).toContain("return to this invitation");
  });
+ it("shows a truthful teacher cross-device confirmation notice without provider internals",async()=>{
+  await render(createElement(PortalLoginPanel,{defaultPortal:"teacher",initialTeacherMode:"sign_in",initialError:"email_link_signin_browser"}));
+  expect(container.textContent).toContain("Your email may already be confirmed");
+  expect(container.textContent).toContain("Try signing in with your email and password");
+  expect(container.textContent).not.toContain("PKCE");
+  expect(input("portal-teacher-email")).toBeTruthy();
+ });
+ it("shows separate actionable recovery guidance without claiming password changed",async()=>{
+  await render(createElement(PortalLoginPanel,{defaultPortal:"teacher",initialTeacherMode:"sign_in",initialError:"email_link_recovery_browser"}));
+  expect(container.textContent).toContain("Request a new password reset here");
+  expect(container.textContent).not.toContain("Password updated");
+ });
+ it("shows a localized parent callback notice without blocking sign-in",async()=>{
+  await render(createElement(ParentI18nProvider,{initialLocale:"en",children:createElement(ParentLoginPageView,{nextPath:"/parent",emailLinkError:"email_link_signin_browser"})}));
+  expect(container.textContent).toContain("Your email may already be confirmed");
+  expect(input("parent-email")).toBeTruthy();
+  await click("VI");
+  expect(container.textContent).not.toContain("Your email may already be confirmed");
+ });
  it("shows a safe no-session reset state, with no password mutation",async()=>{
   await render(createElement(ResetPasswordForm));expect(container.textContent).toContain("No active reset session");expect(container.querySelector("form")).toBeNull();expect(state.updateUser).not.toHaveBeenCalled();
  });

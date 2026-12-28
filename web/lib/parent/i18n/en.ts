@@ -54,6 +54,8 @@ export const parentMessagesEn = {
   "login.errorPassword": "Password must contain at least 8 characters.",
   "login.errorName": "Enter your name.",
   "login.errorCredentials": "Email or password is incorrect.",
+  "login.emailLinkBrowser": "This browser could not finish signing you in. Your email may already be confirmed. Try signing in with your email and password.",
+  "login.emailLinkInvalid": "This email link is invalid or expired. If your email is already confirmed, try signing in.",
   "login.errorGeneric": "We could not connect to the sign-in service. Please try again.",
   "login.checkEmail":
     "Check your email to verify your account, then return to this invitation and sign in.",

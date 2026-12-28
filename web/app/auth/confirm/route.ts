@@ -6,12 +6,6 @@ import { NextResponse } from "next/server";
 import { authEmailRedirectOrigin } from "@/lib/auth/auth-email-redirect";
 import { getSupabaseServerEnv } from "@/lib/env/supabase-server";
 
-function safeInternalPath(value: string | null): string {
-  return value?.startsWith("/") && !value.startsWith("//")
-    ? value
-    : "/teacher/set-password";
-}
-
 function acceptedType(value: string | null): EmailOtpType | null {
   return value === "invite" || value === "recovery" ? value : null;
 }
@@ -30,12 +24,12 @@ export async function GET(request: Request) {
   const publicOrigin = authEmailRedirectOrigin(requestUrl.origin);
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const type = acceptedType(requestUrl.searchParams.get("type"));
-  const nextPath = safeInternalPath(requestUrl.searchParams.get("next"));
+  const nextPath = "/teacher/set-password";
   const failure = new URL("/login", publicOrigin);
   failure.searchParams.set("portal", "teacher");
   failure.searchParams.set("error", "invalid_or_expired_invitation");
 
-  if (!tokenHash || !type) return privateRedirect(failure);
+  if (!tokenHash || tokenHash.length > 512 || !type) return privateRedirect(failure);
 
   const { url, anonKey } = getSupabaseServerEnv();
   if (!url || !anonKey) return privateRedirect(failure);
@@ -53,6 +47,6 @@ export async function GET(request: Request) {
     },
   });
   const verified = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-  if (verified.error) return privateRedirect(failure);
+  if (verified.error || !verified.data.session) return privateRedirect(failure);
   return response;
 }

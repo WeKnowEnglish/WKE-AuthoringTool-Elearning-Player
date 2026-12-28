@@ -60,8 +60,14 @@ function formatAuthError(code: string | undefined): string {
   if (code === "not_teacher") return "That account is not a teacher.";
   const human: Record<string, string> = {
     invalid_credentials: "Wrong username or secret code.",
+    email_link_signin_browser: "This browser could not finish signing you in. Your email may already be confirmed. Try signing in with your email and password.",
+    email_link_recovery_browser: "This reset link needs the browser where you requested it. Request a new password reset here and open the new email in this browser.",
+    email_link_invalid: "This email link is invalid or expired. If you already confirmed your email, sign in. For a password reset, request a new link.",
+    email_link_unavailable: "We could not complete the email link. Please try again later.",
+    invalid_or_expired_invitation: "This invitation is invalid or expired. Ask the administrator for a new invitation.",
+    invalid_or_expired_link_missing_code: "This email link is incomplete or expired. Try signing in, or request a new reset link.",
   };
-  return human[code] ?? code.replace(/\+/g, " ");
+  return human[code] ?? (/pkce.*verifier|code verifier/i.test(code) ? human.email_link_signin_browser : "We could not complete sign-in. Please try again.");
 }
 
 export function PortalLoginPanel({

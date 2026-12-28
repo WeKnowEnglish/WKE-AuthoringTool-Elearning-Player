@@ -3,7 +3,7 @@ import type { VcToolCommand } from "@/lib/virtual-classroom/tool-command";
 
 import { applyDocumentTeacherCommand } from "@/lib/document-activity/server/commands";
 import { getDocumentRoundById } from "@/lib/document-activity/server/persistence";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { toWordCardsRoomId } from "@/lib/word-cards/domain";
 import { applyWordCardsTeacherCommand } from "@/lib/word-cards/server/commands";
 import { getWordCardRoundByJoinCode } from "@/lib/word-cards/server/persistence";

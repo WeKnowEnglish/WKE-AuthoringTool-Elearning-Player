@@ -13,9 +13,6 @@ vi.mock("next/navigation", () => ({
   usePathname: () => state.pathname,
   useSearchParams: () => new URLSearchParams(state.search),
 }));
-vi.mock("@/lib/live-game/diagnostics/client", () => ({
-  beginLiveGameDiagnosticJourney: vi.fn(),
-}));
 import { TeacherPrimaryTabs } from "@/components/teacher/TeacherPrimaryTabs";
 describe("simplified teacher beta navigation", () => {
   it("puts teaching tasks up front for Beta accounts", () => {
@@ -45,7 +42,8 @@ describe("simplified teacher beta navigation", () => {
       createElement(TeacherPrimaryTabs, { teacherTier: "plus", isAdmin: true }),
     );
     expect(html).toContain("Admin");
-    expect(html).toContain("Go live");
+    expect(html).toContain("/teacher/virtual-classroom/host");
+    expect(html).not.toContain("/live-game/host");
   });
   it("keeps ordinary Light accounts out of the Beta navigation", () => {
     const html = renderToStaticMarkup(

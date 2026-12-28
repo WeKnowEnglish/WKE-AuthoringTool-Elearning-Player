@@ -59,13 +59,13 @@ describe("resolvePostLoginPath", () => {
     ).toBe("/primary");
   });
 
-  it("returns teachers to the Live Game host route after sign-in", () => {
+  it("returns teachers to their account instead of a retired Live Game route", () => {
     expect(
       resolvePostLoginPath({
         role: "teacher",
         next: "/live-game/host",
       }),
-    ).toBe("/live-game/host");
+    ).toBe("/teacher/classes");
   });
 
   it("maps legacy /home student next paths onto Primary", () => {

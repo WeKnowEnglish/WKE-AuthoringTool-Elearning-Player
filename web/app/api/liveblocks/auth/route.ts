@@ -1,13 +1,10 @@
 import { Liveblocks } from "@liveblocks/node";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { canAccessRoom as canAccessBoardGameRoom } from "@/lib/board-game/liveblocks/auth-policy";
-import { HOST_COOKIE_NAME as BOARD_GAME_HOST_COOKIE } from "@/lib/board-game/liveblocks/host-cookie";
 import { parseLiveblocksAuthRequest } from "@/lib/board-game/liveblocks/auth-context";
 import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
 import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
-import { verifyLiveGamePlayerToken, LIVE_GAME_PLAYER_COOKIE_NAME } from "@/lib/live-game/server/player-session";
-import { withLiveGameServerTiming } from "@/lib/live-game/server/server-timing";
+import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import {
   VC_HOST_COOKIE,
@@ -31,7 +28,7 @@ import {
 } from "@/lib/word-cards/liveblocks/host-cookie";
 
 export async function POST(request: Request) {
-  return withLiveGameServerTiming("liveblocks_auth", async (timer) => {
+  return withCollabServerTiming("liveblocks_auth", async (timer) => {
     let secret: string;
     try {
       secret = assertLiveblocksSecret();
@@ -56,27 +53,13 @@ export async function POST(request: Request) {
 
     const cookieStore = await timer.measure("auth", () => cookies());
     const product = getRoomProduct(authRequest.room);
+    // Retired products must not mint room tokens, including for old bookmarks.
+    if (product === "board-game" || product === "live-game") {
+      return NextResponse.json({ error: "This activity has retired." }, { status: 403 });
+    }
 
     let authorized = false;
-    if (product === "board-game") {
-      const hostCookie = cookieStore.get(BOARD_GAME_HOST_COOKIE)?.value ?? null;
-      authorized = canAccessBoardGameRoom({
-        room: authRequest.room,
-        role: authRequest.role,
-        hostCookie,
-      });
-    } else if (product === "live-game") {
-      const playerSession = verifyLiveGamePlayerToken(
-        cookieStore.get(LIVE_GAME_PLAYER_COOKIE_NAME)?.value,
-      );
-      authorized = playerSession?.roomId === authRequest.room;
-      if (authorized && playerSession) {
-        authRequest.userId = playerSession.playerId;
-        authRequest.displayName = playerSession.displayName;
-        authRequest.role = playerSession.role;
-        timer.setContext({ role: playerSession.role });
-      }
-    } else if (product === "virtual-classroom") {
+    if (product === "virtual-classroom") {
       const hostCookie = cookieStore.get(VC_HOST_COOKIE)?.value ?? null;
       const memberCookie = cookieStore.get(VC_MEMBER_COOKIE)?.value ?? null;
       const joinCode = joinCodeFromVirtualClassroomRoom(authRequest.room);
@@ -157,7 +140,7 @@ export async function POST(request: Request) {
 
       session.allow(
         authRequest.room,
-        product === "live-game" ?
+        getRoomProduct(authRequest.room) === "live-game" ?
           ["room:read", "storage:read", "room:presence:write"]
         : session.FULL_ACCESS,
       );

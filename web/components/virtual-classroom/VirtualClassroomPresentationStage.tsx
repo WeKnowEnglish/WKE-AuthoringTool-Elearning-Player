@@ -14,7 +14,6 @@ type Props = {
   presentation: VirtualClassroomPresentation | null;
   busy: boolean;
   onPresent: (presentation: VirtualClassroomPresentation | null) => void;
-  onAnnotateImage: () => void;
 };
 
 export function VirtualClassroomPresentationStage({
@@ -22,7 +21,6 @@ export function VirtualClassroomPresentationStage({
   presentation,
   busy,
   onPresent,
-  onAnnotateImage,
 }: Props) {
   const [kind, setKind] = useState<"image" | "pdf">(presentation?.kind ?? "image");
   const [url, setUrl] = useState(presentation?.url ?? "");
@@ -132,16 +130,6 @@ export function VirtualClassroomPresentationStage({
                 className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
               >
                 Clear
-              </button>
-            ) : null}
-            {presentation?.kind === "image" ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onAnnotateImage}
-                className="rounded-lg border border-teal-300 bg-teal-50 px-4 py-2 text-sm font-bold text-teal-900 hover:bg-teal-100 disabled:opacity-50"
-              >
-                Open on whiteboard
               </button>
             ) : null}
           </div>

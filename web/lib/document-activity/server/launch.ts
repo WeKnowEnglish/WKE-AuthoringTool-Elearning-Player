@@ -24,7 +24,7 @@ import { getVcSessionGroups } from "@/lib/document-activity/server/vc-groups";
 import { sessionGroupsToDocumentAssign } from "@/lib/document-activity/group-membership";
 import type { DocumentGroupSubmitPolicy } from "@/lib/document-activity/domain";
 import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { setVcActiveActivity } from "@/lib/virtual-classroom/server/liveblocks-session";
 import type { VirtualClassroomSessionRecord } from "@/lib/virtual-classroom/domain";
 import type {

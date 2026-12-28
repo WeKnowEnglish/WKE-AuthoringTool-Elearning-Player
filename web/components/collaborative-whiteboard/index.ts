@@ -3,7 +3,6 @@
 export { WhiteboardActivityShell } from "@/components/pilots/whiteboard/WhiteboardActivityShell";
 export { WhiteboardCanvas } from "@/components/pilots/whiteboard/WhiteboardCanvas";
 export { WhiteboardLiveProvider } from "@/components/pilots/whiteboard/WhiteboardLiveProvider";
-export { WhiteboardPilotLanding } from "@/components/pilots/whiteboard/WhiteboardPilotLanding";
 export { WhiteboardPilotSession } from "@/components/pilots/whiteboard/WhiteboardPilotSession";
 export { WhiteboardReviewPanel } from "@/components/pilots/whiteboard/WhiteboardReviewPanel";
 export { WhiteboardRewardListener } from "@/components/pilots/whiteboard/WhiteboardRewardListener";

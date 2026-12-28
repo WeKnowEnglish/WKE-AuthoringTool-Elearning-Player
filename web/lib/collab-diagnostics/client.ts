@@ -1,6 +1,6 @@
 "use client";
 
-import { resolveServerMs } from "@/lib/live-game/diagnostics/server-timing-parse";
+import { resolveServerMs } from "@/lib/collab-diagnostics/server-timing-parse";
 import type {
   CollabDiagDetail,
   CollabDiagEvent,

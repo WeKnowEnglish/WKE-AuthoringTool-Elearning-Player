@@ -7,7 +7,7 @@ import {
   WHITEBOARD_PLAYER_COOKIE,
 } from "@/lib/whiteboard/liveblocks/host-cookie";
 import { toWhiteboardRoomId } from "@/lib/whiteboard/liveblocks/room-id";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { boardDocumentFromJson } from "@/lib/whiteboard/serialization";
 import { boardToSvgString } from "@/lib/whiteboard/svg-export";
 import { renderBoardPng } from "@/lib/whiteboard/server/render-preview";

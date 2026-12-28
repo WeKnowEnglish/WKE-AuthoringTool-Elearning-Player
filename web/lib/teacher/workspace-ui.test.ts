@@ -6,7 +6,6 @@ import { createRoot, type Root } from "react-dom/client";
 const route = vi.hoisted(() => ({ pathname: "/teacher/classes", query: "" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname, useSearchParams: () => new URLSearchParams(route.query) }));
 vi.mock("next/link", () => ({ default: ({ children, prefetch: _prefetch, scroll: _scroll, ...props }: Record<string, unknown>) => { void _prefetch; void _scroll; return createElement("a", props, children as never); } }));
-vi.mock("@/lib/live-game/diagnostics/client", () => ({ beginLiveGameDiagnosticJourney: vi.fn() }));
 vi.mock("@/components/teacher/ClassRosterTable", () => ({ ClassRosterTable: () => createElement("p", null, "Roster fixture") }));
 vi.mock("@/components/teacher/class-hub/ClassHomeworkPanel", async () => {
   const { useState } = await import("react");

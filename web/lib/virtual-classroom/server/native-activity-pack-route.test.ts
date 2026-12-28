@@ -5,7 +5,7 @@ vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessio
 vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({authorizeVirtualClassroomRuntimeReader:m.reader}));
 vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({classroomRealtimeNativeShellPilotEnabled:()=>m.native,classroomRealtimeNativeShellAuthorityReady:()=>m.native}));
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({getClassroomRuntimeSnapshot:m.snapshot}));
-vi.mock("@/lib/live-game/server/liveblocks-client",()=>({getLiveblocksServerClient:()=>({getStorageDocument:m.storage})}));
+vi.mock("@/lib/liveblocks/server-client",()=>({getLiveblocksServerClient:()=>({getStorageDocument:m.storage})}));
 vi.mock("@/lib/supabase/service-role-client",()=>({createServiceRoleSupabase:()=>({})}));
 vi.mock("@/lib/studio-activities/load",()=>({getStudioActivityById:m.activity}));
 vi.mock("@liveblocks/client",()=>{throw new Error("Provider-neutral activity read imported Liveblocks client");});

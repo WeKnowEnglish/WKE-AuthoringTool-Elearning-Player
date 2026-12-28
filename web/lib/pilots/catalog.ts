@@ -132,7 +132,7 @@ export const PILOT_SECTIONS: PilotSectionDef[] = [
     id: "classroom",
     title: "Classroom & collab tools",
     purpose:
-      "Teacher/student live classroom surfaces (whiteboard, virtual classroom, word cards, live-game editor). Product-ish, separate from Games pilots.",
+      "Teacher/student live classroom surfaces (whiteboard, virtual classroom, word cards). Product-ish, separate from Games pilots.",
     groups: ["classroom"],
     tone: "product",
   },
@@ -494,21 +494,6 @@ export const PILOT_CATALOG: PilotEntry[] = [
     status: "review",
   },
   {
-    href: "/board-game/multiplayer",
-    title: "Board game (multiplayer)",
-    description: "Liveblocks lobby / host / join flow for the same board game.",
-    group: "standalone",
-    status: "review",
-  },
-  {
-    href: "/live-game",
-    title: "Live game · English Craft",
-    description:
-      "Team adventure live game (host/join). Product-shaped landing, separate from Primary/Secondary portals.",
-    group: "standalone",
-    status: "review",
-  },
-  {
     href: "/teststartpage",
     title: "Test start page (vocab sandbox)",
     description:
@@ -581,14 +566,6 @@ export const PILOT_CATALOG: PilotEntry[] = [
       "Scroll-driven homepage concept that transforms an in-person tablet lesson into four connected online student windows while keeping the teacher central.",
     group: "experiments",
     status: "review",
-  },
-  {
-    href: "/pilots/bug-market",
-    title: "Bug Market multiplayer mechanics",
-    description: "Developer-only two-student in-memory meadow with offline action queue and reconnect replay. No Liveblocks or login required.",
-    group: "experiments",
-    status: "review",
-    notShippable: true,
   },
 
   // ── Deferred · worlds ───────────────────────────────────────────
@@ -1014,14 +991,6 @@ export const PILOT_CATALOG: PilotEntry[] = [
     description:
       "Lexicon review remains under Media in the teacher header. This pilots card preserves the dictionary surface for triage.",
     group: "salvageable",
-    status: "review",
-  },
-  {
-    href: "/live-game",
-    title: "Live-game question sets",
-    description:
-      "Teacher edits published sets at /live-game/question-sets/[id]/edit from the live-game host flow.",
-    group: "classroom",
     status: "review",
   },
   {

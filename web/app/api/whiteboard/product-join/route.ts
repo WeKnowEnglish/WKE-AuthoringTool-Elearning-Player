@@ -13,7 +13,7 @@ import {
 } from "@/lib/whiteboard/product/access";
 import { ensureParticipantAndBoard } from "@/lib/whiteboard/server/commands";
 import { ensureStudentBoardRoom } from "@/lib/whiteboard/server/provision-rooms";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { getWhiteboardRoomStrategy } from "@/lib/whiteboard/rooms/strategy";
 
 type Body = {

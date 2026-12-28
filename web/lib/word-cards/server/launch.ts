@@ -5,7 +5,7 @@ import { Liveblocks } from "@liveblocks/node";
 import type { ActiveActivityRef } from "@/lib/activity-runtime/active-activity-routing";
 import { generateJoinCode } from "@/lib/board-game/liveblocks/join-code";
 import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { setVcActiveActivity } from "@/lib/virtual-classroom/server/liveblocks-session";
 import type { VirtualClassroomSessionRecord } from "@/lib/virtual-classroom/domain";
 import {

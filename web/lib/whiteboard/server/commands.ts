@@ -1,7 +1,7 @@
 import "server-only";
 
 import { LiveObject } from "@liveblocks/client";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import {
   boardIdForScope,
   submissionIdempotencyKey,

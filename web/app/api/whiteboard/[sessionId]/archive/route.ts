@@ -7,7 +7,7 @@ import {
   WHITEBOARD_PLAYER_COOKIE,
 } from "@/lib/whiteboard/liveblocks/host-cookie";
 import { toWhiteboardRoomId } from "@/lib/whiteboard/liveblocks/room-id";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { archiveWhiteboardRound } from "@/lib/whiteboard/server/audit";
 
 type RouteContext = { params: Promise<{ sessionId: string }> };

@@ -4,7 +4,6 @@ import {
 } from "@/lib/activity-runtime/activity-types";
 import {
   DOCUMENT_INTERACTION_CONFIG,
-  SECRET_ROLES_INTERACTION_CONFIG,
   WHITEBOARD_INTERACTION_CONFIG,
   WORD_CARDS_INTERACTION_CONFIG,
   type ActivityInteractionConfig,
@@ -26,7 +25,7 @@ const REGISTRY: RegisteredVcActivity[] = [
     kind: "whiteboard",
     label: VC_ACTIVITY_KIND_META.whiteboard.label,
     description: VC_ACTIVITY_KIND_META.whiteboard.description,
-    enabled: true,
+    enabled: false,
     interaction: WHITEBOARD_INTERACTION_CONFIG,
     teacherLaunchHint:
       "Configure mode, worksheet, and timer in the Virtual Classroom whiteboard panel",
@@ -52,15 +51,6 @@ const REGISTRY: RegisteredVcActivity[] = [
       "Paste a word list and launch Word cards from the Virtual Classroom activity panel",
     studentJoinHint: "Enter word cards when the teacher launches them",
   },
-  {
-    kind: "secret_roles",
-    label: VC_ACTIVITY_KIND_META.secret_roles.label,
-    description: VC_ACTIVITY_KIND_META.secret_roles.description,
-    enabled: true,
-    interaction: SECRET_ROLES_INTERACTION_CONFIG,
-    teacherLaunchHint: "Create private role cards and assign them to the live roster",
-    studentJoinHint: "Open your private role when the teacher launches it",
-  },
 ];
 
 export function listVcActivities(): RegisteredVcActivity[] {
@@ -83,7 +73,6 @@ export function isRegisteredVcActivity(
   return (
     kind === "whiteboard" ||
     kind === "document" ||
-    kind === "word_cards" ||
-    kind === "secret_roles"
+    kind === "word_cards"
   );
 }

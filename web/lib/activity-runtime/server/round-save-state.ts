@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 
 /** Clear only after durable metadata and any completion navigation are confirmed. */
 export async function confirmRoundStateSaved(roomId: string): Promise<void> {

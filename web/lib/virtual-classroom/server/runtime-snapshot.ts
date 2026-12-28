@@ -301,7 +301,7 @@ export async function verifyClassroomRuntimeSnapshot(input: {
   const snapshot = await getClassroomRuntimeSnapshot(input.sessionId);
   if (!snapshot) return { ok: false, error: "Runtime snapshot is not available yet." };
   try {
-    const { getLiveblocksServerClient } = await import("@/lib/live-game/server/liveblocks-client");
+    const { getLiveblocksServerClient } = await import("@/lib/liveblocks/server-client");
     const storage = await getLiveblocksServerClient().getStorageDocument(input.roomId, "json");
     const runtime = readRuntimeFromStorage(storage);
     if (!runtime) return { ok: false, error: "Live classroom runtime is unavailable." };
@@ -778,7 +778,7 @@ export async function syncClassroomRuntimeSnapshotFromLiveblocks(input: {
     const current = await getClassroomRuntimeSnapshot(input.sessionId);
     if (!current) return null;
     try {
-      const { getLiveblocksServerClient } = await import("@/lib/live-game/server/liveblocks-client");
+      const { getLiveblocksServerClient } = await import("@/lib/liveblocks/server-client");
       const liveblocks = getLiveblocksServerClient();
       const storage = await liveblocks.getStorageDocument(input.roomId, "json");
       const runtime = readRuntimeFromStorage(storage);

@@ -1,7 +1,7 @@
 "use client";
 
 import { resolveAppReleaseVersion } from "@/lib/build/app-release";
-import { resolveServerMs } from "@/lib/live-game/diagnostics/server-timing-parse";
+import { resolveServerMs } from "@/lib/collab-diagnostics/server-timing-parse";
 import type {
   AppDiagnosticDetail,
   AppDiagnosticEvent,

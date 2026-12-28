@@ -22,10 +22,9 @@ let root: Root, node: HTMLDivElement;
 const noop=vi.fn(), stage=vi.fn(), setActivity=vi.fn();
 const common={
   sessionId: "vcs_SYNTHETIC", classId: "", role: "host" as const, userId:"teacher", displayName:"Synthetic",
-  busy:false, learnStage:"whiteboard" as const, learnActivity:null, learnPresentation:null, whiteboardLive:false,
-  whiteboardJoinCode:null, onSetStage:stage, onSetActivity:setActivity, onSetPresentation:noop,
-  onAnnotatePresentation:noop, onLaunchWhiteboard:async()=>null, studentPensEnabled:false,
-  onToggleStudentPens:noop, members:[], activeActivity:null as ActiveActivityRef | null,
+  busy:false, learnStage:"whiteboard" as const, learnActivity:null, learnPresentation:null,
+  onSetStage:stage, onSetActivity:setActivity, onSetPresentation:noop,
+  members:[], activeActivity:null as ActiveActivityRef | null,
 };
 const button=(label: string)=>Array.from(node.querySelectorAll("button")).find(b=>b.textContent?.trim()===label)!;
 beforeEach(()=>{vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);node=document.body.appendChild(document.createElement("div"));root=createRoot(node);
@@ -51,12 +50,12 @@ it("uses one teacher activity entry and no legacy document or tabs above the boa
   expect(stage).toHaveBeenCalledWith("whiteboard");
   expect(node.querySelector('[role="dialog"]')).toBeNull();
 });
-it("keeps saved lesson activities and legacy PDF/role tools behind the same chooser",async()=>{
+it("keeps saved lesson activities and image/PDF presentation without retired role tools",async()=>{
   await act(async()=>root.render(createElement(VirtualClassroomLearnStage,common)));
   await act(async()=>button("Choose activity").click());
   expect(node.querySelector("details")).not.toBeNull();
   expect(button("Present an image or PDF")).toBeTruthy();
-  expect(button("Role cards / Secret Roles")).toBeTruthy();
+  expect(button("Role cards / Secret Roles")).toBeUndefined();
   const saved=Array.from(node.querySelectorAll("button")).find(b=>b.textContent?.includes("Saved quiz"))!;
   await act(async()=>saved.click());
   expect(setActivity).toHaveBeenCalledWith(expect.objectContaining({activityId:"saved"}));

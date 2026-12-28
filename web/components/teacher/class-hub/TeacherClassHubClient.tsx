@@ -31,7 +31,6 @@ import type {
   LiveGameQuestionSetOption,
   StudioActivityOption,
 } from "@/lib/class-lessons/types";
-import type { LiveGameClassProjectOverview } from "@/lib/data/live-game-class-projects";
 import type { ClassRosterStudent } from "@/lib/data/teacher-classes";
 import type { TeacherWordPackSummary } from "@/lib/data/teacher-word-packs";
 import type { TeacherClassStudentMasteryPreview } from "@/lib/mastery/teacher-mastery-summary";
@@ -75,7 +74,6 @@ export type TeacherClassHubClientProps = {
   masteryByStudentId: Record<string, TeacherClassStudentMasteryPreview>;
   pendingSentencesByStudentId: Record<string, number>;
   wordPacks: TeacherWordPackSummary[];
-  liveGameProject: LiveGameClassProjectOverview;
   whiteboardHistory: WhiteboardRoundHistoryItem[];
   vcSessionHistory: VirtualClassroomSessionHistoryItem[];
   lessons: ClassLesson[];
@@ -121,7 +119,6 @@ export function TeacherClassHubClient({
   masteryByStudentId,
   pendingSentencesByStudentId,
   wordPacks,
-  liveGameProject,
   whiteboardHistory,
   vcSessionHistory,
   lessons,
@@ -244,7 +241,7 @@ export function TeacherClassHubClient({
         <span className="sr-only" role="status">{codeCopied ? "Class enrollment invitation copied" : ""}</span>
       </header>
       <ClassHubHistoryOverlay
-        classId={classId} archived={archived} canHostLive={permissions.canTeach} liveGameProject={liveGameProject} whiteboardHistory={whiteboardHistory}
+        classId={classId} whiteboardHistory={whiteboardHistory}
         vcSessionHistory={vcSessionHistory} open={historyOpen} onClose={closeHistory}
       />
 

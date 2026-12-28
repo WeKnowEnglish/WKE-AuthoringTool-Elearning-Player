@@ -40,9 +40,7 @@ export function teacherWorkspaceNavigation({ teacherTier, isBeta, isAdmin }: {
       { label: "Grammar posters", href: "/teacher/grammar" },
     ] },
     ...(teacherTier !== "light" ? [{ label: "Go live", links: [
-      { label: "Virtual classroom", href: "/teacher/virtual-classroom/host" },
-      { label: "Live game", href: "/live-game/host" },
-    ] }] : []),
+      { label: "Virtual classroom", href: "/teacher/virtual-classroom/host" },    ] }] : []),
     { label: "Inbox", links: [{ label: "Inbox", href: "/teacher/messages" }] },
     ...(isAdmin ? [{ label: "Admin", links: [{ label: "Admin", href: "/teacher/admin" }] }] : []),
   ];

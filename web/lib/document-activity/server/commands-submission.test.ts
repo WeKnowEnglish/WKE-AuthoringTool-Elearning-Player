@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({ save: vi.fn(), meta: vi.fn(), yjs: vi.fn(), mu
 vi.mock("@/lib/document-activity/server/submissions", () => ({ persistDocumentSubmission: mocks.save }));
 vi.mock("@/lib/document-activity/server/persistence", () => ({ upsertDocumentRoundMeta: mocks.meta }));
 vi.mock("@/lib/document-activity/server/yjs-content", () => ({ readDocumentYjsContent: mocks.yjs }));
-vi.mock("@/lib/live-game/server/liveblocks-client", () => ({
+vi.mock("@/lib/liveblocks/server-client", () => ({
   getLiveblocksServerClient: () => ({ mutateStorage: mocks.mutate, broadcastEvent: mocks.broadcast }),
 }));
 

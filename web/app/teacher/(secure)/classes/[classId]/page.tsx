@@ -14,14 +14,12 @@ import { listMeetingSlotsForClass } from "@/lib/data/class-meeting-slots";
 import { getClassScheduleGroupingBoard } from "@/lib/data/class-schedule-preferences";
 import { listClassLessonsWithStepsForClass } from "@/lib/data/class-lessons";
 import { listMyStudioActivities } from "@/lib/data/studio-activities";
-import { getLiveGameClassProjectOverview } from "@/lib/data/live-game-class-projects";
 import { getClassMasteryOverview } from "@/lib/data/teacher-mastery";
 import { getClassRoster, getTeacherClass } from "@/lib/data/teacher-classes";
 import { listTeacherWordPacksForClass } from "@/lib/data/teacher-word-packs";
 import { getPendingSentenceCountsForClass } from "@/lib/data/teacher-sentence-submissions";
 import { listMyTeacherSpaceItems } from "@/lib/data/teacher-space";
 import { getTrialStudentDiscoveryForClass } from "@/lib/data/trial-availability";
-import { listPublishedQuestionSetsForHost } from "@/lib/live-game/server/question-set-list";
 import { playPathForStudioActivity } from "@/lib/studio-activities/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveVirtualClassroomForClass } from "@/lib/virtual-classroom/server/session";
@@ -48,17 +46,13 @@ export default async function TeacherClassDetailPage({ params }: Props) {
   const [
     roster,
     masteryOverview,
-    pendingSentences,
-    liveGameProject,
-    whiteboardHistory,
+    pendingSentences,    whiteboardHistory,
     activeVc,
     vcSessionHistory,
     wordPacks,
     lessons,
     studioActivities,
-    trackDrafts,
-    liveGameSetsRaw,
-    homework,
+    trackDrafts,    homework,
     activityCards,
     homeworkCompletions,
     classPosts,
@@ -69,17 +63,13 @@ export default async function TeacherClassDetailPage({ params }: Props) {
   ] = await Promise.all([
     getClassRoster(classId),
     getClassMasteryOverview(classId),
-    getPendingSentenceCountsForClass(classId),
-    getLiveGameClassProjectOverview(classId),
-    listClassWhiteboardHistory(classId),
+    getPendingSentenceCountsForClass(classId),    listClassWhiteboardHistory(classId),
     getActiveVirtualClassroomForClass(classId),
     listVirtualClassroomSessionHistoryForClass(classId).catch(() => []),
     listTeacherWordPacksForClass(classId),
     listClassLessonsWithStepsForClass(classId),
     listMyStudioActivities(),
-    user?.id ? listActivityTrackDraftsForTeacher(user.id).catch(() => []) : Promise.resolve([]),
-    listPublishedQuestionSetsForHost(),
-    listClassHomeworkForClass(classId),
+    user?.id ? listActivityTrackDraftsForTeacher(user.id).catch(() => []) : Promise.resolve([]),    listClassHomeworkForClass(classId),
     listAssignableActivitiesForClass(classId),
     listClassHomeworkCompletionsForClass(classId).catch(() => []),
     listClassPostsForClass(classId).catch(() => []),
@@ -118,14 +108,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
     masteryOverview.students.map((preview) => [preview.studentId, preview]),
   );
 
-  const liveGameSets: LiveGameQuestionSetOption[] = liveGameSetsRaw.map((set) => ({
-    id: set.id,
-    slug: set.slug,
-    title: set.title,
-    level: set.level,
-    topic: set.topic,
-    questionCount: set.questionCount,
-  }));
+  const liveGameSets: LiveGameQuestionSetOption[] = [];
 
   const studioActivityOptions = studioActivities.map((activity) => ({
     id: activity.id,
@@ -192,9 +175,7 @@ export default async function TeacherClassDetailPage({ params }: Props) {
         roster={roster}
         masteryByStudentId={masteryByStudentId}
         pendingSentencesByStudentId={pendingSentences.byStudentId}
-        wordPacks={wordPacks}
-        liveGameProject={liveGameProject}
-        whiteboardHistory={whiteboardHistory}
+        wordPacks={wordPacks}        whiteboardHistory={whiteboardHistory}
         vcSessionHistory={vcSessionHistory}
         lessons={lessons}
         studioActivities={studioActivityOptions}

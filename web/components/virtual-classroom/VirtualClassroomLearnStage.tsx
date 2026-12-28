@@ -17,7 +17,6 @@ import type {
 } from "@/lib/virtual-classroom/runtime-contract";
 import { useClassroomInk } from "@/lib/virtual-classroom/client/use-classroom-ink";
 import { ClassroomLearnBoard } from "./ClassroomLearnBoard";
-import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 import type { VirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
 
 // Load learning tools only when their view is opened; keep video entry light.
@@ -26,23 +25,8 @@ const VirtualClassroomActivityEmbed = dynamic(
   { ssr: false, loading: () => <ToolLoading /> },
 );
 
-const VirtualClassroomWhiteboardEmbed = dynamic(
-  () => import("@/components/virtual-classroom/VirtualClassroomWhiteboardEmbed").then((module) => module.VirtualClassroomWhiteboardEmbed),
-  { ssr: false, loading: () => <ToolLoading /> },
-);
-
 const VirtualClassroomPresentationStage = dynamic(
   () => import("@/components/virtual-classroom/VirtualClassroomPresentationStage").then((module) => module.VirtualClassroomPresentationStage),
-  { ssr: false, loading: () => <ToolLoading /> },
-);
-
-const SecretRolesLaunchPanel = dynamic(
-  () => import("@/components/secret-roles/SecretRolesLaunchPanel").then((module) => module.SecretRolesLaunchPanel),
-  { ssr: false, loading: () => <ToolLoading /> },
-);
-
-const SecretRolesSessionView = dynamic(
-  () => import("@/components/secret-roles/SecretRolesSessionView").then((module) => module.SecretRolesSessionView),
   { ssr: false, loading: () => <ToolLoading /> },
 );
 
@@ -72,17 +56,10 @@ type Props = {
   learnStage: VirtualClassroomLearnStage;
   learnActivity: VirtualClassroomLearnActivity | null;
   learnPresentation: VirtualClassroomPresentation | null;
-  whiteboardLive: boolean;
-  whiteboardJoinCode: string | null;
   onSetStage: (stage: VirtualClassroomLearnStage) => void;
   onSetActivity: (activity: VirtualClassroomLearnActivity | null) => void;
   onSetPresentation: (presentation: VirtualClassroomPresentation | null) => void;
-  onAnnotatePresentation: () => void;
-  onLaunchWhiteboard: () => Promise<WhiteboardSessionContext | null>;
-  studentPensEnabled: boolean;
-  onToggleStudentPens: (enabled: boolean) => void;
-  pensBusy?: boolean;
-  isolatedWhiteboardProvider?: boolean;
+  isolatedDocumentProvider?: boolean;
   members: Array<{ id: string; name: string; role: string }>;
   activeActivity: ActiveActivityRef | null;
 };
@@ -91,30 +68,19 @@ export function VirtualClassroomLearnStage({
   sessionId,
   classId,
   role,
-  userId,
-  displayName,
   busy,
   learnStage,
   learnActivity,
   learnPresentation,
-  whiteboardLive,
-  whiteboardJoinCode,
   onSetStage,
   onSetActivity,
   onSetPresentation,
-  onAnnotatePresentation,
-  onLaunchWhiteboard,
-  studentPensEnabled,
-  onToggleStudentPens,
-  pensBusy = false,
-  isolatedWhiteboardProvider = false,
-  members,
+  isolatedDocumentProvider = false,
   activeActivity,
 }: Props) {
   const isHost = role === "host";
   const nativeActivity = useRoomResource(sessionId, true);
-  const showDefaultBoard = !whiteboardLive && (learnStage === "whiteboard" ||
-    (learnStage === "activity" && !learnActivity && !activeActivity?.kind));
+  const showDefaultBoard = learnStage === "whiteboard" || (learnStage === "activity" && !learnActivity && activeActivity?.kind !== "document");
   const teaching = useClassroomTeaching();
   const persistedInk = useClassroomInk(teaching?.available ? undefined : sessionId, showDefaultBoard && !nativeActivity.room.resource_id);
   const classInk = teaching?.available ? { ...teaching.controller, supported: true } : persistedInk;
@@ -123,15 +89,6 @@ export function VirtualClassroomLearnStage({
   const [bank, setBank] = useState<BankItem[]>([]);
   const [bankLoading, setBankLoading] = useState(false);
   const [bankError, setBankError] = useState<string | null>(null);
-  const [secretRolesLaunchOpen, setSecretRolesLaunchOpen] = useState(false);
-  const [launchedSecretRoundId, setLaunchedSecretRoundId] = useState<string | null>(null);
-  const secretRolesRoundId =
-    activeActivity?.kind === "secret_roles"
-      ? activeActivity.roundId ?? activeActivity.joinCode
-      : launchedSecretRoundId;
-  const secretRoleStudents = members
-    .filter((member) => member.role !== "host")
-    .map((member) => ({ id: member.id, displayName: member.name }));
 
   useEffect(() => {
     if (!isHost || !classId) return;
@@ -204,21 +161,15 @@ export function VirtualClassroomLearnStage({
 
   const selectActivity = (activity: VirtualClassroomLearnActivity) => {
     onSetActivity(activity);
-    setSecretRolesLaunchOpen(false);
-    setLaunchedSecretRoundId(null);
     setPickerOpen(false);
   };
 
   const chooseWhiteboard = () => {
     setPickerOpen(false);
-    setSecretRolesLaunchOpen(false);
-    setLaunchedSecretRoundId(null);
     onSetStage("whiteboard");
   };
-  const chooseAdditionalTool = (tool: "presentation" | "roles" | "resume-writing") => {
+  const chooseAdditionalTool = (tool: "presentation" | "resume-writing") => {
     setPickerOpen(false);
-    setSecretRolesLaunchOpen(tool === "roles");
-    setLaunchedSecretRoundId(null);
     onSetStage(tool === "presentation" ? "presentation" : "activity");
   };
   const moreButton = "block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
@@ -233,52 +184,17 @@ export function VirtualClassroomLearnStage({
           <div className="h-full overflow-y-auto rounded-xl border border-sky-200 bg-white">
             <VirtualClassroomDocumentEmbed key={activeActivity.roundId ?? activeActivity.joinCode}
               roundId={(activeActivity.roundId ?? activeActivity.joinCode)!}
-              isolatedLiveblocksProvider={isolatedWhiteboardProvider} />
-          </div>
-        ) : learnStage === "activity" && secretRolesRoundId ? (
-          <SecretRolesSessionView
-            roundId={secretRolesRoundId}
-            role={role}
-            liveStudents={secretRoleStudents}
-          />
-        ) : learnStage === "activity" && isHost && secretRolesLaunchOpen ? (
-          <div className="h-full overflow-y-auto">
-            <SecretRolesLaunchPanel
-              sessionId={sessionId}
-              students={secretRoleStudents}
-              onLaunched={(roundId) => {
-                setLaunchedSecretRoundId(roundId);
-                setSecretRolesLaunchOpen(false);
-              }}
-            />
+              isolatedLiveblocksProvider={isolatedDocumentProvider} />
           </div>
         ) : showDefaultBoard && classInk.supported ? (
           <ClassroomLearnBoard controller={classInk} host={isHost} />
-        ) : learnStage === "whiteboard" ? (
-          <VirtualClassroomWhiteboardEmbed
-            sessionId={sessionId}
-            role={role}
-            userId={userId}
-            displayName={displayName}
-            classId={classId}
-            whiteboardLive={whiteboardLive}
-            joinCode={whiteboardJoinCode}
-            busy={busy}
-            onLaunch={onLaunchWhiteboard}
-            studentPensEnabled={studentPensEnabled}
-            onToggleStudentPens={onToggleStudentPens}
-            pensBusy={pensBusy}
-            isolatedLiveblocksProvider={isolatedWhiteboardProvider}
-          />
         ) : learnStage === "presentation" ? (
           <VirtualClassroomPresentationStage
             key={learnPresentation ? `${learnPresentation.kind}:${learnPresentation.url}` : "empty"}
             role={role}
             presentation={learnPresentation}
             busy={busy}
-            onPresent={onSetPresentation}
-            onAnnotateImage={onAnnotatePresentation}
-          />
+            onPresent={onSetPresentation}          />
         ) : learnActivity ? (
           <VirtualClassroomActivityEmbed
             sessionId={sessionId}
@@ -302,16 +218,11 @@ export function VirtualClassroomLearnStage({
       {isHost && pickerOpen ? <ClassroomActivityChooser roomId={sessionId} disabled={busy}
         onClose={() => setPickerOpen(false)} onWhiteboard={chooseWhiteboard}
         onSelectResource={async id => {
-          await nativeActivity.select(id);
-          setSecretRolesLaunchOpen(false);
-          setLaunchedSecretRoundId(null);
-          onSetStage("activity");
+          await nativeActivity.select(id);          onSetStage("activity");
           setPickerOpen(false);
         }}
         moreTools={<>
-          <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("presentation")}>Present an image or PDF</button>
-          <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("roles")}>Role cards / Secret Roles</button>
-          {activeActivity?.kind === "document" ? <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("resume-writing")}>Resume existing writing task</button> : null}
+          <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("presentation")}>Present an image or PDF</button>          {activeActivity?.kind === "document" ? <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("resume-writing")}>Resume existing writing task</button> : null}
           <a href="/teacher/activity-builder/tracks" target="_blank" rel="noreferrer" className={moreButton}>Start new track</a>
         </>}>
         <div className="space-y-3">

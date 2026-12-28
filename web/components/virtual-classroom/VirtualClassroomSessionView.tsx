@@ -17,7 +17,6 @@ import { useLobbyPresence } from "@/components/virtual-classroom/useLobbyPresenc
 import { useClassroomRealtimeShadowPresence } from "@/components/virtual-classroom/useClassroomRealtimeShadowPresence";
 import { VirtualClassroomLiveProvider } from "@/components/virtual-classroom/VirtualClassroomLiveProvider";
 import { ClassroomConnectionStatus, VirtualClassroomRoomShell } from "@/components/virtual-classroom/VirtualClassroomRoomShell";
-import { launchWhiteboardInLearn } from "@/lib/virtual-classroom/client/launch-whiteboard";
 import {
   collabDiagnosticExportEnabled,
   collabDiagnosticPanelEnabled,
@@ -35,19 +34,16 @@ import { resolveVirtualClassroomExitHref } from "@/lib/virtual-classroom/exit-hr
 import {
   normalizeVirtualClassroomLearnActivity,
   normalizeVirtualClassroomLearnStage,
-  normalizeLearnStudentPensEnabled,
   normalizeVirtualClassroomUiMode,
   type VirtualClassroomLearnActivity,
   type VirtualClassroomLearnStage as LearnStageId,
   type VirtualClassroomUiMode,
 } from "@/lib/virtual-classroom/runtime-contract";
 import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
-import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 import {
   classroomRealtimeAnnouncementPilotEnabled,
   classroomRealtimeLearnNavigationPilotEnabled,
   classroomRealtimeLifecyclePilotEnabled,
-  classroomRealtimeLearnPensPilotEnabled,
   classroomRealtimeNativeShellPilotEnabled,
   classroomRealtimePointsPilotEnabled,
   classroomRealtimePickerGroupsPilotEnabled,
@@ -133,7 +129,6 @@ export function VirtualClassroomSessionView({
   const [error, setError] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);
   const [studyDock, setStudyDock] = useState<HTMLDivElement | null>(null);
-  const [snapshotCheck, setSnapshotCheck] = useState<string | null>(null);
   const [pendingNavigation, setPendingNavigation] = useState<{
     uiMode?: VirtualClassroomUiMode;
     learnStage?: LearnStageId;
@@ -154,9 +149,6 @@ export function VirtualClassroomSessionView({
   );
   const liveblocksLearnPresentation = useStorage((root) =>
     normalizeVirtualClassroomPresentation(readRuntimeField(root, "learnPresentation")),
-  );
-  const liveblocksLearnStudentPensEnabled = useStorage((root) =>
-    normalizeLearnStudentPensEnabled(readRuntimeField(root, "learnStudentPensEnabled")),
   );
   const liveblocksAnnouncement = useStorage(
     (root) => readRuntimeField<string | null>(root, "announcement"),
@@ -269,10 +261,6 @@ export function VirtualClassroomSessionView({
       sessionId, uiMode, learnStage, activityKind: activeActivity?.kind ?? null,
     });
   }, [role, sessionId, uiMode, learnStage, activeActivity?.kind]);
-  const learnStudentPensEnabled =
-    classroomRealtimeLearnPensPilotEnabled() && shadowHealth.runtimeSnapshot
-      ? shadowHealth.runtimeSnapshot.learnStudentPensEnabled
-      : liveblocksLearnStudentPensEnabled;
   const realtimeTimer: GlobalTimerState | null = classroomRealtimeTimerPilotEnabled()
     ? normalizeGlobalTimerState(shadowHealth.runtimePatch?.tools?.timer) ??
       normalizeGlobalTimerState(shadowHealth.runtimeSnapshot?.tools?.timer)
@@ -367,39 +355,6 @@ export function VirtualClassroomSessionView({
     router.push(href);
   }, [exitHref, router]);
 
-  const launchWhiteboard = useCallback(async (background?: {
-    url: string;
-    assetId?: string | null;
-    title?: string;
-  }): Promise<WhiteboardSessionContext | null> => {
-    setBusy("whiteboard");
-    setError(null);
-    try {
-      const stageRequest = fetch(`/api/virtual-classroom/${sessionId}/tools`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "SET_LEARN_STAGE", stage: "whiteboard" }),
-      }).catch(() => undefined);
-      const next = await launchWhiteboardInLearn({ sessionId, displayName, background });
-      await stageRequest;
-      return next;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed.");
-      return null;
-    } finally {
-      setBusy(null);
-    }
-  }, [displayName, sessionId]);
-
-  const annotatePresentation = useCallback(() => {
-    if (!learnPresentation || learnPresentation.kind !== "image") return;
-    void launchWhiteboard({
-      url: learnPresentation.url,
-      assetId: learnPresentation.mediaAssetId ?? null,
-      title: learnPresentation.title,
-    });
-  }, [launchWhiteboard, learnPresentation]);
-
   const runToolCommand = useCallback(
     async (command: Record<string, unknown>) => {
       // Respond immediately for the teacher, then reconcile with the shared
@@ -456,44 +411,12 @@ export function VirtualClassroomSessionView({
     [runToolCommand],
   );
 
-  const setLearnStudentPens = useCallback(
-    (enabled: boolean) => {
-      void runToolCommand({ type: "SET_LEARN_STUDENT_PENS", enabled });
-    },
-    [runToolCommand],
-  );
-
   const setLearnPresentation = useCallback(
     (presentation: VirtualClassroomPresentation | null) => {
       void runToolCommand({ type: "SET_LEARN_PRESENTATION", presentation });
     },
     [runToolCommand],
   );
-
-  const verifySnapshot = useCallback(async () => {
-    setSnapshotCheck("Checking saved classroom state…");
-    try {
-      const response = await fetch(
-        `/api/virtual-classroom/${encodeURIComponent(sessionId)}/runtime/verify`,
-        { cache: "no-store" },
-      );
-      const payload = (await response.json()) as {
-        error?: string;
-        stateVersion?: number;
-        driftedFields?: string[];
-      };
-      if (!response.ok) throw new Error(payload.error ?? "Could not verify the snapshot.");
-      setSnapshotCheck(
-        payload.driftedFields?.length
-          ? `Needs review: ${payload.driftedFields.join(", ")}`
-          : `Saved state matches live classroom (v${payload.stateVersion ?? "?"})`,
-      );
-    } catch (verifyError) {
-      setSnapshotCheck(
-        verifyError instanceof Error ? verifyError.message : "Could not verify the snapshot.",
-      );
-    }
-  }, [sessionId]);
 
   const isMeeting = uiMode === "meeting";
 
@@ -561,18 +484,7 @@ export function VirtualClassroomSessionView({
           </p>
           <p className="text-slate-600">
             Presence: {shadowHealth.participants.length} · Live room: {memberEntries.length}
-          </p>
-          {role === "host" ? (
-            <button
-              type="button"
-              className="mt-1 rounded border border-slate-300 px-1.5 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-              onClick={() => void verifySnapshot()}
-            >
-              Check saved state
-            </button>
-          ) : null}
-          {snapshotCheck ? <p className="mt-1 max-w-52 text-slate-600">{snapshotCheck}</p> : null}
-        </div>
+          </p>        </div>
       ) : null}
 
       <DailyVideoDock
@@ -631,19 +543,9 @@ export function VirtualClassroomSessionView({
             learnStage={learnStage}
             learnActivity={learnActivity}
             learnPresentation={learnPresentation}
-            whiteboardLive={activeActivity?.kind === "whiteboard"}
-            whiteboardJoinCode={
-              activeActivity?.kind === "whiteboard" ? activeActivity.joinCode : null
-            }
             onSetStage={setLearnStage}
             onSetActivity={setLearnActivity}
-            onSetPresentation={setLearnPresentation}
-            onAnnotatePresentation={annotatePresentation}
-            onLaunchWhiteboard={launchWhiteboard}
-            studentPensEnabled={learnStudentPensEnabled}
-            onToggleStudentPens={setLearnStudentPens}
-            pensBusy={busy === "tools"}
-            members={presenceAttendanceMembers?.length ? presenceAttendanceMembers : memberEntries}
+            onSetPresentation={setLearnPresentation}            members={presenceAttendanceMembers?.length ? presenceAttendanceMembers : memberEntries}
             activeActivity={activeActivity ?? null}
           />
 

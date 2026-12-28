@@ -9,7 +9,7 @@ vi.mock("@/lib/virtual-classroom/client/use-classroom-ink", () => ({ useClassroo
 }) }));
 import { VirtualClassroomLearnStage } from "@/components/virtual-classroom/VirtualClassroomLearnStage";
 afterEach(() => vi.unstubAllGlobals());
-it.each([true, false])("preserves existing whiteboard content when live=%s", async (whiteboardLive) => {
+it.each([true, false])("uses the native board even when an old whiteboard reference exists=%s", async (legacyReference) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const node = document.body.appendChild(document.createElement("div")); const root = createRoot(node);
   const noop = vi.fn();
@@ -17,12 +17,10 @@ it.each([true, false])("preserves existing whiteboard content when live=%s", asy
     await act(async () => root.render(createElement(VirtualClassroomLearnStage, {
       sessionId: "vcs_SYNTHETIC", classId: "", role: "member", userId: "student", displayName: "Synthetic",
       busy: false, learnStage: "whiteboard", learnActivity: null, learnPresentation: null,
-      whiteboardLive, whiteboardJoinCode: whiteboardLive ? "DEMO12" : null,
-      onSetStage: noop, onSetActivity: noop, onSetPresentation: noop, onAnnotatePresentation: noop,
-      onLaunchWhiteboard: async () => null, studentPensEnabled: false, onToggleStudentPens: noop,
-      members: [], activeActivity: null,
+      onSetStage: noop, onSetActivity: noop, onSetPresentation: noop,
+      members: [], activeActivity: legacyReference ? {kind:'whiteboard',joinCode:'DEMO12',label:'Older board'} : null,
     })));
-    expect(node.textContent?.includes("Existing whiteboard")).toBe(whiteboardLive);
-    expect(node.textContent?.includes("Class whiteboard")).toBe(!whiteboardLive);
+    expect(node.textContent).not.toContain("Existing whiteboard");
+    expect(node.textContent).toContain("Class whiteboard");
   } finally { await act(async () => root.unmount()); node.remove(); }
 });

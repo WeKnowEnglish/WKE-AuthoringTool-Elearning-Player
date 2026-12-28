@@ -11,7 +11,6 @@ import { GlobalTimerBannerContent } from "@/components/virtual-classroom/GlobalT
 import { StudentSessionChromeContent } from "@/components/virtual-classroom/StudentSessionChrome";
 import { useClassroomRealtimeShadowPresence } from "@/components/virtual-classroom/useClassroomRealtimeShadowPresence";
 import { useLobbyPresence } from "@/components/virtual-classroom/useLobbyPresence";
-import { launchWhiteboardInLearn } from "@/lib/virtual-classroom/client/launch-whiteboard";
 import { classroomRecoveryFeedback } from "@/lib/classroom-realtime/recovery-feedback";
 import { resolveClassroomRuntimeViewState } from "@/lib/classroom-realtime/runtime-view-state";
 import {
@@ -47,7 +46,6 @@ import type {
   VirtualClassroomUiMode,
 } from "@/lib/virtual-classroom/runtime-contract";
 import type { VirtualClassroomPresentation } from "@/lib/virtual-classroom/presentation";
-import type { WhiteboardSessionContext } from "@/lib/whiteboard/liveblocks/identity";
 
 // Load learning tools only when their view is opened; keep video entry light.
 const VirtualClassroomLearnControlsContent = dynamic(
@@ -365,30 +363,6 @@ export function VirtualClassroomNativeSessionView(props: Props) {
     }
   }, [sessionId]);
 
-  const launchWhiteboard = useCallback(async (background?: {
-    url: string;
-    assetId?: string | null;
-    title?: string;
-  }): Promise<WhiteboardSessionContext | null> => {
-    setBusy("whiteboard");
-    setError(null);
-    try {
-      const stageRequest = fetch(`/api/virtual-classroom/${sessionId}/tools`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "SET_LEARN_STAGE", stage: "whiteboard" }),
-      }).catch(() => undefined);
-      const next = await launchWhiteboardInLearn({ sessionId, displayName, background });
-      await stageRequest;
-      return next;
-    } catch (launchError) {
-      setError(launchError instanceof Error ? launchError.message : "Could not open whiteboard.");
-      return null;
-    } finally {
-      setBusy(null);
-    }
-  }, [displayName, sessionId]);
-
   if (!runtime) {
     return (
       <div
@@ -435,16 +409,6 @@ export function VirtualClassroomNativeSessionView(props: Props) {
     void runToolCommand({ type: "SET_LEARN_ACTIVITY", activity });
   const setLearnPresentation = (presentation: VirtualClassroomPresentation | null) =>
     void runToolCommand({ type: "SET_LEARN_PRESENTATION", presentation });
-  const setLearnStudentPens = (enabled: boolean) =>
-    void runToolCommand({ type: "SET_LEARN_STUDENT_PENS", enabled });
-  const annotatePresentation = () => {
-    if (runtime.learnPresentation?.kind !== "image") return;
-    void launchWhiteboard({
-      url: runtime.learnPresentation.url,
-      assetId: runtime.learnPresentation.mediaAssetId ?? null,
-      title: runtime.learnPresentation.title,
-    });
-  };
   const isMeeting = runtime.uiMode === "meeting";
   const whiteboardLive = runtime.activeActivity.kind === "whiteboard";
   const currentPickIds = runtime.picker.currentStudentIds;
@@ -528,18 +492,10 @@ export function VirtualClassroomNativeSessionView(props: Props) {
               learnStage={runtime.learnStage}
               learnActivity={runtime.learnActivity}
               learnPresentation={runtime.learnPresentation}
-              whiteboardLive={whiteboardLive}
-              whiteboardJoinCode={whiteboardLive ? runtime.activeActivity.joinCode : null}
+              isolatedDocumentProvider
               onSetStage={setLearnStage}
               onSetActivity={setLearnActivity}
-              onSetPresentation={setLearnPresentation}
-              onAnnotatePresentation={annotatePresentation}
-              onLaunchWhiteboard={launchWhiteboard}
-              studentPensEnabled={runtime.learnStudentPensEnabled}
-              onToggleStudentPens={setLearnStudentPens}
-              pensBusy={busy === "tools"}
-              isolatedWhiteboardProvider
-              members={members}
+              onSetPresentation={setLearnPresentation}              members={members}
               activeActivity={runtime.activeActivity}
             />
 

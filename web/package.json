@@ -15,7 +15,6 @@
     "prebuild:managed": "npm run prebuild",
     "build:managed": "node ./scripts/run-managed-build.mjs",
     "postbuild:managed": "node ./scripts/prepare-managed-standalone.mjs",
-    "build:live-game-ground": "node scripts/build-english-craft-ground.mjs",
     "prebuild": "node ./scripts/check-web-workspace.mjs && node ./scripts/check-classroom-realtime-rollout.mjs && node ./scripts/ensure-explore-hotspots-react.mjs && node ./scripts/prepare-swc-wasm.mjs && npm run validate:grammar",
     "analyze": "cross-env ANALYZE=true next build",
     "audit:production": "npm audit --omit=dev --audit-level=high",

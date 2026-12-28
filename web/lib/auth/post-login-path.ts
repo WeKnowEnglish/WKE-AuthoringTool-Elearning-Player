@@ -8,6 +8,7 @@ import {
   TEACHER_SET_PASSWORD_PATH,
   type AppRole,
 } from "@/lib/auth/roles";
+import { isRetiredFeaturePath } from "@/lib/retired-features";
 import { isStudentLoginPath } from "@/lib/auth/student-login";
 import { isSecondaryEligibleBand } from "@/lib/auth/student-bands";
 
@@ -46,10 +47,7 @@ export function migrateLegacyStudentPath(path: string): string {
 }
 
 function isTeacherOnlyPath(path: string): boolean {
-  return path.startsWith("/teacher") ||
-    path === "/live-game/host" ||
-    path.startsWith("/live-game/host?") ||
-    path.startsWith("/live-game/question-sets/");
+  return path.startsWith("/teacher");
 }
 
 /** Where to send a user immediately after a successful sign-in. */
@@ -75,6 +73,7 @@ export function resolvePostLoginPath(opts: {
   if (!next) return fallback;
 
   const safe = migrateLegacyStudentPath(safeInternalPath(next, fallback));
+  if (isRetiredFeaturePath(safe)) return fallback;
   if (opts.role === "teacher") {
     if (!isTeacherOnlyPath(safe)) return fallback;
     // Never honor a deep link that skips password induction (flag handled above).

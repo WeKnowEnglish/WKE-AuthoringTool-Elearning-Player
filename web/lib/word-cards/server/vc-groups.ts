@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import type { AssignWordCardsGroupsInput } from "@/lib/word-cards/group-membership";
 
 /** Read VC session groupSet for word-cards launch auto-assign. */

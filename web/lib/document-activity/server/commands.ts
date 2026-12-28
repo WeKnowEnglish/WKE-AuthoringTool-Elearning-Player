@@ -2,7 +2,7 @@ import "server-only";
 
 import { LiveObject } from "@liveblocks/client";
 import { confirmRoundStateSaved } from "@/lib/activity-runtime/server/round-save-state";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import {
   documentIdForGroup,
   documentIdForStudent,

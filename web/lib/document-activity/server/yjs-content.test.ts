@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readDocumentYjsContent } from "./yjs-content";
 
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
-vi.mock("@/lib/live-game/server/liveblocks-client", () => ({
+vi.mock("@/lib/liveblocks/server-client", () => ({
   getLiveblocksServerClient: () => ({ getYjsDocument: mocks.read }),
 }));
 const input = { roomId: "classroom-a", documentId: "document:student:a" };

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import type { SessionGroupRef } from "@/lib/activity-runtime/group-adapter";
 
 /** Read VC session groupSet for document launch auto-assign. */

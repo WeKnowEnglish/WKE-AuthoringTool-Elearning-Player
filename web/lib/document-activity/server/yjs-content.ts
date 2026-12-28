@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 import { countWords, plainTextFromUnknown } from "@/lib/document-activity/snapshot";
 
 export async function readDocumentYjsContent(input: {

@@ -45,7 +45,7 @@ export async function GET(_request: Request, context: RouteContext) {
     } else {
       // Existing compatibility sessions still use their old runtime until
       // standalone membership and the provider cutover are reviewed.
-      const { getLiveblocksServerClient } = await import("@/lib/live-game/server/liveblocks-client");
+      const { getLiveblocksServerClient } = await import("@/lib/liveblocks/server-client");
       const liveblocks = getLiveblocksServerClient();
       const storage = (await liveblocks.getStorageDocument(
         session.liveblocksRoomId,

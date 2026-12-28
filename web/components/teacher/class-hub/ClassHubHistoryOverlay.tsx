@@ -1,18 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { LiveGameClassProjectPanel } from "@/components/teacher/LiveGameClassProjectPanel";
 import { VirtualClassroomSessionHistory } from "@/components/teacher/VirtualClassroomSessionHistory";
 import type { VirtualClassroomSessionHistoryItem } from "@/lib/virtual-classroom/session-history-types";
 import { WhiteboardClassHistory } from "@/components/teacher/WhiteboardClassHistory";
-import type { LiveGameClassProjectOverview } from "@/lib/data/live-game-class-projects";
 import type { WhiteboardRoundHistoryItem } from "@/lib/whiteboard/server/history";
 
 type Props = {
   classId: string;
-  archived: boolean;
-  canHostLive?: boolean;
-  liveGameProject: LiveGameClassProjectOverview;
   whiteboardHistory: WhiteboardRoundHistoryItem[];
   vcSessionHistory: VirtualClassroomSessionHistoryItem[];
   open: boolean;
@@ -21,9 +16,6 @@ type Props = {
 
 export function ClassHubHistoryOverlay({
   classId,
-  archived,
-  canHostLive = true,
-  liveGameProject,
   whiteboardHistory,
   vcSessionHistory,
   open,
@@ -46,7 +38,6 @@ export function ClassHubHistoryOverlay({
   if (!open) return null;
 
   const roundCount = whiteboardHistory.length;
-  const gameRounds = liveGameProject.recentRounds.length;
   const vcCount = vcSessionHistory.length;
 
   return (
@@ -72,8 +63,6 @@ export function ClassHubHistoryOverlay({
               {vcCount} live session{vcCount === 1 ? "" : "s"}
               {" · "}
               {roundCount} whiteboard round{roundCount === 1 ? "" : "s"}
-              {" · "}
-              {gameRounds} recent live game{gameRounds === 1 ? "" : "s"}
             </p>
           </div>
           <button
@@ -86,11 +75,6 @@ export function ClassHubHistoryOverlay({
         </div>
         <div className="max-h-[min(70vh,40rem)] space-y-4 overflow-y-auto px-4 py-4">
           <VirtualClassroomSessionHistory sessions={vcSessionHistory} />
-          <LiveGameClassProjectPanel
-            classId={classId}
-            archived={archived || !canHostLive}
-            overview={liveGameProject}
-          />
           <WhiteboardClassHistory classId={classId} rounds={whiteboardHistory} />
         </div>
       </div>

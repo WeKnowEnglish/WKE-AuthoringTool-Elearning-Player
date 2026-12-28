@@ -13,8 +13,9 @@ describe("shared teacher destination inventory", () => {
       "/teacher/activity-builder/vocabulary-lists", "/teacher/activity-builder/quizzes",
       "/teacher/activity-builder/hotspots", "/teacher/activity-builder",
       "/teacher/libraries/course-map", "/teacher/media", "/teacher/dictionary/review",
-      "/teacher/grammar", "/teacher/virtual-classroom/host", "/live-game/host", "/teacher/messages",
+      "/teacher/grammar", "/teacher/virtual-classroom/host", "/teacher/messages",
     ]));
+    expect(paths(groups("plus"))).not.toContain("/live-game/host");
   });
   it("keeps Light, Beta and Admin boundaries distinct", () => {
     const light = paths(groups("light"));

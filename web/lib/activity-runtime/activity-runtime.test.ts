@@ -29,15 +29,15 @@ import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
 describe("activity-runtime registry", () => {
   it("registers the live activity kinds", () => {
     const kinds = listEnabledVcActivities().map((a) => a.kind);
-    expect(kinds).toContain("whiteboard");
+    expect(kinds).not.toContain("whiteboard");
     expect(kinds).toContain("document");
     expect(kinds).toContain("word_cards");
-    expect(kinds).toContain("secret_roles");
+    expect(kinds).not.toContain("secret_roles");
     expect(isRegisteredVcActivity("document")).toBe(true);
     expect(isRegisteredVcActivity("word_cards")).toBe(true);
     expect(getVcActivity("document")?.interaction.participationMode).toBe("individual");
     expect(getVcActivity("word_cards")?.interaction.pushToStudent).toBe(true);
-    expect(getVcActivity("secret_roles")?.interaction.rewardsEnabled).toBe(false);
+    expect(getVcActivity("secret_roles")).toBeUndefined();
     expect(isDocumentActivityRegistered()).toBe(true);
   });
 });
@@ -135,7 +135,7 @@ describe("activity-runtime review + routing", () => {
         label: "The missing bag",
         roundId: "srr_1",
       }),
-    ).toBe("/secret-roles/srr_1");
+    ).toBeNull();
   });
 });
 

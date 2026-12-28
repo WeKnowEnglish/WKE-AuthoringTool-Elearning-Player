@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ClassroomRuntimePatch } from "@/lib/classroom-realtime/types";
-import { getLiveblocksServerClient } from "@/lib/live-game/server/liveblocks-client";
+import { getLiveblocksServerClient } from "@/lib/liveblocks/server-client";
 
 type RuntimeNode = {
   set: (key: string, value: unknown) => void;

@@ -58,7 +58,7 @@ const SURFACES: Array<{ key: SurfaceFilter; label: string }> = [
   { key: "student", label: "Student" },
   { key: "teacher", label: "Teacher" },
   { key: "lesson", label: "Lesson" },
-  { key: "live-game", label: "Live game" },
+  { key: "live-game", label: "Retired live games" },
   { key: "parent", label: "Parent" },
   { key: "admin", label: "Admin" },
 ];

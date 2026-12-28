@@ -14,10 +14,6 @@ import { WhiteboardRewardListener } from "@/components/pilots/whiteboard/Whitebo
 import { useRouter } from "next/navigation";
 import { getVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
 import {
-  getOrCreateWhiteboardUserId,
-  setWhiteboardSessionContext,
-} from "@/lib/whiteboard/liveblocks/identity";
-import {
   readLiveObjectField,
   readStorageMapEntries,
   readStorageMapKeys,
@@ -401,67 +397,7 @@ export function WhiteboardActivityShell({
                   Back to classroom
                 </button>
               )}
-              <HostBtn
-                label="Duplicate"
-                busy={busy}
-                onClick={() => {
-                  void (async () => {
-                    setBusy("Duplicate");
-                    setError(null);
-                    try {
-                      const dup = await fetch(`/api/whiteboard/${sessionId}/duplicate`, {
-                        method: "POST",
-                      });
-                      const payload = (await dup.json()) as {
-                        error?: string;
-                        title?: string;
-                        instructions?: string;
-                        timerMinutes?: number;
-                        backgroundUrl?: string | null;
-                        backgroundAssetId?: string | null;
-                        mode?: string;
-                      };
-                      if (!dup.ok) throw new Error(payload.error ?? "Duplicate failed");
-                      const userIdLocal = getOrCreateWhiteboardUserId();
-                      const hostRes = await fetch("/api/whiteboard/host", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          userId: userIdLocal,
-                          displayName,
-                          title: payload.title,
-                          instructions: payload.instructions,
-                          timerMinutes: payload.timerMinutes,
-                          backgroundUrl: payload.backgroundUrl,
-                          backgroundAssetId: payload.backgroundAssetId,
-                          mode: payload.mode ?? "individual",
-                        }),
-                      });
-                      const hosted = (await hostRes.json()) as {
-                        error?: string;
-                        sessionId?: string;
-                        roomId?: string;
-                      };
-                      if (!hostRes.ok || !hosted.sessionId || !hosted.roomId) {
-                        throw new Error(hosted.error ?? "Could not create duplicate room");
-                      }
-                      setWhiteboardSessionContext({
-                        sessionId: hosted.sessionId,
-                        roomId: hosted.roomId,
-                        role: "host",
-                        displayName,
-                        color: "#0f172a",
-                        userId: userIdLocal,
-                      });
-                      router.push(`/pilots/whiteboard/${hosted.sessionId}`);
-                    } catch (err) {
-                      setError(err instanceof Error ? err.message : "Duplicate failed");
-                    } finally {
-                      setBusy(null);
-                    }
-                  })();
-                }}
-              />
+
               <HostBtn
                 label="Archive room"
                 busy={busy}

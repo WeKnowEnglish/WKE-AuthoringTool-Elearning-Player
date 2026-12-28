@@ -442,18 +442,6 @@ export function TeacherClassesHome({
                   </div>
                   <p className="text-[10px] font-semibold text-stone-700">Scratch board</p>
                 </button>
-                {!betaMode ? <Link
-                  href="/live-game/host"
-                  className="rounded-xl border border-stone-200 bg-white px-2 py-2.5 text-center no-underline shadow-sm transition hover:border-stone-300 hover:bg-stone-50"
-                >
-                  <div
-                    className="mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-[10px] font-bold text-amber-900"
-                    aria-hidden
-                  >
-                    L
-                  </div>
-                  <p className="text-[10px] font-semibold text-stone-700">Live game</p>
-                </Link> : null}
               </div>
             </div>}
           </div>

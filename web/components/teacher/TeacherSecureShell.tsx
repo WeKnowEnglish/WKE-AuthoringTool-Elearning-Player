@@ -143,6 +143,7 @@ export function TeacherSecureShell({
 }: Props) {
   const pathname = usePathname();
   const immersiveLiveClass = isVirtualClassroomLivePath(pathname);
+  const immersiveResourceWorkspace = pathname === '/teacher/classroom-activities';
   const focused = isWordPackEditorPath(pathname) || isActivityBuilderWorkspacePath(pathname);
   const theme = useSyncExternalStore(teacherThemeStore.subscribe, teacherThemeStore.getSnapshot, teacherThemeStore.getServerSnapshot);
   const previewAsTeacherLight = useSyncExternalStore(adminTeacherPreviewStore.subscribe, adminTeacherPreviewStore.getSnapshot, adminTeacherPreviewStore.getServerSnapshot);
@@ -151,7 +152,7 @@ export function TeacherSecureShell({
   const effectiveTier = previewing ? "light" : teacherTier;
   const effectiveBeta = teacherBeta || previewing;
   return <div data-teacher-root data-teacher-themed="true" style={themeVars}>
-    {immersiveLiveClass ? <div data-teacher-content className="flex h-dvh min-w-0 flex-col overflow-hidden">{children}</div> :
+    {immersiveLiveClass || immersiveResourceWorkspace ? <div data-teacher-content className="flex h-dvh min-w-0 flex-col overflow-hidden">{children}</div> :
       <TeacherWorkspaceFrame focused={focused}
         settings={<TeacherSettingsMenu userEmail={userEmail} isAdmin={isAdmin} />}
         navigation={<Suspense fallback={<p className="p-3">Loading navigation…</p>}>
@@ -163,6 +164,6 @@ export function TeacherSecureShell({
         </div> : null}>
         {children}
       </TeacherWorkspaceFrame>}
-    {immersiveLiveClass || (effectiveBeta && (!isAdmin || previewing)) ? null : <TeacherToolkitFloat />}
+    {immersiveLiveClass || immersiveResourceWorkspace || (effectiveBeta && (!isAdmin || previewing)) ? null : <TeacherToolkitFloat />}
   </div>;
 }

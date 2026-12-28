@@ -5,7 +5,7 @@ import type { LearningTrackPresentationSlide } from '@/lib/learning-tracks/compo
 
 export function PresentationSlideSurface({ slide, thumbnail = false, children }: { slide: LearningTrackPresentationSlide; thumbnail?: boolean; children?: ReactNode }) {
   const canvas = <div aria-label={thumbnail ? undefined : 'Presented slide'} aria-hidden={thumbnail || undefined}
-    className={`relative aspect-video overflow-hidden rounded-lg outline outline-1 outline-slate-300 ${thumbnail ? 'w-full' : 'max-w-5xl shadow-sm'}`}
+    className={`relative aspect-video overflow-hidden rounded-lg outline outline-1 outline-slate-300 ${thumbnail ? 'w-full' : 'shadow-sm'}`}
     style={{
       backgroundColor: slide.backgroundColor, containerType: 'inline-size',
       ...(thumbnail ? {} : { width: 'max(0px, min(calc(100cqw - 1rem), calc((100cqh - 1rem) * 16 / 9)))' }),

@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { ArrowDown, ArrowUp, Bold, Copy, ImagePlus, Italic, Pencil, Redo2, Trash2, Type, Square, Circle, Undo2, AlignLeft, AlignCenter, AlignRight, AlignStartVertical, AlignCenterVertical, AlignEndVertical, Grid2X2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Bold, Copy, ImagePlus, Italic, Pencil, Redo2, Trash2, Type, Square, Circle, Undo2, AlignLeft, AlignCenter, AlignRight, AlignStartVertical, AlignCenterVertical, AlignEndVertical, Grid2X2, ChevronDown, SlidersHorizontal } from "lucide-react";
 import {
   alignPresentationElements, clampPresentationElement, createPresentationImageElement,
   createPresentationShapeElement, createPresentationTextElement, distributePresentationElements,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/learning-tracks/presentation-elements";
 import type { LearningTrackPresentationElement, LearningTrackPresentationSlide } from "@/lib/learning-tracks/composition-types";
 import { PresentationElementContent } from "./PresentationElementContent";
+import { CompactPresentationPopover } from "@/components/classroom-resources/CompactPresentationPopover";
 
 type Element = LearningTrackPresentationElement;
 type DragSession = {
@@ -84,7 +85,7 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
   const [preview, setPreview] = useState<{ elements: Element[]; guideX: number | null; guideY: number | null } | null>(null);
   const clickAfterDrag = useRef(false);
   const [snap, setSnap] = useState(true);
-  const [arrangeOpen, setArrangeOpen] = useState(false);
+  const [menu, setMenu] = useState<"shape" | "format" | "align" | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const mediaOwner = useId();
@@ -146,27 +147,27 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
     if (textStart.current && editingId === id) return;
     if (textStart.current) finishText();
     textStart.current = clone(current.current);
-    setSelectedIds(new Set([id])); setEditingId(id);
+    setMenu(null); setSelectedIds(new Set([id])); setEditingId(id);
   }
   function undo() {
     finishText();
     const before = history.current.past.pop();
     if (!before) return;
     history.current.future.push(clone(current.current)); publish(before);
-    setSelectedIds(new Set()); historyChanged();
+    setSelectedIds(new Set()); setMenu(null); historyChanged();
   }
   function redo() {
     finishText();
     const next = history.current.future.pop();
     if (!next) return;
     history.current.past.push(clone(current.current)); publish(next);
-    setSelectedIds(new Set()); historyChanged();
+    setSelectedIds(new Set()); setMenu(null); historyChanged();
   }
   function select(id: string, toggle = false) {
     if (!toggle) setSelectedIds(new Set([id]));
     else {
       setSelectedIds(previous => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-      setArrangeOpen(true);
+
     }
   }
   function add(kind: 'text' | 'rectangle' | 'ellipse') {
@@ -197,7 +198,7 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
     } catch { setNotice('Media library could not open. Try again.'); }
   }
   function remove() {
-    finishText(); save(currentElements().filter(e => !selectedIds.has(e.id))); setSelectedIds(new Set());
+    finishText(); save(currentElements().filter(e => !selectedIds.has(e.id))); setSelectedIds(new Set()); setMenu(null);
   }
   function duplicate() {
     finishText();
@@ -243,16 +244,16 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
     if (next === all) setNotice('Separate the selected objects a little before distributing.'); else { setNotice(''); save(next); }
   }
 
-  return <div className="flex h-full min-h-0 min-w-0 flex-col bg-slate-100 p-2"
+  return <div className="flex h-full min-h-0 min-w-0 flex-col bg-slate-100"
     onKeyDown={event => {
       if ((event.target as HTMLElement).closest('input, textarea, select')) return;
       const modifier = event.ctrlKey || event.metaKey;
       if (modifier && event.key.toLowerCase() === 'z') { event.preventDefault(); if(event.shiftKey) redo(); else undo(); return; }
       if (modifier && event.key.toLowerCase() === 'y') { event.preventDefault(); redo(); return; }
       if ((event.target as HTMLElement).closest('[role="toolbar"]')) return;
-      if (modifier && event.key.toLowerCase() === 'a') { event.preventDefault(); setSelectedIds(new Set(currentElements().map(e=>e.id))); setArrangeOpen(true); return; }
+      if (modifier && event.key.toLowerCase() === 'a') { event.preventDefault(); setSelectedIds(new Set(currentElements().map(e=>e.id))); return; }
       if (modifier && event.key.toLowerCase() === 'd') { event.preventDefault(); duplicate(); return; }
-      if (event.key === 'Escape') { setEditingId(null); setSelectedIds(new Set()); setNotice(''); return; }
+      if (event.key === 'Escape') { setEditingId(null); setSelectedIds(new Set()); setMenu(null); setNotice(''); return; }
       if (!activeIds.size) return;
       if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); remove(); }
       if ((event.key === 'Enter' || event.key === 'F2') && selected?.kind === 'text') { event.preventDefault(); startText(selected.id); }
@@ -261,21 +262,33 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
         save(movePresentationElements(currentElements(), selectedIds, event.key === 'ArrowLeft' ? -delta : event.key === 'ArrowRight' ? delta : 0, event.key === 'ArrowUp' ? -delta : event.key === 'ArrowDown' ? delta : 0).elements);
       }
     }}>
-    <div className="mb-1 flex shrink-0 flex-wrap items-center justify-between gap-1">
-      <span className="truncate text-xs text-slate-600" title="Shift-click to select multiple objects. Double-click text to edit. Arrow keys move selected objects.">{slide.title}</span>
-      <div role="toolbar" aria-label="Insert slide objects" className="flex flex-wrap items-center gap-1">
-        <button type="button" className={tag} disabled={!historyAvailability.undo} title="Undo (Ctrl+Z)" aria-label="Undo" onClick={undo}><Undo2 size={14} /></button>
-        <button type="button" className={tag} disabled={!historyAvailability.redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo" onClick={redo}><Redo2 size={14} /></button>
-        <button type="button" className={tag} disabled={elements.length >= limit} onClick={() => add('text')}><Type size={14} />Text</button>
-        <button type="button" className={tag} disabled={elements.length >= limit} onClick={() => add('rectangle')}><Square size={14} />Rectangle</button>
-        <button type="button" className={tag} disabled={elements.length >= limit} onClick={() => add('ellipse')}><Circle size={14} />Circle</button>
-        <button type="button" className={tag} disabled={elements.length >= limit} onClick={() => void addImage()}><ImagePlus size={14} />Image</button>
-        <input aria-label="Slide background color" title="Slide background color" type="color" className="h-8 w-9 rounded border border-slate-300 bg-white p-1" value={slide.backgroundColor} onChange={event => commit({ ...current.current, backgroundColor: event.target.value })} />
-        <button type="button" className={tag} aria-pressed={snap} title="Snap to guides and grid (Alt to temporarily disable)" onClick={() => setSnap(v => !v)}><Grid2X2 size={14} />Snap</button>
+    <div className="flex shrink-0 flex-wrap items-center justify-center gap-1 border-b border-slate-200 bg-white px-2 py-1.5" data-slide-editor-toolbar>
+      <span className="sr-only" title="Shift-click to select multiple objects. Double-click text to edit. Arrow keys move selected objects.">{slide.title}</span>
+      <div role="toolbar" aria-label="Insert slide objects" className="flex flex-wrap items-center justify-center gap-1">
+        <button type="button" className={tag} disabled={!historyAvailability.undo} title="Undo (Ctrl+Z)" aria-label="Undo" onClick={undo}><Undo2 size={14}/></button>
+        <button type="button" className={tag} disabled={!historyAvailability.redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo" onClick={redo}><Redo2 size={14}/></button>
+        <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden/>
+        <button type="button" className={tag} disabled={elements.length >= limit} onClick={()=>add('text')}><Type size={14}/>Text</button>
+        <CompactPresentationPopover label="Insert shape" open={menu==='shape'} disabled={elements.length>=limit}
+          onOpenChange={open=>setMenu(open?'shape':null)} triggerClassName={tag} width={180}
+          trigger={<><Square size={14}/>Shape<ChevronDown size={12}/></>}>
+          <div role="toolbar" aria-label="Shape choices" className="grid gap-1">
+            <button type="button" className={tag+' justify-start'} onClick={()=>{add('rectangle');setMenu(null);}}><Square size={15}/>Rectangle</button>
+            <button type="button" className={tag+' justify-start'} onClick={()=>{add('ellipse');setMenu(null);}}><Circle size={15}/>Circle</button>
+          </div>
+        </CompactPresentationPopover>
+        <button type="button" className={tag} disabled={elements.length>=limit} onClick={()=>void addImage()}><ImagePlus size={14}/>Image</button>
+        <input aria-label="Slide background color" title="Slide background color" type="color" className="h-8 w-9 rounded-md border border-slate-300 bg-white p-1" value={slide.backgroundColor} onChange={event=>commit({...current.current,backgroundColor:event.target.value})}/>
+        <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden/>
+        <button type="button" className={tag} aria-pressed={snap} title="Snap to guides and grid (Alt to temporarily disable)" onClick={()=>setSnap(v=>!v)}><Grid2X2 size={14}/>Snap<span aria-hidden className={'relative h-4 w-7 rounded-full '+(snap?'bg-teal-600':'bg-slate-300')}><span className={'absolute top-0.5 h-3 w-3 rounded-full bg-white '+(snap?'right-0.5':'left-0.5')}/></span></button>
       </div>
-    </div>
-    {selection.length && !editingId ? <div role="toolbar" aria-label="Selected object" className="mb-1 flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
-      <span className="px-1 text-xs text-slate-600">{selection.length > 1 ? selection.length + ' selected' : 'Selected'}</span>
+      {selection.length && !editingId ? <div role="toolbar" aria-label="Selected object" className="flex items-center justify-center gap-1 border-l border-slate-200 pl-1.5">
+        <span className="hidden text-xs text-slate-500 lg:inline">{selection.length>1?selection.length+' selected':'Selected'}</span>
+        <CompactPresentationPopover label="Format selected object" open={menu==='format'} onOpenChange={open=>setMenu(open?'format':null)} triggerClassName={tag} width={324}
+          trigger={<><SlidersHorizontal size={14}/>Format<ChevronDown size={12}/></>}>
+          <div role="toolbar" aria-label="Object formatting" className="space-y-2">
+            <div className="text-xs font-semibold">{selection.length>1?selection.length+' selected objects':'Format selected object'}</div>
+            <div className="flex flex-wrap gap-1">
       {selected?.kind === 'text' ? <>
         <button type="button" className={tag} title="Edit text" aria-label="Edit text" onClick={() => startText(selected.id)}><Pencil size={14} /></button>
         <SizeTag key={selected.id} value={selected.textSizePx} onChange={textSizePx => patch(activeIds, { textSizePx })} />
@@ -301,26 +314,36 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
         }}><option value="default">Border</option>{[0,1,2,4,6,8,12,16].map(v=><option key={v} value={v}>{v} px</option>)}</select>
         <select className={tag} title="Opacity" aria-label="Opacity" value={String(selected.opacity ?? 1)} onChange={event => patch(activeIds, { opacity:Number(event.target.value) })}>{[1,.9,.75,.5,.25,.1,0].map(v=><option value={v} key={v}>{Math.round(v*100)}%</option>)}</select>
       </> : null}
+            </div>
+            <div className="flex flex-wrap gap-1 border-t border-slate-200 pt-2">
       <button type="button" className={tag} title="Send back" aria-label="Send back" disabled={!selected} onClick={() => selected && patch(activeIds, { zIndex: Math.max(-1000, selected.zIndex - 1) })}><ArrowDown size={14} /></button>
       <button type="button" className={tag} title="Bring forward" aria-label="Bring forward" disabled={!selected} onClick={() => selected && patch(activeIds, { zIndex: Math.min(1000, selected.zIndex + 1) })}><ArrowUp size={14} /></button>
       <button type="button" className={tag} title="Duplicate selected objects (Ctrl+D)" aria-label="Duplicate object" disabled={elements.length + selection.length > limit} onClick={duplicate}><Copy size={14} /></button>
       <button type="button" className={tag} title="Delete selected objects" aria-label="Delete object" onClick={remove}><Trash2 size={14} /></button>
-      <button type="button" className={tag} aria-expanded={arrangeOpen} onClick={()=>setArrangeOpen(v=>!v)}>Align</button>
-    </div> : null}
-    {selection.length && arrangeOpen && !editingId ? <div role="toolbar" aria-label="Alignment and spacing" className="mb-1 flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white p-1">
-      <span className="px-1 text-xs text-slate-500">{selection.length === 1 ? 'Align to slide' : 'Align selected objects'}</span>
+            </div>
+          </div>
+        </CompactPresentationPopover>
+        <CompactPresentationPopover label="Align" open={menu==='align'} onOpenChange={open=>setMenu(open?'align':null)} triggerClassName={tag} width={280}
+          trigger={<>Align<ChevronDown size={12}/></>}>
+          <div role="toolbar" aria-label="Alignment and spacing" className="grid grid-cols-3 gap-1.5">
+      <span className="col-span-3 px-1 py-0.5 text-sm font-semibold">{selection.length === 1 ? 'Align to slide' : 'Align selected objects'}</span>
       {([['left','Left',AlignLeft],['center','Horizontal center',AlignCenter],['right','Right',AlignRight],['top','Top',AlignStartVertical],['middle','Vertical center',AlignCenterVertical],['bottom','Bottom',AlignEndVertical]] as const).map(([alignment,label,Icon])=><button key={alignment} type="button" className={tag} title={'Align '+label.toLowerCase()} aria-label={'Align '+label.toLowerCase()} onClick={()=>arrange(alignment)}><Icon size={14}/></button>)}
-      <button type="button" className={tag} disabled={selection.length < 3} onClick={()=>distribute('horizontal')}>Space horizontally</button>
-      <button type="button" className={tag} disabled={selection.length < 3} onClick={()=>distribute('vertical')}>Space vertically</button>
-      <span className="px-1 text-xs text-slate-500">Shift-click or Ctrl+A to select more</span>
-    </div> : null}
+      <button type="button" className={tag+" col-span-3"} disabled={selection.length < 3} onClick={()=>distribute('horizontal')}>Space horizontally</button>
+      <button type="button" className={tag+" col-span-3"} disabled={selection.length < 3} onClick={()=>distribute('vertical')}>Space vertically</button>
+      <span className="col-span-3 px-1 py-1 text-xs text-slate-500">Shift-click or Ctrl+A to select more</span>
+          </div>
+        </CompactPresentationPopover>
+        <button type="button" className={tag} title="Duplicate selected objects (Ctrl+D)" aria-label="Duplicate objects shortcut" disabled={elements.length+selection.length>limit} onClick={duplicate}><Copy size={14}/></button>
+        <button type="button" className={tag} title="Delete selected objects" aria-label="Delete objects shortcut" onClick={()=>{remove();setMenu(null);}}><Trash2 size={14}/></button>
+      </div> : null}
+    </div>
     {notice ? <p role="status" className="text-xs text-amber-800">{notice}</p> : null}
     <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2" style={{ containerType:'size' }}>
       <div ref={canvasRef} tabIndex={0} role="application" aria-label={'Editable canvas for '+slide.title}
-        className="relative aspect-video max-w-5xl touch-none rounded-lg shadow-sm ring-1 ring-slate-300 outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+        className="relative aspect-video touch-none rounded-lg shadow-sm ring-1 ring-slate-300 outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
         style={{ width: 'max(0px, min(calc(100cqw - 1rem), calc((100cqh - 1rem) * 16 / 9)))', containerType:'inline-size', backgroundColor:slide.backgroundColor,
           ...(slide.backgroundImageUrl ? { backgroundImage:'url('+JSON.stringify(slide.backgroundImageUrl)+')', backgroundPosition:'center', backgroundRepeat:'no-repeat', backgroundSize:slide.imageFit } : {}) }}
-        onPointerDown={event => { if (event.target === event.currentTarget) { setSelectedIds(new Set()); finishText(); } }}
+        onPointerDown={event => { if (event.target === event.currentTarget) { setSelectedIds(new Set()); setMenu(null); finishText(); } }}
         onPointerMove={movePointer} onPointerUp={e=>endDrag(e)} onPointerCancel={e=>endDrag(e,true)} onLostPointerCapture={e=>endDrag(e,true)}>
         {shown.map(element => {
           const active = activeIds.has(element.id), editing = editingId === element.id;

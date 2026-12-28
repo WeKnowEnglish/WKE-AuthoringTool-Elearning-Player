@@ -13,7 +13,7 @@ function Harness() {
   const [slide, setSlide] = useState(structuredClone(original));
   return createElement(PresentationSlideCanvasEditor, { slide, onChange: next => { saved(next); setSlide(next); } });
 }
-const find = (label: string) => container.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
+const find = (label: string) => document.body.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
 const click = async (node: HTMLElement, type = 'click', shiftKey = false) => act(async () => { node.dispatchEvent(new MouseEvent(type, { bubbles: true, shiftKey })); });
 const key = async (node: HTMLElement, value: string) => act(async () => { node.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })); });
 beforeEach(async () => {
@@ -45,16 +45,16 @@ describe('shared presentation canvas', () => {
     await key(find('Edit text on slide'), 'Escape');
     await key(box, 'ArrowRight'); expect(snapshot().elements?.[0].xPercent).toBe(21);
     await key(find('Resize element'), 'ArrowDown'); expect(snapshot().elements?.[0].heightPercent).toBe(23);
-    await click(find('Readable card behind text')); expect(snapshot().elements?.[0]).toMatchObject({ showCard: true });
+    await click(find('Format selected object')); await click(find('Readable card behind text')); expect(snapshot().elements?.[0]).toMatchObject({ showCard: true });
     await click(find('Bring forward')); expect(snapshot().elements?.[0].zIndex).toBe(2);
     await click(find('Send back')); expect(snapshot().elements?.[0].zIndex).toBe(1);
     await click(find('Delete object')); expect(snapshot().elements?.map(element => element.id)).toEqual(['shape']);
   });
   it('preserves shape editing and adds selectable text without a dummy text field', async () => {
-    await click(find('rectangle shape')); expect(find('Fill color')).not.toBeNull(); expect(find('Shape')).not.toBeNull();
-    const addText = [...container.querySelectorAll('button')].find(button => button.textContent === 'Text')!;
+    await click(find('rectangle shape')); await click(find('Format selected object')); expect(find('Fill color')).not.toBeNull(); expect(find('Shape')).not.toBeNull();
+    await click(find('Format selected object')); const addText = [...container.querySelectorAll('button')].find(button => button.textContent === 'Text')!;
     await click(addText); expect(snapshot().elements).toHaveLength(3);
-    await click(find('Edit text')); expect(find('Edit text on slide')).not.toBeNull();
+    await click(find('Format selected object')); await click(find('Edit text')); expect(find('Edit text on slide')).not.toBeNull();
   });
 });
 
@@ -73,9 +73,9 @@ describe('visual authoring tools', () => {
     await click(find('rectangle shape'),'click',true);
     expect(find('Text box: Hello').getAttribute('aria-pressed')).toBe('true');
     expect(find('rectangle shape').getAttribute('aria-pressed')).toBe('true');
-    await click(find('Align top')); expect(snapshot().elements?.map(e=>e.yPercent)).toEqual([30,30]);
-    await click(find('Duplicate object')); expect(snapshot().elements).toHaveLength(4);
-    await click(find('Delete object')); expect(snapshot().elements).toHaveLength(2);
+    expect(find('Alignment and spacing')).toBeNull(); await click(find('Align')); await click(find('Align top')); expect(snapshot().elements?.map(e=>e.yPercent)).toEqual([30,30]);
+    await click(find('Duplicate objects shortcut')); expect(snapshot().elements).toHaveLength(4);
+    await click(find('Delete objects shortcut')); expect(snapshot().elements).toHaveLength(2);
   });
   it('groups multiple inline typing updates into one undo/redo operation', async () => {
     const box=find('Text box: Hello'); await click(box,'dblclick');
@@ -91,7 +91,7 @@ describe('visual authoring tools', () => {
   });
   it('saves text typography into the slide rather than only changing editor CSS', async () => {
     await click(find('Text box: Hello'));
-    await click(find('Bold')); await click(find('Italic'));
+    await click(find('Format selected object')); await click(find('Bold')); await click(find('Italic'));
     const select=find('Text alignment') as HTMLSelectElement;
     await act(async()=>{select.value='left';select.dispatchEvent(new Event('change',{bubbles:true}));});
     expect(snapshot().elements?.[0]).toMatchObject({fontWeight:'bold',fontStyle:'italic',textAlign:'left'});
@@ -116,4 +116,22 @@ it('commits one drag transaction, clamps group movement, and undo returns origin
   expect(saved.mock.calls).toHaveLength(1);
   expect(snapshot().elements?.[0].xPercent).toBe(30);
   await click(find('Undo')); expect(snapshot().elements?.[0].xPercent).toBe(20);
+});
+
+it('keeps one toolbar row in flow; formatting and alignment open on demand with Escape restoring focus', async () => {
+  await click(find('Text box: Hello'));
+  expect(find('Object formatting')).toBeNull();
+  expect(find('Alignment and spacing')).toBeNull();
+  expect(container.querySelectorAll('[data-slide-editor-toolbar]')).toHaveLength(1);
+  const trigger=find('Format selected object');
+  await click(trigger);
+  const panel=find('Object formatting');
+  expect(panel).not.toBeNull(); expect(container.contains(panel)).toBe(false);
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  await key(find('Bold'),'Escape');
+  expect(find('Object formatting')).toBeNull(); expect(document.activeElement).toBe(trigger);
+  expect(find('Text box: Hello').getAttribute('aria-pressed')).toBe('true');
+  await click(find('Align')); expect(find('Alignment and spacing')).not.toBeNull();
+  await act(async()=>{document.body.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true}));});
+  expect(find('Alignment and spacing')).toBeNull();
 });

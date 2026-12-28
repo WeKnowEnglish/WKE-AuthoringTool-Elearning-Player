@@ -13,7 +13,7 @@ let root: Root, container: HTMLDivElement, doc: Y.Doc;
 function put(id: string, title: string) {
   doc.getMap('slides').set(id, { ...blankSlide(), id, title, elements: [createPresentationTextElement({ text: title })] });
 }
-const find = (label: string) => container.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
+const find = (label: string) => document.body.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
 const click = async (node: HTMLElement) => act(async () => node.click());
 const labels = () => Array.from(container.querySelectorAll('[aria-label="Slide navigator"] ol > li > button')).map(el => el.getAttribute('aria-label'));
 async function render(overrides: Partial<Parameters<typeof SlideDeck>[0]> = {}) {
@@ -65,4 +65,18 @@ describe('presentation rail and room identity', () => {
     await render({ editable: false, onSlide, slideId: 'd', slideIndex: 0, slideContentRevision: 3, contentRevision: 3 });
     expect(find('Presented slide').textContent).toContain('Delta'); expect(onSlide).not.toHaveBeenCalled();
   });
+});
+
+it('renames through the compact rail disclosure without a permanent name row', async () => {
+  await render(); expect(document.getElementById('presentation-slide-name')).toBeNull();
+  await click(find('Rename slide'));
+  const input=document.getElementById('presentation-slide-name') as HTMLInputElement;
+  expect(input.value).toBe('Alpha');
+  await act(async()=>{
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'New title');
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await click(Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Save name')!);
+  expect(find('Slide 1: New title')).not.toBeNull();
+  expect(document.getElementById('presentation-slide-name')).toBeNull();
 });

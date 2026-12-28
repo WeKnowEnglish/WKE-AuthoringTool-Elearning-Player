@@ -41,6 +41,7 @@ export function ClassCoursePlan({classId,archived,lessons,planning=emptyPlanning
   const suggestedStandalone=standalone.find(l=>!readyForTeaching(l))??standalone.find(readyForTeaching);
   const allOtherCourseLessons=lessons.filter(l=>l.courseProvenance&&l.courseProvenance.mapId!==map?.id&&!standalone.some(s=>s.id===l.id));
   return <div className={styles.workspace}>
+    <div className={styles.priority}>
     {planning.schedule!=="restricted"&&!archived?<section aria-label="Upcoming meeting" className={styles.meeting}>
       <CalendarDays size={19} aria-hidden/><div><strong>Next class meeting</strong><p>{planning.schedule==="unavailable"?"Schedule unavailable":planning.meeting?deskMeetingLabel(planning.meeting):"No meeting in the next 7 days"}</p></div>
       <Link className={styles.miniLink} href={classHubTabHref(classId,"schedule")}>Schedule</Link>
@@ -49,6 +50,7 @@ export function ClassCoursePlan({classId,archived,lessons,planning=emptyPlanning
       :courseNext&&!archived?<section className={styles.next}><div><span className={styles.kicker}>Next to prepare · {courseNext.unit.title}</span><h3>{courseNext.planned.title}</h3><p>{courseNext.planned.durationMinutes} min · {courseNext.planned.resourceCount} course resource references</p><span className={styles.note}>Suggested from the course order, not assigned to a meeting.</span></div>
         <button className={styles.primary} disabled={pending} onClick={()=>courseNext.copies.length?onOpen(courseNext.copies[0].id):onPrepare(map!.id,map!.revision,courseNext.planned.id)}>{courseNext.copies.length?"Open draft":"Prepare lesson"}</button></section>
       :!map&&suggestedStandalone&&!archived?<section className={styles.next}><div><span className={styles.kicker}>{readyForTeaching(suggestedStandalone)?"Ready lesson to choose":"Suggested next to prepare"}</span><h3>{suggestedStandalone.title}</h3><p>{suggestedStandalone.durationMinutes} min · not assigned to a meeting</p></div><button className={styles.primary} onClick={()=>onOpen(suggestedStandalone.id)}>Open lesson</button></section>:null}
+    </div>
     <section className={styles.course} aria-label="Course sequence">
       <div className={styles.courseHeader}><div><h3><BookOpen size={20} aria-hidden/>Course sequence</h3><p>{linked.size? "Linked class lessons":"No course linked yet"}</p></div>{!archived?<Link className={styles.miniLink} href={mapPath+"?classId="+encodeURIComponent(classId)}><Plus size={16} aria-hidden/>New / choose course</Link>:null}</div>
       {planning.mapsFailed?<p className={styles.notice} role="status">Course maps could not be loaded. Existing class lessons remain available.</p>:null}
@@ -73,10 +75,12 @@ export function ClassCoursePlan({classId,archived,lessons,planning=emptyPlanning
         {map.units.length>1?<button className={styles.miniLink} type="button" onClick={()=>setShowAllUnits(value=>!value)}>{showAllUnits?"Show priority units":"Expand all units"}</button>:null}
       </>:!planning.mapsFailed?<p className={styles.notice}>Build a course with units, objectives and resources. Preparing a course lesson links its saved plan to this class.</p>:null}
     </section>
+    <div className={styles.other}>
     {allOtherCourseLessons.length>0?<section className={styles.course} aria-label="Other linked class lessons"><div className={styles.courseHeader}><h3>Other linked class lessons</h3></div>
       {allOtherCourseLessons.map(l=><LessonRow key={l.id} lesson={l} open={()=>onOpen(l.id)}/>)}</section>:null}
     <section className={styles.course} aria-label="Standalone class lessons"><div className={styles.courseHeader}><div><h3><Layers size={20} aria-hidden/>Standalone class lessons</h3><p>Independent plans and older course references</p></div></div>
       {standalone.length?standalone.map(l=><LessonRow key={l.id} lesson={l} open={()=>onOpen(l.id)}/>):<p className={styles.notice}>No standalone lesson plans yet.</p>}
     </section>
+    </div>
   </div>;
 }

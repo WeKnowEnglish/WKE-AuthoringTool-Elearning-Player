@@ -10,6 +10,7 @@ for(const width of [320,390,1440]) {
  await p.getByRole("region",{name:"Upcoming meeting"}).waitFor();
  await p.getByText("Suggested from the course order, not assigned to a meeting.").waitFor();
  await p.screenshot({path:"../output/teacher-workspace-qa/course-plan-"+width+".png"});
+ if(width<700){await p.getByRole("region",{name:"Course sequence"}).locator("summary").first().scrollIntoViewIfNeeded();await p.screenshot({path:"../output/teacher-workspace-qa/course-units-"+width+".png"});}
  const dims=async()=>p.evaluate(()=>({viewport:innerWidth,root:document.documentElement.scrollWidth,owners:[...document.querySelectorAll("[data-teacher-content],[data-teacher-workspace-scroll]")].map(e=>[e.clientWidth,e.scrollWidth])}));
  const check=async()=>{let d=await dims();assert.ok(d.root<=d.viewport+1&&d.owners.every(([a,b])=>b<=a+1),JSON.stringify(d))};
  await check();

@@ -122,21 +122,28 @@ export function buildPresentationScreens(
     const elements = authoringElements.map((element) => ({
       id: element.id,
       kind: element.kind,
-      label: element.kind === "text" ? "Text box" : "Shape",
+      label: element.kind === "text" ? "Text box" : element.kind === "image" ? element.alt : "Shape",
       x_percent: element.xPercent,
       y_percent: element.yPercent,
       w_percent: element.widthPercent,
       h_percent: element.heightPercent,
       z_index: element.zIndex,
       visible: true,
+      opacity: element.opacity,
+      border_color: element.borderColor,
+      border_width_px: element.borderWidthPx,
       ...(element.kind === "text"
         ? {
             text: element.text,
             text_color: element.textColor,
             text_size_px: element.textSizePx,
             show_card: element.showCard,
+            text_align: element.textAlign,
+            font_weight: element.fontWeight,
+            font_style: element.fontStyle,
+            color_hex: element.fillColor,
           }
-        : {
+        : element.kind === "image" ? { image_url: element.imageUrl, image_fit: element.imageFit, show_card: false } : {
             color_hex: element.fillColor,
             shape_variant: element.shape,
             show_card: false,

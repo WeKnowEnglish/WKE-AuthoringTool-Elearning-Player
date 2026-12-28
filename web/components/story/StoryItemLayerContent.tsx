@@ -18,13 +18,26 @@ export function StoryItemLayerContent({
   knockOutWhiteBackground?: boolean;
 }) {
   const kind = item.kind ?? "image";
+  const presentationStyle = {
+    opacity: item.opacity ?? 1,
+    ...(item.border_width_px != null ? {
+      border: 'calc(' + item.border_width_px + ' * 100cqw / 960) solid ' + (item.border_color ?? '#475569'),
+      boxSizing: 'border-box' as const,
+    } : {}),
+  };
 
   if (kind === "text") {
     return (
       <span
         className="flex h-full w-full items-center justify-center px-2 text-center font-semibold whitespace-pre-wrap break-words"
         style={{
+          ...presentationStyle,
           color: item.text_color ?? "#0f172a",
+          textAlign: item.text_align ?? 'center',
+          justifyContent: item.text_align === 'left' ? 'flex-start' : item.text_align === 'right' ? 'flex-end' : 'center',
+          fontWeight: item.font_weight === 'normal' ? 400 : item.font_weight === 'bold' ? 700 : 600,
+          fontStyle: item.font_style ?? 'normal',
+          ...(item.color_hex ? { backgroundColor: item.color_hex } : {}),
           fontSize: `calc(${item.text_size_px ?? 24} * 100cqw / 960)`,
           fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
           lineHeight: 1.2,
@@ -41,6 +54,7 @@ export function StoryItemLayerContent({
       <span
         className="block h-full w-full"
         style={{
+          ...presentationStyle,
           backgroundColor: fill,
           borderRadius: item.shape_variant === "ellipse" ? "9999px" : "0.5rem",
         }}
@@ -100,6 +114,10 @@ export function StoryItemLayerContent({
 
   const src = item.image_url;
   if (!src) return null;
+  if (item.image_fit && !silhouette && !knockOutWhiteBackground) return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={item.name ?? ''} draggable={false} className="h-full w-full" style={{ ...presentationStyle, objectFit: item.image_fit }} />
+  );
   return (
     <ScaledStoryItemImage
       imageUrl={src}

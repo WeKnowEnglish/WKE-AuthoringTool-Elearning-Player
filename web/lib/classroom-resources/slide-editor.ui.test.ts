@@ -14,7 +14,7 @@ function Harness() {
   return createElement(PresentationSlideCanvasEditor, { slide, onChange: next => { saved(next); setSlide(next); } });
 }
 const find = (label: string) => container.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
-const click = async (node: HTMLElement, type = 'click') => act(async () => { node.dispatchEvent(new MouseEvent(type, { bubbles: true })); });
+const click = async (node: HTMLElement, type = 'click', shiftKey = false) => act(async () => { node.dispatchEvent(new MouseEvent(type, { bubbles: true, shiftKey })); });
 const key = async (node: HTMLElement, value: string) => act(async () => { node.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })); });
 beforeEach(async () => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -59,3 +59,61 @@ describe('shared presentation canvas', () => {
 });
 
 
+
+describe('visual authoring tools', () => {
+  it('aligns one element to canvas, then restores it with undo and reapplies redo', async () => {
+    await click(find('Text box: Hello'));
+    await click([...container.querySelectorAll('button')].find(b=>b.textContent==='Align')!);
+    await click(find('Align left')); expect(snapshot().elements?.[0].xPercent).toBe(0);
+    await click(find('Undo')); expect(snapshot().elements?.[0].xPercent).toBe(20);
+    await click(find('Redo')); expect(snapshot().elements?.[0].xPercent).toBe(0);
+  });
+  it('selects by shift-click and aligns, duplicates then deletes whole selections', async () => {
+    await click(find('Text box: Hello'));
+    await click(find('rectangle shape'),'click',true);
+    expect(find('Text box: Hello').getAttribute('aria-pressed')).toBe('true');
+    expect(find('rectangle shape').getAttribute('aria-pressed')).toBe('true');
+    await click(find('Align top')); expect(snapshot().elements?.map(e=>e.yPercent)).toEqual([30,30]);
+    await click(find('Duplicate object')); expect(snapshot().elements).toHaveLength(4);
+    await click(find('Delete object')); expect(snapshot().elements).toHaveLength(2);
+  });
+  it('groups multiple inline typing updates into one undo/redo operation', async () => {
+    const box=find('Text box: Hello'); await click(box,'dblclick');
+    const input=find('Edit text on slide') as HTMLTextAreaElement;
+    for(const value of ['Hello there','Hello there class']) await act(async()=>{
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(input,value);
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    await key(input,'Escape');
+    expect(snapshot().elements?.[0]).toMatchObject({text:'Hello there class'});
+    await click(find('Undo')); expect(snapshot().elements?.[0]).toMatchObject({text:'Hello'});
+    await click(find('Redo')); expect(snapshot().elements?.[0]).toMatchObject({text:'Hello there class'});
+  });
+  it('saves text typography into the slide rather than only changing editor CSS', async () => {
+    await click(find('Text box: Hello'));
+    await click(find('Bold')); await click(find('Italic'));
+    const select=find('Text alignment') as HTMLSelectElement;
+    await act(async()=>{select.value='left';select.dispatchEvent(new Event('change',{bubbles:true}));});
+    expect(snapshot().elements?.[0]).toMatchObject({fontWeight:'bold',fontStyle:'italic',textAlign:'left'});
+  });
+});
+
+it('commits one drag transaction, clamps group movement, and undo returns original position', async () => {
+  const box=find('Text box: Hello'), canvas=find('Editable canvas for Practice') as HTMLDivElement;
+  Object.defineProperty(canvas,'getBoundingClientRect',{value:()=>({width:1000,height:562.5,left:0,top:0,right:1000,bottom:562.5,x:0,y:0,toJSON:()=>({})})});
+  Object.defineProperty(canvas,'setPointerCapture',{value:vi.fn()});
+  Object.defineProperty(canvas,'hasPointerCapture',{value:()=>false});
+  const pointer=async(node:HTMLElement,type:string,x:number,y:number)=>act(async()=>{
+    const ev=new MouseEvent(type,{bubbles:true,cancelable:true,button:0,clientX:x,clientY:y});
+    Object.defineProperty(ev,'pointerId',{value:1});
+    node.dispatchEvent(ev);
+  });
+  await pointer(box,'pointerdown',200,200);
+  await pointer(canvas,'pointermove',250,200);
+  await pointer(canvas,'pointermove',300,200);
+  expect(saved.mock.calls).toHaveLength(0);
+  await pointer(canvas,'pointerup',300,200);
+  expect(saved.mock.calls).toHaveLength(1);
+  expect(snapshot().elements?.[0].xPercent).toBe(30);
+  await click(find('Undo')); expect(snapshot().elements?.[0].xPercent).toBe(20);
+});

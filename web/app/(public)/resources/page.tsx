@@ -30,6 +30,14 @@ export default function ResourcesPage() {
       <h2>Choose a classroom pack</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{TEACHER_COMPANIONS.map(pack => <Link key={pack.slug} href={`/resources/${pack.slug}`} className="rounded-xl border border-slate-200 bg-white p-4 !no-underline"><span className="text-xs font-bold text-teal-800">{pack.cefr ?? "A1"}</span><span className="mt-1 block font-bold">{pack.title}</span><span className="mt-2 block text-sm text-slate-600">{pack.skillTarget}</span></Link>)}</div>
     </nav>
+    <aside className="mt-7 rounded-2xl border border-teal-200 bg-teal-50 p-5 sm:p-6">
+      <h2 className="!mt-0">Free A1 English easy readers</h2>
+      <p>Read illustrated stories with vocabulary, read-aloud support and comprehension checks. No account needed for these two public readers.</p>
+      <ul className="space-y-2">
+        <li><Link href="/easy-readers/the-new-student">The New Student</Link> — starting school and making friends.</li>
+        <li><Link href="/easy-readers/where-is-milo">Where Is Milo?</Link> — an illustrated mystery for beginner English learners.</li>
+      </ul>
+    </aside>
     <LessonPlanDownloadGate sourcePage="/resources" catalog="mini-series" />
     <aside className="mt-8 rounded-2xl border border-violet-200 bg-violet-50 p-6"><h2 className="!mt-0">Need a quick classroom idea?</h2><p>Try a game from our no-prep and low-prep collection, or explore more teaching articles.</p><Link href="/articles/no-prep-english-games">Find a classroom game →</Link><span className="mx-3">·</span><Link href="/articles">Browse articles</Link></aside>
     <div className="mt-8"><h2>Bring the practice into your class</h2><p>Choose a related activity in the WKE Library, invite students, and assign practice through Teacher Beta. See how these resources connect to <Link href="/english-teaching-platform">live teaching, activity creation and class management</Link>.</p><Link href="/teacher/signup">Explore teacher Beta →</Link></div>

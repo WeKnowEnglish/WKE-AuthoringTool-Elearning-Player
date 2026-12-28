@@ -1,4 +1,9 @@
-﻿import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
+﻿import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { getPublishedGrammarSlugs } from "@/lib/grammar-builder/load-catalog";
+import { getPublishedResourceSlugs } from "@/lib/resources/load-articles";
+import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
+import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
 import { describe, expect, it } from "vitest";
 import {
   collectSitemapSources,
@@ -20,6 +25,41 @@ describe("sitemap registry", () => {
 
     const urls = toSitemapEntries(sources).map((entry) => entry.url);
     expect(urls).toEqual(["https://weknowenglish.online"]);
+  });
+
+  it("rejects malformed, private, preview, query and fragment URLs and deduplicates canonical variants", () => {
+    const urls = toSitemapEntries(["/resources", "/resources/", "/resources#x", "/resources?q=1", "//other.test", "/../resources", "/teacher/classes", "/api/resources", "/primary/learn", "/grammar/pilot", "/wke/demo/play/x"].map(path => ({ path, published: true, indexable: true }))).map(item => item.url);
+    expect(urls).toEqual(["https://weknowenglish.online/resources"]);
+  });
+
+  it("resolves every canonical sitemap entry to an actual public page or published catalog entry", () => {
+    const paths = filterSitemapSources(collectSitemapSources()).map(entry => entry.path);
+    const app = join(process.cwd(), "app");
+    const modules = new Set(getPublishedGrammarSlugs());
+    const articles = new Set(getPublishedResourceSlugs());
+    const packs = new Set(TEACHER_COMPANIONS.map(pack => pack.slug));
+    for (const path of paths) {
+      const parts = path.split("/").filter(Boolean);
+      const [root, slug] = parts;
+      const staticFile = [join(app, "(public)", ...parts, "page.tsx"), join(app, "(seasonal)", ...parts, "page.tsx"), join(app, ...parts, "page.tsx")].find(existsSync);
+      if (staticFile) {
+        expect(readFileSync(staticFile, "utf8"), path).not.toMatch(/robots:\s*\{\s*index:\s*false|permanentRedirect\(/);
+        continue;
+      }
+      const catalogHasSlug = parts.length === 2 && ((root === "grammar" && modules.has(slug)) || (root === "articles" && articles.has(slug)) || (root === "resources" && packs.has(slug)));
+      const group = root === "grammar" ? "(student)" : "(public)";
+      expect(catalogHasSlug || (path === "/grammar" && existsSync(join(app, "(student)", "grammar", "page.tsx"))), path).toBe(true);
+      if (catalogHasSlug) expect(existsSync(join(app, group, root, "[slug]", "page.tsx")), path).toBe(true);
+    }
+    expect(paths).not.toContain("/articles/warm-up-activities-for-any-classroom");
+    expect(paths).not.toContain("/parents/teachers");
+    expect(paths).toContain("/parents");
+    const hub = readFileSync(join(app, "(public)", "resources", "page.tsx"), "utf8");
+    for (const reader of ["/easy-readers/the-new-student", "/easy-readers/where-is-milo"]) {
+      expect(paths).toContain(reader);
+      expect(hub).toContain(reader);
+      expect(readFileSync(join(app, reader.slice(1), "page.tsx"), "utf8")).toContain("canonicalUrl(" + JSON.stringify(reader) + ")");
+    }
   });
 
   it("never invents lastModified when omitted", () => {

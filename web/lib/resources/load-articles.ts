@@ -63,7 +63,7 @@ function parseArticleFile(filePath: string): ResourceArticle {
   const dateModified =
     toIsoDate(data.dateModified) ??
     datePublished ??
-    new Date().toISOString().slice(0, 10);
+    ""; // Unknown editorial dates are not a fresh update.
 
   return {
     slug,
@@ -106,7 +106,7 @@ export function listResourceArticles(options?: {
       const { body: _body, ...meta } = article;
       return meta;
     })
-    .filter((article) => (publishedOnly ? article.published : true))
+    .filter((article) => (publishedOnly ? article.published && Boolean(article.datePublished) : true))
     .sort((a, b) => {
       const aDate = a.datePublished ?? a.dateModified;
       const bDate = b.datePublished ?? b.dateModified;
@@ -118,7 +118,7 @@ export function getResourceArticle(slug: string): ResourceArticle | null {
   const filePath = path.join(ARTICLES_DIR, `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
   const article = parseArticleFile(filePath);
-  if (!article.published) return null;
+  if (!article.published || !article.datePublished) return null;
   return article;
 }
 
@@ -147,7 +147,7 @@ export function getResourceSitemapSources(): SitemapEntrySource[] {
     path: "/resources",
     published: true,
     indexable: true,
-    lastModified: "2026-07-28",
+    // The listing changes as articles and packs are updated. Omit unknown date.
   };
   const articles = listResourceArticles({ publishedOnly: true }).map((article) => ({
     path: article.pathname,

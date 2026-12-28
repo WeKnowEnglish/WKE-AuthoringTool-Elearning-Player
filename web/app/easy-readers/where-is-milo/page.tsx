@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/seo/canonical";
+import { robotsIndexFollow } from "@/lib/seo/robots-policy";
 
 import { EasyReaderPlayer } from "@/components/easy-readers/EasyReaderPlayer";
 import { bookTwo } from "@/content/easy-readers/book-2";
@@ -6,7 +8,10 @@ import { bookTwo } from "@/content/easy-readers/book-2";
 export const metadata: Metadata = {
   title: "Where Is Milo? — A1 Easy Reader",
   description: bookTwo.description,
+  alternates: { canonical: canonicalUrl("/easy-readers/where-is-milo") },
+  robots: robotsIndexFollow,
   openGraph: {
+    url: canonicalUrl("/easy-readers/where-is-milo"),
     title: "Where Is Milo? — A1 Easy Reader",
     description: bookTwo.description,
     images: [

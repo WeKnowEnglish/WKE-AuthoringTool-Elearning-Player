@@ -4,6 +4,7 @@ import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
 import { getPublishedGrammarSlugs } from "@/lib/grammar-builder/load-catalog";
 import { getResourceSitemapSources } from "@/lib/resources/load-articles";
 import { canonicalUrl } from "@/lib/seo/canonical";
+import { isNonIndexableAppPath } from "@/lib/seo/robots-policy";
 
 export type SitemapEntrySource = {
   /** Pathname without origin (`/` or `/grammar/...`). */
@@ -28,8 +29,8 @@ function isEligible(entry: SitemapEntrySource): boolean {
   if (entry.preview) return false;
   if (entry.embed) return false;
   if (entry.authenticatedOnly) return false;
-  if (!entry.path.startsWith("/")) return false;
-  if (entry.path.includes("?")) return false;
+  if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?)?$/.test(entry.path)) return false;
+  if (isNonIndexableAppPath(entry.path)) return false;
   return true;
 }
 
@@ -42,6 +43,9 @@ export function getStaticPublicSitemapSources(): SitemapEntrySource[] {
     { path: "/", published: true, indexable: true },
     { path: "/about", published: true, indexable: true },
     { path: "/contact", published: true, indexable: true },
+    { path: "/parents", published: true, indexable: true },
+    { path: "/easy-readers/the-new-student", published: true, indexable: true },
+    { path: "/easy-readers/where-is-milo", published: true, indexable: true },
     { path: "/privacy", published: true, indexable: true },
     { path: "/terms", published: true, indexable: true },
     { path: "/child-safety", published: true, indexable: true },
@@ -80,7 +84,14 @@ export function collectSitemapSources(
 export function filterSitemapSources(
   sources: SitemapEntrySource[],
 ): SitemapEntrySource[] {
-  return sources.filter(isEligible);
+  const seen = new Set<string>();
+  return sources.filter((source) => {
+    if (!isEligible(source)) return false;
+    const url = canonicalUrl(source.path);
+    if (seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
 }
 
 export function toSitemapEntries(

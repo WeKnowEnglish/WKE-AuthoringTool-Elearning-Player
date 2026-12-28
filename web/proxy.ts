@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { applyTrafficAttribution } from "@/lib/traffic/apply-attribution-cookie";
 import { shouldSendPreviewNoindex } from "@/lib/seo/canonical";
+import { isNonIndexableAppPath } from "@/lib/seo/robots-policy";
 
 /** Next.js 16+ — replaces deprecated `middleware.ts` / `middleware` export. */
 export async function proxy(request: NextRequest) {
@@ -14,7 +15,7 @@ export async function proxy(request: NextRequest) {
   if (origin) {
     try { deploymentHost = new URL(origin).host; } catch { /* Keep the request host. */ }
   }
-  if (shouldSendPreviewNoindex(deploymentHost)) {
+  if (shouldSendPreviewNoindex(deploymentHost) || isNonIndexableAppPath(request.nextUrl.pathname)) {
     finalResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   return finalResponse;

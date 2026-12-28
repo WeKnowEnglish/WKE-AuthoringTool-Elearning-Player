@@ -22,7 +22,7 @@ describe("teacher digital kit shelf", () => {
       expect(data.id).toBe(entry.packId);
       expect(data.cefr).toBe(entry.cefr);
       expect(data.lessons.map((lesson:{activities:unknown[]}) => lesson.activities.length)).toEqual([4,4,4]);
-      expect(existsSync(join("app","(student)",entry.practicePath,"page.tsx"))).toBe(true);
+      expect(existsSync(join("app","(public)",entry.practicePath,"page.tsx"))).toBe(true);
       expect(existsSync(join("app","teacher","(secure)",entry.teacherPath.replace("/teacher/",""),"page.tsx"))).toBe(true);
       expect(sitemap.filter(path=>path===entry.practicePath)).toHaveLength(1);
       expect(sitemap).not.toContain(entry.teacherPath);

@@ -20,7 +20,7 @@ void mount();
 `);
 const aliases={"next/link":"link","next/navigation":"navigation","next/cache":"cache","server-only":"empty","@/components/classroom-tools/TeacherToolkitFloat":"toolkit","@/lib/auth/request-auth":"auth","@/lib/data/teacher-classes":"data","@/lib/data/class-homework":"data","@/lib/data/homework-collection-attempts":"data","@/lib/data/homework-collection-speaking-recordings":"data","@/lib/data/homework-template-submissions":"data","@/lib/data/homework-writing-submissions":"data","@/lib/data/assessment-attempts":"data","@/lib/homework-journey/diagnostics":"beacon","@/lib/actions/homework-collection-review":"actions","@/lib/actions/homework-template-review":"actions","@/lib/actions/assessment-speaking-review":"actions"};
 const contents={
- link:`import React from 'react';export default function Link({children,prefetch,scroll,href,...p}){return <a {...p} href={href}>{children}</a>}`,
+ link:`import React from 'react';export function useLinkStatus(){return {pending:false}} export default function Link({children,prefetch,scroll,href,...p}){return <a {...p} href={href}>{children}</a>}`,
  navigation:`export function usePathname(){return location.pathname}export function useSearchParams(){return new URLSearchParams(location.search)}export function useRouter(){return {push:url=>location.assign(url),replace:url=>location.replace(url),refresh:()=>location.reload(),back:()=>history.back()}}export function notFound(){throw new Error('not_found')}export function redirect(u){location.assign(u)}`,
  cache:`export function unstable_noStore(){}`,
  empty:`export {}`,

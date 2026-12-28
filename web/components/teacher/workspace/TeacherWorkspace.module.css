@@ -27,6 +27,22 @@
 .navigationTrigger:hover, .navigationInbox:hover { background: var(--teacher-panel); border-radius: 8px; }
 .navigationActive, .navigationInbox[aria-current="page"] { color: var(--teacher-primary-btn-fg); background: var(--teacher-primary-btn); border-radius:8px; }
 .navigationActive:hover { background: var(--teacher-primary-btn); }
+/* A real Next Link transition is in flight. Keep the current tab's semantics,
+   reserve the same hit area, and acknowledge the destination without a banner. */
+.navigationGroup[data-navigation-pending] .navigationTrigger,
+.navigationInbox[data-navigation-pending] {
+  box-shadow: inset 0 -3px var(--workspace-accent);
+}
+.navigationGroup[data-navigation-pending] .navigationTrigger:not([data-active]),
+.navigationInbox[data-navigation-pending]:not([aria-current="page"]) {
+  background: var(--teacher-selected-bg);
+}
+.navigationGroup[data-navigation-pending] .navigationTrigger[data-active],
+.navigationInbox[data-navigation-pending][aria-current="page"] {
+  box-shadow: inset 0 -3px var(--teacher-primary-btn-fg);
+}
+.navigationStatus { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+
 .navigationChildren { position:absolute; top:calc(100% + 5px); left:0; z-index:50; min-width: 215px; max-width: min(300px, calc(100vw - 16px));
   max-height: min(65dvh, 520px); overflow-y:auto; overscroll-behavior:contain; display:grid; gap:2px; padding:5px; border:1px solid var(--teacher-border-strong); border-radius:10px; background:var(--teacher-elevated); color:var(--teacher-fg); box-shadow:0 6px 20px #0002; }
 .navigationChildren[hidden] { display:none; }
@@ -113,3 +129,12 @@
 @media (prefers-reduced-motion: reduce) { .frame * { scroll-behavior: auto; } }
 
 .frame[data-focused-workspace] .surface { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.routeLoading { max-width: 72rem; width: 100%; margin: 0 auto; color: var(--teacher-fg); }
+.routeLoading h1 { font-size: clamp(24px,2.5vw,34px); font-weight: 750; line-height:1.2; margin-bottom: 8px; }
+.routeLoading p { color: var(--teacher-muted); font-size:14px; margin-bottom:16px; }
+.routeLoadingToolbar, .routeLoadingRows > div, .routeLoadingCards > div { border:1px solid var(--teacher-border); background:var(--teacher-panel); border-radius:12px; }
+.routeLoadingToolbar { height:40px; margin-bottom:12px; opacity:.7; }
+.routeLoadingRows, .routeLoadingCards { display:grid; gap:12px; }
+.routeLoadingRows > div { height:76px; background:var(--teacher-elevated); }
+.routeLoadingCards { grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); }
+.routeLoadingCards > div { height:136px; background:var(--teacher-elevated); }

@@ -88,6 +88,19 @@ export const listMeetingSlotsForClass = cache(async function listMeetingSlotsFor
     .filter((slot): slot is ClassMeetingSlot => slot !== null);
 });
 
+/** Desk calendar: one teacher-owned query, no roster or private learner records. */
+export async function listMeetingSlotsForTeacherClasses(classIds: string[]): Promise<ClassMeetingSlot[]> {
+  noStore();
+  const teacherId = await requireTeacherUserId();
+  if (!classIds.length) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("class_meeting_slots")
+    .select("id,class_id,teacher_id,weekday,start_time,duration_minutes,timezone")
+    .eq("teacher_id", teacherId).in("class_id", classIds);
+  // A failed/missing schedule table is not proof that no meetings exist.
+  if (error) throw error;
+  return ((data ?? []) as SlotRow[]).map(mapSlotRow).filter((slot): slot is ClassMeetingSlot => slot !== null);
+}
 export async function getClassScheduleForStudentClass(
   classId: string,
 ): Promise<StudentClassSchedule> {

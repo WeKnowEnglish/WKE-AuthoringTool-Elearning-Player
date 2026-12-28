@@ -13,11 +13,13 @@ import { reserveTeacherClassroomWindow } from "@/lib/virtual-classroom/teacher-w
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
 import { classLaunchPresentation, type ClassLaunchAction } from "@/lib/teacher/class-launch-presentation";
 import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
+import { ClassWorkspaceLink } from "./workspace/ClassWorkspaceLink";
 import hubStyles from "./class-hub/ClassHub.module.css";
 
 type Props = {
   classId: string;
   archived: boolean;
+  compact?: boolean;
   activeSession?: { sessionId: string; joinCode: string; classLessonId?: string | null } | null;
   readyLessons?: ClassLesson[];
 };
@@ -26,7 +28,7 @@ type RoomWindow = ReturnType<typeof reserveTeacherClassroomWindow>;
 const primary = hubStyles.launchPrimary;
 const secondary = hubStyles.launchSecondary;
 
-export function VirtualClassroomClassPanel({ classId, archived, activeSession, readyLessons = [] }: Props) {
+export function VirtualClassroomClassPanel({ classId, archived, activeSession, readyLessons = [], compact = false }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -166,14 +168,14 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
     ? readyLessons.find(lesson => lesson.id === activeSession.classLessonId)?.title ?? "Staged lesson" : null;
 
   return (
-    <TeacherPanel className="!p-5 sm:!p-7">
+    <TeacherPanel className={compact ? "!p-0 !border-0 !bg-transparent !shadow-none" : "!p-5 sm:!p-7"}>
       <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-5">
-        <div aria-hidden className={`hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl sm:flex ${hubStyles.launchIcon}`}>
+        <div aria-hidden className={`hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl ${compact ? "!hidden" : "sm:flex"} ${hubStyles.launchIcon}`}>
           <Laptop size={36} strokeWidth={2.1} />
         </div>
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className={`min-w-0 flex-1 ${compact ? "space-y-2" : "space-y-3"}`}>
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className={`text-2xl font-bold tracking-tight sm:text-3xl ${hubStyles.launchTitle}`}>{archived ? "Past class" : "Ready to teach?"}</h2>
+            <h2 hidden={compact} className={`text-2xl font-bold tracking-tight sm:text-3xl ${hubStyles.launchTitle}`}>{archived ? "Past class" : "Ready to teach?"}</h2>
             <span role="status" data-state={checkError ? "error" : liveState?.classPhase === "prep" && !archived ? "warning" : model.active && liveState?.classPhase === "live" ? "success" : "default"} className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${hubStyles.statusPill}`}>
               <CalendarDays size={16} aria-hidden className="shrink-0" />{model.label}
             </span>
@@ -213,6 +215,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
             {model.secondary?.action === "early" && liveState?.phase === "idle" ? <p className={`text-xs ${hubStyles.muted}`}>Prepare room is for the teacher only until the scheduled waiting window.</p> : null}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link href={classHubTabHref(classId, "schedule")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Schedule a class</Link>
+              {compact ? <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId,"overview")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Open class</ClassWorkspaceLink> : null}
               {!model.active && model.primary?.action === "live" ? <button type="button" disabled={busy || checking} onClick={() => setConfirmExtra(true)} className={`text-sm font-medium underline ${hubStyles.muted}`}>Start an unscheduled class instead</button> : null}
             </div>
             {error ? <p role="alert" className={`text-sm ${hubStyles.errorText}`}>{error}</p> : null}

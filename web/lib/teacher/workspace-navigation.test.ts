@@ -8,7 +8,7 @@ const paths = (value: ReturnType<typeof groups>) => value.flatMap(group => group
 describe("shared teacher destination inventory", () => {
   it("retains every existing full teacher destination", () => {
     expect(paths(groups("plus"))).toEqual(expect.arrayContaining([
-      "/teacher/classes", "/teacher/classes?space=1", "/teacher/availability",
+      "/teacher", "/teacher/classes", "/teacher/classes?space=1", "/teacher/availability", "/teacher/plan", "/teacher/students", "/teacher/activities",
       "/teacher/activity-builder/library", "/teacher/activity-builder/tracks",
       "/teacher/activity-builder/vocabulary-lists", "/teacher/activity-builder/quizzes",
       "/teacher/activity-builder/hotspots", "/teacher/activity-builder",
@@ -23,7 +23,7 @@ describe("shared teacher destination inventory", () => {
     expect(light).not.toContain("/teacher/virtual-classroom/host");
     expect(light).not.toContain("/teacher/dictionary/review");
     expect(light).not.toContain("/teacher/beta/live");
-    expect(beta).toEqual(expect.arrayContaining(["/teacher/beta/live", "/teacher/beta", "/teacher/beta/create", "/teacher/activities"]));
+    expect(beta).toEqual(expect.arrayContaining(["/teacher/beta/live", "/teacher", "/teacher/beta/create", "/teacher/activities"]));
     expect(beta).not.toContain("/teacher/classes?space=1");
     expect(beta).not.toContain("/teacher/admin");
     expect(paths(groups("plus", false, true))).toEqual(expect.arrayContaining(["/teacher/admin", "/teacher/media/comic"]));
@@ -31,7 +31,7 @@ describe("shared teacher destination inventory", () => {
   });
   it("selects the most specific route and preserves query and legacy destinations", () => {
     expect(activeTeacherDestination(groups("plus"), "/teacher/classes", "space=1")).toBe("/teacher/classes?space=1");
-    expect(activeTeacherDestination(groups("plus"), "/teacher/classes/id", "tab=lesson")).toBe("/teacher/classes");
+    expect(activeTeacherDestination(groups("plus"), "/teacher/classes/id", "tab=lesson")).toBe("/teacher/plan");
     expect(activeTeacherDestination(groups("plus"), "/teacher/media/comic", "")).toBe("/teacher/media");
     expect(activeTeacherDestination(groups("plus", false, true), "/teacher/media/comic", "")).toBe("/teacher/media/comic");
     expect(activeTeacherDestination(groups("light", true), "/teacher/activity-builder/vocabulary-lists", "")).toBe("/teacher/beta/create");

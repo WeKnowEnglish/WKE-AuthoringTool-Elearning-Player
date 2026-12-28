@@ -28,7 +28,7 @@ afterEach(async () => { await act(async () => root.unmount()); container.remove(
 describe("teacher workspace interactions", () => {
   it("expands all retained tools using a keyboard-operable button", async () => {
     await act(async () => root.render(createElement(TeacherWorkspaceNavigation, { teacherTier: "plus" })));
-    const button = [...container.querySelectorAll("button")].find(item => item.textContent?.includes("Activity Builder"))!;
+    const button = container.querySelector<HTMLButtonElement>(`button[aria-label="More resources tools"]`)!;
     expect(button.getAttribute("aria-expanded")).toBe("false");
     button.focus();
     await act(async () => button.click());

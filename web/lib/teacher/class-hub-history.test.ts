@@ -63,6 +63,14 @@ describe("class hub history", () => {
     claimClassListEntry(id);
     expect(backToClassList(id)).toBe(false);
   });
+  it("returns from a class subview to its actual workspace parent", async () => {
+    history.replaceState(null, "", "/teacher/plan");
+    noteClassListEntry(id, lessons);
+    history.pushState(null, "", lessons);
+    claimClassListEntry(id);
+    await nextPop(() => backClassHub(id, hub));
+    expect(href()).toBe("/teacher/plan");
+  });
   it("preserves previous entry after replacing an editor with its duplicate", async () => {
     navigateClassHub(id, lessons);
     navigateClassHub(id, `${lessons}&lessonId=one`);

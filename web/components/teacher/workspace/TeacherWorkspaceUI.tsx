@@ -47,15 +47,13 @@ export function TeacherWorkspaceFrame({ navigation, settings, preview, focused =
   return <div className={styles.frame} data-focused-workspace={focused || undefined}>
     <a href="#teacher-workspace-content" className={styles.skip}>Skip to workspace</a>
     <header className={styles.appHeader}>
-      <Link className={styles.brand} href="/teacher/classes">WeKnow English</Link>
+      <Link className={styles.brand} href="/teacher"><span aria-hidden className={styles.brandMark}>WKE</span><span>WeKnow English</span></Link>
+      <div className={styles.headerNavigation}>{navigation}</div>
       <div className={styles.account}>{settings}</div>
     </header>
     {preview}
     <div className={styles.body} data-teacher-workspace-scroll>
-      <aside className={styles.sidebar} aria-label="Teacher workspace">{navigation}</aside>
-      <div className={styles.mobileNavigation}>
-        <details data-mobile-teacher-menu><summary>Navigation</summary>{navigation}</details>
-      </div>
+
       <main id="teacher-workspace-content" tabIndex={-1} data-teacher-content
         className={styles.content}><div className={styles.surface}>{children}</div></main>
     </div>

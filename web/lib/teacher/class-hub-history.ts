@@ -6,6 +6,7 @@ const ENTRY = "wkeClassHubHistory";
 const routeKeys = ["tab", "view", "lessonId"] as const;
 type HubEntry = { from: string; to: string };
 let pendingListEntry: { to: string; from: string; expires: number } | null = null;
+const workspaceParents = new Set(["/teacher", "/teacher/classes", "/teacher/plan", "/teacher/students"]);
 
 function relative(url: URL) { return url.pathname + url.search + url.hash; }
 function currentUrl() { return new URL(window.location.href); }
@@ -19,29 +20,30 @@ function markedPrevious(classId: string): URL | null {
   try {
     const previous = new URL(marker.from, current);
     if (previous.origin !== current.origin || relative(previous) === relative(current)) return null;
-    if (!sameClassPath(previous, classId) && previous.pathname !== "/teacher/classes") return null;
+    if (!sameClassPath(previous, classId) && !workspaceParents.has(previous.pathname)) return null;
     return previous;
   } catch { return null; }
 }
 
-/** A same-tab Next Link from Classes establishes the one safe cross-route parent. */
-export function noteClassListEntry(classId: string) {
+/** A same-tab Next link from the teacher workspace establishes a safe parent. */
+export function noteClassListEntry(classId: string, destination = classHubTabHref(classId, "overview")) {
   const here = currentUrl();
-  if (here.pathname !== "/teacher/classes") return;
-  pendingListEntry = { from: relative(here), to: classHubTabHref(classId, "overview"), expires: Date.now() + 30_000 };
+  if (!workspaceParents.has(here.pathname)) return;
+  const target = new URL(destination, here);
+  if (!sameClassPath(target, classId)) return;
+  pendingListEntry = { from: relative(here), to: relative(target), expires: Date.now() + 30_000 };
 }
 
-/** Consume the pending entry only on that exact destination; no persistent storage. */
+/** Consume only the exact class and intended subview; no persistent storage. */
 export function claimClassListEntry(classId: string) {
   const pending = pendingListEntry;
   pendingListEntry = null;
   const here = currentUrl();
-  if (!pending || pending.expires < Date.now() || pending.to !== here.pathname || routeKeys.some(key => here.searchParams.has(key)) || !sameClassPath(here, classId) || markedPrevious(classId)) return;
-  // Next patches replaceState and maintains its own internal history state.
-  // Passing no URL sets our marker without navigating or adding a history entry.
+  if (!pending || pending.expires < Date.now() || !sameClassPath(here, classId) || markedPrevious(classId)) return;
+  const target = new URL(pending.to, here);
+  if (target.pathname !== here.pathname || routeKeys.some(key => target.searchParams.get(key) !== here.searchParams.get(key))) return;
   window.history.replaceState({ [ENTRY]: { from: pending.from, to: relative(here) } }, "");
 }
-
 export function classHubRouteHref(classId: string, href: string): string | null {
   const here = currentUrl();
   const target = new URL(href, here);
@@ -72,7 +74,7 @@ export function navigateClassHub(classId: string, href: string, replace = false)
 /** Back traverses one known entry; direct links replace to the safe parent. */
 export function backClassHub(classId: string, fallback: string, onlyFallback = false) {
   const prior = markedPrevious(classId);
-  if (prior && sameClassPath(prior, classId) && (!onlyFallback || relative(prior) === classHubRouteHref(classId, fallback))) {
+  if (prior && (onlyFallback ? sameClassPath(prior, classId) && relative(prior) === classHubRouteHref(classId, fallback) : sameClassPath(prior, classId) || workspaceParents.has(prior.pathname))) {
     window.history.back();
     return;
   }
@@ -81,7 +83,8 @@ export function backClassHub(classId: string, fallback: string, onlyFallback = f
 
 /** Overview's Classes link uses real history only if it arrived from Classes. */
 export function backToClassList(classId: string): boolean {
-  if (markedPrevious(classId)?.pathname !== "/teacher/classes") return false;
+  const prior = markedPrevious(classId);
+  if (!prior || !workspaceParents.has(prior.pathname)) return false;
   window.history.back();
   return true;
 }

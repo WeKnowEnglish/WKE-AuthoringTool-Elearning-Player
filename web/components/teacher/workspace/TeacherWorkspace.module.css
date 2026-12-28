@@ -6,31 +6,38 @@
   display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; overflow: hidden;
   background: var(--teacher-bg, #faf8f5); color: var(--teacher-fg, #142d45);
 }
-.appHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  min-height: 64px; padding: 10px 28px; border-bottom: 1px solid var(--teacher-border);
+.appHeader { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 22px); z-index: 30;
+  min-height: 64px; padding: 8px clamp(12px, 2.2vw, 28px); border-bottom: 1px solid var(--teacher-border);
   background: var(--teacher-elevated); flex-shrink: 0; }
-.brand { color: inherit; font-size: 23px; font-weight: 800; letter-spacing: -.04em; text-decoration: none; }
-.account { display: flex; align-items: center; }
+.brand { display: flex; align-items: center; gap: 8px; color: inherit; font-size: clamp(17px, 1.7vw, 22px); font-weight: 800;
+  letter-spacing: -.04em; text-decoration: none; white-space: nowrap; }
+.brandMark { border-radius: 7px; background: var(--teacher-primary-btn); color: var(--teacher-primary-btn-fg); font-size: 15px; letter-spacing: 0; padding: 4px 7px; font-weight: 800; }
+.account { display: flex; align-items: center; flex: none; }
+.headerNavigation { flex: 1; min-width:0; }
 .body { display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
-.sidebar { width: 220px; flex-shrink: 0; padding: 24px 12px;
-  background: var(--workspace-rail); color: var(--workspace-rail-fg); box-shadow: inset -1px 0 #ffffff16; }
-.navigation { display: grid; align-content: start; gap: 8px; }
-.navigation a, .navigation button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px;
-  padding: 10px 14px; border-radius: 9px; color: inherit; font-size: 14px; font-weight: 600; text-decoration: none;
-  text-align: left; border: 1px solid transparent; background: transparent; cursor: pointer; }
-.navigation button > span:last-child { margin-left: auto; }
-.navigation a:hover, .navigation button:hover { background: #ffffff12; }
-.navigation a[aria-current="page"], .navigation button[data-active] { background: var(--workspace-rail-active); color: var(--workspace-rail-fg);
-  border-color: #ffffff22; box-shadow: inset 0 1px #ffffff15, 0 1px 3px #0002; }
-.navigationChildren { padding: 4px 0 6px 20px; }
-.navigationChildren a { font-size: 13px; min-height: 40px; }
+.navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.navigationPrimary, .navigationUtilities { display: flex; align-items: center; gap: 4px; min-width:0; }
+.navigationUtilities { padding-left: 10px; border-left: 1px solid var(--teacher-border); }
+.navigationGroup { position: relative; min-width:0; }
+.navigationTrigger { display:flex; align-items: stretch; border-radius: 8px; color: var(--teacher-fg); white-space: nowrap; }
+.navigationMain, .navigationInbox, .navigationMore { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px;
+  padding: 8px 9px; color: inherit; font-size: 14px; font-weight: 650; text-decoration: none; border: 1px solid transparent; background: transparent; cursor: pointer; }
+.navigationMain { border-radius:8px; }
+.navigationMore { border-radius: 0 8px 8px 0; padding: 8px 4px; min-width: 26px; }
+.navigationTrigger:hover, .navigationInbox:hover { background: var(--teacher-panel); border-radius: 8px; }
+.navigationActive, .navigationInbox[aria-current="page"] { color: var(--teacher-primary-btn-fg); background: var(--teacher-primary-btn); border-radius:8px; }
+.navigationActive:hover { background: var(--teacher-primary-btn); }
+.navigationChildren { position:absolute; top:calc(100% + 5px); left:0; z-index:50; min-width: 215px; max-width: min(300px, calc(100vw - 16px));
+  max-height: min(65dvh, 520px); overflow-y:auto; overscroll-behavior:contain; display:grid; gap:2px; padding:5px; border:1px solid var(--teacher-border-strong); border-radius:10px; background:var(--teacher-elevated); color:var(--teacher-fg); box-shadow:0 6px 20px #0002; }
+.navigationChildren[hidden] { display:none; }
+.navigationChildren a { padding: 9px 12px; border-radius:7px; color:var(--teacher-fg); min-height:40px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; white-space:normal; }
+.navigationChildren a:hover, .navigationChildren a[aria-current="page"] { background:var(--teacher-selected-bg); }
+.navigationUtilities .navigationChildren { left:auto; right:0; }
 .content { flex: 1; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(16px, 2.5vw, 36px); padding-bottom: max(clamp(16px, 2.5vw, 36px), env(safe-area-inset-bottom)); }
 .content:focus { outline: none; }
-.mobileNavigation { display: none; }
 .skip { position: fixed; top: -80px; left: 12px; z-index: 250; background: var(--teacher-elevated); color: var(--teacher-fg); padding: 12px; }
 .skip:focus { top: 8px; }
 .frame :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid var(--teacher-accent-border); outline-offset: 3px; }
-.sidebar :is(a, button, summary):focus-visible, .mobileNavigation :is(a, button, summary):focus-visible { outline-color: var(--teacher-accent-soft); }
 .pageHeader { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 16px; padding: 0 0 20px; }
 .pageHeader h1 { font-size: clamp(24px, 2.5vw, 34px); font-weight: 750; letter-spacing: -.035em; line-height: 1.2; overflow-wrap: anywhere; }
 .eyebrow { font-size: 13px; margin-bottom: 10px; color: var(--teacher-muted); }
@@ -51,13 +58,8 @@
 .sectionLinks a[aria-current="page"], .sectionLinks button[aria-pressed="true"] { color: var(--teacher-fg); border-bottom-color: var(--workspace-accent);
   background: var(--teacher-selected-bg); border-radius: 8px 8px 0 0; }
 .frame[data-focused-workspace] { height: 100dvh; min-height: 0; overflow: hidden; }
-.frame[data-focused-workspace] .sidebar { display: none; }
 .frame[data-focused-workspace] .body { flex-direction: column; overflow: hidden; }
-.frame[data-focused-workspace] .mobileNavigation { display: block; }
 .frame[data-focused-workspace] .content { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.mobileNavigation details { padding: 8px 16px; background: var(--workspace-rail); color: var(--workspace-rail-fg); }
-.mobileNavigation summary { cursor: pointer; min-height: 36px; align-content: center; font-weight: 600; }
-.mobileNavigation details[open] { max-height: min(65dvh, 500px); overflow-y: auto; }
 .primaryAction { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
   border: 1px solid var(--teacher-accent-border); border-radius: 9px; padding: 10px 18px; background: var(--teacher-primary-btn); color: var(--teacher-primary-btn-fg);
   font-size: 14px; font-weight: 650; text-decoration: none; box-shadow: inset 0 1px #ffffff20, 0 1px 2px #142d4512; }
@@ -75,17 +77,29 @@
 .surface :is(input:not([type="checkbox"], [type="radio"]), select):not([data-student-surface], [data-student-surface] *) { min-height: 42px; border-radius: 8px; }
 .surface table:not([data-student-surface], [data-student-surface] *) { border-collapse: collapse; width: 100%; }
 .surface :is(th, td):not([data-student-surface], [data-student-surface] *) { padding-top: 14px; padding-bottom: 14px; }
-@media (min-width: 900px) { .sidebar { position: sticky; top: 0; align-self: flex-start; height: 100%; overflow-y: auto; overscroll-behavior: contain; } }
-@media (max-width: 899px) {
-  .sidebar { display: none; }
-  /* At phone/tablet widths the navigation and page share one vertical
-     scroller beneath the header, rather than creating nested page scroll. */
-  .frame:not([data-focused-workspace]) .body { flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
-  .frame:not([data-focused-workspace]) .mobileNavigation { flex: none; }
-  .frame:not([data-focused-workspace]) .content { flex: 1 0 auto; overflow: visible; }
-  .mobileNavigation { display: block; }
-  .appHeader { padding: 10px 16px; min-height: 56px; }
-  .brand { font-size: 20px; }
+@media (max-width: 1049px) {
+  .appHeader { display:grid; grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"brand utility settings" "primary primary primary"; gap:4px 8px; padding:5px 10px 6px; min-height:56px; }
+  .headerNavigation, .navigation { display:contents; }
+  .brand { grid-area:brand; font-size:18px; }
+  .account { grid-area:settings; }
+  .navigationPrimary { grid-area:primary; position:relative; justify-content:space-between; gap:2px; border-top:1px solid var(--teacher-border); padding-top:4px; }
+  .navigationPrimary .navigationGroup { position:static; flex:1 1 auto; }
+  .navigationPrimary .navigationTrigger { justify-content:center; }
+  .navigationPrimary .navigationChildren { left:0; right:0; min-width:0; max-width:none; max-height:min(55dvh,480px); }
+  .navigationUtilities { grid-area:utility; padding:0; border:0; gap:2px; }
+  .navigationUtilities .navigationMain, .navigationInbox { min-height:36px; padding:5px; }
+  .frame:not([data-focused-workspace]) .body { flex-direction:column; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+  .frame:not([data-focused-workspace]) .content { flex:1 0 auto; overflow:visible; }
+}
+@media (max-width: 575px) {
+  .brand { font-size:16px; overflow:hidden; }
+  .brandMark { font-size:12px; padding:4px 5px; flex:none; }
+  .brand > span:last-child { overflow:hidden; text-overflow:ellipsis; }
+  .navigationUtilities .navigationMain span, .navigationInbox span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .navigationUtilities .navigationMain, .navigationInbox { min-width:34px; }
+  .navigationPrimary .navigationMain { font-size:12px; padding:5px 4px; gap:4px; }
+  .navigationPrimary .navigationMain svg { display:none; }
+  .navigationPrimary .navigationMore { min-width:24px; padding:5px 2px; }
 }
 @media (max-width: 639px) { .optionsPanel { left: 0; right: auto; } }
 @media (prefers-reduced-motion: reduce) { .frame * { scroll-behavior: auto; } }

@@ -41,7 +41,7 @@ function isActivityBuilderWorkspacePath(pathname: string): boolean {
 
 /** Live class session — no teacher global header (immersive Meeting/Learn). */
 function isVirtualClassroomLivePath(pathname: string): boolean {
-  return /^\/teacher\/virtual-classroom\/[^/]+$/.test(pathname);
+  return /^\/teacher\/virtual-classroom\/[^/]+$/.test(pathname) && pathname !== "/teacher/virtual-classroom/host";
 }
 
 function SettingsGearIcon() {

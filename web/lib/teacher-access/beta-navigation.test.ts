@@ -20,13 +20,13 @@ describe("simplified teacher beta navigation", () => {
       createElement(TeacherPrimaryTabs, { teacherTier: "light", isBeta: true }),
     );
     for (const label of [
-      "Start here",
+      "Teaching desk",
       "Live teaching",
-      "Classes",
+      "All classes",
       "WKE Library",
       "Create",
       "My activities",
-      "Help / Inbox",
+      "Inbox",
     ])
       expect(html).toContain(label);
     for (const label of [
@@ -49,8 +49,8 @@ describe("simplified teacher beta navigation", () => {
     const html = renderToStaticMarkup(
       createElement(TeacherPrimaryTabs, { teacherTier: "light" }),
     );
-    expect(html).toContain("Classroom");
-    expect(html).not.toContain("Start here");
+    expect(html).toContain("Classroom Wall");
+    expect(html).not.toContain("/teacher/beta/live");
   });
   it("marks the activity bank separately from Classes", () => {
     state.pathname = "/teacher/activities";

@@ -6,16 +6,16 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const url = 'http://127.0.0.1:' + (process.env.PORT || 4319) + '/teacher/classes/synthetic-class?role=plus';
 const modes = ['Light', 'Medium', 'Sepia', 'Dark'];
 const tints = ['Green', 'Blue', 'Purple', 'Orange'];
-const nav = page.getByRole('complementary', { name: 'Teacher workspace' });
+const nav = page.getByRole('navigation', { name: 'Teacher workspace' });
 const mode = page.getByRole('group', { name: 'Contrast mode' });
 const tint = page.getByRole('group', { name: 'Accent tint' });
 const settings = page.getByRole('button', { name: 'Settings', exact: true });
 const colors = () => nav.evaluate(el => {
   const root = el.closest('[data-teacher-root]');
   const style = getComputedStyle(root);
-  const link = el.querySelector('[aria-current="page"]');
+  const link = el.querySelector('[data-active="true"]');
   const get = element => ({ background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color });
-  return { rail: get(el), active: get(link), bg: style.getPropertyValue('--teacher-bg').trim(), primary: style.getPropertyValue('--teacher-primary-btn').trim() };
+  return { rail: get(el.closest("header")), active: get(link), bg: style.getPropertyValue('--teacher-bg').trim(), primary: style.getPropertyValue('--teacher-primary-btn').trim() };
 });
 const hexRGB = hex => 'rgb(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i+2), 16)).join(', ') + ')';
 try {
@@ -39,9 +39,10 @@ try {
   assert.equal((await colors()).primary, '#c2410c');
   assert.equal((await colors()).bg, '#020617');
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobile = page.locator('[data-mobile-teacher-menu]');
+  const mobile = page.getByRole('button',{name:'More resources tools'});
   await mobile.waitFor();
-  await mobile.locator('summary').click();
+  await mobile.click();
+  await nav.getByRole('link',{name:'My activities',exact:true}).waitFor();
   const bounds = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
   assert.ok(bounds, 'Mobile navigation overflows');
   console.log('Shared navigation: 16 mode/tint combinations, reload persistence, mobile navigation passed.');

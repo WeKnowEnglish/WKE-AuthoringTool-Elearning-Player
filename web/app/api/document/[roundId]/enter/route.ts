@@ -1,5 +1,6 @@
 import { authorizeClassroomActivity } from "@/lib/virtual-classroom/server/activity-access";
 import { NextResponse } from "next/server";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
 import { ensureParticipantAndDocument } from "@/lib/document-activity/server/commands";
 import { getDocumentRoundById } from "@/lib/document-activity/server/persistence";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
@@ -34,6 +35,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (!participant) {
     return NextResponse.json({ error: "Rejoin the classroom with an account that has current access." }, { status: 403 });
   }
+  if (legacyChildIsReadOnly(session)) return NextResponse.json({ error: LEGACY_LIVE_ACTIVITY_MESSAGE }, { status: 410 });
   const role = participant.role === "host" ? "host" : "player";
   const userId = participant.userId;
   const displayName = participant.displayName;

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { authorizeOldWhiteboardActor, oldWhiteboardIsReadOnly } from "@/lib/whiteboard/server/legacy-round-access";
 import {
   decodeWhiteboardPlayerToken,
   whiteboardHostMatchesSession,
@@ -14,6 +15,7 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 
 export async function POST(_request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
+    if (await oldWhiteboardIsReadOnly(sessionId)) return NextResponse.json({error:"This old board is read-only. Use the classroom whiteboard."},{status:410});
   const roomId = toWhiteboardRoomId(sessionId.toUpperCase());
   const cookieStore = await cookies();
   const hostCookie = cookieStore.get(WHITEBOARD_HOST_COOKIE)?.value ?? null;
@@ -23,7 +25,7 @@ export async function POST(_request: Request, context: RouteContext) {
   const isHost =
     whiteboardHostMatchesSession(hostCookie, sessionId.toUpperCase()) ||
     (player?.roomId === roomId && player.role === "host");
-  if (!isHost) {
+  if (!isHost || !(await authorizeOldWhiteboardActor(sessionId,"host",player?.role==="host"?player.userId:undefined))) {
     return NextResponse.json({ error: "Teacher only." }, { status: 403 });
   }
 

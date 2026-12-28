@@ -84,3 +84,13 @@ it("common chooser supports a blank classroom or whiteboard and real shared-docu
   expect(fake.resourceRequest).toHaveBeenCalledWith(expect.objectContaining({action:"create",kind:"document",roomId:"beta-room"}));
   expect(select).toHaveBeenCalledWith("new-resource");
 });
+
+it("never mounts the legacy writing editor in a native classroom and points to saved work",async()=>{
+  await act(async()=>root.render(createElement(VirtualClassroomLearnStage,{...common,isolatedDocumentProvider:true,learnStage:"activity",activeActivity:{kind:"document",joinCode:"DOC123",roundId:"r1"} as ActiveActivityRef})));
+  expect(node.textContent).not.toContain("Existing writing task");
+  expect(node.textContent).toContain("read-only");
+  expect(node.querySelector('a[href="/document/r1"]')).not.toBeNull();
+  await act(async()=>button("Choose activity").click());
+  expect(button("Resume existing writing task")).toBeUndefined();
+  expect(button("Shared document")).toBeTruthy();
+});

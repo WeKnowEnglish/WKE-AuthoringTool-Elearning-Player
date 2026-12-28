@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { oldWhiteboardIsReadOnly } from "@/lib/whiteboard/server/legacy-round-access";
 import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
 import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
 import {
@@ -21,13 +22,6 @@ type Body = {
 };
 
 export async function POST(request: Request) {
-  try {
-    assertLiveblocksSecret();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Liveblocks is not configured.";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-
   let body: Body = {};
   try {
     body = (await request.json()) as Body;
@@ -55,6 +49,14 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unauthorized";
     return NextResponse.json({ error: message }, { status: 403 });
+  }
+
+  if (await oldWhiteboardIsReadOnly(joinCode)) return NextResponse.json({error:"This old board is read-only. Use the classroom whiteboard."},{status:410});
+  try {
+    assertLiveblocksSecret();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Liveblocks is not configured.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   try {

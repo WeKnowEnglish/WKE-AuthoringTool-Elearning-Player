@@ -165,6 +165,7 @@ export function ClassLessonStepEditor({
       <div className="space-y-4">
         <StepEditorChrome kind={kind} onCancel={onCancel} />
         {planningFields}
+        <p className="text-sm text-slate-600">Saved writing plan only. Present a native Shared document in the classroom for new work.</p>
         <DocumentLaunchPanel
           busy={false}
           initial={initialConfig as never}
@@ -189,6 +190,7 @@ export function ClassLessonStepEditor({
       <div className="space-y-4">
         <StepEditorChrome kind={kind} onCancel={onCancel} />
         {planningFields}
+        <p className="text-sm text-slate-600">Saved vocabulary plan only. Use Activity Builder vocabulary activities for new practice.</p>
         <WordCardsLaunchPanel
           busy={false}
           initial={initialConfig as never}

@@ -1,11 +1,6 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import {
-  decodeVcMemberToken,
-  vcHostMatchesJoinCode,
-  VC_HOST_COOKIE,
-  VC_MEMBER_COOKIE,
-} from "@/lib/virtual-classroom/session-cookie";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
+import { authorizeClassroomActivity } from "@/lib/virtual-classroom/server/activity-access";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 import {
   encodeWordCardsPlayerToken,
@@ -32,24 +27,9 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Classroom session is not active." }, { status: 410 });
   }
 
-  const cookieStore = await cookies();
-  const hostCookie = cookieStore.get(VC_HOST_COOKIE)?.value ?? null;
-  const memberCookie = cookieStore.get(VC_MEMBER_COOKIE)?.value ?? null;
-  const member = decodeVcMemberToken(memberCookie);
-  const vcJoinCode = session.joinCode;
-
-  const isHost = vcHostMatchesJoinCode(hostCookie, vcJoinCode);
-  const isMember =
-    member?.sessionId === session.id &&
-    member.joinCode.toUpperCase() === vcJoinCode.toUpperCase();
-
-  if (!isHost && !isMember) {
-    return NextResponse.json(
-      { error: "Join the Virtual Classroom first, then enter word cards." },
-      { status: 403 },
-    );
-  }
-
+  const participant = await authorizeClassroomActivity({session, round});
+  if (!participant) return NextResponse.json({error:"Current signed-in classroom access is required."},{status:403});
+  if (legacyChildIsReadOnly(session)) return NextResponse.json({error:LEGACY_LIVE_ACTIVITY_MESSAGE},{status:410});
   let body: { displayName?: string; userId?: string; color?: string } = {};
   try {
     body = (await request.json()) as typeof body;
@@ -57,25 +37,8 @@ export async function POST(request: Request, context: RouteContext) {
     body = {};
   }
 
-  const role = isHost && (!member || member.role === "host") ? "host" : "player";
-  const userId = (
-    member?.userId ||
-    body.userId?.trim() ||
-    (isHost ? session.createdBy : "")
-  ).trim();
-  const displayName = (
-    member?.displayName ||
-    body.displayName?.trim() ||
-    (role === "host" ? "Teacher" : "")
-  ).trim();
-
-  if (!userId || !displayName) {
-    return NextResponse.json(
-      { error: "Missing user identity. Rejoin the classroom." },
-      { status: 400 },
-    );
-  }
-
+  const role = participant.role === "host" ? "host" : "player";
+  const { userId, displayName } = participant;
   const color = body.color?.trim() || (role === "host" ? "#0f172a" : "#0f766e");
 
   try {

@@ -1,17 +1,8 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
+import { authorizeClassroomActivity } from "@/lib/virtual-classroom/server/activity-access";
 import { setVcActiveActivity } from "@/lib/virtual-classroom/server/liveblocks-session";
-import {
-  decodeVcMemberToken,
-  vcHostMatchesJoinCode,
-  VC_HOST_COOKIE,
-  VC_MEMBER_COOKIE,
-} from "@/lib/virtual-classroom/session-cookie";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
-import {
-  decodeWordCardsPlayerToken,
-  WORD_CARDS_PLAYER_COOKIE,
-} from "@/lib/word-cards/liveblocks/host-cookie";
 import {
   applyWordCardsStudentCommand,
   applyWordCardsTeacherCommand,
@@ -63,17 +54,10 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Classroom not found." }, { status: 404 });
   }
 
-  const cookieStore = await cookies();
-  const hostCookie = cookieStore.get(VC_HOST_COOKIE)?.value ?? null;
-  const member = decodeVcMemberToken(cookieStore.get(VC_MEMBER_COOKIE)?.value);
-  const player = decodeWordCardsPlayerToken(
-    cookieStore.get(WORD_CARDS_PLAYER_COOKIE)?.value,
-  );
-  const isHost =
-    vcHostMatchesJoinCode(hostCookie, session.joinCode) ||
-    (member?.sessionId === session.id && member.role === "host") ||
-    (player?.roomId === round.liveblocksRoomId && player.role === "host");
-
+  const participant = await authorizeClassroomActivity({ session, round });
+  if (!participant) return NextResponse.json({error:"Current signed-in classroom access is required."},{status:403});
+  if (legacyChildIsReadOnly(session)) return NextResponse.json({error:LEGACY_LIVE_ACTIVITY_MESSAGE},{status:410});
+  const isHost = participant.role === "host";
   let body: { type?: string };
   try {
     body = (await request.json()) as { type?: string };
@@ -94,7 +78,7 @@ export async function POST(request: Request, context: RouteContext) {
         roomId: round.liveblocksRoomId,
         roundId: round.id,
         sessionId: session.id,
-        hostUserId: round.createdBy,
+        hostUserId: participant.userId,
         command: body as WordCardsTeacherCommand,
       });
 
@@ -115,18 +99,8 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     if (STUDENT_TYPES.has(body.type)) {
-      const userId =
-        (player?.roomId === round.liveblocksRoomId && player.role === "player"
-          ? player.userId
-          : null) ||
-        (member?.sessionId === session.id && member.role !== "host" ? member.userId : null);
-      if (!userId) {
-        return NextResponse.json({ error: "Join word cards as a student first." }, { status: 403 });
-      }
-      if (isHost && player?.role === "host") {
-        return NextResponse.json({ error: "Students submit their own cards." }, { status: 403 });
-      }
-
+      if (participant.role !== "member") return NextResponse.json({error:"Students submit their own cards."},{status:403});
+      const userId = participant.userId;
       const result = await applyWordCardsStudentCommand({
         roomId: round.liveblocksRoomId,
         roundId: round.id,

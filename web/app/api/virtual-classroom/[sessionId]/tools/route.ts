@@ -29,6 +29,7 @@ import {
   classroomRealtimeStatusPilotEnabled,
   classroomRealtimeToolAuthorityPilotEnabled,
 } from "@/lib/classroom-realtime/shadow-mode";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
 import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { listActiveClassroomStudentIds } from "@/lib/virtual-classroom/server/participant-registry";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
@@ -101,6 +102,9 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Host only." }, { status: 403 });
   }
 
+  if (legacyChildIsReadOnly(session) && ["SEND_GROUPS_TO_WHITEBOARD","SEND_GROUPS_TO_DOCUMENT","SEND_GROUPS_TO_WORD_CARDS"].includes(command.type)) {
+    return NextResponse.json({error:LEGACY_LIVE_ACTIVITY_MESSAGE},{status:410});
+  }
   let activeStudentIds: string[] | undefined;
   const standaloneNative = session.standaloneNativeRealtime === true;
   const native = classroomSessionUsesNativeRealtime(session);

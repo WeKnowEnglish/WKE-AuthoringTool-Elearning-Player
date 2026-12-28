@@ -59,15 +59,7 @@ export async function finalizeVirtualClassroomSessionClose(
     const legacy = await import("./liveblocks-session");
     const whiteboardRooms = await listWhiteboardRoomsForClassSession(session.id);
     await legacy.deleteLiveblocksRooms([session.liveblocksRoomId, ...whiteboardRooms]);
-  } else {
-    // Previously opened learning tools may still own legacy child rooms. Their
-    // optional cleanup must not prevent the native class or Daily call ending.
-    try {
-      const rooms = await listWhiteboardRoomsForClassSession(session.id);
-      if (rooms.length) {
-        const legacy = await import("./liveblocks-session");
-        await legacy.deleteLiveblocksRooms(rooms);
-      }
-    } catch { console.warn("[classroom] Legacy learning-tool cleanup needs retry."); }
   }
+  // Native End never deletes legacy child rooms. They may contain unsaved
+  // historical work; inspect/export separately before provider retirement.
 }

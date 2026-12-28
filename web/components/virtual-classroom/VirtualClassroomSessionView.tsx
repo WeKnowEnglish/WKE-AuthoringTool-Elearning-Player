@@ -1,5 +1,6 @@
 "use client";
 
+import { legacyLiveToolsDisabled } from "@/lib/virtual-classroom/legacy-live-tools";
 import dynamic from "next/dynamic";
 
 import {
@@ -495,7 +496,7 @@ export function VirtualClassroomSessionView({
         studyDock={studyDock}
         guestJoin={role === "host" && !classId ? { joinCode, title: roomTitle } : undefined}
         layout={isMeeting ? "stage" : "dock"}
-        mobileDocumentMode={activeActivity?.kind === "document"}
+        mobileDocumentMode={!legacyLiveToolsDisabled() && activeActivity?.kind === "document"}
         onExitToLearn={
           role === "host" ? () => setUiMode("learn") : undefined
         }
@@ -581,9 +582,9 @@ export function VirtualClassroomSessionView({
           userId={userId}
           role={role}
           busy={Boolean(busy)}
-          hasWhiteboardActivity={activeActivity?.kind === "whiteboard"}
-          hasDocumentActivity={activeActivity?.kind === "document"}
-          hasWordCardsActivity={activeActivity?.kind === "word_cards"}
+          hasWhiteboardActivity={!legacyLiveToolsDisabled() && activeActivity?.kind === "whiteboard"}
+          hasDocumentActivity={!legacyLiveToolsDisabled() && activeActivity?.kind === "document"}
+          hasWordCardsActivity={!legacyLiveToolsDisabled() && activeActivity?.kind === "word_cards"}
           whiteboardLive={activeActivity?.kind === "whiteboard"}
           onCommand={runToolCommand}
         />

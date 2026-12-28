@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isTeacher } from "@/lib/auth/roles";
+import { isTeacher, isStudent } from "@/lib/auth/roles";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
 import { downloadWhiteboardPreview } from "@/lib/whiteboard/server/storage-exports";
 
@@ -15,42 +15,25 @@ async function canAccessPreviewPath(path: string): Promise<boolean> {
   if (!roundId) return false;
 
   const service = createServiceRoleSupabase();
-  if (!service) {
-    // Without service role, allow any authenticated user (dev fallback).
-    return true;
+  if(!service)return false;
+  const {data:round,error:roundError}=await service.from("whiteboard_rounds").select("id,class_id,host_user_id").eq("id",roundId).maybeSingle();
+  if(roundError||!round)return false;
+  const {data:submission,error:submissionError}=await service.from("whiteboard_submissions")
+    .select("owner_type,owner_id,contributor_ids")
+    .eq("round_id",roundId).eq("preview_path",path).maybeSingle();
+  if(submissionError||!submission)return false;
+  if(isTeacher(user)){
+    if(round.host_user_id!==user.id)return false;
+    if(!round.class_id)return true;
+    const {data:cls,error}=await service.from("teacher_classes").select("id").eq("id",round.class_id).eq("teacher_id",user.id).maybeSingle();
+    return !error&&Boolean(cls);
   }
-
-  const { data: round } = await service
-    .from("whiteboard_rounds")
-    .select("id, class_id, host_user_id")
-    .eq("id", roundId)
-    .maybeSingle();
-
-  if (!round) return false;
-
-  if (isTeacher(user) && round.host_user_id === user.id) return true;
-
-  if (isTeacher(user) && round.class_id) {
-    const { data: cls } = await service
-      .from("teacher_classes")
-      .select("id")
-      .eq("id", round.class_id)
-      .eq("teacher_id", user.id)
-      .maybeSingle();
-    if (cls) return true;
-  }
-
-  if (round.class_id) {
-    const { data: enrollment } = await service
-      .from("class_enrollments")
-      .select("student_id")
-      .eq("class_id", round.class_id)
-      .eq("student_id", user.id)
-      .maybeSingle();
-    if (enrollment) return true;
-  }
-
-  return false;
+  if(!isStudent(user))return false;
+  if(!((submission.owner_type==="student"&&submission.owner_id===user.id)||
+      (Array.isArray(submission.contributor_ids)&&submission.contributor_ids.includes(user.id))))return false;
+  if(!round.class_id)return true;
+  const {data:enrollment,error}=await service.from("class_enrollments").select("student_id").eq("class_id",round.class_id).eq("student_id",user.id).maybeSingle();
+  return !error&&Boolean(enrollment);
 }
 
 export async function GET(request: Request) {
@@ -74,7 +57,8 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "private, max-age=3600",
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options":"nosniff",
     },
   });
 }

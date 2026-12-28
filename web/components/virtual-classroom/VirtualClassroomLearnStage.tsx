@@ -6,6 +6,7 @@ import { useClassroomTeaching } from './ClassroomTeachingContext';
 import { ClassroomActivityChooser, ClassroomActivityTrigger } from "./ClassroomActivityChooser";
 import { RoomResourceStage } from "@/components/classroom-resources/RoomResourceStage";
 
+import { legacyLiveToolsDisabled } from "@/lib/virtual-classroom/legacy-live-tools";
 import { useEffect, useState } from "react";
 import type { ActiveActivityRef } from "@/lib/activity-runtime/active-activity-routing";
 import type { ClassLesson } from "@/lib/class-lessons/types";
@@ -79,6 +80,7 @@ export function VirtualClassroomLearnStage({
   activeActivity,
 }: Props) {
   const isHost = role === "host";
+  const legacyReadOnly = isolatedDocumentProvider || legacyLiveToolsDisabled();
   const nativeActivity = useRoomResource(sessionId, true);
   const showDefaultBoard = learnStage === "whiteboard" || (learnStage === "activity" && !learnActivity && activeActivity?.kind !== "document");
   const teaching = useClassroomTeaching();
@@ -180,7 +182,13 @@ export function VirtualClassroomLearnStage({
       onClose={async () => { await nativeActivity.select(null); openPicker(); }}>
     <section className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="min-h-0 flex-1">
-        {learnStage === "activity" && activeActivity?.kind === "document" && (activeActivity.roundId || activeActivity.joinCode) ? (
+        {learnStage === "activity" && legacyReadOnly && activeActivity && ["document","word_cards","whiteboard"].includes(activeActivity.kind ?? "") && (activeActivity.roundId || activeActivity.joinCode) ? (
+          <div className="flex h-full min-h-40 flex-col items-center justify-center gap-3 rounded-xl border bg-white p-4 text-center text-slate-800">
+            <p className="font-bold">This older activity is read-only.</p>
+            <a className="underline font-semibold" target="_blank" rel="noreferrer" href={activeActivity.kind === "document" ? `/document/${encodeURIComponent((activeActivity.roundId ?? activeActivity.joinCode)!)}` : activeActivity.kind === "word_cards" ? `/word-cards/${encodeURIComponent(activeActivity.joinCode ?? activeActivity.roundId!)}` : `/whiteboard/${encodeURIComponent(activeActivity.joinCode ?? activeActivity.roundId!)}`}>View saved work</a>
+            <p>Choose a shared document, whiteboard, or vocabulary activity to continue.</p>
+          </div>
+        ) : learnStage === "activity" && activeActivity?.kind === "document" && (activeActivity.roundId || activeActivity.joinCode) ? (
           <div className="h-full overflow-y-auto rounded-xl border border-sky-200 bg-white">
             <VirtualClassroomDocumentEmbed key={activeActivity.roundId ?? activeActivity.joinCode}
               roundId={(activeActivity.roundId ?? activeActivity.joinCode)!}
@@ -225,7 +233,7 @@ export function VirtualClassroomLearnStage({
         }}
         moreTools={<>
           <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("presentation")}>Present an image or PDF</button>
-          {activeActivity?.kind === "document" ? <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("resume-writing")}>Resume existing writing task</button> : null}
+          {!legacyReadOnly && activeActivity?.kind === "document" ? <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("resume-writing")}>Resume existing writing task</button> : null}
           <a href="/teacher/activity-builder/tracks" target="_blank" rel="noreferrer" className={moreButton}>Start new track</a>
         </>}>
         <div className="space-y-3">

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { authorizeOldWhiteboardActor, oldWhiteboardIsReadOnly } from "@/lib/whiteboard/server/legacy-round-access";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 import {
   decodeWhiteboardPlayerToken,
@@ -13,6 +14,7 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 export async function POST(request: Request, context: RouteContext) {
   return withCollabServerTiming("whiteboard.submit", async (timer) => {
     const { sessionId } = await context.params;
+    if (await oldWhiteboardIsReadOnly(sessionId)) return NextResponse.json({error:"This old board is read-only. Use the classroom whiteboard."},{status:410});
     const roomId = toWhiteboardRoomId(sessionId.toUpperCase());
     timer.setContext({
       activity: "whiteboard",
@@ -28,7 +30,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
     });
 
-    if (!player || player.roomId !== roomId) {
+    if (!player || player.roomId !== roomId || player.role !== "player" || !(await authorizeOldWhiteboardActor(sessionId,"player",player.userId))) {
       return NextResponse.json({ error: "Not authorized." }, { status: 403 });
     }
 

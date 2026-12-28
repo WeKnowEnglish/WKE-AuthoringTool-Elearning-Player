@@ -131,6 +131,7 @@ export function GroupMakerPanelContent({
         >
           Restore
         </button>
+        {hasWhiteboardActivity ? (
         <button
           type="button"
           disabled={busy || !hasWhiteboardActivity || !groupSet?.groups?.length}
@@ -139,6 +140,8 @@ export function GroupMakerPanelContent({
         >
           Send to whiteboard
         </button>
+        ) : null}
+        {hasDocumentActivity ? (
         <button
           type="button"
           disabled={busy || !hasDocumentActivity || !groupSet?.groups?.length}
@@ -147,6 +150,8 @@ export function GroupMakerPanelContent({
         >
           Send to document
         </button>
+        ) : null}
+        {hasWordCardsActivity ? (
         <button
           type="button"
           disabled={busy || !hasWordCardsActivity || !groupSet?.groups?.length}
@@ -155,11 +160,12 @@ export function GroupMakerPanelContent({
         >
           Send to word cards
         </button>
+        ) : null}
       </div>
 
       {!hasWhiteboardActivity && !hasDocumentActivity && !hasWordCardsActivity && (
         <p className="text-xs text-amber-800">
-          Start a whiteboard, document, or word cards activity to send groups into it.
+          Use groups for collaborative or speaking tasks. These older live activity integrations are not required.
         </p>
       )}
 

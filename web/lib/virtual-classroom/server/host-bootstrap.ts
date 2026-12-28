@@ -63,6 +63,9 @@ export async function bootstrapVirtualClassroomHost(input: {
     process.env.CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT === "true";
   const classLinkedNativeRealtime = classLinkedNativeCreationEnabled(input.classId);
   const nativeSupabaseShellRequested = standaloneNativeRealtime || classLinkedNativeRealtime;
+  if (!nativeSupabaseShellRequested && process.env.CLASSROOM_LEGACY_OUTER_CREATION_DISABLED === "true") {
+    throw new Error("Native classroom is not enabled for this class yet. No legacy room was started.");
+  }
   if (!nativeSupabaseShellRequested) {
     const legacy = await import("./legacy-host-room");
     legacy.assertLegacyClassroomConfigured();

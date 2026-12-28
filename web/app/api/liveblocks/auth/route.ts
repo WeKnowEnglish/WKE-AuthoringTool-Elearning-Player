@@ -1,6 +1,14 @@
 import { Liveblocks } from "@liveblocks/node";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { legacyChildIsReadOnly, legacyLiveToolsDisabled } from "@/lib/virtual-classroom/legacy-live-tools";
+import { oldWhiteboardIsReadOnly, lookupOldWhiteboardRound } from "@/lib/whiteboard/server/legacy-round-access";
+import { sessionIdFromWhiteboardRoom } from "@/lib/whiteboard/liveblocks/room-id";
+import { getWordCardRoundByJoinCode } from "@/lib/word-cards/server/persistence";
+import { parseWordCardsRoomId } from "@/lib/activity-runtime/activity-types";
+import { createClient } from "@/lib/supabase/server";
+import { getAppRole } from "@/lib/auth/roles";
+import { requireWhiteboardStudent, requireWhiteboardTeacher } from "@/lib/whiteboard/product/access";
 import { parseLiveblocksAuthRequest } from "@/lib/board-game/liveblocks/auth-context";
 import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
 import { assertLiveblocksSecret } from "@/lib/env/liveblocks-server";
@@ -22,22 +30,10 @@ import {
   WHITEBOARD_HOST_COOKIE,
   WHITEBOARD_PLAYER_COOKIE,
 } from "@/lib/whiteboard/liveblocks/host-cookie";
-import {
-  canAccessWordCardsRoom,
-  decodeWordCardsPlayerToken,
-  WORD_CARDS_PLAYER_COOKIE,
-} from "@/lib/word-cards/liveblocks/host-cookie";
+
 
 export async function POST(request: Request) {
   return withCollabServerTiming("liveblocks_auth", async (timer) => {
-    let secret: string;
-    try {
-      secret = assertLiveblocksSecret();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Liveblocks is not configured.";
-      return NextResponse.json({ error: message }, { status: 500 });
-    }
-
     let body: unknown;
     try {
       body = await request.json();
@@ -59,6 +55,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This activity has retired." }, { status: 403 });
     }
 
+    // The preview-wide child switch never disables the unrelated outer legacy room,
+    // so a teacher may still close or finish a previously active classroom.
+    if (legacyLiveToolsDisabled() && ["whiteboard","document","word-cards"].includes(product)) {
+      return NextResponse.json({error:"This older activity is read-only."},{status:403});
+    }
     let authorized = false;
     if (product === "virtual-classroom") {
       const hostCookie = cookieStore.get(VC_HOST_COOKIE)?.value ?? null;
@@ -80,27 +81,36 @@ export async function POST(request: Request) {
         }
       }
     } else if (product === "whiteboard") {
-      const hostCookie = cookieStore.get(WHITEBOARD_HOST_COOKIE)?.value ?? null;
-      const playerCookie = cookieStore.get(WHITEBOARD_PLAYER_COOKIE)?.value ?? null;
-      authorized = canAccessWhiteboardRoom({
-        room: authRequest.room,
-        role: authRequest.role,
-        hostCookie,
-        playerCookie,
-      });
-      const player = decodeWhiteboardPlayerToken(playerCookie);
-      if (authorized && player?.roomId === authRequest.room) {
-        authRequest.userId = player.userId;
-        authRequest.displayName = player.displayName;
-        authRequest.role = player.role;
-        timer.setContext({ role: player.role });
+      const code = sessionIdFromWhiteboardRoom(authRequest.room);
+      if (code && !(await oldWhiteboardIsReadOnly(code))) {
+        const round = await lookupOldWhiteboardRound(code);
+        const current = await createClient();
+        const {data:{user}} = await current.auth.getUser();
+        const role = getAppRole(user);
+        const hostCookie = cookieStore.get(WHITEBOARD_HOST_COOKIE)?.value ?? null;
+        const playerCookie = cookieStore.get(WHITEBOARD_PLAYER_COOKIE)?.value ?? null;
+        const player = decodeWhiteboardPlayerToken(playerCookie);
+        if(round && user?.id && role && canAccessWhiteboardRoom({room:authRequest.room,role:authRequest.role,hostCookie,playerCookie})) {
+          try {
+            if(role === "teacher" && round.host_user_id === user.id) {
+              if (round.class_id) await requireWhiteboardTeacher(String(round.class_id));
+              authorized=true;
+              authRequest.userId=user.id;authRequest.role="host";
+              authRequest.displayName=String(user.user_metadata?.display_name ?? "Teacher");
+            } else if(role === "student" && round.class_id && player?.userId===user.id && player.role==="player") {
+              const enrolled=await requireWhiteboardStudent(String(round.class_id));
+              authorized=enrolled.userId===user.id;
+              authRequest.userId=user.id;authRequest.role="player";authRequest.displayName=enrolled.displayName;
+            }
+          } catch { authorized=false; }
+        }
       }
     } else if (product === "document") {
       const parsed = parseDocumentRoomId(authRequest.room);
       if (parsed) {
         const round = await getDocumentRoundById(parsed.roundId);
         const classroom = await getVirtualClassroomSessionById(parsed.vcSessionId);
-        if (round && round.liveblocksRoomId === authRequest.room && round.sessionId === parsed.vcSessionId && classroom) {
+        if (round && round.liveblocksRoomId === authRequest.room && round.sessionId === parsed.vcSessionId && classroom && !legacyChildIsReadOnly(classroom)) {
           const reader = await authorizeClassroomActivity({ session: classroom, round });
           authorized = Boolean(reader);
           if (reader) {
@@ -112,22 +122,29 @@ export async function POST(request: Request) {
         }
       }
     } else if (product === "word-cards") {
-      const playerCookie = cookieStore.get(WORD_CARDS_PLAYER_COOKIE)?.value ?? null;
-      authorized = canAccessWordCardsRoom({
-        room: authRequest.room,
-        playerCookie,
-      });
-      const player = decodeWordCardsPlayerToken(playerCookie);
-      if (authorized && player?.roomId === authRequest.room) {
-        authRequest.userId = player.userId;
-        authRequest.displayName = player.displayName;
-        authRequest.role = player.role;
-        timer.setContext({ role: player.role });
+      const parsed = parseWordCardsRoomId(authRequest.room);
+      const round = parsed ? await getWordCardRoundByJoinCode(parsed.joinCode) : null;
+      const classroom = round ? await getVirtualClassroomSessionById(round.sessionId) : null;
+      if (round && round.liveblocksRoomId===authRequest.room && classroom && !legacyChildIsReadOnly(classroom)) {
+        const reader=await authorizeClassroomActivity({session:classroom,round});
+        if(reader) {
+          authorized=true; authRequest.userId=reader.userId;
+          authRequest.role=reader.role==="host"?"host":"player";
+          authRequest.displayName=reader.displayName;
+        }
       }
     }
 
     if (!authorized) {
       return NextResponse.json({ error: "Not authorized for this room." }, { status: 403 });
+    }
+
+    let secret: string;
+    try {
+      secret = assertLiveblocksSecret();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Liveblocks is not configured.";
+      return NextResponse.json({ error: message }, { status: 500 });
     }
 
     const { status, body: responseBody } = await timer.measure("liveblocks_authorize", async () => {

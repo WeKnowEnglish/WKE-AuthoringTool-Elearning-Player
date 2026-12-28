@@ -1,22 +1,10 @@
-import { redirect } from "next/navigation";
-import { DocumentSessionView } from "@/components/document-activity";
-import { canHostLive, isTeacher } from "@/lib/auth/roles";
-import { createClient } from "@/lib/supabase/server";
+import { DocumentSessionView } from "@/components/document-activity/DocumentSessionView";
+import { LegacyActivityPage } from "@/components/legacy-activity/LegacyActivityPage";
 
 export const dynamic = "force-dynamic";
-
-export const metadata = {
-  title: "Document activity",
-  robots: { index: false, follow: false },
-};
-
-export default async function TeacherDocumentRoundPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || !isTeacher(user) || !canHostLive(user)) {
-    redirect("/teacher/classes?notice=live_requires_plus");
-  }
-  return <DocumentSessionView />;
+export const metadata = { title: "Saved writing", robots: { index:false,follow:false } };
+export default async function HistoricalActivityRoute({params,searchParams}:{params:Promise<{roundId:string}>;searchParams:Promise<{page?:string}>}) {
+  const {roundId}=await params;
+  const {page}=await searchParams;
+  return <LegacyActivityPage kind="document" id={roundId} page={page} legacy={<DocumentSessionView/>}/>;
 }

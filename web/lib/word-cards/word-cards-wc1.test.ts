@@ -16,9 +16,9 @@ import {
 } from "@/lib/word-cards/domain";
 
 describe("word cards WC-1 foundation", () => {
-  it("registers word_cards as an enabled VC activity", () => {
+  it("keeps word_cards registered for history, not new live launches", () => {
     expect(isRegisteredVcActivity("word_cards")).toBe(true);
-    expect(listEnabledVcActivities().map((a) => a.kind)).toContain("word_cards");
+    expect(listEnabledVcActivities().map((a) => a.kind)).not.toContain("word_cards");
     expect(getVcActivity("word_cards")?.interaction.pushToStudent).toBe(true);
   });
 

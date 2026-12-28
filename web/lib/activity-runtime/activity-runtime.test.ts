@@ -27,11 +27,11 @@ import { encodeVcMemberToken } from "@/lib/virtual-classroom/session-cookie";
 import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
 
 describe("activity-runtime registry", () => {
-  it("registers the live activity kinds", () => {
+  it("retains historical activity kinds without enabling legacy launchers", () => {
     const kinds = listEnabledVcActivities().map((a) => a.kind);
     expect(kinds).not.toContain("whiteboard");
-    expect(kinds).toContain("document");
-    expect(kinds).toContain("word_cards");
+    expect(kinds).not.toContain("document");
+    expect(kinds).not.toContain("word_cards");
     expect(kinds).not.toContain("secret_roles");
     expect(isRegisteredVcActivity("document")).toBe(true);
     expect(isRegisteredVcActivity("word_cards")).toBe(true);

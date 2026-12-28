@@ -521,7 +521,7 @@ export function ClassLessonEditor({
 
         {!archivedClass ? (
           <div className="flex flex-wrap gap-2 pt-1">
-            {CLASS_LESSON_STEP_KINDS.filter(kind => kind !== "live_game" && kind !== "whiteboard").map((kind) => (
+            {CLASS_LESSON_STEP_KINDS.filter(kind => kind === "custom" || kind === "studio_activity").map((kind) => (
               <button
                 key={kind}
                 type="button"

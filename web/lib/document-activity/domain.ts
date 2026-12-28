@@ -120,7 +120,7 @@ export function createRoundId(): string {
 
 /** Activity kind registration check (Chunk 0.5). */
 export function isDocumentActivityRegistered(): boolean {
-  return getVcActivity("document")?.enabled === true;
+  return Boolean(getVcActivity("document"));
 }
 
 /** True when the launch UI should show a stimulus field for this template. */

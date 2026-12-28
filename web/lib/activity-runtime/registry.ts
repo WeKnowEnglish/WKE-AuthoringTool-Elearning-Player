@@ -35,21 +35,21 @@ const REGISTRY: RegisteredVcActivity[] = [
     kind: "document",
     label: VC_ACTIVITY_KIND_META.document.label,
     description: VC_ACTIVITY_KIND_META.document.description,
-    /** Enabled for registry/routing; launch UI lands in Chunk 1. */
-    enabled: true,
+    /** Historical routing only. Native shared documents replace new rounds. */
+    enabled: false,
     interaction: DOCUMENT_INTERACTION_CONFIG,
-    teacherLaunchHint: "Start document from Virtual Classroom (Chunk 1+)",
-    studentJoinHint: "Enter document when the teacher launches it",
+    teacherLaunchHint: "Use Shared document in the classroom for new work.",
+    studentJoinHint: "Read previously submitted writing in the historical archive.",
   },
   {
     kind: "word_cards",
     label: VC_ACTIVITY_KIND_META.word_cards.label,
     description: VC_ACTIVITY_KIND_META.word_cards.description,
-    enabled: true,
+    enabled: false,
     interaction: WORD_CARDS_INTERACTION_CONFIG,
     teacherLaunchHint:
-      "Paste a word list and launch Word cards from the Virtual Classroom activity panel",
-    studentJoinHint: "Enter word cards when the teacher launches them",
+      "Use Activity Builder vocabulary activities for new work.",
+    studentJoinHint: "Read previously submitted cards in the historical archive.",
   },
 ];
 

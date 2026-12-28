@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 import {
   encodeWordCardsPlayerToken,
   WORD_CARDS_PLAYER_COOKIE,
 } from "@/lib/word-cards/liveblocks/host-cookie";
+import { getActiveWordCardRoundForSession } from "@/lib/word-cards/server/persistence";
 import { launchWordCardsRound } from "@/lib/word-cards/server/launch";
 import type { WordCardsParticipationMode } from "@/lib/word-cards/domain";
 
@@ -37,6 +39,11 @@ export async function POST(request: Request, context: RouteContext) {
     const message = error instanceof Error ? error.message : "Unauthorized";
     return NextResponse.json({ error: message }, { status: 403 });
   }
+
+  if (legacyChildIsReadOnly(session)) return NextResponse.json({error: LEGACY_LIVE_ACTIVITY_MESSAGE}, {status: 410});
+  try {
+    if (!(await getActiveWordCardRoundForSession(session.id))) return NextResponse.json({error: LEGACY_LIVE_ACTIVITY_MESSAGE}, { status: 410 });
+  } catch { return NextResponse.json({error: "Could not load the existing round."}, { status: 503 }); }
 
   let body: Body = {};
   try {

@@ -453,7 +453,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         sessionEnded={false}
         studyDock={studyDock}
         layout={isMeeting ? "stage" : "dock"}
-        mobileDocumentMode={runtime.activeActivity.kind === "document"}
+        mobileDocumentMode={false}
         onExitToLearn={role === "host" ? () => setUiMode("learn") : undefined}
         onEnterMeeting={role === "host" ? () => setUiMode("meeting") : undefined}
         onEndSession={role === "host" ? () => void endSession() : undefined}
@@ -531,9 +531,9 @@ export function VirtualClassroomNativeSessionView(props: Props) {
             userId={userId}
             role={role}
             busy={Boolean(busy)}
-            hasWhiteboardActivity={whiteboardLive}
-            hasDocumentActivity={runtime.activeActivity.kind === "document"}
-            hasWordCardsActivity={runtime.activeActivity.kind === "word_cards"}
+            hasWhiteboardActivity={false}
+            hasDocumentActivity={false}
+            hasWordCardsActivity={false}
             whiteboardLive={whiteboardLive}
             onCommand={runToolCommand}
             source="supabase"

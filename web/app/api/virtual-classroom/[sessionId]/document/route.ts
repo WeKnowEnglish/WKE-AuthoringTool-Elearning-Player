@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 import type { DocumentGroupSubmitPolicy } from "@/lib/document-activity/domain";
 import { launchDocumentRound } from "@/lib/document-activity/server/launch";
 import { applyDocumentTeacherCommand } from "@/lib/document-activity/server/commands";
-import { getDocumentRoundById } from "@/lib/document-activity/server/persistence";
+import { getActiveDocumentRoundForSession, getDocumentRoundById } from "@/lib/document-activity/server/persistence";
 import type {
   DocumentParticipationMode,
   DocumentTemplateType,
@@ -44,6 +45,11 @@ export async function POST(request: Request, context: RouteContext) {
     const message = error instanceof Error ? error.message : "Unauthorized";
     return NextResponse.json({ error: message }, { status: 403 });
   }
+
+  if (legacyChildIsReadOnly(session)) return NextResponse.json({error: LEGACY_LIVE_ACTIVITY_MESSAGE}, {status: 410});
+  try {
+    if (!(await getActiveDocumentRoundForSession(session.id))) return NextResponse.json({error: LEGACY_LIVE_ACTIVITY_MESSAGE}, { status: 410 });
+  } catch { return NextResponse.json({error: "Could not load the existing round."}, { status: 503 }); }
 
   let body: Body = {};
   try {

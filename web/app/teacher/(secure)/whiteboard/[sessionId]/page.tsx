@@ -1,22 +1,10 @@
-import { redirect } from "next/navigation";
-import { WhiteboardPilotSession } from "@/components/collaborative-whiteboard";
-import { canHostLive, isTeacher } from "@/lib/auth/roles";
-import { createClient } from "@/lib/supabase/server";
+import { WhiteboardPilotSession } from "@/components/pilots/whiteboard/WhiteboardPilotSession";
+import { LegacyActivityPage } from "@/components/legacy-activity/LegacyActivityPage";
 
 export const dynamic = "force-dynamic";
-
-export const metadata = {
-  title: "Class whiteboard",
-  robots: { index: false, follow: false },
-};
-
-export default async function TeacherWhiteboardSessionPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || !isTeacher(user) || !canHostLive(user)) {
-    redirect("/teacher/classes?notice=live_requires_plus");
-  }
-  return <WhiteboardPilotSession />;
+export const metadata = { title: "Saved whiteboard", robots: { index:false,follow:false } };
+export default async function HistoricalActivityRoute({params,searchParams}:{params:Promise<{sessionId:string}>;searchParams:Promise<{page?:string}>}) {
+  const {sessionId}=await params;
+  const {page}=await searchParams;
+  return <LegacyActivityPage kind="whiteboard" id={sessionId} page={page} legacy={<WhiteboardPilotSession/>}/>;
 }

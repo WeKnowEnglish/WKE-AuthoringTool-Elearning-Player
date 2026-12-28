@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { authorizeOldWhiteboardActor, oldWhiteboardIsReadOnly } from "@/lib/whiteboard/server/legacy-round-access";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
-import { createClient } from "@/lib/supabase/server";
 import { setVcActiveActivity } from "@/lib/virtual-classroom/server/liveblocks-session";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
 import {
@@ -19,6 +19,7 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 export async function POST(request: Request, context: RouteContext) {
   return withCollabServerTiming("whiteboard.command", async (timer) => {
     const { sessionId } = await context.params;
+    if (await oldWhiteboardIsReadOnly(sessionId)) return NextResponse.json({error:"This old board is read-only. Use the classroom whiteboard."},{status:410});
     const roomId = toWhiteboardRoomId(sessionId.toUpperCase());
     timer.setContext({
       activity: "whiteboard",
@@ -36,14 +37,8 @@ export async function POST(request: Request, context: RouteContext) {
       const hostOk =
         whiteboardHostMatchesSession(hostCookie, sessionId.toUpperCase()) ||
         (player?.roomId === roomId && player.role === "host");
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      return {
-        isHost: hostOk,
-        actorId: user?.id ?? player?.userId ?? undefined,
-      };
+      const actorId=hostOk?await authorizeOldWhiteboardActor(sessionId,"host",player?.role==="host"?player.userId:undefined):null;
+      return {isHost:Boolean(actorId),actorId:actorId??undefined};
     });
 
     if (!isHost) {

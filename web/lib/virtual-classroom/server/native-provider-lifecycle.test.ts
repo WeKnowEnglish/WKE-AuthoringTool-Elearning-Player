@@ -86,12 +86,12 @@ it("does not report End or touch another provider when the native end cannot per
   await expect(finalizeVirtualClassroomSessionClose(session,teacher.userId)).rejects.toThrow("final realtime state");
   expect(fake.endSession).not.toHaveBeenCalled(); expect(fake.daily).not.toHaveBeenCalled(); expect(fake.mark).not.toHaveBeenCalled();
 });
-it("keeps optional older learning-tool cleanup from blocking native End", async () => {
-  vi.spyOn(console,"warn").mockImplementation(() => {});
-  fake.children.mockResolvedValue(["old-tool"]); fake.remove.mockRejectedValue(new Error("Liveblocks unavailable"));
+it("native End keeps historical child rooms intact for separate salvage", async () => {
+  fake.children.mockResolvedValue(["old-tool"]);
+  fake.remove.mockRejectedValue(new Error("Liveblocks unavailable"));
   await finalizeVirtualClassroomSessionClose(session,teacher.userId);
-  expect(fake.daily).toHaveBeenCalledOnce(); expect(fake.remove).toHaveBeenCalledWith(["old-tool"]);
-  vi.restoreAllMocks();
+  expect(fake.daily).toHaveBeenCalledOnce();
+  expect(fake.children).not.toHaveBeenCalled();expect(fake.remove).not.toHaveBeenCalled();
 });
 it("keeps legacy hosting and teardown intact for rooms that have not migrated", async () => {
   fake.native = false;
@@ -122,4 +122,13 @@ it("rejects a stale class client and prevents unauthorized native membership", a
   fake.student.mockRejectedValue(new Error("Not enrolled"));
   expect((await send({joinCode:"ABC234",nativeClassLinkedSupported:true})).status).not.toBe(200);
   expect(fake.member).not.toHaveBeenCalled();
+});
+
+it("suppresses only new legacy outer creation while leaving native and existing legacy rooms resumable",async()=>{
+  vi.stubEnv("CLASSROOM_LEGACY_OUTER_CREATION_DISABLED","true");
+  await expect(bootstrapVirtualClassroomHost({teacher,classId:"10000000-0000-4000-8000-000000000011"})).rejects.toThrow("No legacy room");
+  expect(fake.persist).not.toHaveBeenCalled();expect(fake.legacyAssert).not.toHaveBeenCalled();
+  expect((await bootstrapVirtualClassroomHost({teacher,classId:selectedClassId})).classLinkedNativeRealtime).toBe(true);
+  await mintHostCookiesForSession({teacher,session:{...session,classLinkedNativeRealtime:false} as never});
+  expect(fake.legacyHost).toHaveBeenCalledOnce();
 });

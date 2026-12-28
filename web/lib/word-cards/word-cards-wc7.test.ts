@@ -46,14 +46,14 @@ import {
 describe("word cards WC-7 regression (individual + group)", () => {
   it("registers word_cards as an enabled VC activity with interaction config", () => {
     const wc = getVcActivity("word_cards");
-    expect(wc?.enabled).toBe(true);
+    expect(wc?.enabled).toBe(false);
     expect(WORD_CARDS_INTERACTION_CONFIG.pushToStudent).toBe(true);
     expect(WORD_CARDS_INTERACTION_CONFIG.allowRevision).toBe(true);
     expect(WORD_CARDS_INTERACTION_CONFIG.anonymousReview).toBe(true);
     expect(WORD_CARDS_INTERACTION_CONFIG.reviewModes).toEqual(
       expect.arrayContaining(["show", "compare"]),
     );
-    expect(listEnabledVcActivities().some((a) => a.kind === "word_cards")).toBe(true);
+    expect(listEnabledVcActivities().some((a) => a.kind === "word_cards")).toBe(false);
   });
 
   it("keeps shared classroom control labels for the smoke path", () => {

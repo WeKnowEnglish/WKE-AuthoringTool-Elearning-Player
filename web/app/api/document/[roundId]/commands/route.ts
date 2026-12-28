@@ -1,6 +1,7 @@
 import { authorizeClassroomActivity } from "@/lib/virtual-classroom/server/activity-access";
 import { confirmRoundStateSaved } from "@/lib/activity-runtime/server/round-save-state";
 import { NextResponse } from "next/server";
+import { legacyChildIsReadOnly, LEGACY_LIVE_ACTIVITY_MESSAGE } from "@/lib/virtual-classroom/legacy-live-tools";
 import {
   applyDocumentStudentCommand,
   applyDocumentTeacherCommand,
@@ -57,6 +58,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (!participant) {
     return NextResponse.json({ error: "Current classroom access is required." }, { status: 403 });
   }
+  if (legacyChildIsReadOnly(session)) return NextResponse.json({ error: LEGACY_LIVE_ACTIVITY_MESSAGE }, { status: 410 });
 
   try {
     if (TEACHER_TYPES.has(body.type)) {

@@ -2,6 +2,7 @@
 import { join } from "node:path";
 import { getPublishedGrammarSlugs } from "@/lib/grammar-builder/load-catalog";
 import { getPublishedResourceSlugs } from "@/lib/resources/load-articles";
+import { getPublicLessonPlans } from "@/lib/lesson-plans/public-lesson-plans";
 import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
 import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
 import { describe, expect, it } from "vitest";
@@ -44,6 +45,11 @@ describe("sitemap registry", () => {
       const staticFile = [join(app, "(public)", ...parts, "page.tsx"), join(app, "(seasonal)", ...parts, "page.tsx"), join(app, ...parts, "page.tsx")].find(existsSync);
       if (staticFile) {
         expect(readFileSync(staticFile, "utf8"), path).not.toMatch(/robots:\s*\{\s*index:\s*false|permanentRedirect\(/);
+        continue;
+      }
+      if (parts.length === 3 && root === "resources" && slug === "lesson-plans") {
+        expect(getPublicLessonPlans().some(plan => plan.pathname === path), path).toBe(true);
+        expect(existsSync(join(app, "(public)", "resources", "lesson-plans", "[slug]", "page.tsx")), path).toBe(true);
         continue;
       }
       const catalogHasSlug = parts.length === 2 && ((root === "grammar" && modules.has(slug)) || (root === "articles" && articles.has(slug)) || (root === "resources" && packs.has(slug)));

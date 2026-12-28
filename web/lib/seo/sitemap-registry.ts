@@ -3,6 +3,7 @@ import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
 ﻿import type { MetadataRoute } from "next";
 import { getPublishedGrammarSlugs } from "@/lib/grammar-builder/load-catalog";
 import { getResourceSitemapSources } from "@/lib/resources/load-articles";
+import { getPublicLessonPlans, LESSON_PLAN_HUB } from "@/lib/lesson-plans/public-lesson-plans";
 import { canonicalUrl } from "@/lib/seo/canonical";
 import { isNonIndexableAppPath } from "@/lib/seo/robots-policy";
 
@@ -76,6 +77,8 @@ export function collectSitemapSources(
     ...getStaticPublicSitemapSources(),
     ...getGrammarSitemapSources(),
     ...getResourceSitemapSources(),
+    { path: LESSON_PLAN_HUB, published: true, indexable: true },
+    ...getPublicLessonPlans().map(plan => ({ path: plan.pathname, published: true, indexable: true })),
     ...SEASONAL_ROUTES.map((path) => ({ path, published: true, indexable: true })),
     ...extras,
   ];

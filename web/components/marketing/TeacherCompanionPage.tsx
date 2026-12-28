@@ -3,6 +3,7 @@ import { COMMUNICATION_PACKS } from "@/lib/digital-packs/communication-catalog";
 import { SCHOOL_THINGS_PRACTICE_PATH } from "@/lib/digital-packs/school-things";
 import { WHOLE_DAY_PATH } from "@/lib/digital-packs/day-in-my-life";
 import { MORNING_ROUTINES_PATH } from "@/lib/digital-packs/morning-routines";
+import { getRelatedLessonPlans } from "@/lib/lesson-plans/public-lesson-plans";
 import { MarketingPageShell } from "./MarketingPageShell";
 import { LessonPlanDownloadGate } from "./LessonPlanDownloadGate";
 import { DailyRoutinesSample, PublicLessonSample } from "@/components/landing/DailyRoutinesSample";
@@ -11,6 +12,7 @@ import { TEACHER_COMPANIONS, type TeacherCompanion } from "@/lib/lesson-plans/te
 
 export function TeacherCompanionPage({ pack }: { pack: TeacherCompanion }) {
   const pathname = `/resources/${pack.slug}`;
+  const relatedPlans = getRelatedLessonPlans(pack.slug);
   const hasPublicQuiz = pack.slug === "daily-routines";
   const digital = Object.values(COMMUNICATION_PACKS).find(entry => entry.companionPath === pathname);
 
@@ -62,6 +64,11 @@ export function TeacherCompanionPage({ pack }: { pack: TeacherCompanion }) {
       </ul>
 
       <LessonPlanDownloadGate sourcePage={pathname} catalog="companions" companionSlug={pack.slug} />
+      {relatedPlans.length > 0 && <aside className="mt-6 rounded-xl border border-slate-200 p-5">
+        <h2 className="!mt-0">Build a longer course from this topic</h2>
+        <p>Use this shorter pack alongside a three-lesson sequence with goals, learning checks and a final task.</p>
+        <ul>{relatedPlans.map(plan => <li key={plan.slug}><Link href={plan.pathname}>{plan.title}: {plan.cefr} ESL lesson plans</Link></li>)}</ul>
+      </aside>}
       {pack.alignment && <p><strong>Teach next:</strong> <Link href={pack.alignment.href}>{pack.alignment.title}</Link> in the longer lesson-plan mini-series.</p>}
 
       {!hasPublicQuiz && !pack.sample && <aside className="mt-8 rounded-2xl border border-teal-200 bg-teal-50 p-6">

@@ -2,6 +2,8 @@
 
 Baseline source: 3db834e494a13c4cd542708af18b6f4e24bfdd6d. Production sitemap returned HTTP 200 and **55 URLs**. Search Console independently reported successful read Dec 24, 55 discovered; 7 indexed / 63 not indexed (50 discovered not indexed, 11 redirects, 1 duplicate without selected canonical, 1 crawled not indexed). Dec 11–26 performance: 302 impressions, 1 click (0.3%), average rank 12.1. These are observed historical snapshots, not an estimate of total traffic.
 
+Subsequent local work added the teacher-first share artwork and 13 lesson-plan routes; see [free resource inventory](free-resource-inventory-20261228.md) for the complete 71-URL proposed catalog. The counts below record the original technical pass.
+
 ## Canonical catalog
 
 The patched sitemap has **58 canonical URLs**. Its source registry is the machine-readable manifest; its tests resolve every entry to an on-disk page or published catalog entry. It does not include auth, signed-in sessions, private learning/player paths, arbitrary query strings, fragment variants, drafts, redirect aliases, or preview origins.

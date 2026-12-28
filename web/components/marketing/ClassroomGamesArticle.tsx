@@ -54,6 +54,7 @@ export function ClassroomGamesArticle({ markdown, edition = "games" }: { markdow
           <li><a href="#game-6">Vocabulary review: Name 5</a></li>
         </ol>
         <p>Teaching an animal unit? Use 10 Questions after the <Link href="/resources/animals">Animals ESL lesson</Link>. These three games use familiar words and need no materials prepared in advance.</p>
+        <p>Teaching online? Try these activities in the <Link href="/english-teaching-platform">WeKnow English classroom</Link> or <Link href="/teacher/signup">start with free Teacher Beta</Link>.</p>
       </nav>
     )}
 

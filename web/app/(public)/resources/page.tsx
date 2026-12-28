@@ -26,6 +26,11 @@ export default function ResourcesPage() {
         <Link href={SEASONAL_HUB_PATH} className="inline-flex min-h-11 items-center font-bold">Browse Christmas and winter printables</Link>
       </nav>
     </aside>
+    <aside className="mt-7 rounded-2xl border border-teal-200 bg-teal-50 p-5">
+      <h2 className="!mt-0">Plan three connected English lessons</h2>
+      <p>Browse 12 editable A1 and A2 mini-series (36 lessons), with specific goals, learning checks and final student tasks. Read the plan before unlocking the free Word file.</p>
+      <Link href="/resources/lesson-plans" className="font-bold">Browse all ESL lesson plans</Link>
+    </aside>
     <nav aria-label="Choose a classroom pack" className="mt-8">
       <h2>Choose a classroom pack</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{TEACHER_COMPANIONS.map(pack => <Link key={pack.slug} href={`/resources/${pack.slug}`} className="rounded-xl border border-slate-200 bg-white p-4 !no-underline"><span className="text-xs font-bold text-teal-800">{pack.cefr ?? "A1"}</span><span className="mt-1 block font-bold">{pack.title}</span><span className="mt-2 block text-sm text-slate-600">{pack.skillTarget}</span></Link>)}</div>

@@ -18,6 +18,7 @@ export function publicPageGroup(path: string): string | null {
   if (["/english-teaching-platform", "/teach-english-online", "/esl-activities-for-kids", "/resources", "/articles"].includes(path)) return path;
   if (path === "/articles/no-prep-english-games") return path;
   if (/^\/articles\/[a-z0-9-]+\/?$/.test(path)) return "/articles/*";
+  if (/^\/resources\/lesson-plans\/[a-z0-9-]+\/?$/.test(path)) return "/resources/*";
   if (/^\/resources\/[a-z0-9-]+\/?$/.test(path)) return "/resources/*";
   return null;
 }

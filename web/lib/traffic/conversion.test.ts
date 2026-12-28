@@ -4,6 +4,7 @@ describe("teacher conversion privacy boundaries", () => {
   it("groups only teacher marketing paths and discards dynamic slug values", () => {
     expect(publicPageGroup("/articles/new-article")).toBe("/articles/*");
     expect(publicPageGroup("/resources/my-lesson")).toBe("/resources/*");
+    expect(publicPageGroup("/resources/lesson-plans/a1-morning-routines")).toBe("/resources/*");
     expect(publicPageGroup("/resources/school-things/borrow-and-return")).toBe("/resources/*");
     expect(publicPageGroup("/resources/animals/animal-clues")).toBe("/resources/*");
     for (const p of ["/login","/student","/primary","/teacher/beta","/parent/login","/resources/private/a","/resources/a?e=secret"]) expect(publicPageGroup(p)).toBeNull();

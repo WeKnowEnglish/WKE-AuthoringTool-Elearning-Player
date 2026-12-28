@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
+  LibraryBig,
   Coins,
   Gamepad2,
   Globe,
@@ -27,10 +28,7 @@ import {
 } from "@/components/primary/PrimaryLearnTab";
 import { PrimaryProgressTab } from "@/components/primary/PrimaryProgressTab";
 import { PrimaryReviewTab } from "@/components/primary/PrimaryReviewTab";
-import { TodaysLearningAssignments } from "@/components/primary/TodaysLearningAssignments";
-import { PrimaryHomeResumeRow } from "@/components/primary/PrimaryHomeResumeRow";
-import { PrimaryHomeGuide } from "@/components/primary/PrimaryHomeGuide";
-import { StudentLiveNowStrip } from "@/components/classroom/StudentLiveNowStrip";
+import { StudentHome } from "@/components/student-hub/StudentHome";
 import { useAudioMuted } from "@/lib/audio/use-audio-muted";
 import type { StudentHomeworkCard } from "@/lib/class-homework/types";
 import type { StudentClassMembership } from "@/lib/data/student-classes";
@@ -103,6 +101,7 @@ type Props = {
   /** Live Review list (Phase 5). */
   reviewModel?: PrimaryReviewModel;
   onNavigate?: (destination: PrimaryNavId | string) => void;
+  onContinueLearning?: () => void;
   /** Open a vocabulary set in the lesson overlay (Phase 1). */
   onOpenVocabularySet?: (id: VocabSetId, context?: "learn" | "review") => void;
   /** Open a grammar poster in an overlay (stay on Primary). */
@@ -229,6 +228,7 @@ export function StudentHomeLanding({
   progressModel,
   reviewModel,
   onNavigate,
+  onContinueLearning,
   onOpenVocabularySet,
   onOpenGrammarPoster,
   onEconomyChange,
@@ -254,6 +254,35 @@ export function StudentHomeLanding({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  // Server-driven deep links can update the same route without remounting.
+  useEffect(() => {
+    setActiveNav(parseInitialNav(initialNav));
+    setLearnCategory(parseInitialLearnCategory(initialNav));
+  }, [initialNav]);
+
+  // Browser Back returns to the real home tab instead of leaving the portal.
+  // Existing deep links remain supported and URL updates never start learning.
+  useEffect(() => {
+    const onPop = () => {
+      const nav = new URL(window.location.href).searchParams.get("nav");
+      setActiveNav(parseInitialNav(nav));
+      setLearnCategory(parseInitialLearnCategory(nav));
+      setMobileNavOpen(false);
+      onNavigate?.(parseInitialNav(nav));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [onNavigate]);
+  function updateTabUrl(destination: string) {
+    const url = new URL(window.location.href);
+    if (url.pathname !== "/primary" && url.pathname !== "/primary/") return;
+    if (destination === "home") url.searchParams.delete("nav");
+    else url.searchParams.set("nav",destination);
+    url.searchParams.delete("set");
+    if (url.href !== window.location.href) window.history.pushState(null,"",url);
+  }
+
+
   function go(destination: PrimaryNavId | string, message?: string) {
     if (destination === "class") {
       const storedClassId = readActiveStudentClassId();
@@ -273,6 +302,7 @@ export function StudentHomeLanding({
       return;
     }
     if (destination === "vocabulary" || destination === "grammar") {
+      updateTabUrl(destination);
       setActiveNav("learn");
       setLearnCategory(destination);
       setMobileNavOpen(false);
@@ -281,6 +311,7 @@ export function StudentHomeLanding({
       return;
     }
     if ((NAV_IDS as string[]).includes(destination)) {
+      updateTabUrl(destination);
       setActiveNav(destination as PrimaryNavId);
       setMobileNavOpen(false);
       if (destination === "learn") {
@@ -292,12 +323,26 @@ export function StudentHomeLanding({
   }
 
   function openContinueLearning() {
+    if (onContinueLearning) { onContinueLearning(); return; }
     if (model.continueSetId && onOpenVocabularySet) {
       onOpenVocabularySet(model.continueSetId);
       return;
     }
     go("learn");
   }
+
+  if (activeNav === "home") return <StudentHome
+    tone="primary" displayName={model.studentName === "Student" ? null : model.studentName}
+    memberships={classMemberships} assignments={assignedHomework} liveSessions={liveSessions}
+    onOpenClassSelector={onOpenClassSelector}
+    explore={[
+      {label:"Read",description:"Pick up an easy reader",image:"/teacher-resources/home.webp",icon:BookOpen,href:"/primary/learn/easy-readers/where-is-milo"},
+      {label:"Learn words",description:"Explore picture vocabulary",image:"/teacher-resources/colours.webp",icon:LibraryBig,onClick:()=>go("vocabulary")},
+    ]}
+    exploreNav={{label:"Explore",onClick:()=>go("learn")}}
+    extraExplore={[{label:"Games",onClick:()=>go("games")},{label:"More learning",onClick:()=>go("learn")}]}
+    profileActions={[{label:"My progress",onClick:()=>go("progress")},{label:"Review words",onClick:()=>go("review")},...(showWorldMap?[{label:"World map",href:"/primary/world"}]:[])]}
+  />;
 
   const sidebar = (
     <aside className="flex h-full w-[240px] shrink-0 flex-col border-r border-[var(--pl-border)] bg-white px-3 py-4">
@@ -345,14 +390,6 @@ export function StudentHomeLanding({
 
       <div className="mt-4 flex flex-col gap-2">
         {headerExtra ? <div className="lg:hidden">{headerExtra}</div> : null}
-
-        {model.encouragement ? (
-          <div className="rounded-2xl border border-[var(--pl-border)] bg-[var(--pl-purple-soft)] p-3">
-            <p className="text-xs font-bold leading-5 text-[var(--pl-purple)]">
-              {model.encouragement}
-            </p>
-          </div>
-        ) : null}
 
         <button
           type="button"
@@ -513,37 +550,7 @@ export function StudentHomeLanding({
               }}
               onOpenVocabulary={() => go("vocabulary")}
             />
-          ) : activeNav !== "home" ? (
-            <div className="mx-auto flex max-w-5xl flex-col gap-3 pb-24 lg:pb-8">
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {NAV.find((item) => item.id === activeNav)?.label ?? "Coming soon"}
-              </h1>
-              <p className="text-sm font-semibold text-[var(--pl-muted)]">
-                This section will be wired next.
-              </p>
-            </div>
-          ) : (
-          <div className="mx-auto flex max-w-5xl flex-col gap-5 pb-24 lg:pb-8">
-            <StudentLiveNowStrip sessions={liveSessions} tone="primary" />
-
-            <div data-guide="assignments">
-              <TodaysLearningAssignments
-                enrolled={enrolledInClass}
-                items={assignedHomework}
-                onJoinClass={onOpenClassSelector}
-              />
-            </div>
-
-            <div data-guide="continue">
-              <PrimaryHomeResumeRow
-                progressModel={progressModel}
-                today={model.today}
-                onContinueLearning={openContinueLearning}
-                onOpenProgress={() => go("progress")}
-              />
-            </div>
-          </div>
-          )}
+          ) : null}
         </main>
       </div>
 
@@ -587,19 +594,6 @@ export function StudentHomeLanding({
         </div>
       )}
 
-      <PrimaryHomeGuide
-        enabled={guideEnabled}
-        muted={muted}
-        studentKey={studentKey}
-        initiallySeen={primaryTourSeen}
-        enrolledInClass={enrolledInClass}
-        hasIncompleteHomework={assignedHomework.some((item) => !item.completedAt)}
-        onJoinClass={() => onOpenClassSelector?.()}
-        onGoHome={() => go("home")}
-        onGoLearn={() => go("learn")}
-        onGoProgress={() => go("progress")}
-        onContinueLearning={openContinueLearning}
-      />
     </div>
   );
 }

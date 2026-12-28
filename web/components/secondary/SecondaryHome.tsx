@@ -1,15 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { BookOpen, LibraryBig } from "lucide-react";
 import type { StudentClassMembership } from "@/lib/data/student-classes";
 import type { StudentHomeworkCard } from "@/lib/class-homework/types";
 import { useStudentLiveSessions } from "@/lib/student-live/use-student-live-sessions";
 import type { StudentClassLiveSession } from "@/lib/student-live/types";
-import { StudentHomeGreeting } from "@/components/primary/StudentHomeGreeting";
-import { TodaysLearningAssignments } from "@/components/primary/TodaysLearningAssignments";
-import { StudentLiveNowStrip } from "@/components/classroom/StudentLiveNowStrip";
-import { SecondaryHomeGoalTracker } from "@/components/secondary/SecondaryHomeGoalTracker";
-import { secondaryUi } from "@/lib/secondary/secondary-ui-typography";
-import { useEffect } from "react";
+import { StudentHome } from "@/components/student-hub/StudentHome";
+import { StudentClassSelectorOverlay } from "@/components/student-hub/StudentClassSelectorOverlay";
+import { useStudentDisplayName } from "@/lib/auth/use-student-display-name";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
 
 type Props = {
@@ -18,50 +17,24 @@ type Props = {
   assignedHomework?: StudentHomeworkCard[];
 };
 
-/** Secondary portal Home — greeting on top; goal + assignments side by side. */
-export function SecondaryHome({
-  classMemberships = [],
-  liveSessions: initialLiveSessions = [],
-  assignedHomework = [],
-}: Props) {
-  const liveSessions = useStudentLiveSessions(initialLiveSessions);
-  useEffect(() => {
-    recordAppDiagnostic("student", "mark", "secondary_hub_loaded", {
-      classCount: classMemberships.length,
-      homeworkCount: assignedHomework.length,
-    });
-  }, [assignedHomework.length, classMemberships.length]);
-
-  return (
-    <section className="mx-auto max-w-6xl space-y-4">
-      <StudentLiveNowStrip sessions={liveSessions} tone="secondary" learningBand="a2" />
-
-      <header className="rounded-2xl border border-[var(--sec-border)] bg-[var(--sec-card)] p-5 sm:p-6">
-        <p className={secondaryUi.eyebrow}>Home</p>
-        <StudentHomeGreeting
-          id="secondary-home-greeting"
-          className={`mt-1 ${secondaryUi.pageTitle}`}
-        />
-        <p className={`mt-2 ${secondaryUi.bodyMuted}`}>
-          Check your goal, then continue studying or open any assignments.
-        </p>
-      </header>
-
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
-        <div className="min-w-0">
-          <SecondaryHomeGoalTracker />
-        </div>
-        <div className="min-w-0 [&_section]:h-full">
-          <TodaysLearningAssignments
-            enrolled={classMemberships.length > 0}
-            items={assignedHomework}
-            tone="secondary"
-            homeworkPathPrefix="/secondary/homework"
-            joinHref="/join-class"
-            showGreeting={false}
-          />
-        </div>
-      </div>
-    </section>
-  );
+/** Secondary home offers actual assigned work and voluntary links; no automatic daily session. */
+export function SecondaryHome({classMemberships=[],liveSessions:initialLiveSessions=[],assignedHomework=[]}:Props){
+  const liveSessions=useStudentLiveSessions(initialLiveSessions);
+  const {displayName}=useStudentDisplayName();
+  const [selectorOpen,setSelectorOpen]=useState(false);
+  useEffect(()=>{
+    recordAppDiagnostic("student","mark","secondary_hub_loaded",{classCount:classMemberships.length,homeworkCount:assignedHomework.length});
+  },[assignedHomework.length,classMemberships.length]);
+  return <>
+    <StudentClassSelectorOverlay memberships={classMemberships} open={selectorOpen} onClose={()=>setSelectorOpen(false)}/>
+    <StudentHome tone="secondary" displayName={displayName} memberships={classMemberships} assignments={assignedHomework} liveSessions={liveSessions}
+      onOpenClassSelector={()=>setSelectorOpen(true)}
+      explore={[
+        {label:"Learn words",description:"Study useful vocabulary",image:"/teacher-resources/colours.webp",icon:LibraryBig,href:"/secondary/learn/words"},
+        {label:"Practice",description:"Try a language activity",image:"/teacher-resources/school.webp",icon:BookOpen,href:"/secondary/learn"},
+      ]}
+      exploreNav={{label:"Explore",href:"/secondary/learn"}}
+      profileActions={[{label:"My progress",href:"/secondary/progress"}]}
+    />
+  </>;
 }

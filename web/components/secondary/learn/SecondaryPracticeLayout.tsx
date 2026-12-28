@@ -44,6 +44,12 @@ type WordListProps = {
 
 export function SecondaryPracticeLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  if (!isSecondaryLearnDeskPath(pathname)) return <>{children}</>;
+  return <SecondaryLearningPracticeLayout>{children}</SecondaryLearningPracticeLayout>;
+}
+
+function SecondaryLearningPracticeLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const isLoginPage = pathname === "/secondary/login";
   const isLearnDesk = isSecondaryLearnDeskPath(pathname);
   const isLearnPractice = isSecondaryLearnPracticePath(pathname);

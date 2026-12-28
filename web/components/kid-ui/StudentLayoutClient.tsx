@@ -46,6 +46,8 @@ export function StudentLayoutClient({
     pathname === "/" ||
     onMarketing ||
     pathname === "/primary" ||
+    pathname === "/secondary" ||
+    pathname === "/secondary/" ||
     pathname === "/primary/world" ||
     pathname.startsWith("/primary/world/") ||
     pathname.startsWith("/primary/learn/easy-readers/") ||
@@ -63,7 +65,7 @@ export function StudentLayoutClient({
     classMemberships.length === 0 &&
     !autoPromptDismissed;
   const secondaryAutoPromptOpen =
-    onSecondaryPortal && classMemberships.length === 0 && !autoPromptDismissed;
+    onSecondaryPortal && !bareChrome && classMemberships.length === 0 && !autoPromptDismissed;
   const overlayOpen =
     classSelectorOpen || autoPromptOpen || secondaryAutoPromptOpen;
 

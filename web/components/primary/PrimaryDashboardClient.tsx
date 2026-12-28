@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StudentHomeLanding } from "@/components/primary/StudentHomeLanding";
+import { StudentHomeLanding, type PrimaryHomeModel } from "@/components/primary/StudentHomeLanding";
 import { StudentClassMenu } from "@/components/student-hub/StudentClassMenu";
 import { StudentClassSelectorOverlay } from "@/components/student-hub/StudentClassSelectorOverlay";
 import { VocabularySetOverlay } from "@/components/teststartpage/VocabularySetOverlay";
@@ -13,7 +13,6 @@ import type { StudentHomeworkCard } from "@/lib/class-homework/types";
 import type { StudentClassLiveSession } from "@/lib/student-live/types";
 import type { StudentClassMembership } from "@/lib/data/student-classes";
 import { completeStudyCareIfPending } from "@/lib/pet";
-import { buildPrimaryHomeLearningModel } from "@/lib/primary/build-primary-home-learning";
 import { buildPrimaryEconomyModel } from "@/lib/primary/build-primary-home-model";
 import { buildPrimaryProgressModel } from "@/lib/primary/build-primary-progress-model";
 import { buildPrimaryReviewModel } from "@/lib/primary/build-primary-review-model";
@@ -22,7 +21,7 @@ import {
   PRIMARY_SSR_PROGRESS,
   PRIMARY_SSR_REVIEW,
 } from "@/lib/primary/ssr-primary-placeholders";
-import { resumeScreenIndexForSet } from "@/lib/primary/vocab-continue";
+import { pickContinueVocabTarget, resumeScreenIndexForSet } from "@/lib/primary/vocab-continue";
 import { getPlayerLevel, getRewards } from "@/lib/progress/rewards";
 import { isUnlockAvailable } from "@/lib/progress/unlock-registry";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
@@ -62,7 +61,8 @@ export function PrimaryDashboardClient({
   const { muted } = useAudioMuted();
   const { displayName } = useStudentDisplayName();
   // SSR + first client paint must match — never read localStorage in initializers.
-  const [homeModel, setHomeModel] = useState(() => ({ ...PRIMARY_SSR_HOME_MODEL }));
+  const [homeModel, setHomeModel] = useState<Partial<PrimaryHomeModel>>(() => ({ ...PRIMARY_SSR_HOME_MODEL, continueSetId:undefined }));
+  const visibleTab = useRef(initialNav ?? "home");
   const [progressModel, setProgressModel] = useState(() => ({
     ...PRIMARY_SSR_PROGRESS,
   }));
@@ -79,18 +79,22 @@ export function PrimaryDashboardClient({
 
   const refreshHomeModel = useCallback(() => {
     const rewards = getRewards();
-    setHomeModel({
-      ...buildPrimaryEconomyModel(displayName, rewards),
-      ...buildPrimaryHomeLearningModel(),
-    });
-    setProgressModel(buildPrimaryProgressModel(rewards));
-    setReviewModel(buildPrimaryReviewModel());
+    // Home only reads identity and the existing unlock level. It does not create
+    // a quest, choose a practice set, migrate a saved resume, or aggregate badges.
+    setHomeModel(buildPrimaryEconomyModel(displayName, rewards));
+    if (visibleTab.current === "progress") setProgressModel(buildPrimaryProgressModel(rewards));
+    if (visibleTab.current === "review") setReviewModel(buildPrimaryReviewModel());
   }, [displayName]);
 
   useEffect(() => {
     if (!hydrated) return;
     refreshHomeModel();
   }, [hydrated, refreshHomeModel]);
+
+  useEffect(() => {
+    visibleTab.current = initialNav ?? "home";
+    if (hydrated && (initialNav === "progress" || initialNav === "review")) refreshHomeModel();
+  }, [initialNav,hydrated,refreshHomeModel]);
 
   useEffect(() => {
     recordAppDiagnostic("student", "mark", "primary_hub_loaded", {
@@ -132,6 +136,11 @@ export function PrimaryDashboardClient({
     openVocabularySet(initialSetId);
   }, [hydrated, initialSetConsumed, initialSetId, openVocabularySet]);
 
+  const onNavigate = useCallback((destination:string) => {
+    visibleTab.current=destination;
+    if (hydrated && (destination === "progress" || destination === "review")) refreshHomeModel();
+  }, [hydrated,refreshHomeModel]);
+
   const overlayOpen = classSelectorOpen;
 
   const showSecondaryNotice =
@@ -160,8 +169,6 @@ export function PrimaryDashboardClient({
 
       <StudentHomeLanding
         studentKey={studentKey}
-        primaryTourSeen={primaryTourSeen}
-        guideEnabled={!overlayOpen && !vocabSetOpen && !grammarPosterSlug}
         model={homeModel}
         progressModel={progressModel}
         reviewModel={reviewModel}
@@ -173,13 +180,11 @@ export function PrimaryDashboardClient({
         onOpenClassSelector={() => setClassSelectorOpen(true)}
         initialNav={initialSetId ? "vocabulary" : initialNav}
         onEconomyChange={refreshHomeModel}
+        onNavigate={onNavigate}
+        onContinueLearning={()=>{const target=pickContinueVocabTarget();openVocabularySet(target.setId,{resumeScreenIndex:target.resumeScreenIndex});}}
         onOpenVocabularySet={(id, context = "learn") => {
           vocabRewardContextRef.current = context;
-          const resume =
-            id === homeModel.continueSetId
-              ? (homeModel.resumeScreenIndex ?? resumeScreenIndexForSet(id))
-              : resumeScreenIndexForSet(id);
-          openVocabularySet(id, { resumeScreenIndex: resume });
+          openVocabularySet(id);
         }}
         onOpenGrammarPoster={(slug) => {
           playSfx("tap", muted);

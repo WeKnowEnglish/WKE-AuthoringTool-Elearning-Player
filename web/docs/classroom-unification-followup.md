@@ -65,3 +65,34 @@ is a staged prerequisite, not a cutover:
   ended one-off rooms; verify existing classes, old rooms and private answers
   remain unaffected. No migration application or realtime dashboard changes
   are authorized by preparation. Do not run a bulk database push.
+
+## Dec 28: native standalone admission, reconnection and close
+
+The separate standalone membership branch now connects the service-only SQL
+admission with the actual host, join, restore, authenticated snapshot, Daily
+identity/attendance, teacher-control, activity-pack and End paths. A native
+room's provider marker is persisted at creation. New browser versions explicitly
+advertise support; stale join clients are told to refresh. The server will
+never grant the old outer-room Liveblocks token or revert a marked native room
+to compatibility. Native room cards and layout are unchanged.
+
+The server-only `CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT` flag defaults to
+off. Do not enable it or apply the migration yet. No changes to preview or
+production configuration were needed to exercise the route integration with
+the real migration in PGlite and synthetic signed-in users.
+
+Before staged rollout:
+1. Merge/reconcile after Codex's pop-out, drawing and camera changes finish;
+   review the three shared files (host response/client capability, native
+   presence and SessionGate only), not the unrelated chrome code.
+2. Apply exactly the reviewed additive membership migration to the shared
+   Lesson Player database only after explicit approval; never bulk push.
+3. Keep the flag off until hosted private channel authorization, revocation
+   and Daily rejoin/End, concurrent host starts/previous room replacement, and
+   all activity child tools are verified. Check that an existing legacy room
+   continues to finish on its original provider.
+4. In an isolated preview room, use signed-in synthetic host and student:
+   valid code, wrong code, anonymous denial, fresh window without a cookie,
+   network interruption/reconnection, unauthorized account, revoked/expired
+   member, media resume and teacher End. Confirm no outer Liveblocks calls;
+   only retire legacy dependencies after remaining child tools migrate.

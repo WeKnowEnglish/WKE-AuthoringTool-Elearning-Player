@@ -227,6 +227,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
     userId,
     displayName,
     role,
+    nativeShell: true,
     initialSnapshot,
   });
 
@@ -396,12 +397,12 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         className="flex min-h-dvh flex-col items-center justify-center gap-2 bg-slate-100 p-6 text-center"
       >
         <p className="font-bold text-slate-900">
-          {realtime.snapshot === "failed" ? "Could not restore the classroom" : "Connecting to classroom…"}
+          {realtime.terminal === "ended" ? "Session ended" : realtime.terminal === "denied" ? "Classroom access ended" : realtime.snapshot === "failed" ? "Could not restore the classroom" : "Connecting to classroom."}
         </p>
         <p className="text-sm text-slate-600">
-          {realtime.snapshot === "failed"
-            ? "Refresh once. If the problem continues, turn off the native-shell pilot to use the compatibility classroom."
-            : "Restoring the latest saved lesson state."}
+          {realtime.terminal === "ended" ? "The teacher has closed this classroom."
+            : realtime.terminal === "denied" ? "Sign in and rejoin with a valid classroom code."
+            : realtime.snapshot === "failed" ? "Check your connection and refresh to restore the classroom." : "Restoring the latest saved lesson state."}
         </p>
       </div>
     );

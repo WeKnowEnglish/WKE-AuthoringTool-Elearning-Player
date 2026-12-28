@@ -32,8 +32,11 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!reader) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
 
   try {
-    const native = Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() &&
-      classroomRealtimeNativeShellAuthorityReady();
+    const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
+    if (session.standaloneNativeRealtime && !nativeReady) {
+      return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
+    }
+    const native = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
     let learnActivity;
     if (native) {
       // The native room commits Learn navigation to the durable snapshot.

@@ -15,6 +15,7 @@ import {
 } from "@/lib/virtual-classroom/session-cookie";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
+import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 
 export type DailyTokenAuthSuccess = {
   ok: true;
@@ -42,6 +43,14 @@ export async function resolveDailyIdentity(
   session: VirtualClassroomSessionWithDaily,
 ): Promise<IdentityResult> {
   const cookieStore = await cookies();
+  if (session.standaloneNativeRealtime) {
+    const reader = await authorizeVirtualClassroomRuntimeReader({ session,
+      hostCookie: cookieStore.get(VC_HOST_COOKIE)?.value,
+      memberCookie: cookieStore.get(VC_MEMBER_COOKIE)?.value });
+    if (!reader?.userId) return { ok: false, status: 403, code: "not_authorized", message: "Join this classroom with your signed-in account first." };
+    return { ok: true, userId: reader.userId, displayName: reader.displayName || "Participant",
+      role: reader.role === "host" ? "teacher" : "student" };
+  }
   const hostOk = vcHostMatchesJoinCode(
     cookieStore.get(VC_HOST_COOKIE)?.value,
     session.joinCode,

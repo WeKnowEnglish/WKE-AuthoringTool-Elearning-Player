@@ -10,7 +10,7 @@ import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/s
 import { ensureVirtualClassroomHostRoom } from "@/lib/virtual-classroom/server/host-bootstrap";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
-import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
+import { authorizeNativeStandaloneMember, authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import {
   classroomRealtimeNativeShellAuthorityReady,
@@ -43,6 +43,14 @@ export async function POST(_request: Request, context: RouteContext) {
       }
       try { participant = { ...await requireWhiteboardStudent(session.classId), role: "member" }; }
       catch { return NextResponse.json({ error: "Sign in with an account enrolled in this class." }, { status: 403 }); }
+    } else if (session.standaloneNativeRealtime) {
+      try {
+        const member = await authorizeNativeStandaloneMember(session);
+        if (!member) return NextResponse.json({ error: "Join this classroom with its valid code first." }, { status: 403 });
+        participant = member;
+      } catch {
+        return NextResponse.json({ error: "Classroom membership is temporarily unavailable. Please retry." }, { status: 503 });
+      }
     } else {
       // One-off participants need the original membership AND a matching signed-in account.
       // Never create an anonymous identity or elevate a supplied user id during recovery.
@@ -54,12 +62,15 @@ export async function POST(_request: Request, context: RouteContext) {
     }
   }
 
-  const nativeSupabaseShell =
-    Boolean(session.classId) &&
-    classroomRealtimeNativeShellPilotEnabled() &&
-    classroomRealtimeNativeShellAuthorityReady();
-  if (nativeSupabaseShell && !(await getClassroomRuntimeSnapshot(session.id))) {
-    return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
+  const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
+  if (session.standaloneNativeRealtime && !nativeReady) {
+    return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
+  }
+  const nativeSupabaseShell = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
+  if (nativeSupabaseShell) {
+    const snapshot = await getClassroomRuntimeSnapshot(session.id).catch(() => null);
+    if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
+    if (snapshot.status === "ended") return NextResponse.json({ error: "This classroom has ended." }, { status: 410 });
   }
 
   if (!nativeSupabaseShell) {
@@ -103,6 +114,7 @@ export async function POST(_request: Request, context: RouteContext) {
     joinCode: session.joinCode,
     roomId: session.liveblocksRoomId,
     classId: session.classId,
+    standaloneNativeRealtime: session.standaloneNativeRealtime === true,
     classLessonId: session.classLessonId,
     title: session.title,
     userId: participant.userId,

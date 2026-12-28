@@ -103,10 +103,12 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   let activeStudentIds: string[] | undefined;
-  const native = Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
+  const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
+  if (session.standaloneNativeRealtime && !nativeReady) return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
+  const native = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
   if (
     classroomRealtimeParticipantRegistryPilotEnabled() &&
-    session.classId &&
+    (session.classId || session.standaloneNativeRealtime) &&
     !VC_MEMBER_TOOL_TYPES.has(command.type) &&
     classroomRuntimeCommandRequiresRoster(command)
   ) {
@@ -124,7 +126,7 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const authorityKind = classroomRuntimeCommandAuthorityKind(command);
-  const authorityEnabled = Boolean(session.classId) && (
+  const authorityEnabled = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && (
     (authorityKind === "control" && classroomRealtimeAuthorityPilotEnabled()) ||
     (authorityKind === "tool" && classroomRealtimeToolAuthorityPilotEnabled())
   ) && (!classroomRuntimeCommandRequiresRoster(command) || activeStudentIds !== undefined);

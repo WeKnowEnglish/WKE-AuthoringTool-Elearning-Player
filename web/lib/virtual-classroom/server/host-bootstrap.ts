@@ -28,6 +28,7 @@ export type HostVirtualClassroomResult = {
   joinCode: string;
   roomId: string;
   classId: string | null;
+  standaloneNativeRealtime?: boolean;
   classLessonId: string | null;
   title: string;
   userId: string;
@@ -49,6 +50,7 @@ export async function ensureVirtualClassroomHostRoom(input: import("./legacy-hos
 export async function bootstrapVirtualClassroomHost(input: {
   teacher: { userId: string; displayName: string };
   classId: string | null;
+  standaloneNativeRealtime?: boolean;
   classLessonId?: string | null;
   title?: string;
   meetingSlotId?: string | null;
@@ -59,10 +61,15 @@ export async function bootstrapVirtualClassroomHost(input: {
   /** When true, do not end other active sessions for the class (reuse path handles that). */
   skipEndOthers?: boolean;
 }): Promise<HostVirtualClassroomResult> {
-  const nativeSupabaseShellRequested =
-    Boolean(input.classId) &&
-    classroomRealtimeNativeShellPilotEnabled() &&
+  const standaloneNativeRealtime = !input.classId && input.standaloneNativeRealtime === true &&
+    process.env.CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT === "true";
+  const authorityReady = classroomRealtimeNativeShellPilotEnabled() &&
     classroomRealtimeNativeShellAuthorityReady();
+  if (standaloneNativeRealtime && !authorityReady) {
+    throw new Error("Native classroom recovery is unavailable. Please retry.");
+  }
+  const nativeSupabaseShellRequested =
+    (Boolean(input.classId) || standaloneNativeRealtime) && authorityReady;
   if (!nativeSupabaseShellRequested) {
     const legacy = await import("./legacy-host-room");
     legacy.assertLegacyClassroomConfigured();
@@ -83,6 +90,7 @@ export async function bootstrapVirtualClassroomHost(input: {
   await createVirtualClassroomSession({
     id: sessionId,
     classId: input.classId,
+    ...(standaloneNativeRealtime ? { standaloneNativeRealtime: true } : {}),
     classLessonId,
     joinCode,
     liveblocksRoomId: roomId,
@@ -147,6 +155,7 @@ export async function bootstrapVirtualClassroomHost(input: {
     joinCode,
     roomId,
     classId: input.classId,
+    standaloneNativeRealtime,
     classLessonId,
     title,
     userId: input.teacher.userId,

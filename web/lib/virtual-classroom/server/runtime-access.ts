@@ -1,5 +1,6 @@
 import "server-only";
 import { getAppRole } from "@/lib/auth/roles";
+import { hasNativeStandaloneMember } from "@/lib/virtual-classroom/server/standalone-membership";
 import { createClient } from "@/lib/supabase/server";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
@@ -46,6 +47,19 @@ export function resolveVirtualClassroomRuntimeReader(input: {
   return null;
 }
 
+/** Native standalone rooms recover from Auth and the durable seat, not a cookie.
+ * Errors from the membership store remain retryable for the explicit restore route.
+ */
+export async function authorizeNativeStandaloneMember(session: VirtualClassroomSessionRecord) {
+  if (!session.standaloneNativeRealtime || session.classId || session.status !== "active" || session.endedAt) return null;
+  const auth = await createClient();
+  const { data: { user }, error } = await auth.auth.getUser();
+  if (error || !user || !getAppRole(user) || user.id === session.createdBy) return null;
+  if (!(await hasNativeStandaloneMember(session.id, user.id))) return null;
+  return { role: "member" as const, userId: user.id,
+    displayName: (user.user_metadata?.display_name as string | undefined)?.trim() || "Student" };
+}
+
 /** Recheck current account/ownership/enrollment before minting access or reading state. */
 export async function authorizeVirtualClassroomRuntimeReader(input: {
   session: VirtualClassroomSessionRecord;
@@ -55,6 +69,18 @@ export async function authorizeVirtualClassroomRuntimeReader(input: {
   allowEndedMetadata?: boolean;
 }): Promise<VirtualClassroomRuntimeReader | null> {
   if (!input.allowEndedMetadata && (input.session.status !== "active" || input.session.endedAt)) return null;
+  if (input.session.standaloneNativeRealtime) {
+    try {
+      // Native providers always use the current account, even if a stale cookie
+      // belongs to another account. A current owner alone has host authority.
+      try {
+        const teacher = await requireVirtualClassroomSessionHost(input.session);
+        return { role: "host", userId: teacher.userId, displayName: teacher.displayName };
+      } catch {
+        return await authorizeNativeStandaloneMember(input.session);
+      }
+    } catch { return null; }
+  }
   const reader = resolveVirtualClassroomRuntimeReader(input);
   if (!reader) return null;
   try {

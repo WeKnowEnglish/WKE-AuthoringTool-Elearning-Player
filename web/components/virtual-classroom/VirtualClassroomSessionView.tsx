@@ -721,7 +721,7 @@ function VirtualClassroomCompatibilityShell({ ctx }: { ctx: ClientContext }) {
 }
 
 function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
-  const nativeRequested = Boolean(ctx.classId) && classroomRealtimeNativeShellPilotEnabled();
+  const nativeRequested = ctx.standaloneNativeRealtime === true || (Boolean(ctx.classId) && classroomRealtimeNativeShellPilotEnabled());
   const [nativeAttempt, setNativeAttempt] = useState(0);
   const [nativeBootstrap, setNativeBootstrap] = useState<{
     ready: boolean;
@@ -750,6 +750,7 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
           nativeShellReady?: boolean;
           snapshot?: ClassroomRuntimeSnapshot;
         } | null;
+        if (ctx.standaloneNativeRealtime && payload?.nativeShellReady !== true) throw new Error("Native classroom is unavailable.");
         setNativeBootstrap({
           ready: response.ok && payload?.nativeShellReady === true,
           snapshot: response.ok ? payload?.snapshot ?? null : null,
@@ -761,7 +762,7 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
         }
       });
     return () => controller.abort();
-  }, [ctx.sessionId, nativeRequested, nativeAttempt]);
+  }, [ctx.sessionId, ctx.standaloneNativeRealtime, nativeRequested, nativeAttempt]);
 
   if (nativeBootstrap?.failed) return <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-slate-100 p-6 text-slate-700">
     <p role="alert">Couldn’t reconnect to this classroom. Retry to continue.</p>
@@ -807,7 +808,7 @@ export function VirtualClassroomSessionGate({ currentUserId }: { currentUserId?:
     const match = path.match(/virtual-classroom\/([^/]+)/i);
     const sessionIdFromPath = match?.[1] ? decodeURIComponent(match[1]) : "";
     const stored = getVirtualClassroomContext();
-    if (stored?.sessionId === sessionIdFromPath && (!currentUserId || stored.userId === currentUserId)) {
+    if (stored?.sessionId === sessionIdFromPath && !stored.standaloneNativeRealtime && (!currentUserId || stored.userId === currentUserId)) {
       setCtx(stored);
       setBootstrapped(true);
       return;

@@ -26,6 +26,8 @@ type Input = {
   displayName: string;
   role: "host" | "member";
   initialSnapshot?: ClassroomRuntimeSnapshot | null;
+  /** True only after server readiness chose the native shell. */
+  nativeShell?: boolean;
 };
 
 export type ClassroomRealtimeShadowHealth = {
@@ -33,6 +35,7 @@ export type ClassroomRealtimeShadowHealth = {
   snapshot: "idle" | "loading" | "loaded" | "failed";
   channel: "idle" | "connecting" | "connected" | "failed";
   recovery: ClassroomRecoveryState;
+  terminal?: "ended" | "denied";
   snapshotVersion: number | null;
   runtimeSnapshot: ClassroomRuntimeSnapshot | null;
   runtimePatch: ClassroomRuntimePatch | null;
@@ -47,7 +50,7 @@ export type ClassroomRealtimeShadowHealth = {
 export function useClassroomRealtimeShadowPresence(
   input: Input,
 ): ClassroomRealtimeShadowHealth {
-  const enabled = classroomRealtimeShadowModeEnabled() && Boolean(input.classId.trim());
+  const enabled = classroomRealtimeShadowModeEnabled() && (input.nativeShell === true || Boolean(input.classId.trim()));
   const initialSnapshot = input.initialSnapshot ?? null;
   const [health, setHealth] = useState<ClassroomRealtimeShadowHealth>({
     enabled,
@@ -85,6 +88,7 @@ export function useClassroomRealtimeShadowPresence(
     };
 
     const startReconnect = (reason: string) => {
+      if (disposed) return;
       reconnectPending = true;
       setHealth((current) => ({ ...current, recovery: "reconnecting" }));
       if (reconnectStartedAt != null) return;
@@ -143,7 +147,7 @@ export function useClassroomRealtimeShadowPresence(
     };
 
     const loadSnapshot = async (clearLivePatch = false, reconnectAttempt = false) => {
-      if (reconnectAttempt && reconnectLoadInFlight) return;
+      if (disposed || (reconnectAttempt && reconnectLoadInFlight)) return;
       if (reconnectAttempt) reconnectLoadInFlight = true;
       try {
         const response = await diagnosticFetch(
@@ -162,6 +166,21 @@ export function useClassroomRealtimeShadowPresence(
         const payload = (await response.json().catch(() => null)) as {
           snapshot?: ClassroomRuntimeSnapshot;
         } | null;
+        // Membership may be revoked while a browser is offline. Never keep
+        // rendering or consuming realtime data after a definitive server denial.
+        if (input.nativeShell && [401, 403, 410].includes(response.status)) {
+          if (disposed) return;
+          disposed = true;
+          if (refreshTimer) clearTimeout(refreshTimer);
+          setHealth((current) => ({
+            ...current, snapshot: "failed", channel: "idle", recovery: "failed",
+            terminal: response.status === 410 ? "ended" : "denied",
+            snapshotVersion: null, runtimeSnapshot: null, runtimePatch: null, participants: [],
+          }));
+          controller.abort();
+          void supabase.removeChannel(channel);
+          return;
+        }
         const nextSnapshot = payload?.snapshot;
         const nextVersion = nextSnapshot?.stateVersion;
         if (typeof nextVersion === "number") {
@@ -192,6 +211,7 @@ export function useClassroomRealtimeShadowPresence(
     };
 
     const scheduleSnapshotRefresh = (delayMs = 1_200) => {
+      if (disposed) return;
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
@@ -213,6 +233,7 @@ export function useClassroomRealtimeShadowPresence(
     window.addEventListener("online", handleOnline);
 
     channel.on("broadcast", { event: "runtime:updated" }, ({ payload }) => {
+      if (disposed) return;
       const event = payload as { sessionId?: unknown; stateVersion?: unknown };
       if (
         event.sessionId === input.sessionId &&
@@ -225,6 +246,7 @@ export function useClassroomRealtimeShadowPresence(
     });
 
     channel.on("broadcast", { event: "classroom:ended" }, ({ payload }) => {
+      if (disposed) return;
       const event = payload as { sessionId?: unknown; stateVersion?: unknown };
       if (event.sessionId !== input.sessionId || typeof event.stateVersion !== "number") return;
       if (latestObservedVersion !== null && event.stateVersion <= latestObservedVersion) return;
@@ -249,6 +271,7 @@ export function useClassroomRealtimeShadowPresence(
     });
 
     channel.on("broadcast", { event: "runtime:patch" }, ({ payload }) => {
+      if (disposed) return;
       const event = payload as ClassroomRealtimeEvent;
       if (event.type !== "runtime:patch" || event.sessionId !== input.sessionId || !event.patch) return;
       if (!shouldApplyRealtimeEvent(event, latestObservedVersion)) return;
@@ -332,7 +355,7 @@ export function useClassroomRealtimeShadowPresence(
       window.removeEventListener("online", handleOnline);
       void supabase.removeChannel(channel);
     };
-  }, [enabled, initialSnapshot, input.classId, input.displayName, input.role, input.sessionId, input.userId]);
+  }, [enabled, initialSnapshot, input.classId, input.displayName, input.nativeShell, input.role, input.sessionId, input.userId]);
 
   return health;
 }

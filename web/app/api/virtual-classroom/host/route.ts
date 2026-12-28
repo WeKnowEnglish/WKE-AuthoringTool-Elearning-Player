@@ -17,6 +17,7 @@ type Body = {
   title?: string;
   /** Omit or null for a one-off session (guest students allowed). */
   classId?: string | null;
+  nativeStandaloneSupported?: boolean;
   classLessonId?: string | null;
 };
 
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
         bootstrapVirtualClassroomHost({
           teacher,
           classId,
+          standaloneNativeRealtime: body.nativeStandaloneSupported === true,
           classLessonId,
           title: body.title,
           sessionKind: classId ? "extra" : "extra",
@@ -105,6 +107,7 @@ export async function POST(request: Request) {
         joinCode: hosted.joinCode,
         roomId: hosted.roomId,
         classId: hosted.classId,
+        standaloneNativeRealtime: hosted.standaloneNativeRealtime === true,
         classLessonId: hosted.classLessonId,
         title: hosted.title,
         userId: hosted.userId,

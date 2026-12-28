@@ -14,9 +14,11 @@ import {
   classroomRealtimeNativeShellPilotEnabled,
 } from "@/lib/classroom-realtime/shadow-mode";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
+import { admitNativeStandaloneMember } from "@/lib/virtual-classroom/server/standalone-membership";
 
 type Body = {
   joinCode?: string;
+  nativeStandaloneSupported?: boolean;
 };
 
 export async function POST(request: Request) {
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
     if (!session) {
       return NextResponse.json({ error: "Session not found." }, { status: 404 });
     }
-    if (session.status !== "active") {
+    if (session.status !== "active" || session.endedAt) {
       return NextResponse.json(
         { error: "This Virtual Classroom session has ended." },
         { status: 410 },
@@ -79,12 +81,18 @@ export async function POST(request: Request) {
       roomId: session.liveblocksRoomId,
       classId: session.classId,
     });
-    const nativeSupabaseShell =
-      Boolean(session.classId) &&
-      classroomRealtimeNativeShellPilotEnabled() &&
-      classroomRealtimeNativeShellAuthorityReady();
-    if (nativeSupabaseShell && !(await getClassroomRuntimeSnapshot(session.id))) {
-      return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
+    if (session.standaloneNativeRealtime && body.nativeStandaloneSupported !== true) {
+      return NextResponse.json({ error: "Refresh your classroom page before joining." }, { status: 409 });
+    }
+    const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
+    if (session.standaloneNativeRealtime && !nativeReady) {
+      return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
+    }
+    const nativeSupabaseShell = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
+    if (nativeSupabaseShell) {
+      const snapshot = await getClassroomRuntimeSnapshot(session.id).catch(() => null);
+      if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
+      if (snapshot.status === "ended") return NextResponse.json({ error: "This classroom has ended." }, { status: 410 });
     }
     if (!nativeSupabaseShell) {
       try {
@@ -119,7 +127,12 @@ export async function POST(request: Request) {
     }
 
     try {
-      if (!nativeSupabaseShell) {
+      if (session.standaloneNativeRealtime) {
+        const admitted = await timer.measure("admitNativeStandalone", () =>
+          admitNativeStandaloneMember(session.id, joinCode, userId),
+        );
+        if (!admitted) return NextResponse.json({ error: "Classroom admission was denied." }, { status: 403 });
+      } else if (!nativeSupabaseShell) {
         const { ensureVcMember } = await import("@/lib/virtual-classroom/server/liveblocks-session");
         await timer.measure("ensureMember", () =>
           ensureVcMember({
@@ -132,7 +145,7 @@ export async function POST(request: Request) {
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not join session.";
-      return NextResponse.json({ error: message }, { status: 404 });
+      return NextResponse.json({ error: session.standaloneNativeRealtime ? "Classroom admission is temporarily unavailable. Please retry." : message }, { status: session.standaloneNativeRealtime ? 503 : 404 });
     }
 
     const memberToken = encodeVcMemberToken({
@@ -149,6 +162,7 @@ export async function POST(request: Request) {
       joinCode: session.joinCode,
       roomId: session.liveblocksRoomId,
       classId: session.classId,
+      standaloneNativeRealtime: session.standaloneNativeRealtime === true,
       title: session.title,
       userId,
       displayName,

@@ -23,6 +23,7 @@ function mapRow(row: Record<string, unknown>): VirtualClassroomSessionRecord {
   return {
     id: row.id as string,
     classId: (row.class_id as string | null) ?? null,
+    standaloneNativeRealtime: row.standalone_native_realtime === true,
     classLessonId: (row.class_lesson_id as string | null) ?? null,
     lessonReleaseId: (row.lesson_release_id as string | null) ?? null,
     joinCode: (row.join_code as string) ?? "",
@@ -83,6 +84,7 @@ export async function endActiveOneOffSessionsForTeacher(teacherId: string): Prom
 export type CreateVirtualClassroomSessionInput = {
   id: string;
   classId: string | null;
+  standaloneNativeRealtime?: boolean;
   classLessonId?: string | null;
   joinCode: string;
   liveblocksRoomId: string;
@@ -109,6 +111,7 @@ export async function createVirtualClassroomSession(
   const { error } = await supabase.from("class_sessions").upsert({
     id: input.id,
     class_id: input.classId,
+    ...(input.standaloneNativeRealtime === true ? { standalone_native_realtime: true } : {}),
     class_lesson_id: input.classLessonId ?? null,
     join_code: input.joinCode,
     liveblocks_room_id: input.liveblocksRoomId,

@@ -13,15 +13,17 @@ import { classroomRealtimeLifecycleAuthorityPilotEnabled, classroomRealtimeNativ
 export async function finalizeVirtualClassroomSessionClose(
   session: Pick<
     VirtualClassroomSessionRecord,
-    "id" | "status" | "liveblocksRoomId" | "classId"
+    "id" | "status" | "liveblocksRoomId" | "classId" | "standaloneNativeRealtime"
   >,
   actorUserId: string,
 ): Promise<void> {
   if (session.status === "ended") return;
 
-  const lifecycleAuthority = Boolean(session.classId) &&
-    classroomRealtimeLifecycleAuthorityPilotEnabled();
-  const native = Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
+  // A persistent native room must still be terminable if rollout flags change.
+  const lifecycleAuthority = session.standaloneNativeRealtime === true ||
+    (Boolean(session.classId) && classroomRealtimeLifecycleAuthorityPilotEnabled());
+  const native = session.standaloneNativeRealtime === true ||
+    (Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady());
   if (lifecycleAuthority) {
     const endedSnapshot = await endClassroomRuntimeSnapshot({
       sessionId: session.id,

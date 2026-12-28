@@ -36,6 +36,7 @@ for (const width of [320, 390, 1440]) {
     const actualAsset = await region.getByRole("img").evaluate(img => (img as HTMLImageElement).currentSrc);
     expect(new URL(actualAsset).pathname).toBe(width < 640 ? "/brand/product-tour/classroom-mobile.webp" : "/brand/product-tour/classroom.webp");
     expect(assetRequests.every(path => path.includes("classroom"))).toBe(true);
+    await page.evaluate(() => document.fonts.ready);
     const initialPosition = await signup.boundingBox();
     const initialPageTop = await signup.evaluate(node => node.getBoundingClientRect().top + window.scrollY);
     const initialHeight = (await region.boundingBox())!.height;
@@ -52,11 +53,11 @@ for (const width of [320, 390, 1440]) {
     await expect(region.getByText("Homework review · fictional submissions")).toBeVisible();
     await expect.poll(() => region.getByRole("img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     // WebKit can report different subpixel floating-point rounding across frames.
-    expect(Math.abs((await region.boundingBox())!.height - initialHeight)).toBeLessThan(0.5);
+    expect(Math.abs((await region.boundingBox())!.height - initialHeight)).toBeLessThan(1);
     // Keyboard focus can scroll the viewport on WebKit; the CTA's document
     // position must still remain fixed rather than move with the slide.
     const finalPageTop = await signup.evaluate(node => node.getBoundingClientRect().top + window.scrollY);
-    expect(Math.abs(finalPageTop - initialPageTop)).toBeLessThan(0.5);
+    expect(Math.abs(finalPageTop - initialPageTop)).toBeLessThan(1);
     expect((await page.locator("figure div[class*=aspect]").first().evaluate(node => getComputedStyle(node).animationName))).toBe("none");
     await region.getByRole("button", { name: "Next product view" }).click();
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");

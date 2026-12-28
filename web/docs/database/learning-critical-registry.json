@@ -890,11 +890,18 @@
         "session_id -> class_sessions.id"
       ],
       "access": "service role only; authorized routes provide projections",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/secret-roles/server/persistence.ts",
-        "app/api/secret-roles/[roundId]/host/route.ts"
-      ]
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "retirement": {
+        "reason": "Legacy Secret Roles runtime routes and persistence were deleted in 79cf0a62. No remaining production API or library refers to these SQL objects; historical discriminants are retained, not readers.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/155_secret_role_rounds.sql",
+          "docs/deferred-live-features-retirement.md"
+        ]
+      },
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review."
     },
     {
       "name": "public.secret_role_cards",
@@ -911,11 +918,18 @@
         "round_id -> secret_role_rounds.id"
       ],
       "access": "service role only; never shared in classroom realtime state",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/secret-roles/server/persistence.ts",
-        "app/api/secret-roles/[roundId]/me/route.ts"
-      ]
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "retirement": {
+        "reason": "Legacy Secret Roles runtime routes and persistence were deleted in 79cf0a62. No remaining production API or library refers to these SQL objects; historical discriminants are retained, not readers.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/155_secret_role_rounds.sql",
+          "docs/deferred-live-features-retirement.md"
+        ]
+      },
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review."
     },
     {
       "name": "public.secret_role_assignments",
@@ -933,11 +947,18 @@
         "(round_id, card_id) -> secret_role_cards(round_id, id)"
       ],
       "access": "service role only; student route selects by signed participant id",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/secret-roles/server/persistence.ts",
-        "lib/secret-roles/server/access.ts"
-      ]
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "retirement": {
+        "reason": "Legacy Secret Roles runtime routes and persistence were deleted in 79cf0a62. No remaining production API or library refers to these SQL objects; historical discriminants are retained, not readers.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/155_secret_role_rounds.sql",
+          "docs/deferred-live-features-retirement.md"
+        ]
+      },
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review."
     },
     {
       "name": "public.secret_role_responses",
@@ -953,11 +974,18 @@
         "round_id -> secret_role_rounds.id"
       ],
       "access": "service role only; teacher receives round-scoped overview",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/secret-roles/server/persistence.ts",
-        "app/api/secret-roles/[roundId]/response/route.ts"
-      ]
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "retirement": {
+        "reason": "Legacy Secret Roles runtime routes and persistence were deleted in 79cf0a62. No remaining production API or library refers to these SQL objects; historical discriminants are retained, not readers.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/155_secret_role_rounds.sql",
+          "docs/deferred-live-features-retirement.md"
+        ]
+      },
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review."
     },
     {
       "name": "public.create_secret_role_round",
@@ -974,10 +1002,18 @@
         "atomically writes round, cards, and assignments"
       ],
       "access": "service role only",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/secret-roles/server/persistence.ts"
-      ]
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "retirement": {
+        "reason": "Legacy Secret Roles runtime routes and persistence were deleted in 79cf0a62. No remaining production API or library refers to these SQL objects; historical discriminants are retained, not readers.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/155_secret_role_rounds.sql",
+          "docs/deferred-live-features-retirement.md"
+        ]
+      },
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review."
     },
     {
       "name": "public.join_class_by_code",
@@ -1560,15 +1596,18 @@
         "round_id -> whiteboard_rounds.id"
       ],
       "access": "service-only; no browser table grants",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/whiteboard/server/commands.ts",
-        "lib/whiteboard/server/persistence.ts"
-      ],
-      "pendingCallSites": [
-        "lib/whiteboard/server/submission-authority.ts"
-      ],
-      "rollout": "Application consumers retained in the preserved onboarding/feature checkout; not deployed by this maintenance branch."
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review.",
+      "retirement": {
+        "reason": "Legacy whiteboard command consumers were removed. Remaining references to the SQL provenance RPCs are synthetic database tests, not live application readers/writers. Existing SQL and historical provenance evidence remain.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/160_whiteboard_submission_provenance.sql",
+          "scripts/test-teacher-onboarding-db.mjs"
+        ]
+      }
     },
     {
       "name": "public.whiteboard_board_authority",
@@ -1585,15 +1624,18 @@
         "round_id -> whiteboard_rounds.id"
       ],
       "access": "service-only; no browser table grants",
-      "usage": "confirmed",
-      "callSites": [
-        "lib/whiteboard/server/commands.ts",
-        "lib/whiteboard/server/persistence.ts"
-      ],
-      "pendingCallSites": [
-        "lib/whiteboard/server/submission-authority.ts"
-      ],
-      "rollout": "Application consumers retained in the preserved onboarding/feature checkout; not deployed by this maintenance branch."
+      "usage": "retired_no_runtime",
+      "callSites": [],
+      "rollout": "No current runtime consumer found. Preserve data and SQL until independently authorized and verified retention review.",
+      "retirement": {
+        "reason": "Legacy whiteboard command consumers were removed. Remaining references to the SQL provenance RPCs are synthetic database tests, not live application readers/writers. Existing SQL and historical provenance evidence remain.",
+        "retainData": true,
+        "evidence": [
+          "docs/database/retired-classroom-objects.md",
+          "supabase/migrations/160_whiteboard_submission_provenance.sql",
+          "scripts/test-teacher-onboarding-db.mjs"
+        ]
+      }
     },
     {
       "name": "public.whiteboard_current_actor_role",

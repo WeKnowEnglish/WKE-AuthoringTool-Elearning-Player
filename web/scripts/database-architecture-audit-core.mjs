@@ -237,7 +237,19 @@ export function validateRegistry(
     if (!Array.isArray(entry.relationships)) {
       findings.push(issue("missing_registry_relationships", "P1", true, key, "Relationships must be an array."));
     }
-    if (!Array.isArray(entry.callSites) || entry.callSites.length === 0) {
+    if (entry.usage === "retired_no_runtime") {
+      // Historical SQL and data stay registered and security-audited. A removed
+      // application reader is not a fake call site or permission to drop data.
+      const retirement = entry.retirement;
+      if (!Array.isArray(entry.callSites) || entry.callSites.length !== 0 ||
+          !retirement || typeof retirement.reason !== "string" || !retirement.reason.trim() ||
+          retirement.retainData !== true || !Array.isArray(retirement.evidence) ||
+          retirement.evidence.length === 0 || retirement.evidence.some(path => typeof path !== "string" || !path.trim() || !pathExists(path))) {
+        findings.push(issue("invalid_retired_registry_entry", "P1", true, key, "Retired runtime objects require empty call sites, a reason, retained data, and existing evidence paths."));
+      } else {
+        findings.push(issue("retired_object_requires_retention_review", "P3", false, key, "No current runtime consumer identified; preserve objects and data pending separate verified retention review."));
+      }
+    } else if (!Array.isArray(entry.callSites) || entry.callSites.length === 0) {
       findings.push(issue("missing_registry_call_sites", "P1", true, key, "At least one call site is required."));
     } else {
       for (const callSite of entry.callSites) {

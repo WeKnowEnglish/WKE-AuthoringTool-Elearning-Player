@@ -285,3 +285,37 @@ describe("learning-critical registry validation", () => {
     );
   });
 });
+
+describe("retired SQL object registry evidence", () => {
+  const retiredEntry = () => ({
+    ...completeRegistry().objects[0],
+    usage: "retired_no_runtime",
+    callSites: [],
+    retirement: { reason: "Removed application launcher; preserve historical evidence.", retainData: true, evidence: ["docs/retirement.md"] },
+  });
+  it("records an advisory and keeps the object in linked schema validation", () => {
+    const registry = completeRegistry();
+    registry.objects[0] = retiredEntry();
+    const findings = validateRegistry(registry, { latestMigration: "147", snapshot: blankSnapshot(), pathExists: () => true });
+    expect(findings).toContainEqual(expect.objectContaining({ code: "retired_object_requires_retention_review", blocking: false }));
+    expect(findings).toContainEqual(expect.objectContaining({ code: "registered_object_missing", subject: registry.objects[0].name, blocking: true }));
+    expect(findings).not.toContainEqual(expect.objectContaining({ code: "missing_registry_call_sites" }));
+  });
+  it.each([
+    { callSites: ["lib/runtime.ts"] },
+    { retirement: { reason: "", retainData: true, evidence: ["docs/retirement.md"] } },
+    { retirement: { reason: "retired", retainData: false, evidence: ["docs/retirement.md"] } },
+    { retirement: { reason: "retired", retainData: true, evidence: ["missing.md"] } },
+  ])("rejects unsupported retirement claims (%j)", (replacement) => {
+    const registry = completeRegistry();
+    registry.objects[0] = { ...retiredEntry(), ...replacement };
+    expect(validateRegistry(registry, { latestMigration: "147", pathExists: path => path !== "missing.md" }))
+      .toContainEqual(expect.objectContaining({ code: "invalid_retired_registry_entry", blocking: true }));
+  });
+  it("still blocks absent runtime callsites on ordinary entries", () => {
+    const registry = completeRegistry();
+    registry.objects[0].callSites = [];
+    expect(validateRegistry(registry, { latestMigration: "147" }))
+      .toContainEqual(expect.objectContaining({ code: "missing_registry_call_sites", blocking: true }));
+  });
+});

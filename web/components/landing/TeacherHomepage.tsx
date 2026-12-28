@@ -33,7 +33,7 @@ export function TeacherHomepage() {
       <section aria-labelledby="home-heading" className={`${shell} pt-4 pb-2 sm:pt-10 sm:pb-6`}>
         <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-12">
           <div className="min-w-0">
-            <h1 id="home-heading" className="font-serif text-[clamp(2rem,4.6vw,4.125rem)] leading-[1.07] font-bold tracking-tight text-[#142e42] sm:max-w-[17ch]">
+            <h1 id="home-heading" tabIndex={-1} className="font-serif text-[clamp(2rem,4.6vw,4.125rem)] leading-[1.07] font-bold tracking-tight text-[#142e42] sm:max-w-[17ch]">
               An online ESL classroom built for teachers.
             </h1>
             <p className="mt-3 max-w-[39ch] text-[clamp(1rem,1.6vw,1.25rem)] leading-6 text-[#385367] sm:mt-4 sm:leading-relaxed">

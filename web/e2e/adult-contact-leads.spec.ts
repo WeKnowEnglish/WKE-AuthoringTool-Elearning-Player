@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const width of [320, 390, 1440]) {
-  test(`adult opt-in is explicit and optional at ${width}px`, async ({ page, baseURL }) => {
+  test(`adult opt-in is explicit and optional at ${width}px`, async ({ page, baseURL }, testInfo) => {
     const origin = new URL(baseURL!).origin;
     const bodies: unknown[] = [];
     let fail = true;
@@ -17,20 +17,25 @@ for (const width of [320, 390, 1440]) {
     await page.goto("/?utm_source=marketing_qa");
     const signup = page.getByRole("link", { name: "Create a free teacher account" });
     await expect(signup).toBeVisible();
-    const trigger = page.getByRole("button", { name: "Get free resources" });
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await trigger.click();
+    await expect(page.getByRole("button", { name: "Get free resources" })).toHaveCount(0);
+    await signup.focus();
+    const prompt = page.getByRole("complementary", { name: "Find your next step" });
     const dialog = page.getByRole("dialog", { name: "Find your next step." });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Close contact form" })).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(trigger).toBeFocused();
     await expect(dialog).toHaveCount(0);
-    await trigger.click();
+    await expect(prompt).toBeVisible({ timeout: 15000 });
+    await expect(signup).toBeFocused();
+    expect((await prompt.boundingBox())!.height).toBeLessThan(844 / 3);
+    await expect(prompt.getByText("Not now", { exact: true })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("initial-prompt.png") });
+    await expect(prompt.locator("input")).toHaveCount(0);
+    await expect(prompt.getByRole("button")).toHaveCount(5);
+    await prompt.getByRole("button", { name: "Teach online" }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Not now, close contact form" })).toBeFocused();
     const form = dialog.getByRole("form", { name: "Email contact request" });
     await expect(form.getByRole("radio")).toHaveCount(4);
-    await expect(form.getByRole("radio", { name: "Teach online" })).not.toBeChecked();
-    await form.getByRole("radio", { name: "Teach online" }).check();
+    await expect(form.getByRole("radio", { name: "Teach online" })).toBeChecked();
+    await page.screenshot({ path: testInfo.outputPath("expanded-email-dialog.png") });
     const email = form.getByLabel("Your email address");
     const checkbox = form.getByRole("checkbox");
     await expect(checkbox).not.toBeChecked();
@@ -45,12 +50,13 @@ for (const width of [320, 390, 1440]) {
     await form.getByRole("button", { name: "Send contact request" }).click();
     await expect(dialog.getByRole("status")).toContainText("No account was created");
     await expect(dialog.getByRole("heading", { name: "Request received." })).toBeFocused();
-    await dialog.getByRole("button", { name: "Close contact form" }).click();
-    await expect(trigger).toBeFocused();
-    await trigger.click();
-    await expect(form.getByLabel("Your email address")).toHaveValue("");
-    await expect(form.getByRole("checkbox")).not.toBeChecked();
-    await dialog.getByRole("button", { name: "Close contact form" }).click();
+    await dialog.getByRole("button", { name: "Not now, close contact form" }).click();
+    await expect(signup).toBeFocused();
+    await expect(prompt).toHaveCount(0);
+    await page.reload();
+    await page.waitForTimeout(4400);
+    await expect(prompt).toHaveCount(0);
+    await expect(dialog).toHaveCount(0);
     expect(bodies).toHaveLength(2);
     expect(bodies[1]).toEqual({ email: "opted@example.test", purpose: "teacher_beta", placement: "homepage", consent: true, website: "" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

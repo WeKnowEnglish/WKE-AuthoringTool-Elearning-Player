@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+
+// Unrelated homepage journeys run after the optional interest prompt has been dismissed.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem("wke:homepage-lead-prompt:v1", "shown")); });
 for (const width of [320, 1440]) {
   test(`teachers can discover the full platform at ${width}px`, async ({ page, request, baseURL }) => {
     const origin = new URL(baseURL!).origin;

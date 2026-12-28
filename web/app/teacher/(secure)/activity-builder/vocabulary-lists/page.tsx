@@ -5,7 +5,7 @@ import { BetaVocabularyWorkspace } from "@/components/teacher/beta/BetaVocabular
 import { listTeacherClassOptions } from "@/lib/data/teacher-classes";
 import { VocabularyListWorkspace } from "@/components/teacher/activity-builder/VocabularyListWorkspace";
 import { studioOriginFromEnv } from "@/lib/activity-builder/catalog";
-import { isTeacherBeta, isTeacherLight } from "@/lib/auth/roles";
+import { isTeacher, isTeacherBeta, isTeacherLight } from "@/lib/auth/roles";
 import { listPublishedPlatformSearchEntries } from "@/lib/data/platform-lexicon";
 import { listMasterLexiconOverrides } from "@/lib/data/platform-lexicon-overrides";
 import { listTeacherLexiconEntries } from "@/lib/data/teacher-lexicon";
@@ -18,13 +18,15 @@ import { getPrimaryVocabularySearchEntries } from "@/lib/vocabulary/primary-cand
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherVocabularyListsPage({ searchParams }: { searchParams: Promise<{ activity?: string; draft?: string; stage?: string; advanced?: string; variant?: string }> }) {
-  const { activity, draft, stage, advanced, variant } = await searchParams;
+export default async function TeacherVocabularyListsPage({ searchParams }: { searchParams: Promise<{ activity?: string; draft?: string; stage?: string; advanced?: string; variant?: string; guided?: string }> }) {
+  const { activity, draft, stage, advanced, variant, guided } = await searchParams;
   const supabase = await createClient();
   const { data: { user: betaUser } } = await supabase.auth.getUser();
-  if (isTeacherBeta(betaUser) && betaUser?.id && advanced !== "1") {
+  // The chooser opts all approved teachers into the existing guided editor.
+  // Direct full-editor links keep their legacy behavior; advanced always wins.
+  if (isTeacher(betaUser) && betaUser?.id && advanced !== "1" && (isTeacherBeta(betaUser) || guided === "1")) {
     const classes = await listTeacherClassOptions().then(items=>({items,failed:false}),()=>({items:[],failed:true}));
-    return <BetaVocabularyEditorSession ownerId={betaUser.id} activityId={activity} draftId={draft}><BetaVocabularyWorkspace ownerId={betaUser.id} activityId={activity} draftId={draft} initialStage={stage} initialVariant={variant} classes={classes.items} classLoadError={classes.failed} /></BetaVocabularyEditorSession>;
+    return <BetaVocabularyEditorSession ownerId={betaUser.id} activityId={activity} draftId={draft}><BetaVocabularyWorkspace ownerId={betaUser.id} activityId={activity} draftId={draft} initialStage={stage} initialVariant={variant} guidedEntry={guided === "1"} classes={classes.items} classLoadError={classes.failed} /></BetaVocabularyEditorSession>;
   }
   const [teacherLexicon, publishedPlatform, masterOverrides, user] = await Promise.all([
     listTeacherLexiconEntries().catch(() => []),
@@ -55,5 +57,5 @@ export default async function TeacherVocabularyListsPage({ searchParams }: { sea
       />
     </div>
   );
-  return isTeacherBeta(user)&&user?.id ? <BetaVocabularyEditorSession ownerId={user.id} activityId={activity} draftId={draft}>{workspace}</BetaVocabularyEditorSession> : workspace;
+  return isTeacher(user)&&(isTeacherBeta(user)||guided==="1")&&user?.id ? <BetaVocabularyEditorSession ownerId={user.id} activityId={activity} draftId={draft}>{workspace}</BetaVocabularyEditorSession> : workspace;
 }

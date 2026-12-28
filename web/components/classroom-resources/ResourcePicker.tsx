@@ -5,10 +5,10 @@ import { FileText, Presentation } from 'lucide-react';
 import { resourceRequest } from '@/lib/classroom-resources/client';
 import type { ResourceRecord, ResourceKind, ResourceSummary } from '@/lib/classroom-resources/model';
 
-export function ResourcePicker({ roomId, onSelect, disabled = false }: { roomId?: string; onSelect: (id: string) => Promise<void>; disabled?: boolean }) {
+export function ResourcePicker({ roomId, onSelect, disabled = false, initialKind = null }: { roomId?: string; onSelect: (id: string) => Promise<void>; disabled?: boolean; initialKind?: ResourceKind | null }) {
   const [items, setItems] = useState<ResourceSummary[]>([]);
-  const [kind, setKind] = useState<ResourceKind | null>(null);
-  const [title, setTitle] = useState('');
+  const [kind, setKind] = useState<ResourceKind | null>(roomId ? null : initialKind);
+  const [title, setTitle] = useState(!roomId && initialKind ? initialKind === 'document' ? 'Shared document' : 'Presentation' : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -26,8 +26,8 @@ export function ResourcePicker({ roomId, onSelect, disabled = false }: { roomId?
   const button = 'flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-950 disabled:opacity-40';
   return <div className="space-y-3">
     <div className="grid grid-cols-2 gap-2">
-      <button type="button" className={button} disabled={busy || disabled} onClick={() => { setKind('document'); setTitle('Shared document'); }}><FileText size={18} aria-hidden />Shared document</button>
-      <button type="button" className={button} disabled={busy || disabled} onClick={() => { setKind('presentation'); setTitle('Presentation'); }}><Presentation size={18} aria-hidden />Presentation</button>
+      <button type="button" className={button} aria-pressed={kind === 'document'} disabled={busy || disabled} onClick={() => { setKind('document'); setTitle('Shared document'); }}><FileText size={18} aria-hidden />Shared document</button>
+      <button type="button" className={button} aria-pressed={kind === 'presentation'} disabled={busy || disabled} onClick={() => { setKind('presentation'); setTitle('Presentation'); }}><Presentation size={18} aria-hidden />Presentation</button>
     </div>
     {kind ? <form className="flex flex-wrap items-end gap-2" onSubmit={async event => {
       event.preventDefault(); setBusy(true); setError('');

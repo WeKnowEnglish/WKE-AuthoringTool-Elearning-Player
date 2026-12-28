@@ -37,6 +37,7 @@ export default async function TeacherSecureLayout({
 
   return (
     <TeacherSecureShell
+      userId={user.id}
       userEmail={user.email ?? ""}
       teacherTier={getTeacherTier(user) ?? "light"}
       teacherBeta={isTeacherBeta(user)}

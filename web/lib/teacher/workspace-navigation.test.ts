@@ -13,7 +13,7 @@ describe("shared teacher destination inventory", () => {
       "/teacher/activity-builder/vocabulary-lists", "/teacher/activity-builder/quizzes",
       "/teacher/activity-builder/hotspots", "/teacher/activity-builder",
       "/teacher/libraries/course-map", "/teacher/media", "/teacher/dictionary/review",
-      "/teacher/grammar", "/teacher/virtual-classroom/host", "/teacher/messages",
+      "/teacher/grammar", "/teacher/virtual-classroom/host", "/teacher/messages", "/teacher/tools",
     ]));
     expect(paths(groups("plus"))).not.toContain("/live-game/host");
   });
@@ -26,10 +26,13 @@ describe("shared teacher destination inventory", () => {
     expect(beta).toEqual(expect.arrayContaining(["/teacher/beta/live", "/teacher", "/teacher/beta/create", "/teacher/activities"]));
     expect(beta).not.toContain("/teacher/classes?space=1");
     expect(beta).not.toContain("/teacher/admin");
+    expect(beta).toContain("/teacher/tools");
+    expect(light).toContain("/teacher/tools");
     expect(paths(groups("plus", false, true))).toEqual(expect.arrayContaining(["/teacher/admin", "/teacher/media/comic"]));
     expect(paths(groups("plus"))).not.toContain("/teacher/media/comic");
   });
   it("selects the most specific route and preserves query and legacy destinations", () => {
+    expect(activeTeacherDestination(groups("light", true), "/teacher/tools", "")).toBe("/teacher/tools");
     expect(activeTeacherDestination(groups("plus"), "/teacher/classes", "space=1")).toBe("/teacher/classes?space=1");
     expect(activeTeacherDestination(groups("plus"), "/teacher/classes/id", "tab=lesson")).toBe("/teacher/plan");
     expect(activeTeacherDestination(groups("plus"), "/teacher/media/comic", "")).toBe("/teacher/media");

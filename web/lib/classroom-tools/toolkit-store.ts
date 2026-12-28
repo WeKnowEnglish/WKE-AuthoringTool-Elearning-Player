@@ -1,320 +1,129 @@
-/**
- * Sticky teacher toolkit state (non-live).
- * Persists in localStorage so it survives refresh, new tabs, and browser minimize.
- */
+/** Teacher-only local adapter for shared classroom tool commands. No network transport. */
+import { createEmptyRandomiser, configureRandomiser, rollDice, clearLastRoll, type DicePreset, type RandomiserState } from "@/lib/classroom-tools/dice";
+import { createEmptyPickerState, pickStudents, resetPickerCycle, syncPickerRoster, setPickerExcluded, type PickerMode } from "@/lib/classroom-tools/picker";
+import { createIdleGlobalTimer, normalizeGlobalTimerState, maybeExpireCountdown, pauseGlobalTimer, resetGlobalTimer, resumeGlobalTimer, setGlobalTimerMode, startGlobalTimer, addGlobalTime } from "@/lib/classroom-tools/timer";
+import { createEmptyGroupSet, generateRandomGroups, shuffleUnlockedGroups, saveCurrentAsPrevious, restorePreviousGroups, moveStudentBetweenGroups, renameGroup, setGroupLeader, toggleGroupLock, type GroupSizeMode } from "@/lib/virtual-classroom/tools/groups";
 
-import {
-  createEmptyPickerState,
-  pickStudents,
-  resetPickerCycle,
-  syncPickerRoster,
-  type StudentPickerState,
-} from "@/lib/classroom-tools/picker";
-import {
-  createIdleGlobalTimer,
-  maybeExpireCountdown,
-  pauseGlobalTimer,
-  resetGlobalTimer,
-  resumeGlobalTimer,
-  setGlobalTimerMode,
-  startGlobalTimer,
-  type GlobalTimerMode,
-  type GlobalTimerState,
-} from "@/lib/classroom-tools/timer";
+export type ToolkitToolId = "timer" | "picker" | "dice" | "groups" | "board";
+export type LocalMember = { id: string; name: string; role: "member" };
 
-export type ToolkitToolId = "timer" | "picker" | "board";
-
-export type TeacherToolkitState = {
-  /** Toolkit stays available (FAB or panel) until dismissed. */
-  sticky: boolean;
-  /** Full panel vs compact FAB. */
-  expanded: boolean;
-  activeTool: ToolkitToolId;
-  /** Panel top-left in viewport px. */
-  x: number;
-  y: number;
-  timer: GlobalTimerState;
-  timerMinutes: number;
-  picker: StudentPickerState;
-  pickerDraft: string;
-};
-
-const STORAGE_KEY = "wke.teacher.toolkit.v2";
-const LEGACY_SESSION_KEY = "wke.teacher.toolkit.v1";
-
-const DEFAULT_STATE: TeacherToolkitState = {
-  sticky: false,
-  expanded: false,
-  activeTool: "timer",
-  x: 24,
-  y: 88,
-  timer: createIdleGlobalTimer(60_000),
-  timerMinutes: 1,
-  picker: createEmptyPickerState([]),
-  pickerDraft: "",
-};
-
-function clampPosition(x: number, y: number): { x: number; y: number } {
-  if (typeof window === "undefined") return { x, y };
-  const maxX = Math.max(8, window.innerWidth - 80);
-  const maxY = Math.max(8, window.innerHeight - 80);
+function initial() {
   return {
-    x: Math.min(maxX, Math.max(8, x)),
-    y: Math.min(maxY, Math.max(8, y)),
+    sticky: false, expanded: false, activeTool: "timer" as ToolkitToolId,
+    timer: { ...createIdleGlobalTimer(), visibleToStudents: false },
+    picker: createEmptyPickerState([]), randomiser: { ...createEmptyRandomiser(), visibility: "teacher" } as RandomiserState,
+    groupSet: createEmptyGroupSet(), members: [] as LocalMember[], pickerDraft: "",
   };
 }
+export type TeacherToolkitState = ReturnType<typeof initial>;
+export type ToolCommand = Record<string, unknown>;
 
-function parseLabels(draft: string): string[] {
-  return [
-    ...new Set(
-      draft
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean),
-    ),
-  ].slice(0, 200);
+function integer(value: unknown, fallback: number, min: number, max: number) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
 }
-
-function parseTool(value: unknown): ToolkitToolId {
-  if (value === "picker" || value === "board") return value;
-  // Legacy toolkit id from collaborative whiteboard experiment
-  if (value === "whiteboard") return "board";
-  return "timer";
+export function parseLocalMembers(draft: string): LocalMember[] {
+  const counts = new Map<string, number>();
+  return draft.split(/\r?\n/).map(line => line.trim().slice(0, 80)).filter(Boolean).slice(0, 200).map(name => {
+    const count = (counts.get(name) ?? 0) + 1;
+    counts.set(name, count);
+    // JSON tuple avoids collisions between names containing delimiters.
+    return { id: JSON.stringify([name, count]), name: count > 1 ? `${name} (${count})` : name, role: "member" };
+  });
 }
-
-function readStored(): Partial<TeacherToolkitState> | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw =
-      window.localStorage.getItem(STORAGE_KEY) ??
-      window.sessionStorage.getItem(LEGACY_SESSION_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as Partial<TeacherToolkitState> & {
-      open?: boolean;
-      minimized?: boolean;
-      activeTool?: string;
-    };
-  } catch {
-    return null;
+export function applyLocalRoster(state: TeacherToolkitState): TeacherToolkitState {
+  const members = parseLocalMembers(state.pickerDraft);
+  const ids = members.map(m => m.id);
+  const picker = syncPickerRoster(state.picker, ids);
+  const same = state.members.length === members.length && state.members.every((m, i) => m.id === members[i]?.id);
+  return { ...state, members, picker, groupSet: same ? state.groupSet : createEmptyGroupSet() };
+}
+export function localToolCommand(state: TeacherToolkitState, command: ToolCommand, now = Date.now()): TeacherToolkitState {
+  const { timer, picker, randomiser, groupSet } = state;
+  const timerDuration = integer(command.durationMs, timer.durationMs, 1_000, 120 * 60_000);
+  const timerState = maybeExpireCountdown(timer, now);
+  const roster = state.members.map(m => m.id).filter(id => !picker.excludedStudentIds.includes(id));
+  switch (command.type) {
+    case "SET_TIMER_MODE": return command.mode === "countdown" || command.mode === "stopwatch" ? { ...state, timer: setGlobalTimerMode(timerState, command.mode) } : state;
+    case "START_TIMER": return { ...state, timer: startGlobalTimer(timerState, now, timerDuration) };
+    case "PAUSE_TIMER": return { ...state, timer: pauseGlobalTimer(timerState, now) };
+    case "RESUME_TIMER": return { ...state, timer: resumeGlobalTimer(timerState, now) };
+    case "RESET_TIMER": return { ...state, timer: resetGlobalTimer(timerState, timerDuration) };
+    case "ADD_TIMER_MS": return { ...state, timer: maybeExpireCountdown(addGlobalTime(timerState, integer(command.milliseconds, 0, 0, 60_000)), now) };
+    case "SYNC_ROSTER": return { ...state, picker: syncPickerRoster(picker, state.members.map(m => m.id)) };
+    case "SET_PICKER_MODE": return ["one", "two", "presenter"].includes(String(command.mode)) ? { ...state, picker: { ...picker, mode: command.mode as PickerMode } } : state;
+    case "PICK": return { ...state, picker: pickStudents(picker) };
+    case "RESET_PICKER_CYCLE": return { ...state, picker: resetPickerCycle(picker) };
+    case "SET_PICKER_EXCLUDED": {
+      if (!Array.isArray(command.excludedStudentIds)) return state;
+      const excluded = command.excludedStudentIds.filter((id): id is string => typeof id === "string" && picker.availableStudentIds.includes(id));
+      return { ...state, picker: setPickerExcluded(picker, excluded), groupSet: createEmptyGroupSet() };
+    }
+    case "CONFIGURE_DICE": {
+      const preset = ["d6", "2d6", "d10", "d20", "custom", "labels"].includes(String(command.preset)) ? command.preset as DicePreset : randomiser.preset;
+      return { ...state, randomiser: configureRandomiser(randomiser, {
+        preset, sides: integer(command.sides, randomiser.sides, 2, 100),
+        labels: Array.isArray(command.labels) ? command.labels.filter((item): item is string => typeof item === "string").map(x => x.slice(0, 120)) : randomiser.labels,
+        locked: typeof command.locked === "boolean" ? command.locked : randomiser.locked,
+        visibility: "teacher",
+      }) };
+    }
+    case "ROLL_DICE": return { ...state, randomiser: rollDice(randomiser, { nowMs: now }) };
+    case "CLEAR_DICE": return { ...state, randomiser: clearLastRoll(randomiser) };
+    case "GENERATE_GROUPS": {
+      if (!["pairs", "3", "4", "5", "n_groups"].includes(String(command.sizeMode))) return state;
+      const generated = generateRandomGroups({ studentIds: roster, sizeMode: command.sizeMode as GroupSizeMode, targetGroupCount: command.sizeMode === "n_groups" ? integer(command.targetGroupCount, 2, 2, 12) : null });
+      return { ...state, groupSet: { ...generated, previousGroups: groupSet.groups.length ? groupSet.groups : groupSet.previousGroups } };
+    }
+    case "SHUFFLE_GROUPS": return { ...state, groupSet: shuffleUnlockedGroups(groupSet, roster) };
+    case "SAVE_GROUPS": return { ...state, groupSet: saveCurrentAsPrevious(groupSet) };
+    case "RESTORE_GROUPS": return { ...state, groupSet: restorePreviousGroups(groupSet) };
+    case "MOVE_STUDENT": return { ...state, groupSet: moveStudentBetweenGroups(groupSet, String(command.studentId), String(command.toGroupId)) };
+    case "RENAME_GROUP": return { ...state, groupSet: renameGroup(groupSet, String(command.groupId), String(command.name).slice(0, 80)) };
+    case "SET_GROUP_LEADER": return { ...state, groupSet: setGroupLeader(groupSet, String(command.groupId), String(command.leaderId)) };
+    case "TOGGLE_GROUP_LOCK": return { ...state, groupSet: toggleGroupLock(groupSet, String(command.groupId)) };
+    default: return state;
   }
 }
 
-function persist(state: TeacherToolkitState) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        sticky: state.sticky,
-        expanded: state.expanded,
-        activeTool: state.activeTool,
-        x: state.x,
-        y: state.y,
-        timer: state.timer,
-        timerMinutes: state.timerMinutes,
-        picker: state.picker,
-        pickerDraft: state.pickerDraft,
-      }),
-    );
-    window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
-  } catch {
-    /* ignore quota */
-  }
-}
-
-type TeacherToolkitStore = {
-  subscribe: (listener: () => void) => () => void;
-  getSnapshot: () => TeacherToolkitState;
-  getServerSnapshot: () => TeacherToolkitState;
-  openTool: (tool: ToolkitToolId) => void;
-  minimize: () => void;
-  expand: () => void;
-  dismiss: () => void;
-  setActiveTool: (tool: ToolkitToolId) => void;
-  setPosition: (x: number, y: number) => void;
-  setTimerMinutes: (minutes: number) => void;
-  setTimerMode: (mode: GlobalTimerMode) => void;
-  startTimer: () => void;
-  pauseTimer: () => void;
-  resumeTimer: () => void;
-  resetTimer: () => void;
-  tickTimer: (nowMs?: number) => void;
-  setPickerDraft: (draft: string) => void;
-  applyPickerBank: () => void;
-  drawPicker: () => void;
-  resetPicker: () => void;
-};
-
-function createTeacherToolkitStore(): TeacherToolkitStore {
+/** The authenticated teacher owns this instance; learner names/labels/board are memory-only.
+ * Old unscoped browser keys are intentionally not hydrated or migrated. */
+export function createTeacherToolkitStore(ownerId: string) {
   const listeners = new Set<() => void>();
-  let state: TeacherToolkitState = {
-    ...DEFAULT_STATE,
-    timer: createIdleGlobalTimer(60_000),
-    picker: createEmptyPickerState([]),
-  };
+  const initialState = initial();
+  const storageKey = `wke.teacher.toolkit.v3.timer.${encodeURIComponent(ownerId)}`;
+  let state = initialState;
   let hydrated = false;
-
-  function notify() {
-    for (const listener of listeners) listener();
-  }
-
-  function ensureHydrated() {
+  function hydrate() {
     if (hydrated || typeof window === "undefined") return;
     hydrated = true;
-    const stored = readStored();
-    if (!stored) return;
-
-    const legacy = stored as Partial<TeacherToolkitState> & {
-      open?: boolean;
-      minimized?: boolean;
-    };
-    const sticky =
-      typeof legacy.sticky === "boolean" ? legacy.sticky : Boolean(legacy.open);
-    const expanded =
-      typeof legacy.expanded === "boolean"
-        ? legacy.expanded
-        : Boolean(legacy.open) && !legacy.minimized;
-
-    const pos = clampPosition(stored.x ?? state.x, stored.y ?? state.y);
-    state = {
-      ...state,
-      sticky,
-      expanded: sticky ? expanded : false,
-      x: pos.x,
-      y: pos.y,
-      timer: stored.timer ?? state.timer,
-      picker: stored.picker ?? state.picker,
-      pickerDraft: stored.pickerDraft ?? state.pickerDraft,
-      timerMinutes: stored.timerMinutes ?? state.timerMinutes,
-      activeTool: parseTool(stored.activeTool),
-    };
-    persist(state);
-    notify();
+    try {
+      const timer = normalizeGlobalTimerState(JSON.parse(window.sessionStorage.getItem(storageKey) ?? "null"));
+      if (timer) state = { ...state, timer: { ...maybeExpireCountdown(timer, Date.now()), visibleToStudents: false } };
+    } catch { /* browser storage unavailable */ }
   }
-
-  function emit(next: TeacherToolkitState) {
-    state = next;
-    persist(state);
-    notify();
-  }
-
   function patch(partial: Partial<TeacherToolkitState>) {
-    ensureHydrated();
-    emit({ ...state, ...partial });
+    hydrate();
+    const previousTimer = state.timer;
+    state = { ...state, ...partial };
+    if (previousTimer !== state.timer && typeof window !== "undefined") {
+      try { window.sessionStorage.setItem(storageKey, JSON.stringify(state.timer)); } catch { /* local only */ }
+    }
+    for (const listener of listeners) listener();
   }
-
   return {
-    subscribe(listener) {
-      ensureHydrated();
-      listeners.add(listener);
-      const onStorage = (event: StorageEvent) => {
-        if (event.key !== STORAGE_KEY && event.key !== null) return;
-        hydrated = false;
-        ensureHydrated();
-      };
-      if (typeof window !== "undefined") {
-        window.addEventListener("storage", onStorage);
-      }
-      return () => {
-        listeners.delete(listener);
-        if (typeof window !== "undefined") {
-          window.removeEventListener("storage", onStorage);
-        }
-      };
-    },
-    getSnapshot() {
-      ensureHydrated();
-      return state;
-    },
-    getServerSnapshot() {
-      return DEFAULT_STATE;
-    },
-    openTool(tool) {
-      ensureHydrated();
-      emit({
-        ...state,
-        sticky: true,
-        expanded: true,
-        activeTool: tool,
-      });
-    },
-    minimize() {
-      patch({ sticky: true, expanded: false });
-    },
-    expand() {
-      patch({ sticky: true, expanded: true });
-    },
-    dismiss() {
-      patch({ sticky: false, expanded: false });
-    },
-    setActiveTool(tool) {
-      patch({ activeTool: tool, sticky: true, expanded: true });
-    },
-    setPosition(x, y) {
-      const pos = clampPosition(x, y);
-      patch({ x: pos.x, y: pos.y });
-    },
-    setTimerMinutes(minutes) {
-      patch({
-        timerMinutes: Math.max(1, Math.min(120, Math.round(minutes) || 1)),
-      });
-    },
-    setTimerMode(mode) {
-      ensureHydrated();
-      emit({ ...state, timer: setGlobalTimerMode(state.timer, mode) });
-    },
-    startTimer() {
-      ensureHydrated();
-      const now = Date.now();
-      const durationMs =
-        state.timer.mode === "countdown"
-          ? state.timerMinutes * 60_000
-          : state.timer.durationMs;
-      emit({ ...state, timer: startGlobalTimer(state.timer, now, durationMs) });
-    },
-    pauseTimer() {
-      ensureHydrated();
-      emit({ ...state, timer: pauseGlobalTimer(state.timer, Date.now()) });
-    },
-    resumeTimer() {
-      ensureHydrated();
-      emit({ ...state, timer: resumeGlobalTimer(state.timer, Date.now()) });
-    },
-    resetTimer() {
-      ensureHydrated();
-      const durationMs =
-        state.timer.mode === "countdown"
-          ? state.timerMinutes * 60_000
-          : state.timer.durationMs;
-      emit({ ...state, timer: resetGlobalTimer(state.timer, durationMs) });
-    },
-    tickTimer(nowMs = Date.now()) {
-      ensureHydrated();
-      const next = maybeExpireCountdown(state.timer, nowMs);
-      if (next === state.timer) return;
-      emit({ ...state, timer: next });
-    },
-    setPickerDraft(draft) {
-      patch({ pickerDraft: draft });
-    },
-    applyPickerBank() {
-      ensureHydrated();
-      const labels = parseLabels(state.pickerDraft);
-      emit({
-        ...state,
-        picker: syncPickerRoster(state.picker, labels),
-        pickerDraft: labels.join("\n"),
-      });
-    },
-    drawPicker() {
-      ensureHydrated();
-      emit({ ...state, picker: pickStudents(state.picker) });
-    },
-    resetPicker() {
-      ensureHydrated();
-      emit({ ...state, picker: resetPickerCycle(state.picker) });
-    },
+    subscribe(listener: () => void) { hydrate(); listeners.add(listener); return () => { listeners.delete(listener); }; },
+    getSnapshot() { hydrate(); return state; },
+    getServerSnapshot() { return initialState; },
+    selectTool(activeTool: ToolkitToolId) { patch({ activeTool }); },
+    openTool(activeTool: ToolkitToolId) { patch({ sticky: true, expanded: true, activeTool }); },
+    minimize() { patch({ sticky: true, expanded: false }); },
+    expand() { patch({ sticky: true, expanded: true }); },
+    dismiss() { patch({ sticky: false, expanded: false }); },
+    setPickerDraft(pickerDraft: string) { patch({ pickerDraft }); },
+    applyPickerBank() { hydrate(); patch(applyLocalRoster(state)); },
+    clearNames() { patch({ members: [], pickerDraft: "", picker: createEmptyPickerState([]), groupSet: createEmptyGroupSet() }); },
+    tickTimer(now = Date.now()) { hydrate(); const timer = maybeExpireCountdown(state.timer, now); if (timer !== state.timer) patch({ timer }); },
+    async command(command: ToolCommand) { hydrate(); patch(localToolCommand(state, command)); },
   };
 }
-
-export const teacherToolkitStore = createTeacherToolkitStore();
+export type TeacherToolkitStore = ReturnType<typeof createTeacherToolkitStore>;

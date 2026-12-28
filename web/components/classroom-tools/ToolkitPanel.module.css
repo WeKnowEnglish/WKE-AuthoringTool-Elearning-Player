@@ -1,0 +1,16 @@
+.panel { color:var(--teacher-fg,#142d45); background:var(--teacher-elevated,#fff); border:1px solid var(--teacher-border,#d3dce0); padding:clamp(14px,2vw,24px); border-radius:14px; min-width:0; overflow-wrap:anywhere; }
+.panel :is(button,input,select,textarea) { font-size:14px; }
+.panel button { min-height:44px; cursor:pointer; border:1px solid var(--teacher-border,#d3dce0); background:var(--teacher-input,#fff); color:var(--teacher-fg,#142d45); border-radius:9px; padding:8px 12px; }
+.panel button:hover:not(:disabled) { border-color:var(--teacher-accent-border,#0f766e); }
+.panel button:disabled { opacity:.45; cursor:not-allowed; }
+.panel button[aria-pressed="true"], .panel button:global(.bg-sky-800), .panel button:global(.bg-teal-800), .panel button:global(.bg-teal-700), .panel button:global(.bg-slate-900), .panel button:global(.bg-stone-900) { color:var(--teacher-primary-btn-fg,#fff); background:var(--teacher-primary-btn,#0f766e); border-color:var(--teacher-accent-border,#0f766e); }
+.panel :is(input,textarea,select) { background:var(--teacher-input,#fff); color:var(--teacher-fg,#142d45); border-color:var(--teacher-border-strong,#a1a1aa); min-height:44px; max-width:100%; }
+.panel :is(button,input,select,textarea):focus-visible { outline:3px solid var(--teacher-accent-border,#0f766e); outline-offset:2px; }
+.panel :is(h2,h3,p,label,li):global(.text-slate-900), .panel :is(h2,h3,p,label,li):global(.text-stone-900), .panel :is(p,label,li):global(.text-stone-700), .panel :is(p,label,li):global(.text-slate-700) { color:var(--teacher-fg,#142d45); }
+.panel :is(p,label,li,ul):global(.text-slate-500), .panel :is(p,label,li,ul):global(.text-slate-600), .panel :is(p,label,li,ul):global(.text-stone-500) { color:var(--teacher-muted,#536778); }
+.panel :is(div):global(.bg-sky-50), .panel :is(div):global(.bg-teal-50) { color:var(--teacher-fg,#142d45); background:var(--teacher-selected-bg,#e2f4f1); border-color:var(--teacher-selected-border,#78a99e); }
+.panel :is(p):global(.text-sky-800), .panel :is(p):global(.text-teal-800) { color:var(--teacher-fg,#142d45); }
+.panel button[aria-pressed="true"][data-exclusion="true"] { background:var(--teacher-warn-bg,#fffbeb); color:var(--teacher-warn-fg,#78350f); border-color:var(--teacher-warn-border,#fde68a); }
+.panel :global(.toolkit-color-swatch) { width:44px; min-width:44px; padding:0; }
+.panel :global(.toolkit-color-swatch)[aria-pressed="true"] { outline:3px solid var(--teacher-accent-border,#0f766e); outline-offset:2px; }
+.panel [role="status"] { overflow-wrap:anywhere; }

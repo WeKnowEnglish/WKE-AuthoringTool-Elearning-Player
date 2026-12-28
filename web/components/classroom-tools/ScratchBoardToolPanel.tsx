@@ -1,4 +1,5 @@
 "use client";
+import { ToolkitPanel } from "./ToolkitPanel";
 
 import {
   useCallback,
@@ -6,10 +7,11 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from "react";
 
 type Point = { x: number; y: number };
-type Stroke = {
+export type ScratchStroke = {
   points: Point[];
   color: string;
   width: number;
@@ -19,14 +21,13 @@ type Stroke = {
 const COLORS = ["#18181b", "#dc2626", "#2563eb", "#16a34a", "#ca8a04"] as const;
 const WIDTHS = [2, 4, 8] as const;
 
-/** Survives tool switches / minimize while the teacher app stays loaded. */
-let scratchStrokes: Stroke[] = [];
+
 
 function redraw(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  strokes: Stroke[],
+  strokes: ScratchStroke[],
 ) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
@@ -56,27 +57,26 @@ function redraw(
  * Local-only scratch board for screen-sharing (Zoom/Meet/etc.).
  * No Liveblocks, websockets, or student join — teacher drawing only.
  */
-export function ScratchBoardToolPanel() {
+export function ScratchBoardToolPanel({ memoryRef }: { memoryRef: RefObject<ScratchStroke[]> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [color, setColor] = useState<(typeof COLORS)[number]>("#18181b");
   const [width, setWidth] = useState<(typeof WIDTHS)[number]>(4);
   const [erase, setErase] = useState(false);
-  const drawingRef = useRef<Stroke | null>(null);
+  const drawingRef = useRef<ScratchStroke | null>(null);
 
   const paint = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    redraw(ctx, canvas.width, canvas.height, scratchStrokes);
-  }, []);
+    redraw(ctx, canvas.width, canvas.height, memoryRef.current);
+  }, [memoryRef]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const parent = canvas.parentElement;
-    const w = Math.max(280, Math.floor(parent?.clientWidth ?? 320));
-    const h = 220;
+    const w = 720;
+    const h = 360;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
@@ -98,14 +98,14 @@ export function ScratchBoardToolPanel() {
   const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    const stroke: Stroke = {
+    const stroke: ScratchStroke = {
       points: [pointFromEvent(event)],
       color,
       width,
       erase,
     };
     drawingRef.current = stroke;
-    scratchStrokes = [...scratchStrokes, stroke];
+    memoryRef.current = [...memoryRef.current, stroke];
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -121,18 +121,18 @@ export function ScratchBoardToolPanel() {
   };
 
   const clearBoard = () => {
-    scratchStrokes = [];
+    memoryRef.current = [];
     drawingRef.current = null;
     paint();
   };
 
   const undo = () => {
-    scratchStrokes = scratchStrokes.slice(0, -1);
+    memoryRef.current = memoryRef.current.slice(0, -1);
     paint();
   };
 
   return (
-    <section className="space-y-2">
+    <ToolkitPanel>
       <div>
         <h2 className="text-sm font-semibold text-stone-900">Scratch board</h2>
         <p className="text-[11px] text-stone-500">
@@ -145,8 +145,8 @@ export function ScratchBoardToolPanel() {
           <button
             key={c}
             type="button"
-            aria-label={`Color ${c}`}
-            className={`h-6 w-6 rounded-full border-2 ${
+            aria-label={`Color ${c}`} aria-pressed={!erase && color === c}
+            className={`toolkit-color-swatch h-11 w-11 rounded-full border-2 ${
               !erase && color === c ? "border-stone-900" : "border-stone-200"
             }`}
             style={{ backgroundColor: c }}
@@ -161,7 +161,7 @@ export function ScratchBoardToolPanel() {
           className={`rounded-md px-2 py-1 text-[11px] font-bold ${
             erase ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-700"
           }`}
-          onClick={() => setErase(true)}
+          aria-pressed={erase} onClick={() => setErase(true)}
         >
           Eraser
         </button>
@@ -172,7 +172,7 @@ export function ScratchBoardToolPanel() {
             className={`rounded-md px-2 py-1 text-[11px] font-bold ${
               width === w ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-700"
             }`}
-            onClick={() => setWidth(w)}
+            aria-pressed={width === w} onClick={() => setWidth(w)}
           >
             {w}px
           </button>
@@ -197,17 +197,14 @@ export function ScratchBoardToolPanel() {
         <canvas
           ref={canvasRef}
           className="block w-full touch-none cursor-crosshair"
-          style={{ height: 220 }}
+          aria-label="Scratch board drawing area"
+          style={{ height: "auto" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         />
       </div>
-    </section>
+    </ToolkitPanel>
   );
-}
-
-export function clearScratchBoardMemory() {
-  scratchStrokes = [];
 }

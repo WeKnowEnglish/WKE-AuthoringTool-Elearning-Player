@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Suspense, useMemo, useSyncExternalStore } from "react";
 import { SignOutForm } from "@/components/auth/SignOutForm";
+import { TeacherToolkitProvider } from "@/components/classroom-tools/TeacherToolkitProvider";
 import { TeacherToolkitFloat } from "@/components/classroom-tools/TeacherToolkitFloat";
 import { TeacherWorkspaceFrame } from "./workspace/TeacherWorkspaceUI";
 import { TeacherWorkspaceNavigation } from "./workspace/TeacherWorkspaceNavigation";
@@ -22,6 +23,7 @@ import "./teacher-theme.css";
 
 type Props = {
   userEmail: string;
+  userId?: string;
   teacherTier?: TeacherTier;
   teacherBeta?: boolean;
   isAdmin?: boolean;
@@ -139,7 +141,7 @@ function TeacherSettingsMenu({
 
 /** One presentation shell for every teacher tier; server permissions stay unchanged. */
 export function TeacherSecureShell({
-  userEmail, teacherTier = "plus", teacherBeta = false, isAdmin = false, children,
+  userEmail, userId, teacherTier = "plus", teacherBeta = false, isAdmin = false, children,
 }: Props) {
   const pathname = usePathname();
   const immersiveLiveClass = isVirtualClassroomLivePath(pathname);
@@ -151,7 +153,7 @@ export function TeacherSecureShell({
   const previewing = isAdmin && previewAsTeacherLight;
   const effectiveTier = previewing ? "light" : teacherTier;
   const effectiveBeta = teacherBeta || previewing;
-  return <div data-teacher-root data-wke-viewport="teacher" data-teacher-theme-mode={theme.mode} data-teacher-themed="true" style={themeVars}>
+  return <TeacherToolkitProvider ownerId={userId ?? userEmail}><div data-teacher-root data-wke-viewport="teacher" data-teacher-theme-mode={theme.mode} data-teacher-themed="true" style={themeVars}>
     {immersiveLiveClass || immersiveResourceWorkspace ? <div data-teacher-content className="flex h-full min-h-0 min-w-0 flex-col overflow-auto overscroll-contain">{children}</div> :
       <TeacherWorkspaceFrame focused={focused}
         settings={<TeacherSettingsMenu userEmail={userEmail} isAdmin={isAdmin} />}
@@ -164,6 +166,6 @@ export function TeacherSecureShell({
         </div> : null}>
         {children}
       </TeacherWorkspaceFrame>}
-    {immersiveLiveClass || immersiveResourceWorkspace || (effectiveBeta && (!isAdmin || previewing)) ? null : <TeacherToolkitFloat />}
-  </div>;
+    {immersiveLiveClass || immersiveResourceWorkspace || pathname === "/teacher/tools" ? null : <TeacherToolkitFloat />}
+  </div></TeacherToolkitProvider>;
 }

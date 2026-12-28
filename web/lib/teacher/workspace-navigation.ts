@@ -39,6 +39,7 @@ export function teacherWorkspaceNavigation({ teacherTier, isBeta, isAdmin }: {
       { label: "Print & offline resources", href: "/resources#teacher-lesson-plans" },
     ] },
     { label: "Students", links: [{ label: "Roster & homework", href: "/teacher/students" }] },
+    { label: "Tools", links: [{ label: "Teacher toolkit", href: "/teacher/tools" }] },
     { label: "Help", links: [
       { label: "First lesson guide", href: "/teacher/beta/first-lesson" },
       { label: "Sample class", href: "/teacher/beta/sample-class" },

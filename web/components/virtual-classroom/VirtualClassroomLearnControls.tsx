@@ -3,6 +3,7 @@ import { ClassroomControlButton as ControlButton, ClassroomPanel as OverlayShell
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { nativeTools } from "@/components/classroom-tools/tool-catalog";
 import { useClassroomTeaching } from "./ClassroomTeachingContext";
 import { ClassroomStatusPanelContent } from "@/components/virtual-classroom/ClassroomStatusPanel";
 import { DicePanelContent } from "@/components/virtual-classroom/DicePanel";
@@ -56,36 +57,7 @@ type Props = {
 
 };
 
-const TOOLS: { id: VcToolId; label: string; short: string; blurb: string }[] = [
-  { id: "picker", label: "Student picker", short: "Pick", blurb: "Choose who answers next" },
-  { id: "groups", label: "Group maker", short: "Groups", blurb: "Split the class into groups" },
-  { id: "timer", label: "Timer", short: "Timer", blurb: "Shared countdown for everyone" },
-  { id: "dice", label: "Dice", short: "Dice", blurb: "Roll for games and turn-taking" },
-  { id: "points", label: "Session points", short: "Points", blurb: "Award points this class" },
-  { id: "status", label: "Status & announce", short: "Status", blurb: "Ready / help / announcements" },
-];
-
-
-
-function ToolGlyph({ id }: { id: VcToolId }) {
-  const common = "text-base font-black leading-none";
-  switch (id) {
-    case "picker":
-      return <span className={common}>?</span>;
-    case "groups":
-      return <span className={common}>☰</span>;
-    case "timer":
-      return <span className={common}>◷</span>;
-    case "dice":
-      return <span className={common}>⚄</span>;
-    case "points":
-      return <span className={common}>★</span>;
-    case "status":
-      return <span className={common}>◎</span>;
-    default:
-      return null;
-  }
-}
+const TOOLS = nativeTools;
 
 /**
  * Learn-mode bottom controls: Tools · Attendance · Chat · Pen.
@@ -226,7 +198,7 @@ export function VirtualClassroomLearnControlsContent({
         const tray = <div data-classroom-tool-tray className={isHost ? "space-y-2" : "pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3"}>
           <nav aria-label={isHost ? "Teacher classroom tools" : "Classroom controls"}
             className={isHost ? "grid grid-cols-2 gap-1" : "pointer-events-auto flex gap-1 rounded-xl border bg-white p-1 shadow-lg"}>
-            {isHost && teaching?.view === 'meeting' ? <ControlButton label="Tools" active={panel === 'tools'} onClick={() => openPanel('tools')} /> : isHost ? TOOLS.map(tool => <button key={tool.id} type="button" title={tool.blurb}
+            {isHost && teaching?.view === 'meeting' ? <ControlButton label="Tools" active={panel === 'tools'} onClick={() => openPanel('tools')} /> : isHost ? TOOLS.map(tool => <button key={tool.id} type="button" title={tool.detail}
               className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-left text-xs font-semibold hover:bg-teal-50"
               onClick={() => { setActiveTool(tool.id); setPanel(null); }}>{tool.label}{badgeFor(tool.id) ? <span className="ml-1 text-teal-800">{badgeFor(tool.id)}</span> : null}</button>) : null}
             <ControlButton label="Attendance" active={panel === "attendance"} onClick={() => openPanel("attendance")} />
@@ -252,7 +224,7 @@ export function VirtualClassroomLearnControlsContent({
                   className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-left shadow-sm transition hover:border-teal-300 hover:bg-teal-50/40"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800">
-                    <ToolGlyph id={tool.id} />
+                    <tool.icon size={20} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
@@ -263,7 +235,7 @@ export function VirtualClassroomLearnControlsContent({
                         </span>
                       ) : null}
                     </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">{tool.blurb}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{tool.detail}</span>
                   </span>
                 </button>
               );

@@ -3,14 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronDown, CircleHelp, GraduationCap, Layers, Mail, PlaySquare, ShieldCheck, UsersRound } from "lucide-react";
+import { CalendarDays, ChevronDown, CircleHelp, GraduationCap, Layers, Mail, PlaySquare, ShieldCheck, UsersRound, Wrench } from "lucide-react";
 import type { TeacherTier } from "@/lib/auth/roles";
 import { activeTeacherDestination, teacherWorkspaceNavigation } from "@/lib/teacher/workspace-navigation";
 import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
 import { isOrdinaryNavigationClick, navigateClassHub } from "@/lib/teacher/class-hub-history";
 import styles from "./TeacherWorkspace.module.css";
 
-const icons = { Teach: PlaySquare, Plan: CalendarDays, Resources: Layers, Students: UsersRound, Help: CircleHelp, Admin: ShieldCheck };
+const icons = { Teach: PlaySquare, Plan: CalendarDays, Resources: Layers, Students: UsersRound, Tools: Wrench, Help: CircleHelp, Admin: ShieldCheck };
 
 /** Top-level tasks are real navigation; menus disclose existing, role-specific tools. */
 export function TeacherWorkspaceNavigation({ teacherTier = "plus", isBeta = false, isAdmin = false }: {
@@ -63,7 +63,7 @@ export function TeacherWorkspaceNavigation({ teacherTier = "plus", isBeta = fals
     </div>;
   };
   return <nav ref={root} aria-label="Teacher workspace" className={styles.navigation}>
-    <div className={styles.navigationPrimary}>{groups.slice(0,4).map(renderGroup)}</div>
-    <div className={styles.navigationUtilities}>{groups.slice(4).map(renderGroup)}<Link href="/teacher/messages" className={styles.navigationInbox} aria-current={pathname === "/teacher/messages" ? "page" : undefined}><Mail size={20} aria-hidden /><span>Inbox</span></Link></div>
+    <div className={styles.navigationPrimary}>{groups.slice(0,5).map(renderGroup)}</div>
+    <div className={styles.navigationUtilities}>{groups.slice(5).map(renderGroup)}<Link href="/teacher/messages" className={styles.navigationInbox} aria-current={pathname === "/teacher/messages" ? "page" : undefined}><Mail size={20} aria-hidden /><span>Inbox</span></Link></div>
   </nav>;
 }

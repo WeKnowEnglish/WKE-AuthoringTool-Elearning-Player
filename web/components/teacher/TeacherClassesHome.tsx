@@ -23,7 +23,7 @@ import type {
 } from "@/lib/teacher-space/types";
 import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/AssignStudioActivityHomeworkOverlay";
 import { TeacherSpacePanel } from "@/components/teacher/TeacherSpacePanel";
-import { teacherToolkitStore } from "@/lib/classroom-tools/toolkit-store";
+import { useTeacherToolkit } from "@/components/classroom-tools/TeacherToolkitProvider";
 import { recordAppDiagnostic } from "@/lib/app-diagnostics/client";
 
 const FORMAT_LABEL: Record<StudioActivityFormat, string> = {
@@ -86,6 +86,7 @@ export function TeacherClassesHome({
   initialActivityId = null,
 }: Props) {
   const router = useRouter();
+  const { store: teacherToolkitStore } = useTeacherToolkit();
   const [activities, setActivities] = useState(initialActivities);
   const [spaceMap, setSpaceMap] = useState(initialSpaceMap);
   const [tab, setTab] = useState<MainTab>(initialTab);

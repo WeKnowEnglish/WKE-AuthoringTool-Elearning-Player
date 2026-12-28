@@ -319,3 +319,41 @@ describe("retired SQL object registry evidence", () => {
       .toContainEqual(expect.objectContaining({ code: "missing_registry_call_sites", blocking: true }));
   });
 });
+
+describe("reviewed deferred Beta tool deployment", () => {
+  const entries = () => {
+    const registry = completeRegistry();
+    const fn = {
+      ...registry.objects[0], kind: "function", name: "public.beta_live_quick_tool",
+      deployment: {
+        status: "deferred_guarded", reason: "Intentionally deferred; guarded API.",
+        guardEvidence: "app/api/beta-live/route.ts",
+        testEvidence: "lib/beta-live/route.test.ts",
+        reviewEvidence: "docs/database/migration-review-20261228.md",
+      },
+    };
+    registry.objects.push(fn);
+    const snapshot = blankSnapshot();
+    snapshot.tables = registry.objects.filter(e => e.kind === "table").map(e => ({schema:"public",name:e.name.split(".")[1],kind:"table",rlsEnabled:true}));
+    return {registry,fn,snapshot};
+  };
+  it("reports exact guarded Beta tool absence as advisory, never as installed", () => {
+    const {registry,snapshot} = entries();
+    const findings = validateRegistry(registry,{snapshot,pathExists:()=>true,latestMigration:"147"});
+    expect(findings).toContainEqual(expect.objectContaining({code:"deferred_guarded_function_absent",subject:"public.beta_live_quick_tool",blocking:false}));
+    expect(findings.some(f=>f.blocking)).toBe(false);
+  });
+  it("keeps missing functions blocking if guard/test/review evidence is absent", () => {
+    const {registry,snapshot} = entries();
+    const findings = validateRegistry(registry,{snapshot,pathExists:p=>p!=="lib/beta-live/route.test.ts",latestMigration:"147"});
+    expect(findings).toContainEqual(expect.objectContaining({code:"invalid_deferred_registry_entry",blocking:true}));
+    expect(findings).toContainEqual(expect.objectContaining({code:"registered_object_missing",subject:"public.beta_live_quick_tool",blocking:true}));
+  });
+  it("does not allow the guarded Beta exception for any other database object", () => {
+    const {registry,fn,snapshot} = entries();
+    fn.name = "public.unrelated_missing_rpc";
+    const findings = validateRegistry(registry,{snapshot,pathExists:()=>true,latestMigration:"147"});
+    expect(findings).toContainEqual(expect.objectContaining({code:"invalid_deferred_registry_entry",blocking:true}));
+    expect(findings).toContainEqual(expect.objectContaining({code:"registered_object_missing",subject:fn.name,blocking:true}));
+  });
+});

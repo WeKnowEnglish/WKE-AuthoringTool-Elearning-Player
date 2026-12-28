@@ -96,7 +96,15 @@ export async function POST(request: Request) {
           (body.tool === 'adjust_timer' && body.deltaMs === undefined)) {
         return respond({ error: 'Invalid classroom tool' }, 400);
       }
+      // Old Beta rooms may lack the intentionally deferred tools migration.
+      // Recheck admission before reporting capability, then fail closed without
+      // calling an absent RPC. Native classroom tools use their own controller.
+      const current = await run('snapshot');
+      if (current.teacher_id !== user.id) return respond({ error: 'Classroom host required' }, 403);
+      const unavailable = () => respond({ error: 'These older classroom tools are unavailable in this room.' }, 410);
+      if (!Number.isInteger(current.tools_revision)) return unavailable();
       const { data, error } = await db.rpc('beta_live_quick_tool', { sid: body.sessionId, payload: body });
+      if (error?.code === 'PGRST202') return unavailable();
       if (error) throw error;
       session = data as BetaLiveSession;
     } else {

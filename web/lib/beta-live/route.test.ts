@@ -118,3 +118,42 @@ describe('beta classroom API', () => {
     expect(state.close).toHaveBeenCalledWith(sid);
   });
 });
+
+describe('deferred legacy Beta quick-tool capability', () => {
+  const command = {action:'quick_tool', sessionId:sid, tool:'show_timer'};
+  it('returns an explicit unavailable response without invoking absent RPC or writing to rooms', async () => {
+    const result = await request(command);
+    expect(result.status).toBe(410);
+    expect(result.headers.get('Cache-Control')).toBe('no-store');
+    expect(await result.json()).toMatchObject({error:'These older classroom tools are unavailable in this room.'});
+    expect(state.rpc.mock.calls.map(call => call[0])).toEqual(['beta_live_command']);
+    expect(state.rpc).toHaveBeenCalledWith('beta_live_command', expect.objectContaining({action:'snapshot',sid}));
+    expect(state.from).not.toHaveBeenCalled();
+  });
+  it('checks current admitted host authority before exposing capability', async () => {
+    state.user = {id:'20000000-0000-4000-8000-000000000001'};
+    expect((await request(command)).status).toBe(403);
+    expect(state.rpc.mock.calls.map(call => call[0])).toEqual(['beta_live_command']);
+    state.rpc.mockRejectedValueOnce({code:'42501',message:'Classroom permission required'});
+    expect((await request(command)).status).toBe(403);
+  });
+  it('preserves installed quick-tool capability and its original response shape', async () => {
+    state.rpc.mockResolvedValue({data:{...session,tools_revision:0},error:null});
+    const result = await request(command);
+    expect(result.status).toBe(200);
+    expect(state.rpc).toHaveBeenCalledWith('beta_live_quick_tool',{sid,payload:expect.objectContaining(command)});
+    expect(await result.json()).toMatchObject({session:{tools_revision:0},responses:[]});
+  });
+  it('fails closed on exact PostgREST function-not-found but preserves retryable service errors', async () => {
+    state.rpc.mockResolvedValueOnce({data:{...session,tools_revision:0},error:null})
+      .mockResolvedValueOnce({data:null,error:{code:'PGRST202'}});
+    expect((await request(command)).status).toBe(410);
+    state.rpc.mockResolvedValueOnce({data:{...session,tools_revision:0},error:null})
+      .mockResolvedValueOnce({data:null,error:{code:'XX000'}});
+    expect((await request(command)).status).toBe(503);
+  });
+  it('preserves invalid tool validation without touching any RPC', async () => {
+    expect((await request({action:'quick_tool',sessionId:sid,tool:'spin'})).status).toBe(400);
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+});

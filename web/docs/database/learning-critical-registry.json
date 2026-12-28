@@ -2197,7 +2197,14 @@
         "app/api/beta-live/route.ts",
         "components/beta-live/BetaLiveClassroom.tsx"
       ],
-      "rollout": "Source migration reviewed; shared database lacks this RPC and four columns. Ordinary Beta path reachable; deployment parity blocker until scoped migration or separately verified retirement. Linked audit must report missing object."
+      "rollout": "Source migration reviewed, intentionally not deployed by owner decision; normal Beta UI hides missing capability and API checks admitted host + schema before invoking optional RPC. No simulated parity.",
+      "deployment": {
+        "status": "deferred_guarded",
+        "reason": "Owner approved skipping obsolete Beta quick-tools migration and using the native toolkit direction. Preserve ordinary Beta create/join and fail closed on unavailable optional tools.",
+        "guardEvidence": "app/api/beta-live/route.ts",
+        "testEvidence": "lib/beta-live/route.test.ts",
+        "reviewEvidence": "docs/database/migration-review-20261228.md"
+      }
     },
     {
       "name": "public.student_registration_limits",

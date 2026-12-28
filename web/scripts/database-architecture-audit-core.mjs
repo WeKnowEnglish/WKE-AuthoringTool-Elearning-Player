@@ -213,6 +213,17 @@ export function validateRegistry(
     );
   }
 
+  // Separate source inventory from one deliberately deferred compatibility RPC.
+  // This is not a general exemption from missing linked objects.
+  const isGuardedDeferredBetaTool = (entry) => {
+    const deferred = entry.deployment;
+    return entry.kind === "function" && entry.name === "public.beta_live_quick_tool" &&
+      deferred?.status === "deferred_guarded" && typeof deferred.reason === "string" && deferred.reason.trim() &&
+      deferred.guardEvidence === "app/api/beta-live/route.ts" &&
+      deferred.testEvidence === "lib/beta-live/route.test.ts" &&
+      deferred.reviewEvidence === "docs/database/migration-review-20261228.md" &&
+      [deferred.guardEvidence, deferred.testEvidence, deferred.reviewEvidence].every(pathExists);
+  };
   const seen = new Set();
   const coveredJourneys = new Set();
   for (const entry of entries) {
@@ -258,6 +269,9 @@ export function validateRegistry(
         }
       }
     }
+    if (entry.deployment?.status === "deferred_guarded" && !isGuardedDeferredBetaTool(entry)) {
+      findings.push(issue("invalid_deferred_registry_entry", "P1", true, key, "Deferred Beta tool requires exact guarded API, tests and reviewed deployment evidence."));
+    }
     if (entry.migration && !pathExists(entry.migration)) {
       findings.push(issue("missing_migration", "P1", true, key, `Migration does not exist: ${entry.migration}`));
     }
@@ -291,7 +305,11 @@ export function validateRegistry(
         findings.push(issue("registered_object_missing", "P1", true, entry.name, "Registered table is absent from linked metadata."));
       }
       if (entry.kind === "function" && !functions.has(entry.name)) {
-        findings.push(issue("registered_object_missing", "P1", true, entry.name, "Registered function is absent from linked metadata."));
+        if (isGuardedDeferredBetaTool(entry)) {
+          findings.push(issue("deferred_guarded_function_absent", "P3", false, entry.name, "Reviewed source-only compatibility function intentionally not deployed; guarded API fails closed when capability is unavailable."));
+        } else {
+          findings.push(issue("registered_object_missing", "P1", true, entry.name, "Registered function is absent from linked metadata."));
+        }
       }
       if (entry.kind === "policy-surface" && !policyTables.has(entry.name)) {
         findings.push(issue("registered_policy_surface_missing", "P1", true, entry.name, "Registered policy surface has no linked policies."));

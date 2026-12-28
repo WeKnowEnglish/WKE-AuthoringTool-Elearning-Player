@@ -30,6 +30,13 @@ describe('room command revision recovery', () => {
     await f.run({ action: 'select', id: null });
     expect(f.request).toHaveBeenCalledOnce();
   });
+  it('does not mistake a matching numeric index for the intended stable slide ID after reorder', async () => {
+    const f = fixture(); f.request.mockRejectedValueOnce(new ResourceRequestError('Changed', 409));
+    f.refresh.mockResolvedValueOnce({ room: { resource_id: 'slides', slide_index: 1, slide_id: 'other', revision: 3 } });
+    await f.run({ action: 'slide', id: 'slides', index: 1, slideId: 'wanted' });
+    expect(f.request).toHaveBeenCalledTimes(2);
+    expect(f.request.mock.calls[1][0]).toMatchObject({ revision: 3, slideId: 'wanted' });
+  });
   it('never navigates an old presentation after the room changes', async () => {
     const f = fixture(); f.request.mockRejectedValueOnce(new ResourceRequestError('Changed', 409));
     f.refresh.mockResolvedValueOnce({ room: { resource_id: 'document', slide_index: 0, revision: 3 } });

@@ -141,3 +141,45 @@ unchanged until a separately approved release.
   The synthetic browser bundle built and its dependency inspection found no
   Liveblocks modules. A production build remains a release gate.
 - Migration tested only in isolated PGlite, not applied to the application DB.
+
+## Presentation deck management patch (2026-12-28)
+
+The editable presentation now has a thumbnail rail that is hidden in presentation
+mode. Select a slide by its thumbnail, arrow keys/Home/End, or Previous/Next.
+Drag a thumbnail to another position or use labelled Move earlier/later controls
+(Alt+Up/Down while focused in the rail). Add and duplicate insert after the
+selected slide. Rename changes the teacher-facing slide label. Deletion requires
+an inline confirmation, prevents deleting the last slide, and selects the next
+or, if last, previous slide. Existing per-slide ink remains keyed to stable IDs.
+
+Legacy saved decks keep their historical sorted-ID order until first structural
+edit; a small explicit order map is then persisted alongside slides in Yjs.
+Reordering changes only that map, not slide objects or annotation identities.
+Concurrent additions absent from a winning order are retained at the end in
+deterministic ID order. The live room stores the selected ID and acknowledged
+content revision in new additive columns; the numeric index is retained for
+legacy fallback. A teacher pins a legacy room on first observation/navigation,
+and newly created or duplicated slides wait for save acknowledgment before being
+presented. Students have no rail or navigation/authoring tools, retain read-only
+access, and show a loading state rather than another slide if the target content
+has not arrived yet. If an active slide is deleted elsewhere, the host pins its
+adjacent fallback on the next successful resource read.
+
+### Migration and mixed-version caution
+Apply only after reviewed release approval:
+`20261228110000_classroom_resource_stable_slide_id.sql`. It adds nullable
+`slide_id` and nonnegative `slide_content_revision` (default 0) without
+changing existing data or grants. Old application code can continue writing
+existing numeric selection rows, but an old server will reject NEW reordered
+Yjs states because its validator accepts only the original slides map. The old
+reader also ignores explicit order. New formatting/image payloads similarly
+require the new validator and renderer. Do not edit real production-owned
+shared decks with preview code during a mixed-version rollout; use a new deck
+owned by a synthetic test teacher. Promote the schema, shared renderer, deck
+and visual editor together after preview acceptance. No shared-database changes
+or preview pushes were made by this patch worktree.
+
+Local fixtures test API ownership and learner write denial, stable IDs and
+content revision, explicit order roundtrip, concurrent additions/content edits,
+reorder/duplicate/delete/keyboard controls, legacy fallback, and additive
+migration with existing rows, repeat application and unchanged RLS restrictions.

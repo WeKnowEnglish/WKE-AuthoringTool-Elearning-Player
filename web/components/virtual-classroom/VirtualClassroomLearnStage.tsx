@@ -224,8 +224,8 @@ export function VirtualClassroomLearnStage({
   const moreButton = "block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
 
   return (
-    <RoomResourceStage id={nativeActivity.room.resource_id} roomId={sessionId} host={isHost} slideIndex={nativeActivity.room.slide_index}
-      onSlide={index => nativeActivity.slide(nativeActivity.room.resource_id!, index)}
+    <RoomResourceStage id={nativeActivity.room.resource_id} roomId={sessionId} host={isHost} slideIndex={nativeActivity.room.slide_index} slideId={nativeActivity.room.slide_id} slideContentRevision={nativeActivity.room.slide_content_revision}
+      onSlide={(index, targetId) => nativeActivity.slide(nativeActivity.room.resource_id!, index, targetId)}
       onClose={async () => { await nativeActivity.select(null); openPicker(); }}>
     <section className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="min-h-0 flex-1">

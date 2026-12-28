@@ -1,6 +1,7 @@
 import * as Y from 'yjs';
 import { yXmlFragmentToProsemirrorJSON } from '@tiptap/y-tiptap';
 import { blankSlide, slidesSchema, type ResourceKind } from './model';
+import { orderedSlides } from './deck';
 
 export function createResourceDocument(kind: ResourceKind): Y.Doc {
   const doc = new Y.Doc();
@@ -29,10 +30,16 @@ export function fromBase64(value: string): Uint8Array {
 }
 export function validateResource(doc: Y.Doc, kind: ResourceKind) {
   const key = kind === 'document' ? 'document' : 'slides';
-  if ([...doc.share.keys()].some(name => name !== key)) throw new Error('Invalid shared content');
+  if ([...doc.share.keys()].some(name => name !== key && !(kind === 'presentation' && name === 'slideOrder'))) throw new Error('Invalid shared content');
   if (kind === 'presentation') {
-    const slides = [...doc.getMap('slides').values()];
+    const map = doc.getMap('slides');
+    const order = doc.getMap('slideOrder');
+    if ([...order.keys()].some(value => value !== 'ids')) throw new Error('Invalid slide order');
+    const ids = order.get('ids');
+    if (ids !== undefined && (!Array.isArray(ids) || ids.length > 100 || ids.some(id => typeof id !== 'string' || !id || id.length > 80) || new Set(ids).size !== ids.length)) throw new Error('Invalid slide order');
+    const slides = [...map.values()];
     slidesSchema.parse(slides);
+    if ([...map.entries()].some(([id, slide]) => (slide as { id: string }).id !== id)) throw new Error('Invalid slide identity');
     if (new Set(slides.map(slide => (slide as { id: string }).id)).size !== slides.length) throw new Error('Duplicate slide');
     return;
   }
@@ -49,6 +56,11 @@ export function validateResource(doc: Y.Doc, kind: ResourceKind) {
     item.content?.forEach(child => visit(child, depth + 1));
   };
   visit(json);
+}
+export function savedDeckSlides(state: string) {
+  const doc = new Y.Doc();
+  try { Y.applyUpdate(doc, fromBase64(state)); return orderedSlides(doc); }
+  finally { doc.destroy(); }
 }
 export function mergeResource(base: string, update: string, kind: ResourceKind): string {
   const doc = new Y.Doc();

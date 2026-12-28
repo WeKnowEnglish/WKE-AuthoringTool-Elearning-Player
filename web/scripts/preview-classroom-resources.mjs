@@ -64,11 +64,11 @@ const css=await postcss([tailwind({base:web})]).process('@import "tailwindcss"; 
 await fs.writeFile(path.join(out,'utilities.css'),css.css);
 await fs.writeFile(path.join(out,'index.html'),`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local synthetic classroom activities</title><link rel="stylesheet" href="/utilities.css"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script>window.process={env:{NODE_ENV:'development'}};</script><script type="module" src="/fixture.js"></script></body></html>`);
 await build({entryPoints:[path.join(web,'lib/classroom-resources/crdt.ts')],bundle:true,platform:'node',format:'cjs',outfile:path.join(out,'merge.cjs'),packages:'external',tsconfig:path.join(web,'tsconfig.json')});
-const {mergeResource,createResourceDocument}=require(path.join(out,'merge.cjs'));
+const {mergeResource,createResourceDocument,savedDeckSlides}=require(path.join(out,'merge.cjs'));
 const Y=require('yjs');
 const resources=new Map(), bindings=new Map();let lessonRevision=0;
 const roomId='20000000-0000-4000-8000-000000000001';
-const emptyRoom=()=>({resource_id:null,slide_index:0,revision:0});
+const emptyRoom=()=>({resource_id:null,slide_index:0,slide_id:null,slide_content_revision:0,revision:0});
 if (!process.argv.includes('--build-only')) http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   const send=(value,status=200)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};
@@ -93,7 +93,14 @@ if (!process.argv.includes('--build-only')) http.createServer(async(req,res)=>{
     if(body.action==='select'||body.action==='slide'){
       if(!host)return send({error:'Teacher only'},403);
       if(body.revision!==binding.revision||body.action==='slide'&&binding.resource_id!==body.id)return send({error:'Classroom changed. Retry your selection.'},409);
-      const next={resource_id:body.id,slide_index:body.action==='slide'?body.index:0,revision:binding.revision+1};bindings.set(body.roomId,next);return send({room:next});
+      const resource=resources.get(body.id);let index=0,slideId=null;
+      if(resource?.kind==='presentation'){
+        const slides=savedDeckSlides(resource.state);
+        index=body.action==='slide'?(body.slideId?slides.findIndex(slide=>slide.id===body.slideId):body.index):0;
+        if(index<0||index>=slides.length)return send({error:'Slide not saved yet, or removed. Retry your selection.'},409);
+        slideId=slides[index].id;
+      }
+      const next={resource_id:body.id,slide_index:index,slide_id:slideId,slide_content_revision:resource?.revision??0,revision:binding.revision+1};bindings.set(body.roomId,next);return send({room:next});
     }
     const resource=resources.get(body.id);if(!resource)return send({error:'Activity unavailable'},404);
     if(body.action==='update'){

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { fromBase64, toBase64 } from './crdt';
 import { blankSlide } from './model';
+import { appendSlide, orderedSlides, reorderSlide, slideIndexFor } from './deck';
 const fixtures = vi.hoisted(() => ({ access: vi.fn(), service: vi.fn() }));
 vi.mock('./access', async importOriginal => {
   const actual = await importOriginal<typeof import('./access')>();
@@ -78,6 +79,32 @@ describe('native activity API authorization and durability', () => {
     expect((await request({ action: 'select', roomId: room, id: documentId, revision: 2 })).status).toBe(403);
     expect((await request({ action: 'list', roomId: room })).status).toBe(403);
     expect((await request({ action: 'create', roomId: room, kind: 'document', title: 'Blocked' })).status).toBe(403);
+  });
+  it('pins the actual slide ID for late-join/reconnect after reorder and resolves legacy numeric navigation', async () => {
+    const doc = new Y.Doc();
+    Y.applyUpdate(doc, fromBase64(String(tables.classroom_resources[1].state)));
+    const first = orderedSlides(doc)[0], second = appendSlide(doc, first.id)!;
+    const save = await request({ action: 'update', id: deckId, update: encode(doc) });
+    expect(save.status).toBe(200);
+    const selected = await request({ action: 'select', roomId: room, id: deckId, revision: 1 });
+    expect(selected.body.room).toMatchObject({ resource_id: deckId, slide_index: 0, slide_id: first.id });
+    const navigation = await request({ action: 'slide', roomId: room, id: deckId, index: 1, slideId: second.id, revision: 2 });
+    expect(navigation.body.room).toMatchObject({ slide_id: second.id, slide_index: 1, slide_content_revision: save.body.resource.revision });
+    reorderSlide(doc, second.id, 0);
+    expect((await request({ action: 'update', id: deckId, update: encode(doc) })).status).toBe(200);
+    fixtures.access.mockResolvedValue({ teacherId: teacher, host: false });
+    const late = await request({ action: 'room', roomId: room });
+    const read = await request({ action: 'read', roomId: room, id: deckId });
+    const learner = new Y.Doc(); Y.applyUpdate(learner, fromBase64(read.body.resource.state));
+    const slides = orderedSlides(learner);
+    expect(slides[slideIndexFor(slides, late.body.room.slide_id, late.body.room.slide_index)].id).toBe(second.id);
+    expect(late.body.room.slide_index).toBe(1); // position deliberately remains historical until next command
+    expect((await request({ action: 'slide', roomId: room, id: deckId, index: 0, revision: 3 })).status).toBe(403);
+    fixtures.access.mockResolvedValue({ teacherId: teacher, host: true });
+    expect((await request({ action: 'slide', roomId: room, id: deckId, index: 0, slideId: 'not-saved', revision: 3 })).status).toBe(409);
+    const legacy = await request({ action: 'slide', roomId: room, id: deckId, index: 0, revision: 3 });
+    expect(legacy.body.room).toMatchObject({ slide_id: second.id, slide_index: 0 });
+    [doc,learner].forEach(d => d.destroy());
   });
   it('accepts student document edits and retries CAS collisions without losing another writer’s work', async () => {
     const base = String(tables.classroom_resources[0].state);

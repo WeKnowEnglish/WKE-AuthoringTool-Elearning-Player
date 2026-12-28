@@ -4,7 +4,7 @@ import * as Y from 'yjs';
 import { createServiceRoleSupabase } from '@/lib/supabase/service-role-client';
 import { resourceAccess, ResourceError } from '@/lib/classroom-resources/access';
 import { encodedState, resourceKind, roomId, type ResourceRecord, type RoomResource } from '@/lib/classroom-resources/model';
-import { createResourceDocument, mergeResource, toBase64 } from '@/lib/classroom-resources/crdt';
+import { createResourceDocument, mergeResource, savedDeckSlides, toBase64 } from '@/lib/classroom-resources/crdt';
 
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('list'), roomId: roomId.optional() }),
@@ -13,7 +13,7 @@ const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('read'), roomId: roomId.optional(), id: z.uuid() }),
   z.object({ action: z.literal('update'), roomId: roomId.optional(), id: z.uuid(), update: encodedState }),
   z.object({ action: z.literal('select'), roomId, id: z.uuid().nullable(), revision: z.number().int().nonnegative() }),
-  z.object({ action: z.literal('slide'), roomId, id: z.uuid(), index: z.number().int().min(0).max(99), revision: z.number().int().nonnegative() }),
+  z.object({ action: z.literal('slide'), roomId, id: z.uuid(), index: z.number().int().min(0).max(99), slideId: z.string().min(1).max(80).optional(), revision: z.number().int().nonnegative() }),
 ]);
 const fields = 'id,title,kind,state,revision';
 export async function POST(request: Request) {
@@ -30,9 +30,9 @@ export async function POST(request: Request) {
     const access = await resourceAccess(body.roomId);
     const db = createServiceRoleSupabase();
     if (!db) throw new ResourceError('Activities unavailable. Retry shortly.', 503);
-    let room: RoomResource = { resource_id: null, slide_index: 0, revision: 0 };
+    let room: RoomResource = { resource_id: null, slide_index: 0, slide_id: null, slide_content_revision: 0, revision: 0 };
     if (body.roomId) {
-      const result = await db.from('classroom_resource_rooms').select('resource_id,slide_index,revision').eq('room_id', body.roomId).eq('teacher_id', access.teacherId).maybeSingle();
+      const result = await db.from('classroom_resource_rooms').select('resource_id,slide_index,slide_id,slide_content_revision,revision').eq('room_id', body.roomId).eq('teacher_id', access.teacherId).maybeSingle();
       if (result.error) throw result.error;
       if (result.data) room = result.data;
     }
@@ -63,9 +63,19 @@ export async function POST(request: Request) {
       return result.data as ResourceRecord;
     };
     if (body.action === 'select' || body.action === 'slide') {
-      if (id) await read(); // Owner check before binding content to any room.
+      const resource = id ? await read() : null; // Owner check before binding content to any room.
       if (body.revision !== room.revision || body.action === 'slide' && room.resource_id !== id) throw new ResourceError('Classroom changed. Retry your selection.', 409);
-      const next = { resource_id: id, slide_index: body.action === 'slide' ? body.index : 0, revision: room.revision + 1 };
+      let index = 0, slideId: string | null = null;
+      if (resource?.kind === 'presentation') {
+        const slides = savedDeckSlides(resource.state);
+        index = body.action === 'slide'
+          ? body.slideId ? slides.findIndex(slide => slide.id === body.slideId) : body.index
+          : 0;
+        if (index < 0 || index >= slides.length) throw new ResourceError('Slide not saved yet, or removed. Retry your selection.', 409);
+        slideId = slides[index].id;
+      } else if (body.action === 'slide') throw new ResourceError('Only presentations have slides', 400);
+      const next = { resource_id: id, slide_index: index, slide_id: slideId,
+        slide_content_revision: resource?.revision ?? 0, revision: room.revision + 1 };
       const write = room.revision === 0
         ? await db.from('classroom_resource_rooms').insert({ ...next, room_id: body.roomId, teacher_id: access.teacherId }).select('revision')
         : await db.from('classroom_resource_rooms').update(next).eq('room_id', body.roomId).eq('teacher_id', access.teacherId).eq('revision', room.revision).select('revision');

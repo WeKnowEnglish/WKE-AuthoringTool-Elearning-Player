@@ -43,8 +43,8 @@ export function useRoomResource(roomId: string, enabled: boolean) {
   }, [apply, roomId]);
   const select = useCallback((id: string | null) => command.current
     ? command.current({ action: 'select', id }) : Promise.reject(new Error('Opening classroom. Try again shortly.')), []);
-  const slide = useCallback((id: string, index: number) => command.current
-    ? command.current({ action: 'slide', id, index }) : Promise.reject(new Error('Opening classroom. Try again shortly.')), []);
+  const slide = useCallback((id: string, index: number, slideId?: string) => command.current
+    ? command.current({ action: 'slide', id, index, slideId }) : Promise.reject(new Error('Opening classroom. Try again shortly.')), []);
   return { room, select, slide, error };
 }
 
@@ -56,6 +56,7 @@ const pendingWrites = new Map<string, string>();
 export function useResourceDocument(id: string, roomId?: string, onPending?: (pending: boolean) => void) {
   const [loaded, setLoaded] = useState<{ doc: Y.Doc; resource: ResourceRecord; editable: boolean } | null>(null);
   const [status, setStatus] = useState('Opening…');
+  const [revision, setRevision] = useState(0);
   const [error, setError] = useState('');
   const pendingCallback = useRef(onPending);
   useEffect(() => { pendingCallback.current = onPending; }, [onPending]);
@@ -83,6 +84,7 @@ export function useResourceDocument(id: string, roomId?: string, onPending?: (pe
         });
         if (disposed) return;
         Y.applyUpdate(doc, fromBase64(result.resource.state), 'server');
+        setRevision(result.resource.revision);
         if (!ready) { ready = true; setLoaded({ doc, resource: result.resource, editable: result.editable === true }); }
         if (saving) acknowledged = version;
         const pending = local > acknowledged;
@@ -113,5 +115,5 @@ export function useResourceDocument(id: string, roomId?: string, onPending?: (pe
       window.removeEventListener('beforeunload', unload);
     };
   }, [id, roomId]);
-  return { loaded, status, error };
+  return { loaded, status, error, revision };
 }

@@ -345,8 +345,8 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
           </div>
         </section>
         <section ref={activityStage} tabIndex={-1} aria-label="Shared learning activity" className={`relative flex min-h-0 flex-1 flex-col overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm ${styles.activity}`}>
-          <RoomResourceStage id={nativeActivity.room.resource_id} roomId={sessionId} host={host} slideIndex={nativeActivity.room.slide_index}
-            onSlide={index => nativeActivity.slide(nativeActivity.room.resource_id!, index)} onClose={async () => { await nativeActivity.select(null); await openActivities(); }}>
+          <RoomResourceStage id={nativeActivity.room.resource_id} roomId={sessionId} host={host} slideIndex={nativeActivity.room.slide_index} slideId={nativeActivity.room.slide_id} slideContentRevision={nativeActivity.room.slide_content_revision}
+            onSlide={(index, targetId) => nativeActivity.slide(nativeActivity.room.resource_id!, index, targetId)} onClose={async () => { await nativeActivity.select(null); await openActivities(); }}>
             {session?.activity_id ? <Activity key={session.activity_id} session={session} onLength={setLength} /> : customDaily ? <ClassroomLearnBoard controller={sharedInkController} host={host} /> : <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <BookOpen className="h-10 w-10 text-teal-700" aria-hidden />
             <h2 className="text-xl font-bold text-slate-900">Ready to learn</h2>

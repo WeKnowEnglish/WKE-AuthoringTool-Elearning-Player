@@ -6,7 +6,7 @@ export const resourceKind = z.enum(['document', 'presentation']);
 export type ResourceKind = z.infer<typeof resourceKind>;
 export type ResourceSummary = { id: string; title: string; kind: ResourceKind };
 export type ResourceRecord = ResourceSummary & { state: string; revision: number };
-export type RoomResource = { resource_id: string | null; slide_index: number; revision: number };
+export type RoomResource = { resource_id: string | null; slide_index: number; slide_id?: string | null; slide_content_revision?: number; revision: number };
 export const roomId = z.string().regex(/^(?:vcs_[A-Za-z0-9_-]{1,100}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i);
 export const encodedState = z.string().min(1).max(1_400_000).regex(/^[A-Za-z0-9+/]+={0,2}$/);
 const color = z.string().regex(/^#[A-Fa-f0-9]{6}$/);

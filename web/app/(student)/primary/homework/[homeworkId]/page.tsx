@@ -107,6 +107,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
     ]);
     return (
       <PrimaryA2AssessmentPilot
+        key={user.id + ":" + homeworkId}
+        studentId={user.id}
         homeworkId={homework.id}
         definition={resolveHomeworkAssessmentDefinition(payload)}
         initialAttempt={initialAttempt}

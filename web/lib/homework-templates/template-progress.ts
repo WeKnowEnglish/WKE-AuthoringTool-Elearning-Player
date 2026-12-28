@@ -1,5 +1,6 @@
 import { scopedLocalStorageKey } from "@/lib/auth/scoped-local-storage";
 import type { GradedTrackFreezeDocument } from "@/lib/class-homework/freeze-graded-track";
+import { readCollectionDraft, restoreCollectionDraft } from "@/lib/homework-collections/draft-storage";
 import type { HomeworkTemplatePartSnapshot } from "./homework-template-submission";
 
 const PRIMARY_PROGRESS_KEY = "wke-pilot-homework-template-one:v4";
@@ -38,5 +39,16 @@ export function unfinishedGradedTemplateParts(
     const speaking = part.kind === "speaking_prompt" || part.sectionId === "community-speaking";
     return !hasSavedTemplatePart(snapshots[part.id], speaking) &&
       !(templateParts.filter((entry) => entry.sectionId === part.sectionId).length === 1 && hasSavedTemplatePart(snapshots[part.sectionId], speaking));
+  });
+}
+
+/** Device edits are not submitted evidence until that exact part is acknowledged. */
+export function unsavedTemplateDeviceParts(studentId: string, homeworkId: string, parts: readonly { id: string; label: string }[], snapshots: Record<string, HomeworkTemplatePartSnapshot>, level: "primary" | "secondary") {
+  return parts.filter(part => {
+    const draftId = level === "primary" ? templateWritingDraftId(homeworkId, part.id) : homeworkId + ":template-parts:" + part.id;
+    const local = readCollectionDraft(studentId, draftId);
+    if (!local) return false;
+    const restored = restoreCollectionDraft({ [part.id]: { answers: snapshots[part.id]?.answers ?? {} } }, local, new Set([part.id]));
+    return restored.dirty || restored.conflicts.length > 0;
   });
 }

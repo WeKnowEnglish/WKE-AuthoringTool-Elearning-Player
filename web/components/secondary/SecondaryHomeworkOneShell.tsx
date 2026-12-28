@@ -21,7 +21,8 @@ import {
 import type { AssessmentSpeakingRecording } from "@/lib/assessment";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
 import type { HomeworkTemplatePartSnapshot, HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
-import { hasSavedTemplatePart } from "@/lib/homework-templates/template-progress";
+import { useTemplateAnswerDraft } from "@/lib/homework-templates/use-template-answer-draft";
+import { hasSavedTemplatePart, unsavedTemplateDeviceParts } from "@/lib/homework-templates/template-progress";
 import { getHomeworkTemplateDefinition } from "@/lib/homework-templates/registry";
 import {
   scoreSecondaryAnswers,
@@ -44,12 +45,14 @@ type SecondaryHomeworkContent = typeof SECONDARY_HOMEWORK_ONE;
 
 type Props = {
   homeworkId?: string;
+  studentId?: string;
   alreadyCompleted?: boolean;
   homeHref?: string;
   initialSubmission?: HomeworkTemplateSubmission | null;
   initialSavedParts?: Record<string, HomeworkTemplatePartSnapshot>;
   onPartSaved?: (partId: string, snapshot: HomeworkTemplatePartSnapshot) => void;
   onPartPending?: (pending: boolean) => void;
+  onPartDirty?: (partId: string) => void;
   initialRecording?: AssessmentSpeakingRecording;
   initialRecordings?: readonly AssessmentSpeakingRecording[];
   /** Frozen graded-track clone; defaults to live source template. */
@@ -84,10 +87,12 @@ function resultTone(correct: number, total: number) {
 export function SecondaryHomeworkOneShell({
   homeworkId,
   alreadyCompleted = false,
+  studentId,
   homeHref = "/secondary",
   initialSubmission,
   initialSavedParts,
   onPartSaved,
+  onPartDirty,
   onPartPending,
   initialRecording,
   initialRecordings,
@@ -141,6 +146,9 @@ export function SecondaryHomeworkOneShell({
   const navPartIds = useMemo(() => navParts.map((part) => part.id), [navParts]);
   const initialParts = initialSavedParts ?? initialSubmission?.content.parts ?? {};
   const snapshotsRef = useRef(initialParts);
+  const unsavedParts = useRef(new Set<string>());
+  const markDirty = (partId: string) => { unsavedParts.current.add(partId); onPartDirty?.(partId); };
+  const [submitted, setSubmitted] = useState(alreadyCompleted || initialSubmission?.status === "submitted");
   const [activePartId, setActivePartId] = useState(() => {
     if (authoringPreview && focusPartId && navPartIds.includes(focusPartId)) {
       return focusPartId;
@@ -150,48 +158,7 @@ export function SecondaryHomeworkOneShell({
       : navParts.find((part) => !hasSavedTemplatePart(initialParts[part.id], part.templatePartId === "community-speaking"))?.id ?? navPartIds[navPartIds.length - 1]!;
   });
   const [savedParts, setSavedParts] = useState(() => new Set(navParts.filter((part) => hasSavedTemplatePart(initialParts[part.id], part.templatePartId === "community-speaking")).map((part) => part.id)));
-  const [sequences, setSequences] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(
-      navParts
-        .filter((part) => part.templatePartId === "community-sequence")
-        .map((part) => {
-          const section =
-            (partContentById.get(part.id) as SecondaryReadingSection | undefined) ??
-            content.reading;
-          return [
-            part.id,
-            sequenceFromAnswers(initialParts[part.id]?.answers ?? {}, section),
-          ];
-        }),
-    ),
-  );
-  const [correctionsByPart, setCorrectionsByPart] = useState<
-    Record<string, Record<string, string>>
-  >(() =>
-    Object.fromEntries(
-      navParts
-        .filter((part) => part.templatePartId === "past-corrections")
-        .map((part) => [part.id, initialParts[part.id]?.answers ?? {}]),
-    ),
-  );
-  const [dialogueByPart, setDialogueByPart] = useState<
-    Record<string, Record<string, string>>
-  >(() =>
-    Object.fromEntries(
-      navParts
-        .filter((part) => part.templatePartId === "irregular-dialogue")
-        .map((part) => [part.id, initialParts[part.id]?.answers ?? {}]),
-    ),
-  );
-  const [questionsByPart, setQuestionsByPart] = useState<
-    Record<string, Record<string, string>>
-  >(() =>
-    Object.fromEntries(
-      navParts
-        .filter((part) => part.templatePartId === "past-question-choice")
-        .map((part) => [part.id, initialParts[part.id]?.answers ?? {}]),
-    ),
-  );
+  const draft = useTemplateAnswerDraft({ studentId, homeworkId: authoringPreview ? undefined : homeworkId, initialParts, partIds: navPartIds, readOnly: submitted });
   const [recordingsByPart, setRecordingsByPart] = useState<
     Record<string, AssessmentSpeakingRecording>
   >(() =>
@@ -205,6 +172,9 @@ export function SecondaryHomeworkOneShell({
   const [notice, setNotice] = useState(alreadyCompleted ? "This homework has already been submitted. You can review your answers below." : "");
   const { authFailure, captureAuthFailure, clearAuthFailure } =
     useStudentActionAuthFailure();
+  const busy = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [pending, startTransition] = useTransition();
   useEffect(() => { onPartPending?.(pending); }, [pending, onPartPending]);
   const activePart =
@@ -233,10 +203,10 @@ export function SecondaryHomeworkOneShell({
     activePart.templatePartId === "community-speaking"
       ? ((activePartContent as SecondarySpeakingSection | undefined) ?? content.speaking)
       : content.speaking;
-  const sequence = sequences[activePart.id] ?? readingContent.events.map((event) => event.id);
-  const corrections = correctionsByPart[activePart.id] ?? {};
-  const dialogue = dialogueByPart[activePart.id] ?? {};
-  const questionChoices = questionsByPart[activePart.id] ?? {};
+  const sequence = sequenceFromAnswers(draft.responses[activePart.id]?.answers ?? {}, readingContent);
+  const corrections = draft.responses[activePart.id]?.answers ?? {};
+  const dialogue = draft.responses[activePart.id]?.answers ?? {};
+  const questionChoices = draft.responses[activePart.id]?.answers ?? {};
   const recording = recordingsByPart[activePart.id];
 
   useEffect(() => {
@@ -267,11 +237,10 @@ export function SecondaryHomeworkOneShell({
   function moveSequence(index: number, direction: -1 | 1) {
     const target = index + direction;
     if (target < 0 || target >= sequence.length) return;
-    setSequences((current) => {
-      const next = [...(current[activePart.id] ?? sequence)];
-      [next[index], next[target]] = [next[target]!, next[index]!];
-      return { ...current, [activePart.id]: next };
-    });
+    const next = [...sequence];
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    markDirty(activePart.id);
+    draft.change(activePart.id, sequenceAnswers(next));
     setCheckedScores((current) => {
       const next = { ...current };
       delete next["community-sequence"];
@@ -280,17 +249,12 @@ export function SecondaryHomeworkOneShell({
   }
 
   function setAnswer(
-    setter: React.Dispatch<
-      React.SetStateAction<Record<string, Record<string, string>>>
-    >,
     partId: string,
     id: string,
     value: string,
   ) {
-    setter((current) => ({
-      ...current,
-      [partId]: { ...(current[partId] ?? {}), [id]: value },
-    }));
+    markDirty(partId);
+    draft.change(partId, { ...(draft.responses[partId]?.answers ?? {}), [id]: value });
     setCheckedScores((current) => {
       const next = { ...current };
       delete next[partId];
@@ -299,9 +263,10 @@ export function SecondaryHomeworkOneShell({
   }
 
   function saveObjectivePart(partId: string, answers: Record<string, string>, correct: number, total: number) {
-    if (alreadyCompleted || initialSubmission?.status === "submitted") return;
+    if (busy.current || draft.blocked || submitted) return;
     setNotice("");
     clearAuthFailure();
+    busy.current = true;
     startTransition(async () => {
       try {
         if (homeworkId) {
@@ -312,6 +277,9 @@ export function SecondaryHomeworkOneShell({
             return;
           }
         }
+        if (!mounted.current) return;
+        unsavedParts.current.delete(partId);
+        draft.acknowledge(partId, answers);
         setSavedParts((current) => new Set(current).add(partId));
         snapshotsRef.current = { ...snapshotsRef.current, [partId]: { answers, correct, total } };
         onPartSaved?.(partId, { answers, correct, total });
@@ -322,18 +290,24 @@ export function SecondaryHomeworkOneShell({
         } else {
           setNotice("");
         }
-      } catch { setNotice("We couldn't save your work. Check your connection and try again."); }
+      } catch { setNotice("We couldn't save your work. Check your connection and try again."); } finally { busy.current = false; }
     });
   }
 
   function finishHomework() {
-    if (alreadyCompleted || initialSubmission?.status === "submitted") return;
+    if (busy.current || draft.blocked || submitted) return;
+    if (studentId && homeworkId) {
+      const stored = unsavedTemplateDeviceParts(studentId, homeworkId, navParts, snapshotsRef.current, "secondary");
+      const changed = navParts.filter(part => unsavedParts.current.has(part.id) || stored.some(saved => saved.id === part.id));
+      if (changed.length) { setNotice("Save your changed activities before submitting: " + changed.map(part => part.label).join(", ")); return; }
+    }
     if (!recording) {
       setNotice("Save a spoken answer before submitting your homework.");
       return;
     }
     setNotice("");
     clearAuthFailure();
+    busy.current = true;
     startTransition(async () => {
       try {
         if (!homeworkId) {
@@ -361,6 +335,7 @@ export function SecondaryHomeworkOneShell({
           setNotice(submission.error);
           return;
         }
+        if (!mounted.current) return;
         snapshotsRef.current = { ...snapshotsRef.current, [activePart.id]: { answers: { [speakingContent.responseId]: recording.id }, correct: null, total: speakingContent.teacherScoreTotal } };
         onPartSaved?.(activePart.id, snapshotsRef.current[activePart.id]);
         if (hasNextPart) {
@@ -379,9 +354,11 @@ export function SecondaryHomeworkOneShell({
           return;
         }
         setSavedParts((current) => new Set(current).add(activePart.id));
+        draft.close();
+        setSubmitted(true);
         setNotice("Homework submitted.");
         router.push(homeHref);
-      } catch { setNotice("We couldn't confirm your work. Check your connection and try again."); }
+      } catch { setNotice("We couldn't confirm your work. Check your connection and try again."); } finally { busy.current = false; }
     });
   }
 
@@ -389,21 +366,7 @@ export function SecondaryHomeworkOneShell({
     if (homeworkId) return;
     setActivePartId(navPartIds[0]!);
     setSavedParts(new Set());
-    setSequences(
-      Object.fromEntries(
-        navParts
-          .filter((part) => part.templatePartId === "community-sequence")
-          .map((part) => {
-            const section =
-              (partContentById.get(part.id) as SecondaryReadingSection | undefined) ??
-              content.reading;
-            return [part.id, section.events.map((event) => event.id)];
-          }),
-      ),
-    );
-    setCorrectionsByPart({});
-    setDialogueByPart({});
-    setQuestionsByPart({});
+    navPartIds.forEach(id => draft.change(id, {}));
     setRecordingsByPart({});
     setCheckedScores({});
     setNotice("");
@@ -526,6 +489,7 @@ export function SecondaryHomeworkOneShell({
         ) : null}
 
         <section className={segmentMode ? "min-w-0" : "min-w-0 rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-sm sm:p-6"}>
+          {draft.notice}
           {!segmentMode ? (
           <div className="mb-5">
             <p className="text-xs font-black uppercase tracking-[0.14em] text-violet-700">
@@ -535,6 +499,7 @@ export function SecondaryHomeworkOneShell({
           </div>
           ) : null}
 
+          <fieldset disabled={draft.blocked || pending || submitted} className="min-w-0 border-0 p-0">
           {activePart.templatePartId === "community-sequence" ? <div>
             <p className="font-bold text-slate-700">{readingContent.instructions}</p>
             <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
@@ -577,7 +542,7 @@ export function SecondaryHomeworkOneShell({
                 <span className="text-xs font-black uppercase tracking-wide text-violet-700">Question {index + 1}</span>
                 <span className="mt-2 block text-sm font-semibold leading-6 text-slate-700">{question.sentence}</span>
                 <span className="mt-3 block text-xs font-black text-slate-600">Correct verb</span>
-                <input value={corrections[question.id] ?? ""} onChange={(event) => setAnswer(setCorrectionsByPart, activePart.id, question.id, event.target.value)} autoCapitalize="none" className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-300 px-3 font-bold outline-none focus:border-violet-500" />
+                <input value={corrections[question.id] ?? ""} onChange={(event) => setAnswer(activePart.id, question.id, event.target.value)} autoCapitalize="none" className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-300 px-3 font-bold outline-none focus:border-violet-500" />
               </label>)}
             </div>
             {objectiveFooter({ partId: activePart.id, answers: corrections, score: correctionScore, total: correctionsContent.questions.length, complete: correctionsContent.questions.every((item) => Boolean(corrections[item.id]?.trim())) })}
@@ -590,7 +555,7 @@ export function SecondaryHomeworkOneShell({
                 <span className="mb-2 block text-xs font-black uppercase tracking-wide text-violet-700">{line.speaker}</span>
                 <span className="flex flex-wrap items-center gap-2 text-sm font-semibold leading-7 text-slate-700">
                   <span>{line.before}</span>
-                  <input aria-label={`Blank ${line.id.split("-")[1]} (${line.clue})`} value={dialogue[line.id] ?? ""} onChange={(event) => setAnswer(setDialogueByPart, activePart.id, line.id, event.target.value)} autoCapitalize="none" className="min-h-10 min-w-40 flex-1 rounded-lg border-2 border-slate-300 px-3 font-bold outline-none focus:border-violet-500 sm:max-w-xs" />
+                  <input aria-label={`Blank ${line.id.split("-")[1]} (${line.clue})`} value={dialogue[line.id] ?? ""} onChange={(event) => setAnswer(activePart.id, line.id, event.target.value)} autoCapitalize="none" className="min-h-10 min-w-40 flex-1 rounded-lg border-2 border-slate-300 px-3 font-bold outline-none focus:border-violet-500 sm:max-w-xs" />
                   <span>{line.after}</span>
                   <span className="rounded-md bg-amber-100 px-2 py-1 text-xs font-black text-amber-900">({line.clue})</span>
                 </span>
@@ -607,7 +572,7 @@ export function SecondaryHomeworkOneShell({
                 <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700">
                   {item.before ? <span>{item.before}</span> : null}
                   <span className="inline-flex gap-2">
-                    {item.choices.map((choice) => <button key={choice} type="button" aria-pressed={questionChoices[item.id] === choice} onClick={() => setAnswer(setQuestionsByPart, activePart.id, item.id, choice)} className={`min-h-10 rounded-lg border-2 px-3 font-black ${questionChoices[item.id] === choice ? "border-violet-700 bg-violet-700 text-white" : "border-slate-300 bg-white hover:border-violet-400"}`}>{choice}</button>)}
+                    {item.choices.map((choice) => <button key={choice} type="button" aria-pressed={questionChoices[item.id] === choice} onClick={() => setAnswer(activePart.id, item.id, choice)} className={`min-h-10 rounded-lg border-2 px-3 font-black ${questionChoices[item.id] === choice ? "border-violet-700 bg-violet-700 text-white" : "border-slate-300 bg-white hover:border-violet-400"}`}>{choice}</button>)}
                   </span>
                   <span>{item.after}</span>
                 </div>
@@ -660,6 +625,7 @@ export function SecondaryHomeworkOneShell({
               Back to Part {activePart.order - 1}
             </button>
           ) : null}
+          </fieldset>
         </section>
       </div>
     </div>

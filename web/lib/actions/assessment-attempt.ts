@@ -21,6 +21,7 @@ export async function savePrimaryA2AssessmentAttempt(input: {
   activePartId: string;
   responses: unknown;
   submit?: boolean;
+  expectedUpdatedAt: string | null;
 }): Promise<SaveAssessmentAttemptResult> {
   try {
     const supabase = await createClient();
@@ -67,7 +68,7 @@ export async function savePrimaryA2AssessmentAttempt(input: {
 
     const { data: existing, error: existingError } = await supabase
       .from("class_assessment_attempts")
-      .select("id, status, started_at")
+      .select("id, status, active_part_id, responses, started_at, updated_at, submitted_at")
       .eq("homework_id", homeworkId)
       .eq("student_id", user.id)
       .maybeSingle();
@@ -78,7 +79,17 @@ export async function savePrimaryA2AssessmentAttempt(input: {
       return { ok: false, error: existingError.message };
     }
     if (existing?.status === "submitted") {
-      return { ok: false, error: "This assessment has already been submitted." };
+      // A lost submission response can be retried without modifying frozen answers.
+      return { ok: true, attempt: {
+        schemaVersion: 1, attemptId: String(existing.id), definitionId: definition.id,
+        contentVersion: definition.contentVersion, status: "submitted",
+        activePartId: String(existing.active_part_id),
+        responses: sanitizeAssessmentResponses(definition, existing.responses),
+        startedAt: existing.started_at, updatedAt: existing.updated_at, submittedAt: existing.submitted_at,
+      } };
+    }
+    if ((existing?.updated_at ?? null) !== input.expectedUpdatedAt) {
+      return { ok: false, error: "A newer assessment draft was saved elsewhere. Reload to recover your answers." };
     }
 
     const responses = sanitizeAssessmentResponses(definition, input.responses);
@@ -144,26 +155,26 @@ export async function savePrimaryA2AssessmentAttempt(input: {
     const status = input.submit ? "submitted" : "in_progress";
     const startedAt =
       typeof existing?.started_at === "string" ? existing.started_at : now;
-    const { data: saved, error: saveError } = await supabase
-      .from("class_assessment_attempts")
-      .upsert(
-        {
-          homework_id: homeworkId,
-          student_id: user.id,
-          definition_id: definition.id,
-          content_version: definition.contentVersion,
-          status,
-          active_part_id: activePartId,
-          responses,
-          answered_count: progress.answered,
-          objective_correct: progress.correct,
-          objective_total: progress.objectiveTotal,
-          started_at: startedAt,
-          submitted_at: input.submit ? now : null,
-          updated_at: now,
-        },
-        { onConflict: "homework_id,student_id" },
-      )
+    const values = {
+      homework_id: homeworkId,
+      student_id: user.id,
+      definition_id: definition.id,
+      content_version: definition.contentVersion,
+      status,
+      active_part_id: activePartId,
+      responses,
+      answered_count: progress.answered,
+      objective_correct: progress.correct,
+      objective_total: progress.objectiveTotal,
+      started_at: startedAt,
+      submitted_at: input.submit ? now : null,
+      updated_at: now,
+    };
+    const table = supabase.from("class_assessment_attempts");
+    const mutation = existing
+      ? table.update(values).eq("id", existing.id).eq("student_id", user.id).eq("status", "in_progress").eq("updated_at", existing.updated_at)
+      : table.insert(values);
+    const { data: saved, error: saveError } = await mutation
       .select("id, status, active_part_id, responses, started_at, updated_at, submitted_at")
       .single();
     if (saveError || !saved) {

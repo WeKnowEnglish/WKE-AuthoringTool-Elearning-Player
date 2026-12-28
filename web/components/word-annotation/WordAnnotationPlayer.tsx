@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { useMemo, useState, type ReactNode } from "react";
 import { Check, Circle, Eraser, Underline } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -16,6 +17,8 @@ type Stage = "activity" | "review";
 
 type Props = {
   activity: WordAnnotationPlayable;
+  answers?: Record<string, WordAnnotationRole>;
+  onAnswersChange?: (next: Record<string, WordAnnotationRole>) => void;
   eyebrow?: string;
   onMastered?: (snapshot: { answers: Record<string, string>; correct: number; total: number }) => void;
 };
@@ -24,10 +27,10 @@ export function WordAnnotationPlayer({
   activity,
   eyebrow = "Word annotation",
   onMastered,
+  answers: externalAnswers,
+  onAnswersChange,
 }: Props) {
-  const [annotations, setAnnotations] = useState<Record<string, WordAnnotationRole>>(
-    {},
-  );
+  const [annotations, setAnnotations] = useSyncedAnswerMap<WordAnnotationRole>(externalAnswers, onAnswersChange);
   const [tool, setTool] = useState<MarkingTool>("adjective");
   const [checked, setChecked] = useState(false);
   const [stage, setStage] = useState<Stage>("activity");

@@ -18,7 +18,7 @@ import {
 import { StudentActionFailureNotice } from "@/components/homework/StudentActionFailureNotice";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
 import type { HomeworkTemplatePartSnapshot, HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
-import { completedPrimarySections, primaryTemplateProgressKey, templateWritingDraftId } from "@/lib/homework-templates/template-progress";
+import { completedPrimarySections, primaryTemplateProgressKey, templateWritingDraftId, unsavedTemplateDeviceParts } from "@/lib/homework-templates/template-progress";
 import { applyCollectionConflicts, clearCollectionDraft, readCollectionDraft, restoreCollectionDraft, writeCollectionDraft, type CollectionConflict, type CollectionResponses } from "@/lib/homework-collections/draft-storage";
 import {
   HOMEWORK_TEMPLATE_ONE,
@@ -94,18 +94,23 @@ function sectionAvailable(
   return navSections.slice(0, index).every((section) => doneSectionIds.has(section.id));
 }
 
-type TemplateWritingActivity =
+type TemplateActivity =
+  | { kind: "picture_cloze"; activity: ReturnType<typeof pictureClozePlayableFromHt1> }
+  | { kind: "word_annotation"; activity: ReturnType<typeof wordAnnotationPlayableFromHt1> }
+  | { kind: "sentence_columns"; activity: ReturnType<typeof sentenceColumnsPlayableFromHt1> }
+  | { kind: "verb_table"; activity: ReturnType<typeof verbTablePlayableFromHt1> }
   | { kind: "picture_writing"; activity: ReturnType<typeof pictureWritingPlayableFromHt1> }
   | { kind: "question_writing"; activity: ReturnType<typeof questionWritingPlayableFromHt1> };
 
-function PrimaryTemplateWritingPart({
-  playable, partId, homeworkId, studentId, snapshot, eyebrow, readOnly, doneLabel, onReady,
+function PrimaryTemplatePart({
+  playable, partId, homeworkId, studentId, snapshot, eyebrow, readOnly, doneLabel, onReady, onDirty,
 }: {
-  playable: TemplateWritingActivity;
+  playable: TemplateActivity;
   partId: string; homeworkId?: string; studentId?: string;
   snapshot?: HomeworkTemplatePartSnapshot; eyebrow?: string;
   readOnly?: boolean; doneLabel: string;
   onReady: (snapshot: HomeworkTemplatePartSnapshot) => void;
+  onDirty: (partId: string) => void;
 }) {
   const base = useRef<CollectionResponses>({ [partId]: { answers: snapshot?.answers ?? {} } });
   const [answers, setAnswers] = useState(snapshot?.answers ?? {});
@@ -140,6 +145,7 @@ function PrimaryTemplateWritingPart({
   }, [snapshot, partId]);
 
   const change = (next: Record<string, string>) => {
+    onDirty(partId);
     setAnswers(next);
     if (enabled && studentId && homeworkId) {
       setDevice(writeCollectionDraft(studentId, templateWritingDraftId(homeworkId, partId), {
@@ -154,15 +160,19 @@ function PrimaryTemplateWritingPart({
     change(chosen);
     setConflicts([]);
   };
-  if (!ready) return <p role="status" className="p-4 text-sm font-semibold">Opening your saved writing.</p>;
+  if (!ready) return <p role="status" className="p-4 text-sm font-semibold">Opening your saved answers.</p>;
   return <>
     {conflicts.length > 0 ? <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-amber-950">
       Your answers changed on this device and another device. Choose which to keep for those answers.
       <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={() => resolve(true)} className="min-h-11 rounded-lg border bg-white px-3">Keep this device&apos;s answers</button><button type="button" onClick={() => resolve(false)} className="min-h-11 rounded-lg border bg-white px-3">Keep server&apos;s answers</button></div>
     </div> : null}
-    {device === "unavailable" ? <p role="alert" className="text-sm font-semibold text-amber-800">This device cannot keep a backup. Complete and save this part before leaving.</p> : device === "kept" && !conflicts.length ? <p role="status" className="text-sm font-semibold text-stone-700">Writing kept on this device until you save this part.</p> : null}
+    {device === "unavailable" ? <p role="alert" className="text-sm font-semibold text-amber-800">This device cannot keep a backup. Complete and save this part before leaving.</p> : device === "kept" && !conflicts.length ? <p role="status" className="text-sm font-semibold text-stone-700">Answers kept on this device until you save this part.</p> : null}
     <fieldset disabled={readOnly || conflicts.length > 0} className="min-w-0 border-0 p-0">
-      {playable.kind === "picture_writing" ? <PictureWritingPlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} onReady={readOnly ? undefined : onReady} /> :
+      {playable.kind === "picture_cloze" ? <PictureClozePlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} doneLabel={doneLabel} onMastered={readOnly ? undefined : onReady} /> :
+        playable.kind === "word_annotation" ? <WordAnnotationPlayer activity={playable.activity} eyebrow={eyebrow} answers={Object.fromEntries(Object.entries(answers).filter((entry): entry is [string, "adjective" | "adverb"] => entry[1] === "adjective" || entry[1] === "adverb"))} onAnswersChange={change} onMastered={readOnly ? undefined : onReady} /> :
+        playable.kind === "sentence_columns" ? <SentenceColumnsPlayer activity={playable.activity} eyebrow={eyebrow} answers={Object.fromEntries(Object.entries(answers).filter((entry): entry is [string, "subject" | "action" | "extra"] => ["subject", "action", "extra"].includes(entry[1])))} onAnswersChange={change} onMastered={readOnly ? undefined : onReady} /> :
+        playable.kind === "verb_table" ? <VerbTablePlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} onMastered={readOnly ? undefined : onReady} /> :
+        playable.kind === "picture_writing" ? <PictureWritingPlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} onReady={readOnly ? undefined : onReady} /> :
         <QuestionWritingPlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} doneLabel={doneLabel} onReady={readOnly ? undefined : onReady} />}
     </fieldset>
   </>;
@@ -175,6 +185,7 @@ export function HomeworkTemplateOnePilot({
   initialSubmission,
   initialSavedParts,
   onPartSaved,
+  onPartDirty,
   onPartPending,
   alreadyCompleted = false,
   homeHref = "/primary",
@@ -190,6 +201,7 @@ export function HomeworkTemplateOnePilot({
   initialSavedParts?: Record<string, HomeworkTemplatePartSnapshot>;
   onPartSaved?: (partId: string, snapshot: HomeworkTemplatePartSnapshot) => void;
   onPartPending?: (pending: boolean) => void;
+  onPartDirty?: (partId: string) => void;
   alreadyCompleted?: boolean;
   /** Where to send the student after they finish assigned homework. */
   homeHref?: string;
@@ -222,6 +234,8 @@ export function HomeworkTemplateOnePilot({
   const [savedSnapshots, setSavedSnapshots] = useState(initialSavedParts ?? initialSubmission?.content.parts ?? {});
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
+  const unsavedParts = useRef(new Set<string>());
+  const markDirty = (partId: string) => { unsavedParts.current.add(partId); onPartDirty?.(partId); };
   const mounted = useRef(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const restored = useRef(false);
@@ -322,6 +336,7 @@ export function HomeworkTemplateOnePilot({
         else setCompletionNotice(result.error);
         return;
       }
+      unsavedParts.current.delete(partId);
       setSavedSnapshots((current) => ({ ...current, [partId]: snapshot }));
       onPartSaved?.(partId, snapshot);
       if (studentId) clearCollectionDraft(studentId, templateWritingDraftId(homeworkId, partId));
@@ -344,6 +359,12 @@ export function HomeworkTemplateOnePilot({
     const index = navSections.findIndex((section) => section.id === sectionId);
     const isLast = index >= 0 && index === navSections.length - 1;
     const submit = isLast && !!homeworkId && !deferOverallCompletion;
+    if (submit && studentId && homeworkId) {
+      const priorParts = navSections.filter(part => part.id !== sectionId).map(part => ({ id: part.id, label: part.title }));
+      const stored = unsavedTemplateDeviceParts(studentId, homeworkId, priorParts, savedSnapshots, "primary");
+      const changed = priorParts.filter(part => unsavedParts.current.has(part.id) || stored.some(saved => saved.id === part.id));
+      if (changed.length) { setCompletionNotice("Save your changed activities before submitting: " + changed.map(part => part.label).join(", ")); return; }
+    }
     void savePartThen(sectionId, snapshot, submit, () => {
       if (submit) {
         setDoneSectionIds((current) => new Set(current).add(sectionId));
@@ -602,58 +623,11 @@ export function HomeworkTemplateOnePilot({
               </button>
             ) : null}
 
-            {activeSection &&
-            activePlayable?.kind === "picture_cloze" ? (
-              <PictureClozePlayer
-                key={`${resetNonce}-${activeSection.id}`}
-                activity={activePlayable.activity}
-                eyebrow={eyebrow}
-                doneLabel={assigned ? "Continue" : "Done"}
-                onMastered={(snapshot) =>
-                  completeSection(activeSection.id, snapshot)
-                }
-              />
-            ) : null}
-
-            {activeSection &&
-            activePlayable?.kind === "word_annotation" ? (
-              <WordAnnotationPlayer
-                key={`${resetNonce}-${activeSection.id}`}
-                activity={activePlayable.activity}
-                eyebrow={eyebrow}
-                onMastered={(snapshot) =>
-                  completeSection(activeSection.id, snapshot)
-                }
-              />
-            ) : null}
-
-            {activeSection &&
-            activePlayable?.kind === "sentence_columns" ? (
-              <SentenceColumnsPlayer
-                key={`${resetNonce}-${activeSection.id}`}
-                activity={activePlayable.activity}
-                eyebrow={eyebrow}
-                onMastered={(snapshot) =>
-                  completeSection(activeSection.id, snapshot)
-                }
-              />
-            ) : null}
-
-            {activeSection && activePlayable?.kind === "verb_table" ? (
-              <VerbTablePlayer
-                key={`${resetNonce}-${activeSection.id}`}
-                activity={activePlayable.activity}
-                eyebrow={eyebrow}
-                onMastered={(snapshot) =>
-                  completeSection(activeSection.id, snapshot)
-                }
-              />
-            ) : null}
-
-            {activeSection && (activePlayable?.kind === "picture_writing" || activePlayable?.kind === "question_writing") ? (
-              <PrimaryTemplateWritingPart
+            {activeSection && activePlayable ? (
+              <PrimaryTemplatePart
                 key={resetNonce + ":" + activeSection.id}
                 playable={activePlayable}
+                onDirty={markDirty}
                 partId={activeSection.id}
                 homeworkId={authoringPreview ? undefined : homeworkId}
                 studentId={studentId}

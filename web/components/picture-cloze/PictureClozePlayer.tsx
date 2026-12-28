@@ -2,6 +2,7 @@
 
 import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { useMemo, useState } from "react";
 import { BookOpenCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { HomeworkHelpHintCard, HomeworkHelpMascot, HomeworkHelpTrigger } from "@/components/homework-help/HomeworkHelpCoach";
@@ -29,6 +30,8 @@ type Stage = "overview" | "activity" | "review";
 type Props = {
   activity: PictureClozePlayable;
   /** Optional eyebrow above the title (e.g. "Picture cloze"). */
+  answers?: Record<string, string>;
+  onAnswersChange?: (next: Record<string, string>) => void;
   eyebrow?: string;
   /** Label for the mastered review CTA. */
   doneLabel?: string;
@@ -51,8 +54,10 @@ export function PictureClozePlayer({
   eyebrow = "Picture cloze",
   doneLabel = "Done",
   onMastered,
+  answers: externalAnswers,
+  onAnswersChange,
 }: Props) {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useSyncedAnswerMap<string>(externalAnswers, onAnswersChange);
   const [checked, setChecked] = useState(false);
   const [stage, setStage] = useState<Stage>("overview");
   const [currentIndex, setCurrentIndex] = useState(0);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const origin="http://127.0.0.1:"+(process.env.PORT||4528);
 const expectVisible=async (locator)=>locator.waitFor({state:"visible",timeout:15000});
 for(const [engineName,engine] of [["chromium",chromium],["webkit",webkit]]){
- const browser=await engine.launch({headless:true});
+ const browser=await engine.launch({headless:true,executablePath:process.env[engineName === "chromium" ? "QA_CHROMIUM_EXECUTABLE" : "QA_WEBKIT_EXECUTABLE"]});
  try {
   for(const [portal,band] of [["primary","a1"],["secondary","a2"]]){
    const context=await browser.newContext({viewport:{width:engineName==="webkit"?390:1440,height:844},hasTouch:engineName==="webkit"});

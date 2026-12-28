@@ -1,18 +1,18 @@
 import { useCallback, useState } from "react";
 
-type AnswerUpdater =
-  | Record<string, string>
-  | ((prev: Record<string, string>) => Record<string, string>);
+type AnswerUpdater<T extends string> =
+  | Record<string, T>
+  | ((prev: Record<string, T>) => Record<string, T>);
 
 /** Controlled or local answer map for homework collection embeds. */
-export function useSyncedAnswerMap(
-  external?: Record<string, string>,
-  onExternalChange?: (next: Record<string, string>) => void,
-): [Record<string, string>, (next: AnswerUpdater) => void] {
-  const [local, setLocal] = useState<Record<string, string>>(external ?? {});
+export function useSyncedAnswerMap<T extends string = string>(
+  external?: Record<string, T>,
+  onExternalChange?: (next: Record<string, T>) => void,
+): [Record<string, T>, (next: AnswerUpdater<T>) => void] {
+  const [local, setLocal] = useState<Record<string, T>>(external ?? {});
   const answers = external ?? local;
   const setAnswers = useCallback(
-    (next: AnswerUpdater) => {
+    (next: AnswerUpdater<T>) => {
       const resolved =
         typeof next === "function" ? next(external ?? local) : next;
       onExternalChange?.(resolved);

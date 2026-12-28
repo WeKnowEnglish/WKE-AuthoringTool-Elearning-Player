@@ -27,7 +27,7 @@ import { MiniPlayViewer } from "@/components/homework/MiniPlayViewer";
 import { StudentActionFailureNotice } from "@/components/homework/StudentActionFailureNotice";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
 
-import { unfinishedGradedTemplateParts } from "@/lib/homework-templates/template-progress";
+import { unsavedTemplateDeviceParts, unfinishedGradedTemplateParts } from "@/lib/homework-templates/template-progress";
 import { applyCollectionConflicts, clearCollectionDraft, collectionResponsesFromAttempt, readCollectionDraft, restoreCollectionDraft, writeCollectionDraft, type CollectionConflict, type CollectionResponses } from "@/lib/homework-collections/draft-storage";
 
 type Props = {
@@ -147,9 +147,12 @@ export function GradedTrackPlayer({
     (segment) => segment.type !== "collection",
   );
 
+  const unsavedTemplateParts = useRef(new Set<string>());
+  const markTemplateDirty = (partId: string) => { unsavedTemplateParts.current.add(partId); };
   const [templatePending, setTemplatePending] = useState(false);
   const [templateSnapshots, setTemplateSnapshots] = useState(initialTemplateSubmission?.content.parts ?? {});
   const registerTemplateSave = (partId: string, snapshot: HomeworkTemplatePartSnapshot) => {
+    unsavedTemplateParts.current.delete(partId);
     setTemplateSnapshots((current) => ({ ...current, [partId]: snapshot }));
     setNotice(null);
   };
@@ -352,6 +355,13 @@ export function GradedTrackPlayer({
 
   const handleFinalSubmit = () => {
     if (authoringPreview || closedRef.current || pendingRef.current || templatePending || conflicts.length || refreshRequired) return;
+    if (studentId && homeworkId) {
+      const templateParts = freeze.parts.map(part => ({ id: freeze.level === "primary" ? part.sectionId : part.id, label: part.label }));
+      const stored = unsavedTemplateDeviceParts(studentId, homeworkId, templateParts, templateSnapshots, freeze.level);
+      const changed = templateParts.filter(part => unsavedTemplateParts.current.has(part.id) || stored.some(saved => saved.id === part.id));
+      if (changed.length) { setNotice("Save this activity before submitting: " + changed.map(part => part.label).join(", ")); return; }
+    }
+
     const missingPart = unfinishedGradedTemplateParts(freeze, templateSnapshots)[0];
     if (missingPart) { setNotice("Save this activity before submitting: " + missingPart.label); return; }
     pendingRef.current = true;
@@ -615,6 +625,7 @@ export function GradedTrackPlayer({
               initialSubmission={initialTemplateSubmission}
               initialSavedParts={templateSnapshots}
               onPartSaved={registerTemplateSave}
+              onPartDirty={markTemplateDirty}
               onPartPending={setTemplatePending}
               alreadyCompleted={submitted}
               homeHref={homeHref}
@@ -631,10 +642,12 @@ export function GradedTrackPlayer({
 
           {segment.type === "secondary_template" && secondaryDocument ? (
             <SecondaryHomeworkOneShell
+              studentId={studentId}
               key={segment.partId}
               homeworkId={homeworkId}
               initialSavedParts={templateSnapshots}
               onPartSaved={registerTemplateSave}
+              onPartDirty={markTemplateDirty}
               onPartPending={setTemplatePending}
               alreadyCompleted={submitted}
               homeHref={homeHref ?? "/secondary"}

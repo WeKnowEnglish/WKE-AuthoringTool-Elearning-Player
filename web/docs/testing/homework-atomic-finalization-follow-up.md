@@ -1,0 +1,10 @@
+# Homework atomic finalization follow-up (design only)
+
+No migration is supplied or applied by the Dec 28 reliability sweep. This document identifies the database work needed for a separate review.
+
+1. Extend existing collection/writing/template finalization RPCs to accept the caller's acknowledged revision (or an immutable part-revision vector). Lock the canonical learner/assignment attempt, check its revision and required frozen parts inside the same transaction, then write submitted status, completion and reward receipt. A preflight action read alone has a race before RPC execution. Repeated calls must return the existing authoritative receipt without changing answers or granting another reward.
+2. Give A2 finalization the same transactional receipt contract. Its conditional status/revision update now protects answers from concurrent draft writes, but attempt submission and class_homework_completions still commit separately. A crash/failure between them can leave a submitted assessment without an inbox completion. Reconcile from actual stored attempts, never create response text from a completion-only row.
+3. Keep submitted answer snapshots immutable. Enforce learner ownership, frozen assignment targeting, enrollment/class availability and verified media references inside the transaction using the existing policy model. Audit direct standalone-template required-part completeness as well as graded tracks.
+4. Use a database-generated monotonic revision or equally strong token if timestamp precision cannot guarantee unique revisions. If retakes are introduced, expose canonical attempt IDs before the first edit and include them in device keys; do not reuse an assignment's earlier attempt backup.
+
+Validation before rollout: two-device stale finalization, draft-write/final-submit race, concurrent initial inserts, lost receipt, completion-write failure, duplicate reward and late recording/upload completion. Use synthetic fixtures first; run hosted changes only after owner approval. Browser multi-tab backup arbitration is a separate client concern and is not solved by this database change.

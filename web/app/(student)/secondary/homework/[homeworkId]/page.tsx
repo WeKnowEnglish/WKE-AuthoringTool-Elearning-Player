@@ -225,6 +225,8 @@ export default async function SecondaryHomeworkPage({ params }: Props) {
 
       {payload.type === "homework_template" && payload.templateId === "secondary-homework-template-one" ? (
         <SecondaryHomeworkOneShell
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           alreadyCompleted={Boolean(homework.completedAt)}
           homeHref="/secondary"

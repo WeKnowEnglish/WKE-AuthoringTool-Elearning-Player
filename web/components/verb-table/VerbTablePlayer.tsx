@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { useMemo, useState } from "react";
 import { Check, Table2 } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -16,6 +17,8 @@ type Stage = "activity" | "review";
 
 type Props = {
   activity: VerbTablePlayable;
+  answers?: Record<string, string>;
+  onAnswersChange?: (next: Record<string, string>) => void;
   eyebrow?: string;
   onMastered?: (snapshot: { answers: Record<string, string>; correct: number; total: number }) => void;
   showTip?: boolean;
@@ -25,9 +28,11 @@ export function VerbTablePlayer({
   activity,
   eyebrow = "Verb table",
   onMastered,
+  answers: externalAnswers,
+  onAnswersChange,
   showTip = true,
 }: Props) {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useSyncedAnswerMap<string>(externalAnswers, onAnswersChange);
   const [checked, setChecked] = useState(false);
   const [stage, setStage] = useState<Stage>("activity");
 

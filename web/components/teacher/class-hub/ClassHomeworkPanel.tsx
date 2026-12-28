@@ -1,5 +1,6 @@
 "use client";
 
+import { legacyWritingEvidenceNotice } from "@/lib/teacher/legacy-writing-evidence";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, ClipboardList, Link2, Plus, UsersRound } from "lucide-react";
@@ -913,7 +914,8 @@ function HomeworkEditor({
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
-      {(homework.payload.type === "pack_quiz" ||
+      {legacyWritingEvidenceNotice(homework.payload.type) ? <p className="text-sm text-neutral-600">{legacyWritingEvidenceNotice(homework.payload.type)}</p> : null}
+      {(homework.payload.type === "picture_writing" || homework.payload.type === "question_writing" || homework.payload.type === "pack_quiz" ||
         homework.payload.type === "pack_flashcards" ||
         homework.payload.type === "homework_template" ||
         homework.payload.type === "graded_track" ||

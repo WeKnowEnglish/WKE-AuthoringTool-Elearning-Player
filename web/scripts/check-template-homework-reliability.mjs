@@ -11,7 +11,7 @@ const completePicture=async(page)=>{
  await page.getByRole("button",{name:"Done",exact:true}).click();
 };
 for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
- const browser=await engine.launch({headless:true});
+ const browser=await engine.launch({headless:true,executablePath:process.env[name === "chromium" ? "QA_CHROMIUM_EXECUTABLE" : "QA_WEBKIT_EXECUTABLE"]});
  const context=await browser.newContext({viewport:{width:name==="chromium"?1440:390,height:844},hasTouch:name==="webkit"});
  try{
   const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));

@@ -18,6 +18,8 @@ import {TodaysLearningAssignments} from '${slash}/components/primary/TodaysLearn
 import {ClassroomHomeworkSideCard} from '${slash}/components/classroom/ClassroomHomeworkSideCard';
 import {PrimaryChrome} from '${slash}/components/primary/PrimaryChrome';
 import {HOMEWORK_TEMPLATE_ONE} from '${slash}/lib/homework-templates/homework-template-one';
+import {SECONDARY_HOMEWORK_ONE} from '${slash}/lib/homework-templates/secondary-homework-one';
+import {PRIMARY_A2_ASSESSMENT_PILOT} from '${slash}/lib/assessment';
 import {SecondaryChrome} from '${slash}/components/secondary/SecondaryChrome';
 const q=new URLSearchParams(location.search),band=q.get('band')||'a1',role=q.get('role')||'student',studentId=q.get('student')||'synthetic-student';
 const makeQuestion=(id,question,label,others,image)=>({id,wordId:id,format:'multiple_choice',mode:'word_for_meaning_en',payload:{type:'interaction',subtype:'mc_quiz',question,image_url:image,options:[{id:'right',label},...others.map((label,i)=>({id:'wrong'+i,label}))],correct_option_id:'right',shuffle_options:false}});
@@ -42,11 +44,27 @@ const writingSection=HOMEWORK_TEMPLATE_ONE.sections.find(p=>p.id==='picture-writ
 const mixedFreeze={...collectionFreeze,level:'primary',originTemplateId:'homework-template-one',trackId:'mixed-track',title:'Mixed homework',parts:[{id:'template-writing-part',order:1,label:'Picture writing',kind:'picture_writing',sectionId:writingSection.id},{id:'write-part',order:2,label:'Write about your day',kind:'free_response',sectionId:'write-part'}],primaryDocument:{...HOMEWORK_TEMPLATE_ONE,sections:[writingSection]},collectionDocument:{version:1,parts:[collectionParts[0]]}};
 const mixed={...base,id:'mixed',title:mixedFreeze.title,payload:{type:'graded_track',title:mixedFreeze.title,sectionCount:2,level:'primary',originTemplateId:mixedFreeze.originTemplateId,document:mixedFreeze,frozenAt:'2026-12-28T12:00:00Z'}};
 if(studentId==='synthetic-student'&&!localStorage.getItem(templateKey+template.id)){const first=HOMEWORK_TEMPLATE_ONE.sections.slice(0,4);localStorage.setItem(templateKey+template.id,JSON.stringify({id:'fixture-template',homeworkId:template.id,studentId,status:'in_progress',content:{schemaVersion:1,parts:Object.fromEntries(first.map(part=>[part.id,{answers:{fixture:'server evidence'},correct:1,total:1}]))},submittedAt:null,updatedAt:'2026-12-28T12:00:01Z'}));}
-const work=[quiz,writing,collection,template,mixed,...more,completed,closed].map(item=>({...item,completedAt:localStorage.getItem('wke-fixture-finished-'+item.id)||item.completedAt}));
-window.__work=work;window.__fixtureUser=role==='anonymous'?null:{id:studentId,app_metadata:{role},user_metadata:{learning_band:band}};
+const secondaryTemplate={...base,id:"secondary-template",title:"Secondary answer recovery",payload:{type:"homework_template",templateId:"secondary-homework-template-one",title:"Secondary answer recovery",sectionCount:5,document:SECONDARY_HOMEWORK_ONE,frozenAt:"2026-12-28T12:00:00Z"}};
+const assessment={...base,id:"assessment",title:"A2 recovery",payload:{type:"primary_a2_assessment",definitionId:PRIMARY_A2_ASSESSMENT_PILOT.id,document:PRIMARY_A2_ASSESSMENT_PILOT,contentVersion:PRIMARY_A2_ASSESSMENT_PILOT.contentVersion,title:"A2 recovery",itemCount:20,frozenAt:"2026-12-28T12:00:00Z"}};
+const secondaryInstances=[1,2].map((n)=>({id:'corrections-'+n,templatePartId:'past-corrections',order:n,label:'Corrections '+n,content:SECONDARY_HOMEWORK_ONE.corrections}));
+const secondaryMixedFreeze={...collectionFreeze,level:'secondary',originTemplateId:'secondary-homework-template-one',trackId:'secondary-mixed',title:'Repeated Secondary parts',parts:[...secondaryInstances.map(p=>({id:p.id,order:p.order,label:p.label,kind:'free_response',sectionId:p.templatePartId})),{id:'write-part',order:3,label:'Write about your day',kind:'free_response',sectionId:'write-part'}],secondaryDocument:SECONDARY_HOMEWORK_ONE,secondaryParts:secondaryInstances,collectionDocument:{version:1,parts:[collectionParts[0]]}};
+const secondaryMixed={...base,id:'secondary-mixed',title:secondaryMixedFreeze.title,payload:{type:'graded_track',title:secondaryMixedFreeze.title,sectionCount:3,level:'secondary',originTemplateId:secondaryMixedFreeze.originTemplateId,document:secondaryMixedFreeze,frozenAt:'2026-12-28T12:00:00Z'}};
+const work=[quiz,writing,collection,template,mixed,secondaryTemplate,assessment,secondaryMixed,...more,completed,closed].map(item=>({...item,completedAt:localStorage.getItem('wke-fixture-finished-'+item.id)||item.completedAt}));
+window.__template=HOMEWORK_TEMPLATE_ONE;window.__secondary=SECONDARY_HOMEWORK_ONE;window.__assessment=PRIMARY_A2_ASSESSMENT_PILOT;window.__work=work;window.__fixtureUser=role==='anonymous'?null:{id:studentId,app_metadata:{role},user_metadata:{learning_band:band}};
 window.__fixtureActions=[];window.__fixtureAction=async(name,args)=>{
  window.__fixtureActions.push({name,args});const input=args[0];
+ if(name==='savePrimaryA2AssessmentAttempt'){
+ const key='wke-fixture-assessment:'+studentId+':'+input.homeworkId;const prior=JSON.parse(localStorage.getItem(key)||'null');
+ const fault=sessionStorage.getItem('fixture-fault');sessionStorage.removeItem('fixture-fault');
+ if(fault==='reject-save')throw Error('Synthetic connection loss');
+ if(prior?.status==='submitted')return {ok:true,attempt:prior};
+ if((prior?.updatedAt??null)!==input.expectedUpdatedAt)return {ok:false,error:'Newer draft elsewhere'};
+ const now=new Date().toISOString();const attempt={schemaVersion:1,attemptId:'fixture-assessment',definitionId:PRIMARY_A2_ASSESSMENT_PILOT.id,contentVersion:PRIMARY_A2_ASSESSMENT_PILOT.contentVersion,status:input.submit?'submitted':'in_progress',activePartId:input.activePartId,responses:input.responses,startedAt:prior?.startedAt??now,updatedAt:now,submittedAt:input.submit?now:null};
+ localStorage.setItem(key,JSON.stringify(attempt));if(input.submit)localStorage.setItem(key+':commits',String(Number(localStorage.getItem(key+':commits')||0)+1));
+ if(fault==='lost-submit')throw Error('Synthetic lost receipt');return {ok:true,attempt};
+ }
  if(name==='saveHomeworkTemplatePart'){
+ const fault=sessionStorage.getItem('fixture-fault');sessionStorage.removeItem('fixture-fault');if(fault==='reject-save')throw Error('Synthetic connection loss');
  const key=templateKey+input.homeworkId;const prior=JSON.parse(localStorage.getItem(key)||'null');const known=prior?.content.parts[input.partId]??null;
  if(JSON.stringify(known)!==JSON.stringify(input.expectedPart??null))return {ok:false,error:'This activity was saved elsewhere.'};
  const now=new Date().toISOString();const submission={id:'fixture-template',homeworkId:input.homeworkId,studentId,status:input.submit?'submitted':'in_progress',content:{schemaVersion:1,parts:{...(prior?.content.parts??{}),[input.partId]:input.snapshot}},submittedAt:input.submit?now:null,updatedAt:now};localStorage.setItem(key,JSON.stringify(submission));return {ok:true};
@@ -57,7 +75,7 @@ window.__fixtureActions=[];window.__fixtureAction=async(name,args)=>{
  if(fault==='auth-save')return {ok:false,error:'Your sign-in has ended.',errorCode:'student_session_required',recovery:'sign_in',recoveryPath:'/login?portal=student&next=%2Fhomework%2Fcollection'};
  if(existing?.status==='submitted')return {ok:true,attempt:existing};
  if((existing?.updatedAt??null)!==input.expectedUpdatedAt)return {ok:false,staleDraft:true,error:'A newer draft was saved elsewhere. Reload this homework to recover your answers.'};
- const now=new Date().toISOString();const attempt={id:'fixture-attempt',homeworkId:input.homeworkId,studentId,status:input.submit?'submitted':'in_progress',content:{version:1,parts:Object.fromEntries((input.homeworkId==='mixed'?collectionParts.slice(0,1):collectionParts).map(p=>[p.id,{partId:p.id,kind:p.kind,gradingMode:p.kind==='free_response'?'teacher_review':'automatic',answers:input.responses[p.id]?.answers??{},answered:Object.keys(input.responses[p.id]?.answers??{}).length,itemCount:1,correct:null,maxScore:2}]))},autoScore:1,autoMaxScore:1,manualMaxScore:2,submittedAt:input.submit?now:null,updatedAt:now};
+ const now=new Date().toISOString();const attempt={id:'fixture-attempt',homeworkId:input.homeworkId,studentId,status:input.submit?'submitted':'in_progress',content:{version:1,parts:Object.fromEntries((['mixed','secondary-mixed'].includes(input.homeworkId)?collectionParts.slice(0,1):collectionParts).map(p=>[p.id,{partId:p.id,kind:p.kind,gradingMode:p.kind==='free_response'?'teacher_review':'automatic',answers:input.responses[p.id]?.answers??{},answered:Object.keys(input.responses[p.id]?.answers??{}).length,itemCount:1,correct:null,maxScore:2}]))},autoScore:1,autoMaxScore:1,manualMaxScore:2,submittedAt:input.submit?now:null,updatedAt:now};
  localStorage.setItem(key,JSON.stringify(attempt));if(input.submit)localStorage.setItem(key+':commits',String(Number(localStorage.getItem(key+':commits')||0)+1));
  if(fault==='lost-submit')throw new Error('Synthetic response lost after commit');
  return {ok:true,attempt};
@@ -103,7 +121,7 @@ const contents={
  client:'export function createClient(){return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){}}}',
  homework:`export async function getHomeworkForStudent(id){const item=window.__work.find(i=>i.id===id);return item?{ok:true,homework:item,quizQuestions:item.payload.questions||[]}:{ok:false,recovery:'return_home'}}`,
  writing:`export async function getMyHomeworkWritingSubmission(){return JSON.parse(localStorage.getItem('wke-fixture-writing')||'null')}`,
- assessment:'export async function getMyAssessmentAttempt(){return null}export async function getMyAssessmentSpeakingRecordings(){return []}export async function getMyAssessmentSpeakingReview(){return null}',
+ assessment:'export async function getMyAssessmentAttempt(id){return JSON.parse(localStorage.getItem("wke-fixture-assessment:"+window.__fixtureUser.id+":"+id)||"null")}export async function getMyAssessmentSpeakingRecordings(){return []}export async function getMyAssessmentSpeakingReview(){return null}',
  collection:'export async function getMyHomeworkCollectionAttempt(id){return JSON.parse(localStorage.getItem("wke-fixture-collection:"+window.__fixtureUser.id+":"+id)||"null")}',
  "collection-speaking":'export async function getMyHomeworkCollectionSpeakingRecordings(){return []}',
  templates:'export async function getMyHomeworkTemplateSubmission(id){return JSON.parse(localStorage.getItem("wke-fixture-template:"+window.__fixtureUser.id+":"+id)||"null")}export async function getMyHomeworkTemplateSpeakingRecordings(){return []}',
@@ -114,7 +132,7 @@ await build({entryPoints:[entry],outdir:out,entryNames:"fixture",bundle:true,for
  b.onLoad({filter:/.*/,namespace:"fixture"},({path:name})=>({loader:"jsx",resolveDir:web,contents:contents[name]}));
 }}],logLevel:"warning"});
 const globals=await fs.readFile(path.join(web,"app/globals.css"),"utf8");
-const css=await postcss([tailwind({base:web})]).process(globals+' @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif}',{from:path.join(out,"utilities.css")});
+const css=await postcss([tailwind({base:web})]).process(globals+' @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif}',{from:path.join(web,"utilities.css")});
 await fs.writeFile(path.join(out,"utilities.css"),css.css);
 await fs.writeFile(path.join(out,"index.html"),'<!doctype html><html class="h-full"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local synthetic student work</title><link rel="stylesheet" href="/utilities.css"><link rel="stylesheet" href="/fixture.css"></head><body class="min-h-full"><div id="root"></div><script>window.process={env:{NODE_ENV:"development"}};</script><script type="module" src="/fixture.js"></script></body></html>');
 http.createServer(async(req,res)=>{const pathname=new URL(req.url,"http://127.0.0.1").pathname;const file=pathname==="/teacher-resources/school.webp"?path.join(web,"public",pathname.slice(1)):path.join(out,["/fixture.js","/fixture.css","/utilities.css"].includes(pathname)?pathname.slice(1):"index.html");res.setHeader("Content-Type",file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":file.endsWith(".webp")?"image/webp":"text/html");res.setHeader("Content-Security-Policy","connect-src 'self'; img-src 'self' data:; frame-src 'none'");try{res.end(await fs.readFile(file))}catch{res.statusCode=404;res.end("Not found")}}).listen(Number(process.env.PORT||4528),"127.0.0.1",()=>console.log("Homework reliability fixture port "+(process.env.PORT||4528)));

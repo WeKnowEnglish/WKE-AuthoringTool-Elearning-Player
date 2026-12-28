@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { useMemo, useState } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
@@ -14,6 +15,8 @@ type Stage = "activity" | "review";
 
 type Props = {
   activity: SentenceColumnsPlayable;
+  answers?: Record<string, SentenceColumnId>;
+  onAnswersChange?: (next: Record<string, SentenceColumnId>) => void;
   eyebrow?: string;
   onMastered?: (snapshot: { answers: Record<string, string>; correct: number; total: number }) => void;
 };
@@ -22,8 +25,10 @@ export function SentenceColumnsPlayer({
   activity,
   eyebrow = "Sentence columns",
   onMastered,
+  answers: externalAnswers,
+  onAnswersChange,
 }: Props) {
-  const [placements, setPlacements] = useState<Record<string, SentenceColumnId>>({});
+  const [placements, setPlacements] = useSyncedAnswerMap<SentenceColumnId>(externalAnswers, onAnswersChange);
   const [selectedPieceId, setSelectedPieceId] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [stage, setStage] = useState<Stage>("activity");

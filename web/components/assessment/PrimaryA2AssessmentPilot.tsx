@@ -1,5 +1,6 @@
 "use client";
 
+import { useTemplateAnswerDraft } from "@/lib/homework-templates/use-template-answer-draft";
 import { mediaUrl } from "@/lib/media/public-media-url";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
@@ -1236,6 +1237,7 @@ export function PrimaryA2AssessmentPilot({
   focusPartId = null,
   homeworkId,
   initialAttempt,
+  studentId,
   initialSpeakingRecordings = [],
   speakingReview = null,
 }: {
@@ -1247,6 +1249,7 @@ export function PrimaryA2AssessmentPilot({
   focusPartId?: string | null;
   homeworkId?: string;
   initialAttempt?: AssessmentAttempt | null;
+  studentId?: string;
   initialSpeakingRecordings?: AssessmentSpeakingRecording[];
   speakingReview?: AssessmentSpeakingReview | null;
 } = {}) {
@@ -1300,9 +1303,33 @@ export function PrimaryA2AssessmentPilot({
     }
     return { ...base, responses };
   });
+  const draftPartIds = useMemo(() => [...parts.map(part => part.id), "__cursor"], [parts]);
+  const initialDraftParts = useMemo(() => Object.fromEntries(draftPartIds.map(id => [id, {
+    answers: id === "__cursor" ? { part: initialAttempt?.activePartId ?? parts[0]?.id ?? "" } : { ...(initialAttempt?.responses[id] ?? {}), ...Object.fromEntries(initialSpeakingRecordings.filter(recording => recording.partId === id).map(recording => [recording.responseId, recording.id])) }, correct: null, total: 1,
+  }])), [draftPartIds, initialAttempt, parts, initialSpeakingRecordings]);
+  const draft = useTemplateAnswerDraft({ studentId, homeworkId: authoringPreview || !homeworkId ? undefined : homeworkId + ":assessment:" + definition.id + ":" + definition.contentVersion, initialParts: initialDraftParts, partIds: draftPartIds, readOnly: initialAttempt?.status === "submitted" });
+  const recovered = useRef(false);
+  const revision = useRef(initialAttempt?.updatedAt ?? null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const submitting = useRef(false);
+  const [submitPending, setSubmitPending] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
+  useEffect(() => {
+    const retry = () => setRetryNonce(value => value + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
+  useEffect(() => {
+    if (!homeworkId || authoringPreview || !draft.ready || draft.blocked || recovered.current || initialAttempt?.status === "submitted") return;
+    recovered.current = true;
+    const responses = Object.fromEntries(parts.map(part => [part.id, draft.responses[part.id]?.answers ?? {}]));
+    const cursor = draft.responses.__cursor?.answers.part;
+    setAttempt(current => ({ ...current, responses, status: current.status === "not_started" && Object.values(responses).some(answers => Object.keys(answers).length) ? "in_progress" : current.status, activePartId: parts.some(part => part.id === cursor) ? cursor! : current.activePartId }));
+  }, [homeworkId, authoringPreview, draft.ready, draft.blocked, draft.responses, parts, initialAttempt]);
   const [ready, setReady] = useState(authoringPreview);
   const [screen, setScreen] = useState<"test" | "review">("test");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [speakingRecordings, setSpeakingRecordings] = useState(
     () => new Map(initialSpeakingRecordings.map((item) => [item.partId, item])),
   );
@@ -1336,26 +1363,32 @@ export function PrimaryA2AssessmentPilot({
   }, [attempt, authoringPreview, homeworkId, ready, storageKey]);
 
   useEffect(() => {
-    if (!homeworkId || !ready || attempt.status !== "in_progress" || authoringPreview) {
-      return;
-    }
+    if (!homeworkId || !ready || !draft.ready || draft.blocked || attempt.status !== "in_progress" || authoringPreview || submitting.current) return;
+    let active = true;
     setSaveState("saving");
     const timer = window.setTimeout(() => {
-      void savePrimaryA2AssessmentAttempt({
-        homeworkId,
-        activePartId: attempt.activePartId,
-        responses: attempt.responses,
-      }).then((result) => setSaveState(result.ok ? "saved" : "error"));
+      saveQueue.current = saveQueue.current.then(async () => {
+        if (!active || submitting.current) return;
+        try {
+          const result = await savePrimaryA2AssessmentAttempt({ homeworkId, activePartId: attempt.activePartId, responses: attempt.responses, expectedUpdatedAt: revision.current });
+          if (!active) {
+            if (result.ok) revision.current = result.attempt.updatedAt;
+            return;
+          }
+          if (!result.ok) { setSaveError(result.error); setSaveState("error"); return; }
+          revision.current = result.attempt.updatedAt;
+          if (result.attempt.status === "submitted") { draft.close(); setAttempt(result.attempt); return; }
+          for (const part of parts) draft.acknowledge(part.id, result.attempt.responses[part.id] ?? {});
+          draft.acknowledge("__cursor", { part: result.attempt.activePartId });
+          setSaveError(null);
+          setSaveState("saved");
+        } catch { if (active) { setSaveError("We couldn't save your assessment. Check your connection and retry."); setSaveState("error"); } }
+      });
     }, 650);
-    return () => window.clearTimeout(timer);
-  }, [
-    attempt.activePartId,
-    attempt.responses,
-    attempt.status,
-    authoringPreview,
-    homeworkId,
-    ready,
-  ]);
+    return () => { active = false; window.clearTimeout(timer); };
+    // Draft methods read current refs; answer changes schedule a fresh save.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt.activePartId, attempt.responses, attempt.status, authoringPreview, homeworkId, ready, draft.ready, draft.blocked, retryNonce]);
 
   useEffect(() => {
     if (!authoringPreview || !focusPartId) return;
@@ -1382,6 +1415,8 @@ export function PrimaryA2AssessmentPilot({
     ? (sectionByPartId.get(activePart.id) ?? "Assessment")
     : "Assessment";
   const openPart = (partId: string) => {
+    if (submitting.current || draft.blocked) return;
+    draft.change("__cursor", { part: partId });
     setAttempt((current) => ({
       ...current,
       activePartId: partId,
@@ -1391,7 +1426,8 @@ export function PrimaryA2AssessmentPilot({
     if (!authoringPreview) window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const updateAnswer = (itemId: string, answer: string) => {
-    if (!activePart || attempt.status !== "in_progress") return;
+    if (!activePart || attempt.status !== "in_progress" || submitting.current || draft.blocked) return;
+    draft.change(activePart.id, { ...(attempt.responses[activePart.id] ?? {}), [itemId]: answer });
     setAttempt((current) => ({
       ...current,
       responses: {
@@ -1405,6 +1441,7 @@ export function PrimaryA2AssessmentPilot({
     }));
   };
   const submitAttempt = async () => {
+    if (submitting.current || draft.blocked || attempt.status === "submitted") return;
     if (
       !window.confirm(
         authoringPreview
@@ -1416,20 +1453,27 @@ export function PrimaryA2AssessmentPilot({
     }
     const now = new Date().toISOString();
     if (homeworkId && !authoringPreview) {
+      submitting.current = true;
+      setSubmitPending(true);
       setSaveState("saving");
+      try {
+      await saveQueue.current;
       const result = await savePrimaryA2AssessmentAttempt({
         homeworkId,
         activePartId: attempt.activePartId,
         responses: attempt.responses,
         submit: true,
+        expectedUpdatedAt: revision.current,
       });
       if (!result.ok) {
         setSaveState("error");
         window.alert(result.error);
         return;
       }
+      draft.close();
       setAttempt(result.attempt);
       setSaveState("saved");
+      } catch { setSaveState("error"); } finally { submitting.current = false; setSubmitPending(false); }
       return;
     }
     setAttempt((current) => ({
@@ -1467,7 +1511,7 @@ export function PrimaryA2AssessmentPilot({
     ? "shrink-0 border-t-2 border-slate-200 bg-white px-3 py-2"
     : "fixed inset-x-0 bottom-0 z-20 border-t-2 border-slate-200 bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]";
 
-  if (!ready) {
+  if (!ready || !draft.ready) {
     return (
       <div className="mx-auto max-w-4xl p-8 text-center text-lg font-black text-slate-700">
         Opening your assessment…
@@ -1607,6 +1651,9 @@ export function PrimaryA2AssessmentPilot({
 
   return (
     <main className={shellClass}>
+      {draft.notice}
+      {saveState === "error" ? <div role="alert"><p>{saveError ?? "We couldn't confirm your assessment. Retry your save or submission."}</p><button type="button" className="min-h-11 rounded-lg border px-3" onClick={() => setRetryNonce(value => value + 1)}>Retry saving assessment</button></div> : null}
+      <fieldset disabled={draft.blocked || submitPending} className="contents">
       <header className={headerClass}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
@@ -1730,6 +1777,7 @@ export function PrimaryA2AssessmentPilot({
           </button>
         </div>
       </nav>
+      </fieldset>
     </main>
   );
 }

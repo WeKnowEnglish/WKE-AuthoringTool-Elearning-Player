@@ -40,4 +40,3 @@ export function PresentationElementContent({ element, children }: {
     ...common, backgroundColor: element.fillColor, borderRadius: element.shape === 'ellipse' ? '9999px' : 'calc(8 * 100cqw / 960)',
   }} />;
 }
-

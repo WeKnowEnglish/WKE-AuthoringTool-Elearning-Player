@@ -10,4 +10,3 @@ export function usePresentationTheme() {
   const vars = useMemo(() => resolveTeacherThemeCssVars(selection) as CSSProperties, [selection]);
   return { selection, vars };
 }
-

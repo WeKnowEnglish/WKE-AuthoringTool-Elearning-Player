@@ -1,9 +1,9 @@
 "use client";
 
-import { CalendarDays, Laptop, Radio, RotateCw } from "lucide-react";
+import { CalendarDays, ChevronDown, Laptop, Radio, RotateCw, Video } from "lucide-react";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { ConfirmDialog } from "@/components/teacher/ConfirmDialog";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import type { ClassLesson } from "@/lib/class-lessons/types";
@@ -14,11 +14,15 @@ import { classLaunchPresentation, type ClassLaunchAction } from "@/lib/teacher/c
 import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
 import { ClassWorkspaceLink } from "./workspace/ClassWorkspaceLink";
 import hubStyles from "./class-hub/ClassHub.module.css";
+import deskStyles from "./workspace/TeachingDesk.module.css";
 
 type Props = {
   classId: string;
   archived: boolean;
   compact?: boolean;
+  /** Presentation only for the selected class on Teaching Desk; lifecycle remains shared. */
+  deskOverview?: boolean;
+  hasFutureMeeting?: boolean;
   activeSession?: { sessionId: string; joinCode: string; classLessonId?: string | null } | null;
   readyLessons?: ClassLesson[];
 };
@@ -27,7 +31,7 @@ type RoomWindow = ReturnType<typeof reserveTeacherClassroomWindow>;
 const primary = hubStyles.launchPrimary;
 const secondary = hubStyles.launchSecondary;
 
-export function VirtualClassroomClassPanel({ classId, archived, activeSession, readyLessons = [], compact = false }: Props) {
+export function VirtualClassroomClassPanel({ classId, archived, activeSession, readyLessons = [], compact = false, deskOverview = false, hasFutureMeeting = false }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -39,6 +43,8 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
   const [opened, setOpened] = useState(false);
   const [selectedLessonId, setSelectedLessonId] = useState("");
   const checkVersion = useRef(0);
+  const [deskExpanded, setDeskExpanded] = useState(false);
+  const deskDetailsId = useId();
 
   const readLiveState = useCallback(async () => {
     const res = await fetch(`/api/virtual-classroom/class/${encodeURIComponent(classId)}/live-state`, { cache: "no-store" });
@@ -163,12 +169,23 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
     else if (action.action === "extra") setConfirmExtra(true);
     else void run(action.action);
   };
+  const immediate = model.primary && ["resume", "live", "retry"].includes(model.primary.action) ? model.primary : null;
+  const deskStatus = hasFutureMeeting && model.label === "No upcoming slot" ? "No live opening right now" : model.label;
   const boundLessonTitle = activeSession?.sessionId === liveState?.sessionId && activeSession?.classLessonId
     ? readyLessons.find(lesson => lesson.id === activeSession.classLessonId)?.title ?? "Staged lesson" : null;
 
   return (
     <TeacherPanel className={compact ? "!p-0 !border-0 !bg-transparent !shadow-none" : "!p-5 sm:!p-7"}>
-      <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-5">
+      {deskOverview && !archived ? <div className={deskStyles.deskLaunchBar}>
+        {immediate ? <button type="button" disabled={busy || checking} className={deskStyles.deskLaunchPrimary} onClick={() => launch(immediate)}>
+          {immediate.action === "retry" ? <RotateCw size={17} aria-hidden/> : <Radio size={17} aria-hidden/>}{busy ? "Opening…" : checking ? "Checking…" : immediate.label}
+        </button> : <button type="button" className={deskStyles.deskLaunchPrimary} aria-expanded={deskExpanded} aria-controls={deskDetailsId} onClick={() => setDeskExpanded(value => !value)}><Video size={17} aria-hidden/>Classroom<ChevronDown size={15} aria-hidden/></button>}
+        <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId,"overview")} className={deskStyles.deskLaunchSecondary}>Open class</ClassWorkspaceLink>
+        {immediate ? <button type="button" className={deskStyles.deskLaunchOptions} aria-expanded={deskExpanded} aria-controls={deskDetailsId} onClick={() => setDeskExpanded(value => !value)}>Classroom options <ChevronDown size={15} aria-hidden/></button> : null}
+        {!deskExpanded && (checkError || error) ? <p role="alert" className={deskStyles.deskLaunchNotice}>{error || checkError}</p> : null}
+        {!deskExpanded && opened ? <p role="status" className={deskStyles.deskLaunchNotice}>Classroom opened in its own window.</p> : null}
+      </div> : null}
+      <div id={deskOverview ? deskDetailsId : undefined} data-desk-expanded={deskOverview ? deskExpanded : undefined} className={(deskOverview ? deskStyles.deskLaunchDetails + " " : "") + "flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-5"}>
         <div aria-hidden className={`hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl ${compact ? "!hidden" : "sm:flex"} ${hubStyles.launchIcon}`}>
           <Laptop size={36} strokeWidth={2.1} />
         </div>
@@ -176,7 +193,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
           <div className="flex flex-wrap items-center gap-3">
             <h2 hidden={compact} className={`text-2xl font-bold tracking-tight sm:text-3xl ${hubStyles.launchTitle}`}>{archived ? "Past class" : "Ready to teach?"}</h2>
             <span role="status" data-state={checkError ? "error" : liveState?.classPhase === "prep" && !archived ? "warning" : model.active && liveState?.classPhase === "live" ? "success" : "default"} className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${hubStyles.statusPill}`}>
-              <CalendarDays size={16} aria-hidden className="shrink-0" />{model.label}
+              <CalendarDays size={16} aria-hidden className="shrink-0" />{deskOverview ? <><span className={deskStyles.desktopLaunchLabel}>{model.label}</span><span className={deskStyles.mobileLaunchLabel}>{deskStatus}</span></> : model.label}
             </span>
           </div>
           {archived ? <p className={`text-sm ${hubStyles.muted}`}>View past work or restore the class in Options before teaching again.</p> : <>
@@ -202,7 +219,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
                 </select>
               </label> : null}
               <div className="flex flex-wrap gap-2">
-                {model.primary ? <button type="button" disabled={busy || checking} className={primary} onClick={() => launch(model.primary!)}>
+                {model.primary ? <button type="button" disabled={busy || checking} className={primary + (deskOverview && immediate ? " " + deskStyles.duplicateImmediate : "")} onClick={() => launch(model.primary!)}>
                   {model.primary.action === "retry" ? <RotateCw size={17} aria-hidden /> : <Radio size={19} aria-hidden />}
                   {busy ? "Opening…" : checking ? "Checking…" : model.primary.label}
                 </button> : null}
@@ -214,7 +231,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
             {model.secondary?.action === "early" && liveState?.phase === "idle" ? <p className={`text-xs ${hubStyles.muted}`}>Prepare room is for the teacher only until the scheduled waiting window.</p> : null}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId, "schedule")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Schedule a class</ClassWorkspaceLink>
-              {compact ? <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId,"overview")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Open class</ClassWorkspaceLink> : null}
+              {compact ? <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId,"overview")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink} ${deskOverview ? deskStyles.desktopLaunchLabel : ""}`}>Open class</ClassWorkspaceLink> : null}
               {!model.active && model.primary?.action === "live" ? <button type="button" disabled={busy || checking} onClick={() => setConfirmExtra(true)} className={`text-sm font-medium underline ${hubStyles.muted}`}>Start an unscheduled class instead</button> : null}
             </div>
             {error ? <p role="alert" className={`text-sm ${hubStyles.errorText}`}>{error}</p> : null}

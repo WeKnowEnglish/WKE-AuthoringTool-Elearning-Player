@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskMeetings, chooseDeskClass } from "./desk-schedule";
+import { buildDeskMeetings, chooseDeskClass, deskMeetingVisual } from "./desk-schedule";
 import type { ClassMeetingSlot } from "@/lib/class-schedule/types";
 const now = new Date("2026-12-28T08:00:00Z");
 const weekly = {id:"weekly",classId:"one",teacherId:"teacher",weekday:1,startTime:"10:00",timezone:"UTC",durationMinutes:45} satisfies ClassMeetingSlot;
@@ -16,6 +16,10 @@ describe("teaching desk calendar",()=>{
     expect(chooseDeskClass(["one","two"],meetings)).toBe("two");
     expect(chooseDeskClass(["one","two"],meetings,"one")).toBe("one");
     expect(chooseDeskClass(["one","two"],meetings,"outside")).toBe("two");
+  });
+  it("uses the class time zone for the calendar tile and time",()=>{
+    const visual=deskMeetingVisual({id:"late",classId:"one",startsAt:"2026-12-28T23:30:00Z",timezone:"Asia/Ho_Chi_Minh",kind:"weekly"});
+    expect(visual).toEqual({day:"29",month:"Dec",weekday:"Tue",time:"6:30 AM GMT+7"});
   });
   it("never invents a scheduled class when no meetings are loaded",()=>{
     expect(buildDeskMeetings([],[],["one"],now)).toEqual([]);

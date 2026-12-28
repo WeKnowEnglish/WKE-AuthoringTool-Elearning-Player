@@ -23,7 +23,7 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
             const actions=desk.locator('section[aria-labelledby=desk-actions] a:visible');
             assert.equal(await actions.count(),4);
             const boxes=await Promise.all([0,1,2,3].map(i=>actions.nth(i).boundingBox()));
-            assert.ok(Math.abs(boxes[0].y-boxes[1].y)<1 && Math.abs(boxes[2].y-boxes[3].y)<1 && boxes[2].y>boxes[0].y,JSON.stringify(boxes));
+            assert.ok(boxes.every(box=>Math.abs(box.y-boxes[0].y)<1) && boxes[3].x>boxes[0].x,JSON.stringify(boxes));
             assert.ok(boxes.every(box=>box.height>=44 && box.width>=44));
             for(const selector of ['Recent assignments','Your classes','Print & offline','First lesson & help','Your teaching week']){
               const toggle=desk.getByRole('button',{name:new RegExp('^'+selector)});
@@ -39,7 +39,7 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
           const canHost=role==='plus'||role==='admin';
           assert.equal(await desk.getByRole('link',{name:'Open live room',exact:true}).count(),canHost||role==='beta'?1:0);
           assert.equal(await desk.locator('h2').filter({hasText:'Your teaching week'}).count(),role==='beta'?0:1);
-          if(canHost)await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).waitFor();
+          if(canHost){if(mobile){const launch=desk.getByRole('button',{name:'Classroom',exact:true});await launch.waitFor();assert.equal(await desk.getByLabel("Today's lesson (optional)").isVisible(),false);assert.equal(await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).count(),0);assert.equal((await page.evaluate(()=>window.__fixtureCalls)).filter(c=>c.method==='POST').length,0);await launch.click();await desk.getByText('No live opening right now',{exact:true}).waitFor();await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).waitFor();await launch.click();}else await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).waitFor();}
           if(role==='beta')await desk.getByRole('button',{name:'Start or resume class',exact:true}).waitFor();
           await nav.getByRole('button',{name:'More resources tools'}).click();
           await nav.getByRole('link',{name:'My activities',exact:true}).waitFor();
@@ -55,14 +55,14 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
           await reveal('Recent assignments');await desk.getByRole('link',{name:'Finish assigning',exact:true}).click();await page.waitForURL(/view=homework/);await page.getByRole('link',{name:'Back',exact:true}).click();await desk.waitFor();
           await noOverflow();
         }
-        await open('role=plus&state=early');await desk.getByRole('button',{name:'Start class for students',exact:true}).waitFor();const pickerBounds=await desk.getByLabel("Today's lesson (optional)").boundingBox();assert.ok(pickerBounds.width>=128,JSON.stringify(pickerBounds));
+        await open('role=plus&state=early');await desk.getByRole('button',{name:'Start class for students',exact:true}).waitFor();if(mobile){assert.equal(await desk.getByLabel("Today's lesson (optional)").isVisible(),false);await reveal('Classroom options');}const pickerBounds=await desk.getByLabel("Today's lesson (optional)").boundingBox();assert.ok(pickerBounds.width>=128,JSON.stringify(pickerBounds));
         await open('role=plus&state=live');await desk.getByRole('button',{name:'Resume class',exact:true}).waitFor();
                 await page.getByRole('button',{name:'Settings',exact:true}).focus();await page.getByRole('button',{name:'Settings',exact:true}).press('Enter');
         await page.getByRole('group',{name:'Accent tint'}).getByRole('button',{name:'Blue',exact:true}).click();
         await page.getByRole('button',{name:'Settings',exact:true}).press('Escape');
         if(mobile){await reveal('Print & offline');const more=desk.getByRole('link',{name:'Classroom games'});await more.scrollIntoViewIfNeeded();await more.waitFor();await reveal('Print & offline');const owner=page.locator('[data-teacher-workspace-scroll]');await owner.evaluate(e=>e.scrollTop=0);}
         await page.screenshot({path:'../output/teacher-workspace-qa/teaching-desk-'+name+'-'+viewport.width+'.png',fullPage:false});
-        await open('role=plus&state=none');await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).click();await page.getByRole('alertdialog').waitFor();
+        await open('role=plus&state=none');if(mobile)await reveal('Classroom');await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).click();await page.getByRole('alertdialog').waitFor();
         assert.equal((await page.evaluate(()=>window.__fixtureCalls)).filter(c=>c.method==='POST').length,0);
         await page.getByRole('alertdialog').getByRole('button',{name:'Cancel'}).click();
         await open('role=plus&noClasses=1');await desk.getByRole('link',{name:'Create class',exact:true}).waitFor();assert.equal(await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).count(),0);

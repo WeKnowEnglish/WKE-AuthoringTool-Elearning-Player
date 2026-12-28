@@ -37,3 +37,14 @@ export function chooseDeskClass(activeIds: string[], meetings: DeskMeeting[], re
   if (requested && activeIds.includes(requested)) return requested;
   return meetings.find(meeting => activeIds.includes(meeting.classId))?.classId ?? activeIds[0] ?? null;
 }
+
+
+/** One visual calendar tile and local class time, derived from the same real meeting as the list. */
+export function deskMeetingVisual(meeting: DeskMeeting): { day: string; month: string; weekday: string; time: string } {
+  const at = new Date(meeting.startsAt);
+  const format = (options: Intl.DateTimeFormatOptions) => {
+    try { return new Intl.DateTimeFormat("en-US", { ...options, timeZone: meeting.timezone }).format(at); }
+    catch { return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(at); }
+  };
+  return { day: format({ day: "numeric" }), month: format({ month: "short" }), weekday: format({ weekday: "short" }), time: format({ hour: "numeric", minute: "2-digit", timeZoneName: "short" }) };
+}

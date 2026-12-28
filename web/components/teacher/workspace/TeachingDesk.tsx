@@ -9,7 +9,7 @@ import type { TeacherClassSummary } from "@/lib/data/teacher-classes";
 import type { BetaRecentHomework } from "@/lib/data/teacher-beta-home";
 import type { ClassLesson } from "@/lib/class-lessons/types";
 import type { DeskMeeting } from "@/lib/teacher/desk-schedule";
-import { deskMeetingLabel } from "@/lib/teacher/desk-schedule";
+import { deskMeetingLabel, deskMeetingVisual } from "@/lib/teacher/desk-schedule";
 import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
 import styles from "./TeachingDesk.module.css";
 import "@/components/teacher/class-hub/class-hub-theme.css";
@@ -38,6 +38,7 @@ export function TeachingDesk({ classes, classesFailed, homework, hasAssignedWork
   const byId = new Map(active.map(row => [row.id,row]));
   const selectedMeeting = meetings.find(row => row.classId === chosen?.id);
   const canLaunch = beta || canHost;
+  const meetingVisual = selectedMeeting ? deskMeetingVisual(selectedMeeting) : null;
   const generalHref = beta ? "/teacher/beta/live" : "/teacher/virtual-classroom/host";
   const needsSetup = !classesFailed && (!active.length || active.every(row => row.enrollmentCount === 0) || (!workFailed && !hasAssignedWork));
   return <div className={styles.desk} data-teaching-desk>
@@ -50,13 +51,21 @@ export function TeachingDesk({ classes, classesFailed, homework, hasAssignedWork
         <TeacherPanel className={styles.startCard}>
           <div className={styles.startLayout}>
             <div className={styles.selectedClass}>
-              <span className={styles.tag}>{chosen && next?.classId === chosen.id && !activeSession ? "Next scheduled class" : "Your classroom"}</span>
+              <span className={[styles.tag, styles.desktopContext].join(" ")}>{chosen && next?.classId === chosen.id && !activeSession ? "Next scheduled class" : "Your classroom"}</span>
               {classesFailed ? <div role="status"><h2>Classes unavailable</h2><p>Your classes could not be loaded. Retry or open Classes.</p><Link className={styles.actionLink} href="/teacher/classes">Open Classes</Link></div> : chosen ? <>
-                <DeskClassPicker classes={active.map(row => ({id:row.id,title:row.title}))} selectedId={chosen.id} />
-                {selectedMeeting ? <p className={styles.meta}><CalendarDays size={16} aria-hidden/>{deskMeetingLabel(selectedMeeting)}</p> : <p className={styles.meta}>{schedule === "loaded" ? "No upcoming meeting in the next 7 days" : schedule === "unavailable" ? "Schedule unavailable" : "Start or resume when you’re ready."}</p>}
-                <div className={styles.tags}><span className={styles.tag}><UsersRound size={16} aria-hidden/>{chosen.enrollmentCount} student{chosen.enrollmentCount === 1 ? "" : "s"}</span>{chosen.class_kind === "trial" ? <span className={styles.tag}>Trial class</span> : null}{canHost && !lessonsFailed && readyLessons.length ? <span className={styles.tag}>{readyLessons.length} ready lesson{readyLessons.length === 1 ? "" : "s"}</span> : null}</div>
+                <div className={styles.classIdentity}>
+                  <div className={styles.calendarTile} aria-hidden>{meetingVisual ? <><small>{meetingVisual.month.toUpperCase()}</small><strong>{meetingVisual.day}</strong><span>{meetingVisual.weekday}</span></> : <CalendarDays size={25}/>}</div>
+                  <div className={styles.classIdentityText}>
+                    <span className={styles.mobileContext}>{selectedMeeting ? next?.classId === chosen.id && !activeSession ? "Next scheduled class" : "Next class meeting" : "Your classroom"}</span>
+                    <DeskClassPicker classes={active.map(row => ({id:row.id,title:row.title}))} selectedId={chosen.id} />
+                    <p className={styles.mobileMeta}>{meetingVisual ? <span className="sr-only">{meetingVisual.month} {meetingVisual.day} </span> : null}{meetingVisual ? meetingVisual.weekday + " · " + meetingVisual.time : schedule === "loaded" ? "No meeting in the next 7 days" : schedule === "unavailable" ? "Schedule unavailable" : "Ready whenever you are"}</p>
+                    <div className={styles.mobileMeta}><UsersRound size={15} aria-hidden/>{chosen.enrollmentCount} student{chosen.enrollmentCount === 1 ? "" : "s"}{chosen.class_kind === "trial" ? " · Trial" : ""}{canHost && !lessonsFailed && readyLessons.length ? " · " + readyLessons.length + (readyLessons.length === 1 ? " lesson ready" : " lessons ready") : ""}</div>
+                  </div>
+                </div>
+                {selectedMeeting ? <p className={[styles.meta, styles.desktopContext].join(" ")}><CalendarDays size={16} aria-hidden/>{deskMeetingLabel(selectedMeeting)}</p> : <p className={[styles.meta, styles.desktopContext].join(" ")}>{schedule === "loaded" ? "No upcoming meeting in the next 7 days" : schedule === "unavailable" ? "Schedule unavailable" : "Start or resume when you're ready."}</p>}
+                <div className={[styles.tags, styles.desktopContext].join(" ")}><span className={styles.tag}><UsersRound size={16} aria-hidden/>{chosen.enrollmentCount} student{chosen.enrollmentCount === 1 ? "" : "s"}</span>{chosen.class_kind === "trial" ? <span className={styles.tag}>Trial class</span> : null}{canHost && !lessonsFailed && readyLessons.length ? <span className={styles.tag}>{readyLessons.length} ready lesson{readyLessons.length === 1 ? "" : "s"}</span> : null}</div>
                 {lessonsFailed ? <p role="status" className={styles.muted}>Lesson list unavailable. Open the class to check your material.</p> : null}
-                {beta ? <div className={styles.betaLaunch}><StartBetaLive key={chosen.id} classId={chosen.id} compact/><ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"overview")} className={styles.actionLink}>Open class <ArrowRight size={16} aria-hidden/></ClassWorkspaceLink></div> : canHost ? <VirtualClassroomClassPanel key={chosen.id} classId={chosen.id} archived={false} activeSession={activeSession} readyLessons={readyLessons} compact/> : <p className={styles.muted}>Open your class to prepare and assign work.</p>}
+                {beta ? <div className={styles.betaLaunch}><StartBetaLive key={chosen.id} classId={chosen.id} compact/><ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"overview")} className={styles.actionLink}>Open class <ArrowRight size={16} aria-hidden/></ClassWorkspaceLink></div> : canHost ? <VirtualClassroomClassPanel key={chosen.id} classId={chosen.id} archived={false} activeSession={activeSession} readyLessons={readyLessons} compact deskOverview hasFutureMeeting={Boolean(selectedMeeting)}/> : <p className={styles.muted}>Open your class to prepare and assign work.</p>}
                 {!canLaunch ? <ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"overview")} className={styles.actionLink}>Open class <ArrowRight size={16} aria-hidden/></ClassWorkspaceLink> : null}
               </> : <div className={styles.emptyStart}><h2>Ready to teach?</h2><p>Create a class when you want to invite students or assign work. You can explore resources first.</p><Link className={workspace.primaryAction} href="/teacher/classes/new"><Plus size={18} aria-hidden/>Create class</Link></div>}
             </div>
@@ -70,10 +79,10 @@ export function TeachingDesk({ classes, classesFailed, homework, hasAssignedWork
         <section aria-labelledby="desk-actions" className={styles.actions}>
           <h2 id="desk-actions">Quick actions</h2>
           <div className={styles.actionGrid}>
-            {chosen ? <ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"lesson")} className={styles.actionTile}><span className={styles.icon}><CalendarDays size={22} aria-hidden/></span>Plan lesson <ArrowRight size={16} aria-hidden/></ClassWorkspaceLink> : <Link href="/teacher/plan" className={styles.actionTile}><span className={styles.icon}><CalendarDays size={22} aria-hidden/></span>Plan lesson <ArrowRight size={16} aria-hidden/></Link>}
-            <Link href="/teacher/beta/create" className={styles.actionTile}><span className={styles.icon}><PencilLine size={22} aria-hidden/></span>Create activity <ArrowRight size={16} aria-hidden/></Link>
-            <Link href="/teacher/activity-builder/library" className={styles.actionTile}><span className={styles.icon}><Library size={22} aria-hidden/></span>Browse resources <ArrowRight size={16} aria-hidden/></Link>
-            {canLaunch ? <Link href={generalHref} className={[styles.actionTile, styles.mobileAction].join(" ")}><span className={styles.icon}><Video size={22} aria-hidden/></span>Open live room <ArrowRight size={16} aria-hidden/></Link> : <Link href="/teacher/students" className={[styles.actionTile, styles.mobileAction].join(" ")}><span className={styles.icon}><UsersRound size={22} aria-hidden/></span>Students & work <ArrowRight size={16} aria-hidden/></Link>}
+            {chosen ? <ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"lesson")} className={styles.actionTile} aria-label="Plan lesson"><span className={styles.icon}><CalendarDays size={22} aria-hidden/></span><span className={styles.actionFull}>Plan lesson</span><span className={styles.actionShort}>Plan</span> <ArrowRight size={16} aria-hidden/></ClassWorkspaceLink> : <Link href="/teacher/plan" className={styles.actionTile} aria-label="Plan lesson"><span className={styles.icon}><CalendarDays size={22} aria-hidden/></span><span className={styles.actionFull}>Plan lesson</span><span className={styles.actionShort}>Plan</span> <ArrowRight size={16} aria-hidden/></Link>}
+            <Link href="/teacher/beta/create" className={styles.actionTile} aria-label="Create activity"><span className={styles.icon}><PencilLine size={22} aria-hidden/></span><span className={styles.actionFull}>Create activity</span><span className={styles.actionShort}>Create</span> <ArrowRight size={16} aria-hidden/></Link>
+            <Link href="/teacher/activity-builder/library" className={styles.actionTile} aria-label="Browse resources"><span className={styles.icon}><Library size={22} aria-hidden/></span><span className={styles.actionFull}>Browse resources</span><span className={styles.actionShort}>Resources</span> <ArrowRight size={16} aria-hidden/></Link>
+            {canLaunch ? <Link href={generalHref} className={[styles.actionTile, styles.mobileAction].join(" ")} aria-label="Open live room"><span className={styles.icon}><Video size={22} aria-hidden/></span><span className={styles.actionFull}>Open live room</span><span className={styles.actionShort}>Live room</span> <ArrowRight size={16} aria-hidden/></Link> : <Link href="/teacher/students" className={[styles.actionTile, styles.mobileAction].join(" ")} aria-label="Students & work"><span className={styles.icon}><UsersRound size={22} aria-hidden/></span><span className={styles.actionFull}>Students & work</span><span className={styles.actionShort}>Students</span> <ArrowRight size={16} aria-hidden/></Link>}
           </div>
         </section>
         <DeskDisclosure icon="assignments" title="Recent assignments" subtitle={workFailed || classesFailed ? "Unavailable" : homework.length ? String(homework.length) + " recent" : "No recent work"} order={3}><section aria-labelledby="desk-recent" className={styles.actions}>

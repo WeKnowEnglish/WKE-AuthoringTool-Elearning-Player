@@ -312,6 +312,15 @@ export function ClassLessonEditor({
         <Link href={`${MAP_PATH}/${lesson.courseProvenance.mapId}?lesson=${lesson.courseProvenance.plannedLessonId}&classId=${lesson.classId}`} target="_blank" className="inline-block text-xs font-semibold text-teal-900 underline">Open course lesson ↗</Link>
         {!!lesson.courseProvenance.resources.length && <details><summary className="cursor-pointer text-xs font-semibold">Course resource references</summary><ul className="mt-2 space-y-1">{lesson.courseProvenance.resources.map(resource => <li key={resource.id} className="text-xs"><a href={resourceHref(resource)} target="_blank" rel="noopener noreferrer" className="text-teal-900 underline">{resource.title || resource.kind}</a>{resource.purpose && ` — ${resource.purpose}`}</li>)}</ul><p className="mt-2 text-xs text-neutral-500">These links open current sources. Imported vocabulary is available separately in Lesson vocabulary below.</p></details>}
       </div>}
+        <section className="rounded-xl border border-neutral-200 p-3 space-y-2" aria-label="Lesson materials">
+          <div className="flex flex-wrap items-center justify-between gap-1"><h3 className="font-semibold">Lesson materials</h3><span className="text-xs text-neutral-500">{steps.filter(step=>step.kind!=="custom").length} connected steps · {vocabularySources.length} vocabulary sources</span></div>
+          {!archivedClass ? <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy||steps.length>=20} onClick={()=>{setEditingStepId(null);setEditorKind("studio_activity");}} className="min-h-11 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-900 disabled:opacity-50">Add existing material</button>
+            <Link href="/teacher/beta/create" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold">Create material ↗</Link>
+          </div>:null}
+          {!archivedClass?<p className="text-xs text-neutral-500">Create in a new tab, then choose Add existing material and refresh the Activity Bank to connect it.</p>:null}
+        {steps.some(step=>step.kind!=="custom")?<ul className="grid gap-1 text-xs text-neutral-700">{steps.filter(step=>step.kind!=="custom").map(step=><li key={step.id} className="rounded bg-neutral-50 px-2 py-1">{step.title} · {CLASS_LESSON_STEP_KIND_LABELS[step.kind]}</li>)}</ul>:null}
+        </section>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
         <label className="block text-sm font-semibold text-neutral-800">
           Lesson title
@@ -414,14 +423,6 @@ export function ClassLessonEditor({
       </div>
 
       <div className="space-y-3">
-        <section className="rounded-xl border border-neutral-200 p-3 space-y-2" aria-label="Lesson materials">
-          <div className="flex flex-wrap items-center justify-between gap-1"><h3 className="font-semibold">Lesson materials</h3><span className="text-xs text-neutral-500">{steps.filter(step=>step.kind!=="custom").length} connected steps · {vocabularySources.length} vocabulary sources</span></div>
-          {!archivedClass ? <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy||steps.length>=20} onClick={()=>{setEditingStepId(null);setEditorKind("studio_activity");}} className="min-h-11 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-900 disabled:opacity-50">Add existing material</button>
-            <Link href="/teacher/beta/create" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold">Create material ↗</Link>
-          </div>:null}
-          {!archivedClass?<p className="text-xs text-neutral-500">Create in a new tab, then choose Add existing material and refresh the Activity Bank to connect it.</p>:null}
-        </section>
         <LessonVocabularyPanel
           sources={vocabularySources}
           usedSourceIds={usedSourceIds}

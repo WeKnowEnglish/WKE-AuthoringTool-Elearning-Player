@@ -20,6 +20,7 @@ for(const width of [320,390,1440]) {
  await p.getByRole("button",{name:"Add existing material"}).click();
  await p.getByRole("button",{name:/Market picture quiz/}).click();
  await p.getByText("Market picture quiz",{exact:true}).waitFor();
+ await p.getByRole("region",{name:"Lesson materials"}).scrollIntoViewIfNeeded();
  await p.screenshot({path:"../output/teacher-workspace-qa/course-lesson-material-"+width+".png"});
  await p.goBack();await p.getByRole("region",{name:"Course sequence"}).waitFor();
  await p.goForward();await p.getByText("Market picture quiz",{exact:true}).waitFor();

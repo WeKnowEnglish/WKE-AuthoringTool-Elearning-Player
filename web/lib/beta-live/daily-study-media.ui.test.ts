@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createClassroomInk } from '@/lib/virtual-classroom/ink';
 import { BetaDailyStudyMedia } from "@/components/beta-live/BetaDailyStudyMedia";
+import { ClassroomTeachingProvider } from "@/components/virtual-classroom/ClassroomTeachingContext";
 
 const daily = vi.hoisted(() => ({
   create: vi.fn(), join: vi.fn(), destroy: vi.fn(), mute: vi.fn(), camera: vi.fn(),
@@ -73,6 +74,21 @@ async function click(parent: HTMLElement, label: string) {
 }
 
 describe("Daily Beta Study media", () => {
+  it("keeps shared pen controls in the teacher's collapsed video menu without offering them to students", async () => {
+    const send = vi.fn().mockResolvedValue(true);
+    const children = createElement(BetaDailyStudyMedia, {
+      host: true, study: true, dock: null, teacherId: "host", roomUrl: "https://example.daily.co/test",
+      token: "test-only-token", onReconnect: vi.fn(), trayHeader: createElement("header", null, "WeKnow English"),
+    });
+    // eslint-disable-next-line react/no-children-prop -- Typed required children in this .ts fixture.
+    await act(async () => root.render(createElement(ClassroomTeachingProvider, { host: true, controller: { ink: createClassroomInk(false), error: "", send }, children })));
+    await act(async () => daily.handlers.get("joined-meeting")?.());
+    await click(node, "Classroom controls");
+    await click(document.body, "Student pens");
+    expect(send).toHaveBeenCalledWith({ action: "student_pens", enabled: true });
+    await click(document.body, "Teacher pen");
+    expect(document.body.querySelector('[aria-label="Teacher pen"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
   it("opens working call controls from the self video and preserves the call across layouts", async () => {
     const props = {
       host: true, dock, teacherId:"host", roomUrl:"https://example.daily.co/test",
@@ -93,7 +109,9 @@ describe("Daily Beta Study media", () => {
     expect(document.body.querySelector('[role="group"][aria-label="Classroom controls"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);
     await act(async () => root.render(createElement(BetaDailyStudyMedia,{...props,study:true})));
-    expect(dock.querySelector('[data-camera-tile] button[aria-label="Classroom controls"]')).not.toBeNull();
+    expect(dock.querySelector('[data-camera-tile] button[aria-label="Classroom controls"]')).toBeNull();
+    expect(dock.querySelector('[aria-label="Turn microphone on"]')).not.toBeNull();
+    expect(dock.textContent).toContain('Teacher tools');
     expect(daily.join).toHaveBeenCalledOnce();
     expect(daily.destroy).not.toHaveBeenCalled();
   });

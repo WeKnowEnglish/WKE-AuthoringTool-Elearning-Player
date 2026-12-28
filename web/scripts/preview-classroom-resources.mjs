@@ -10,6 +10,7 @@ import tailwind from '@tailwindcss/postcss';
 import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const web = path.resolve(import.meta.dirname, '..');
+const realShell = process.argv.includes('--real-shell');
 const out = path.resolve(web, '../output/classroom-resources-qa');
 await fs.mkdir(out, { recursive: true });
 const entry = path.join(out, 'fixture.tsx');
@@ -17,10 +18,13 @@ await fs.writeFile(entry, `
 import React from 'react'; import {createRoot} from 'react-dom/client';
 import {BetaLiveClassroom} from '${web.replaceAll('\\','/')}/components/beta-live/BetaLiveClassroom';
 import {ResourceLibrary} from '${web.replaceAll('\\','/')}/components/classroom-resources/ResourceLibrary';
+import {StartBetaLive} from '${web.replaceAll('\\','/')}/components/beta-live/StartBetaLive';
+import {TeacherClassroomWindowGate} from '${web.replaceAll('\\','/')}/components/teacher/TeacherClassroomWindowGate';
 const role=new URLSearchParams(location.search).get('role')||'teacher';
 const original=window.fetch.bind(window);window.fetch=(url,options={})=>original(url,{...options,headers:{...options.headers,'x-fixture-role':role}});
 const room={id:'20000000-0000-4000-8000-000000000001',teacher_id:'10000000-0000-4000-8000-000000000001',invitation:'40000000-0000-4000-8000-000000000001',title:'Local synthetic class',status:'active',activity_id:null,screen_index:0,revision:0,expires_at:'2099-01-01T00:00:00Z'};
-createRoot(document.getElementById('root')).render(location.pathname.includes('/teacher/classroom-activities')?<ResourceLibrary/>:<BetaLiveClassroom sessionId={room.id} invitation={room.invitation} userId={role==='teacher'?room.teacher_id:'50000000-0000-4000-8000-000000000001'} initialSession={room} previewMode={{study:true,media:'daily'}}/>);
+const roomView=<BetaLiveClassroom sessionId={room.id} invitation={room.invitation} userId={role==='teacher'?room.teacher_id:'50000000-0000-4000-8000-000000000001'} initialSession={room} previewMode={{study:true,media:'daily'}}/>;
+createRoot(document.getElementById('root')).render(location.pathname.includes('/teacher/classroom-activities')?<ResourceLibrary/>:location.pathname==='/teacher/beta/live'?<main style={{padding:32}}><h1>Synthetic teaching desk</h1><StartBetaLive/></main>:${realShell}&&role==='teacher'?<TeacherClassroomWindowGate returnHref="/teacher/beta/live">{roomView}</TeacherClassroomWindowGate>:roomView);
 `);
 const result = await build({ entryPoints: [entry], outdir: out, entryNames: 'fixture', bundle: true, format: 'esm', jsx: 'automatic', metafile: true,
   nodePaths: [path.join(web,'node_modules')], tsconfig: path.join(web,'tsconfig.json'),
@@ -37,11 +41,14 @@ const result = await build({ entryPoints: [entry], outdir: out, entryNames: 'fix
     b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));
     b.onResolve({filter:/^next\/dynamic$/},()=>({path:'dynamic',namespace:'fixture'}));
     b.onResolve({filter:/^@\/lib\/supabase\/client$/},()=>({path:'supabase',namespace:'fixture'}));
-    b.onResolve({filter:/^@\/components\/virtual-classroom\/daily\/ClassroomDailyMedia$/},()=>({path:'daily',namespace:'fixture'}));
+    b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'fixture'}));
+    if (realShell) b.onResolve({filter:/^@daily-co\/daily-js$/},()=>({path:path.join(web,'scripts/fixtures/classroom-daily.mjs')}));
+    else b.onResolve({filter:/^@\/components\/virtual-classroom\/daily\/ClassroomDailyMedia$/},()=>({path:'daily',namespace:'fixture'}));
     b.onLoad({filter:/.*/,namespace:'fixture'},({path:name})=>({loader:'jsx',resolveDir:web,contents:
       name==='link'?`import React from 'react';export default function Link({children,prefetch,scroll,...p}){return <a {...p}>{children}</a>}`:
       name==='dynamic'?`import React,{lazy,Suspense} from 'react';export default function dynamic(load){const View=lazy(()=>load().then(m=>({default:m.default||m})));return function Dynamic(p){return <Suspense fallback={<p>Opening…</p>}><View {...p}/></Suspense>}}`:
       name==='supabase'?`export function createClient(){return {channel(){return {on(){return this},subscribe(){return this}}},removeChannel(){}}}`:
+      name==='navigation'?`export function useRouter(){return {push(url){location.assign(url)},refresh(){}}}`:
       `import React,{useMemo,useEffect} from 'react';export function ClassroomDailyMedia(p){const call=useMemo(()=>{const role=new URLSearchParams(location.search).get('role')||'teacher';const other=role==='teacher'?'student':'teacher';const events=new Map();const channel=new BroadcastChannel('synthetic-classroom-media');const call={on(name,fn){if(!events.has(name))events.set(name,new Set());events.get(name).add(fn);return call},off(name,fn){events.get(name)?.delete(fn);return call},isDestroyed(){return false},participants(){return {[role]:{session_id:role,local:true,user_id:role==='teacher'?'10000000-0000-4000-8000-000000000001':'50000000-0000-4000-8000-000000000001'},[other]:{session_id:other,local:false,user_id:other==='teacher'?'10000000-0000-4000-8000-000000000001':'50000000-0000-4000-8000-000000000001'}}},sendAppMessage(data,to){channel.postMessage({fromId:role,data,to})}};channel.onmessage=event=>{if(!event.data.to||event.data.to===role)events.get('app-message')?.forEach(fn=>fn(event.data))};return call},[]);useEffect(()=>{p.onCall?.(call);return()=>p.onCall?.(null)},[call,p.onCall]);return <div className={p.className} data-synthetic-media><div>{p.trayHeader}</div><p style={{textAlign:'center',padding:12}}>Synthetic video connection — camera off</p><div style={{display:'flex',gap:8,justifyContent:'center'}}>{p.roomActions(()=>{})}</div></div>}`
     }));
   }}], logLevel:'warning' });

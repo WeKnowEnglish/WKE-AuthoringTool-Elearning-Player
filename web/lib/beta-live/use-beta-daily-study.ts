@@ -74,6 +74,10 @@ export function useBetaDailyStudy(call: DailyCall | null, host: boolean, teacher
           transmit({ type: "ink", command: { action: "stroke", surface, surfaceId: drawing.id, stroke } }, recipient);
         }
       }
+      for (const [key, page] of Object.entries(current.pages ?? {})) {
+        transmit({ type: "ink", command: { action: "open_page", key, id: page.id } }, recipient);
+        for (const stroke of page.strokes) transmit({ type: "ink", command: { action: "stroke", surface: "page", pageKey: key, surfaceId: page.id, stroke } }, recipient);
+      }
       transmit({ type: "ink", command: { action: "student_pens", enabled: current.studentPens } }, recipient);
     };
     const receive = (event: DailyEventObjectAppMessage) => {

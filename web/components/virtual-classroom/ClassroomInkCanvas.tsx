@@ -37,7 +37,7 @@ export function ClassroomInkCanvas({ surface, drawing, onStroke, overlay = false
   return (
     <svg aria-label={label} viewBox="0 0 1000 1000" preserveAspectRatio="none"
       className={overlay ? "absolute inset-0 h-full w-full" : "block h-full min-h-0 w-full"}
-      style={{ pointerEvents: overlay && !drawing ? "none" : undefined, touchAction: drawing ? "none" : undefined, cursor: drawing ? "crosshair" : undefined }}
+      style={{ pointerEvents: overlay ? drawing ? "auto" : "none" : undefined, touchAction: drawing ? "none" : undefined, cursor: drawing ? "crosshair" : undefined }}
       onPointerDown={(event) => {
         if (!surface || !drawing || pointer.current !== null || event.button !== 0) return;
         pointer.current = event.pointerId;

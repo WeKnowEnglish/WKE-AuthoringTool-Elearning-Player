@@ -4,20 +4,21 @@ import { createContext, useContext, useState, type ComponentProps, type ReactNod
 import { LogOut } from "lucide-react";
 import { classroomWorkspaceClass } from "./classroom-layout";
 import styles from "./ClassroomRoom.module.css";
+import { ClassroomTeachingProvider, type ClassroomInkController } from './ClassroomTeachingContext';
 
 const ShareFocus = createContext<(focused: boolean) => void>(() => {});
 export const useClassroomShareFocus = () => useContext(ShareFocus);
 
 /** Shared room chrome. Controllers retain their authorized state and capabilities. */
-export function ClassroomRoom({ host, view, compact = true, studyLayout = view === "learn", className = "", children, ...props }:
-  ComponentProps<"div"> & { host: boolean; view: "learn" | "meeting"; compact?: boolean; studyLayout?: boolean }) {
+export function ClassroomRoom({ host, view, compact = true, studyLayout = view === "learn", className = "", children, inkSessionId, inkController, ...props }:
+  ComponentProps<"div"> & { host: boolean; view: "learn" | "meeting"; compact?: boolean; studyLayout?: boolean; inkSessionId?: string; inkController?: ClassroomInkController }) {
   const [shareFocused, setShareFocused] = useState(false);
-  return <ShareFocus.Provider value={setShareFocused}>
+  return <ClassroomTeachingProvider host={host} sessionId={inkSessionId} controller={inkController}><ShareFocus.Provider value={setShareFocused}>
     <div {...props} data-compact-room={compact || undefined} data-room-view={view}
       data-study-layout={studyLayout ? host ? "teacher" : "learner" : undefined}
       inert={shareFocused || props.inert || undefined} aria-hidden={shareFocused || props["aria-hidden"] || undefined}
       className={`${classroomWorkspaceClass} ${styles.workspace} ${className}`}>{children}</div>
-  </ShareFocus.Provider>;
+  </ShareFocus.Provider></ClassroomTeachingProvider>;
 }
 
 export function ClassroomRoomHeader({ title = "Virtual Classroom", onLeave, children }:

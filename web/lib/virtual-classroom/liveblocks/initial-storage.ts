@@ -27,7 +27,7 @@ export function createVirtualClassroomInitialStorage(input: {
     learnStage: "whiteboard",
     learnActivity: null,
     learnPresentation: null,
-    learnStudentPensEnabled: true,
+    learnStudentPensEnabled: false,
     activeActivity: {
       kind: null,
       joinCode: null,

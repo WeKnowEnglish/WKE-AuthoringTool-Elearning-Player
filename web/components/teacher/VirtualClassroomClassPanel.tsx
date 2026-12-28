@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import type { ClassLesson } from "@/lib/class-lessons/types";
 import type { ClassLiveState } from "@/lib/class-schedule/live-state-types";
+import { reserveTeacherClassroomWindow } from "@/lib/virtual-classroom/teacher-window";
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
 
 type Props = {
@@ -65,6 +66,7 @@ export function VirtualClassroomClassPanel({
   }, [activeSession?.classLessonId, readyLessons]);
 
   const host = async (mode: HostMode) => {
+    const roomWindow = reserveTeacherClassroomWindow(classId);
     setBusy(true);
     setError(null);
     try {
@@ -99,7 +101,7 @@ export function VirtualClassroomClassPanel({
         runtime?: "beta";
       };
       if (response.ok && payload.runtime === "beta" && payload.sessionId) {
-        router.push(`/beta-live/${encodeURIComponent(payload.sessionId)}`);
+        roomWindow.open(`/beta-live/${encodeURIComponent(payload.sessionId)}`, href => router.push(href));
         router.refresh();
         return;
       }
@@ -127,9 +129,10 @@ export function VirtualClassroomClassPanel({
         payload.classPhase === "waiting" || payload.classPhase === "prep"
           ? `/teacher/virtual-classroom/${payload.sessionId}`
           : `/teacher/virtual-classroom/${payload.sessionId}`;
-      router.push(path);
+      roomWindow.open(path, href => router.push(href));
       router.refresh();
     } catch (err) {
+      roomWindow.cancel();
       setError(err instanceof Error ? err.message : "Failed.");
     } finally {
       setBusy(false);
@@ -139,8 +142,9 @@ export function VirtualClassroomClassPanel({
   const reopen = async () => {
     const sessionId = liveState?.sessionId ?? activeSession?.sessionId;
     if (!sessionId) return;
+    const roomWindow = reserveTeacherClassroomWindow(classId);
     if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(sessionId)) {
-      router.push(`/beta-live/${encodeURIComponent(sessionId)}`);
+      roomWindow.open(`/beta-live/${encodeURIComponent(sessionId)}`, href => router.push(href));
       return;
     }
     setBusy(true);
@@ -180,8 +184,9 @@ export function VirtualClassroomClassPanel({
         displayName: payload.displayName ?? "Teacher",
         returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
       });
-      router.push(`/teacher/virtual-classroom/${payload.sessionId}`);
+      roomWindow.open(`/teacher/virtual-classroom/${payload.sessionId}`, href => router.push(href));
     } catch (err) {
+      roomWindow.cancel();
       setError(err instanceof Error ? err.message : "Failed.");
     } finally {
       setBusy(false);

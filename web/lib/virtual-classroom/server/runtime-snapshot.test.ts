@@ -22,7 +22,7 @@ describe("initial classroom runtime snapshot", () => {
       learnStage: "whiteboard",
       learnActivity: null,
       learnPresentation: null,
-      learnStudentPensEnabled: true,
+      learnStudentPensEnabled: false,
       updatedBy: "teacher-1",
     });
     expect(snapshot.tools).toMatchObject({
@@ -77,6 +77,12 @@ describe("initial classroom runtime snapshot", () => {
     expect(next.tools).not.toHaveProperty("members");
   });
 
+  it("keeps an existing room's enabled writing permission when restoring control state", () => {
+    const current = createInitialClassroomRuntimeSnapshot({ sessionId: "session-1", actorUserId: "teacher-1" });
+    expect(current.learnStudentPensEnabled).toBe(false);
+    expect(mergeLiveblocksRuntimeIntoSnapshot({ current, actorUserId: "teacher-1", runtime: { learnStudentPensEnabled: true } }).learnStudentPensEnabled).toBe(true);
+  });
+
   it("preserves the Secret Roles activity reference without private role data", () => {
     const current = createInitialClassroomRuntimeSnapshot({
       sessionId: "session-1",
@@ -115,7 +121,7 @@ describe("initial classroom runtime snapshot", () => {
 
     expect(findClassroomRuntimeSnapshotDrift({
       snapshot,
-      runtime: { uiMode: "learn", members: { "student-1": { name: "Mia" } } },
+      runtime: { uiMode: "learn", learnStudentPensEnabled: false, members: { "student-1": { name: "Mia" } } },
     })).toEqual(["uiMode"]);
   });
 

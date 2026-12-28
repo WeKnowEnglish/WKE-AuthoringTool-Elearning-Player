@@ -3,6 +3,8 @@ import { ClassroomControlButton as ControlButton, ClassroomPanel as OverlayShell
 
 import { useStorage } from "@liveblocks/react/suspense";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useClassroomTeaching } from "./ClassroomTeachingContext";
 import { ClassroomStatusPanel, ClassroomStatusPanelContent } from "@/components/virtual-classroom/ClassroomStatusPanel";
 import { DicePanel, DicePanelContent } from "@/components/virtual-classroom/DicePanel";
 import { GlobalTimerPanel, GlobalTimerPanelContent } from "@/components/virtual-classroom/GlobalTimerPanel";
@@ -53,7 +55,7 @@ type Props = {
   hasWordCardsActivity: boolean;
   whiteboardLive: boolean;
   onCommand: (command: Record<string, unknown>) => Promise<void>;
-  onOpenPen: () => void;
+
 };
 
 const TOOLS: { id: VcToolId; label: string; short: string; blurb: string }[] = [
@@ -139,9 +141,8 @@ export function VirtualClassroomLearnControlsContent({
   hasWhiteboardActivity,
   hasDocumentActivity,
   hasWordCardsActivity,
-  whiteboardLive,
   onCommand,
-  onOpenPen,
+
   source,
   timer,
   status,
@@ -151,6 +152,7 @@ export function VirtualClassroomLearnControlsContent({
   status: ClassroomStatusState;
 }) {
   const isHost = role === "host";
+  const teaching = useClassroomTeaching();
   const membersForAttendance = attendanceMembers?.length ? attendanceMembers : members;
   const [panel, setPanel] = useState<LearnPanel>(null);
   const [activeTool, setActiveTool] = useState<VcToolId | null>(null);
@@ -298,46 +300,19 @@ export function VirtualClassroomLearnControlsContent({
 
   return (
     <>
-      {/* Bottom-center controls tab */}
-      <div data-classroom-tool-tray className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
-        <nav
-          className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-xl backdrop-blur"
-          aria-label="Classroom controls"
-        >
-          {isHost ? (
-            <ControlButton
-              label="Tools"
-              active={panel === "tools" || Boolean(activeTool)}
-              badge={helpCount > 0 ? String(helpCount) : timerRunning ? "●" : null}
-              onClick={() => openPanel("tools")}
-            />
-          ) : null}
-          <ControlButton
-            label="Attendance"
-            active={panel === "attendance"}
-            onClick={() => openPanel("attendance")}
-          />
-          <ControlButton
-            label="Chat"
-            active={panel === "chat"}
-            onClick={() => openPanel("chat")}
-          />
-          <ControlButton
-            label="Pen"
-            active={panel === "pen"}
-            onClick={() => {
-              if (whiteboardLive || isHost) {
-                setPanel(null);
-                setActiveTool(null);
-                onOpenPen();
-                return;
-              }
-              openPanel("pen");
-            }}
-          />
-        </nav>
-      </div>
-
+      {(() => {
+        const tray = <div data-classroom-tool-tray className={isHost ? "space-y-2" : "pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3"}>
+          <nav aria-label={isHost ? "Teacher classroom tools" : "Classroom controls"}
+            className={isHost ? "grid grid-cols-2 gap-1" : "pointer-events-auto flex gap-1 rounded-xl border bg-white p-1 shadow-lg"}>
+            {isHost ? TOOLS.map(tool => <button key={tool.id} type="button" title={tool.blurb}
+              className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-left text-xs font-semibold hover:bg-teal-50"
+              onClick={() => { setActiveTool(tool.id); setPanel(null); }}>{tool.label}{badgeFor(tool.id) ? <span className="ml-1 text-teal-800">{badgeFor(tool.id)}</span> : null}</button>) : null}
+            <ControlButton label="Attendance" active={panel === "attendance"} onClick={() => openPanel("attendance")} />
+            <ControlButton label="Chat" active={panel === "chat"} onClick={() => openPanel("chat")} />
+          </nav>
+        </div>;
+        return isHost && teaching?.toolsTarget ? createPortal(tray, teaching.toolsTarget) : tray;
+      })()}
       {/* Tools chooser overlay */}
       {isHost && panel === "tools" && !activeTool ? (
         <OverlayShell title="Teacher tools" onClose={closeAll}>
@@ -448,27 +423,6 @@ export function VirtualClassroomLearnControlsContent({
         </OverlayShell>
       ) : null}
 
-      {/* Pen hint when no whiteboard yet — host opens launch from parent */}
-      {panel === "pen" && !whiteboardLive ? (
-        <OverlayShell title="Pen / whiteboard" onClose={closeAll}>
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center shadow-sm">
-            <p className="text-sm font-semibold text-slate-900">Open the whiteboard</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Use Pen to launch or re-enter the class whiteboard for drawing together.
-            </p>
-            <button
-              type="button"
-              className="mt-4 rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-700"
-              onClick={() => {
-                closeAll();
-                onOpenPen();
-              }}
-            >
-              {isHost ? "Open whiteboard" : "Enter when live"}
-            </button>
-          </div>
-        </OverlayShell>
-      ) : null}
     </>
   );
 }

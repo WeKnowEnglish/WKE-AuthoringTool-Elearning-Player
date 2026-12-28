@@ -9,6 +9,7 @@ import type { DailyCall, DailyMediaDeviceInfo, DailyParticipant, DailyTrackState
 import { rouletteFrame, type BetaRoulette } from "@/lib/beta-live/quick-tools";
 import { ClassroomInkCanvas } from "@/components/virtual-classroom/ClassroomInkCanvas";
 import { useClassroomInk } from "@/lib/virtual-classroom/client/use-classroom-ink";
+import { useClassroomTeaching, TeacherWritingControls } from '../ClassroomTeachingContext';
 import { FloatingClassVideo } from "@/components/virtual-classroom/daily/FloatingClassVideo";
 import styles from "./ClassroomDailyMedia.module.css";
 
@@ -75,7 +76,7 @@ function IconControl({ label, onClick, active, disabled, children }: {
   label: string; onClick: () => void; active?: boolean; disabled?: boolean; children: ReactNode;
 }) {
   return <button type="button" className={styles.icon} aria-label={label} aria-pressed={active} disabled={disabled} title={label} onClick={onClick}>
-    {children}
+    {children}<span className={styles.controlLabel}>{label}</span>
   </button>;
 }
 
@@ -102,6 +103,8 @@ export type ClassroomDailyMediaProps = Connection & {
 };
 
 export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacherId, study, dock, className, roulette, clockOffset = 0, timer, headerClock, onPickerRoster, onPickerSound, managed, inkSessionId, sharedInkController, onCall, onShareFocus, onLeave, trayHeader, roomActions, activeMediaControls }: ClassroomDailyMediaProps) {
+  const roomTeaching = useClassroomTeaching();
+  const teaching = roomTeaching?.available ? roomTeaching : null;
   const call = useRef<DailyCall | null>(null);
   const [joined, setReady] = useState(false);
   const [reconnecting, setRecovering] = useState(false);
@@ -289,10 +292,10 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
   const presenter = others.find((participant) => playable(participant.tracks.screenVideo));
   const localScreen = local?.tracks.screenVideo;
   const localShare = sharing ? localScreen?.persistentTrack ?? localScreen?.track : undefined;
-  const supportsInk = Boolean(inkSessionId || sharedInkController);
+  const supportsInk = Boolean(inkSessionId || sharedInkController || teaching);
   const presentation = supportsInk && host && sharing ? localShare : playable(presenter?.tracks.screenVideo);
-  const persistedInk = useClassroomInk(inkSessionId, sharing || Boolean(presentation));
-  const { ink, send: sendInk, error: inkError } = sharedInkController ?? persistedInk;
+  const persistedInk = useClassroomInk(teaching ? undefined : inkSessionId, sharing || Boolean(presentation));
+  const { ink, send: sendInk, error: inkError } = teaching?.controller ?? sharedInkController ?? persistedInk;
   const focusedShare = Boolean((compact || sharedInkController) && presentation);
   useEffect(() => { if (focusedShare) setControlPosition(null); }, [focusedShare]);
   useEffect(() => {
@@ -404,7 +407,7 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
     </div> : null}
   </div> : null;
 
-  const selfControls = compact ? <button ref={controlButton} type="button" className={styles.tileControl}
+  const selfControls = compact && !inDock ? <button ref={controlButton} type="button" className={styles.tileControl}
     aria-label="Classroom controls" title="Classroom controls" aria-expanded={Boolean(controlPosition)}
     onClick={(event) => {
       const box = event.currentTarget.getBoundingClientRect();
@@ -426,7 +429,7 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
                 <MediaTrack track={presentation} label="Shared screen" onRatio={setShareRatio} />
                 {sharedInk && shareRatio ? (
                   <ClassroomInkCanvas key={sharedInk.id} surface={sharedInk} overlay
-                    label="Draw on shared screen" color={host ? 'red' : 'teal'} drawing={drawOnScreen && canAnnotate}
+                    label="Draw on shared screen" color={host ? 'red' : 'teal'} drawing={(host && teaching ? teaching.drawing : drawOnScreen) && canAnnotate}
                     onStroke={(stroke) => sendInk({ action: "stroke", surface: "screen", surfaceId: sharedInk.id, stroke })} />
                 ) : null}
               </div>
@@ -475,7 +478,7 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
         {activeMediaControls}
         {supportsInk && (host || canAnnotate) ? <>
           <IconControl label="Pen on shared screen" disabled={!canAnnotate}
-            active={canAnnotate && drawOnScreen} onClick={() => setDrawOnScreen((value) => !value)}>
+            active={canAnnotate && (teaching?.host ? teaching.drawing : drawOnScreen)} onClick={() => teaching?.host ? teaching.setDrawing(!teaching.drawing) : setDrawOnScreen((value) => !value)}>
             <PenLine size={19} aria-hidden="true" />
           </IconControl>
           {host ? <IconControl label="Student pens" disabled={!ink}
@@ -507,11 +510,21 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
       </FloatingClassVideo>
     ) : null}
     {compact && controlPosition ? createPortal(<div ref={controlPanel} className={styles.callMenu} role="group" aria-label="Classroom controls"
-      style={controlPosition}>{controls}{roomActions?.(() => setControlPosition(null))}</div>, document.body) : null}
+      style={controlPosition}>{controls}
+      {host && teaching ? <div className="mt-2 rounded-lg bg-slate-50 p-2 text-slate-900"><TeacherWritingControls /></div> : null}
+      {roomActions?.(() => setControlPosition(null))}</div>, document.body) : null}
     {inDock ? createPortal(<div className={styles.dock} data-class-roster={Boolean(managed && !compact) || undefined} aria-label="Teacher self preview and call controls">
       {timer ? <div className={styles.dockTimer}>{timer}</div> : null}
       {selfTile}
-      {!compact ? controls : null}
+      {compact && host ? <>
+        <div className={styles.expandedControls}>{controls}</div>
+        <div className={styles.teacherTools} data-teacher-tools>
+          <h2>Teacher tools</h2>
+          <TeacherWritingControls />
+          {roomActions?.(() => {})}
+          <div ref={teaching?.setToolsTarget} />
+        </div>
+      </> : !compact ? controls : null}
     </div>, dock) : compact ? null : controls}
   </section>;
 }

@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { BetaLiveClassroom } from '@/components/beta-live/BetaLiveClassroom';
 import { resolveBetaPreviewMode } from "@/lib/beta-live/preview-mode";
 import type { BetaLiveSession } from '@/lib/beta-live/types';
+import { TeacherClassroomWindowGate } from '@/components/teacher/TeacherClassroomWindowGate';
 export const dynamic = 'force-dynamic';
 export default async function BetaLiveRoomPage({ params, searchParams }: {
   params: Promise<{ sessionId: string }>; searchParams: Promise<{ invite?: string }>;
@@ -26,6 +27,8 @@ export default async function BetaLiveRoomPage({ params, searchParams }: {
     study: process.env.NEXT_PUBLIC_BETA_CLASSROOM_STUDY_LAYOUT,
     media: process.env.NEXT_PUBLIC_BETA_CLASSROOM_DAILY_CUSTOM_MEDIA,
   });
-  return <BetaLiveClassroom sessionId={sessionId} invitation={invitation} userId={user.id}
+  const room = <BetaLiveClassroom sessionId={sessionId} invitation={invitation} userId={user.id}
     initialSession={initialSession as BetaLiveSession | null} previewMode={previewMode} />;
+  return initialSession?.teacher_id === user.id
+    ? <TeacherClassroomWindowGate returnHref="/teacher/beta/live">{room}</TeacherClassroomWindowGate> : room;
 }

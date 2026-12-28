@@ -108,7 +108,7 @@ export function createInitialClassroomRuntimeSnapshot(input: {
     learnStage: "whiteboard",
     learnActivity: null,
     learnPresentation: null,
-    learnStudentPensEnabled: true,
+    learnStudentPensEnabled: false,
     announcement: null,
     activeActivity: {
       kind: null,
@@ -347,7 +347,7 @@ export async function updateClassroomInk(input: {
     const saved = await advanceClassroomRuntimeSnapshot({
       expectedVersion: snapshot.stateVersion,
       actorUserId: input.userId,
-      snapshot: { ...snapshot, ink },
+      snapshot: { ...snapshot, ink, learnStudentPensEnabled: ink.studentPens },
     });
     if (saved) return { ok: true, ink, version: saved.stateVersion };
   }

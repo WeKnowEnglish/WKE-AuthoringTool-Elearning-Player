@@ -2,10 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useRoomResource } from "@/lib/classroom-resources/client";
+import { useClassroomTeaching } from './ClassroomTeachingContext';
 import { ClassroomActivityChooser, ClassroomActivityTrigger } from "./ClassroomActivityChooser";
 import { RoomResourceStage } from "@/components/classroom-resources/RoomResourceStage";
 
 import { useEffect, useState } from "react";
+import { createPortal } from 'react-dom';
 import type { ActiveActivityRef } from "@/lib/activity-runtime/active-activity-routing";
 import type { ClassLesson } from "@/lib/class-lessons/types";
 import { playPathForStudioActivity } from "@/lib/studio-activities/paths";
@@ -114,7 +116,9 @@ export function VirtualClassroomLearnStage({
   const nativeActivity = useRoomResource(sessionId, true);
   const showDefaultBoard = !whiteboardLive && (learnStage === "whiteboard" ||
     (learnStage === "activity" && !learnActivity && !activeActivity?.kind));
-  const classInk = useClassroomInk(sessionId, showDefaultBoard && !nativeActivity.room.resource_id);
+  const teaching = useClassroomTeaching();
+  const persistedInk = useClassroomInk(teaching?.available ? undefined : sessionId, showDefaultBoard && !nativeActivity.room.resource_id);
+  const classInk = teaching?.available ? { ...teaching.controller, supported: true } : persistedInk;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [boundSteps, setBoundSteps] = useState<VirtualClassroomLearnActivity[]>([]);
   const [bank, setBank] = useState<BankItem[]>([]);
@@ -293,7 +297,7 @@ export function VirtualClassroomLearnStage({
           </div>
         )}
       </div>
-      {isHost ? <div className="flex shrink-0 justify-center border-t border-slate-200 bg-slate-50/80 p-1" data-classroom-activity-controls>
+      {isHost && teaching?.toolsTarget ? createPortal(<ClassroomActivityTrigger disabled={busy} onClick={openPicker} />, teaching.toolsTarget) : isHost ? <div className="flex shrink-0 justify-center border-t border-slate-200 bg-slate-50/80 p-1" data-classroom-activity-controls>
         <ClassroomActivityTrigger disabled={busy} onClick={openPicker} />
       </div> : null}
       {isHost && pickerOpen ? <ClassroomActivityChooser roomId={sessionId} disabled={busy}

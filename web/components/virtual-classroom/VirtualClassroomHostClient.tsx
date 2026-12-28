@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CollabDiagnosticsPanel } from "@/components/collab-diagnostics/CollabDiagnosticsPanel";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
+import { reserveTeacherClassroomWindow } from '@/lib/virtual-classroom/teacher-window';
 
 export function VirtualClassroomHostClient() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export function VirtualClassroomHostClient() {
   const [error, setError] = useState<string | null>(null);
 
   const start = async () => {
+    const roomWindow = reserveTeacherClassroomWindow('full-general');
     setBusy(true);
     setError(null);
     try {
@@ -63,8 +65,9 @@ export function VirtualClassroomHostClient() {
         displayName: payload.displayName ?? "Teacher",
         returnHref: "/teacher/virtual-classroom/host",
       });
-      router.push(`/teacher/virtual-classroom/${payload.sessionId}`);
+      roomWindow.open(`/teacher/virtual-classroom/${payload.sessionId}`, href => router.push(href));
     } catch (err) {
+      roomWindow.cancel();
       setError(err instanceof Error ? err.message : "Failed.");
     } finally {
       setBusy(false);
@@ -108,7 +111,7 @@ export function VirtualClassroomHostClient() {
 
       <p className="text-xs text-slate-500">
         Students join at <code className="rounded bg-slate-100 px-1">/virtual-classroom/join</code>{" "}
-        with a display name — no account required for one-off sessions.
+        using their existing signed-in account.
       </p>
     </div>
   );

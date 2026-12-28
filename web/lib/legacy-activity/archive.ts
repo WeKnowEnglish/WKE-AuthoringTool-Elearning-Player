@@ -86,7 +86,6 @@ export async function loadLegacyArchive(input:{kind:LegacyActivityKind; id:strin
       if(error || !data)return {kind:"denied"};
     }
     // Live compatibility path only for active, unretired history; no new guest entry.
-    if(active && !forceReadOnly && !input.forceArchive && (role==="teacher"?canHostLive(user):Boolean(classId)||memberLiveAccess)) return {kind:"live"};
 
     const config={
       document:{table:"document_submissions",select:"id,owner_type,owner_id,contributor_ids,revision,submitted_at,plain_text,word_count,content_json",contributors:true},

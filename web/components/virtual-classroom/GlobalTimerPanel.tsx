@@ -1,8 +1,6 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useEffect, useState } from "react";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { GlobalTimerState } from "@/lib/classroom-tools/timer";
 import {
   createIdleGlobalTimer,
@@ -18,19 +16,7 @@ type Props = {
   timer?: GlobalTimerState | null;
 };
 
-function readTimer(root: unknown): GlobalTimerState {
-  const runtime = (root as { runtime?: unknown }).runtime;
-  return (
-    readLiveObjectField<GlobalTimerState>(runtime, "timer") ?? createIdleGlobalTimer()
-  );
-}
 
-export function GlobalTimerPanel(props: Props) {
-  const liveblocksTimer = useStorage((root) => readTimer(root));
-  return <GlobalTimerPanelContent {...props} timer={props.timer ?? liveblocksTimer} />;
-}
-
-/** Provider-neutral timer UI for the Supabase-native classroom shell. */
 export function GlobalTimerPanelContent({
   busy,
   onCommand,
@@ -170,18 +156,6 @@ export function GlobalTimerPanelContent({
 }
 
 /** Compact timer display for students (and host header). */
-export function GlobalTimerBanner({
-  role,
-  timer: pilotTimer,
-}: {
-  role: "host" | "member";
-  timer?: GlobalTimerState | null;
-}) {
-  const liveblocksTimer = useStorage((root) => readTimer(root));
-  return <GlobalTimerBannerContent role={role} timer={pilotTimer ?? liveblocksTimer} />;
-}
-
-/** Provider-neutral compact timer display for the native classroom shell. */
 export function GlobalTimerBannerContent({
   role,
   timer,

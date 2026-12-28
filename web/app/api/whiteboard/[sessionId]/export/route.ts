@@ -17,11 +17,6 @@ export async function GET(request:Request,context:{params:Promise<{sessionId:str
   let source="saved";
   let snapshot:unknown=row?.board_id===boardId?row.document_json:undefined;
   let background=archive.background;
-  if(!snapshot){
-    const {readOldLiveWhiteboardDraft}=await import("@/lib/whiteboard/server/legacy-draft-export");
-    const draft=await readOldLiveWhiteboardDraft(sessionId,boardId).catch(()=>null);
-    if(draft){ snapshot=draft.document;background=draft.background;source="live-draft"; }
-  }
   if(!snapshot)return NextResponse.json({error:"No saved submission for this board. Retired or inaccessible drafts are not exportable here."},{status:404});
   const saved=safeArchivedBoard(snapshot,background);
   if(!saved)return NextResponse.json({error:"The saved board cannot be rendered. Download its original JSON snapshot instead."},{status:422});

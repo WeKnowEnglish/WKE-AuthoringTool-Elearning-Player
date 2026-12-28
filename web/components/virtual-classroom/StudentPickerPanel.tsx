@@ -1,8 +1,6 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useState } from "react";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { PickerMode, StudentPickerState } from "@/lib/classroom-tools/picker";
 import { pickerPool } from "@/lib/classroom-tools/picker";
 
@@ -16,24 +14,6 @@ type Props = {
   picker?: StudentPickerState | null;
 };
 
-function readPicker(root: unknown): StudentPickerState | null {
-  const runtime = (root as { runtime?: unknown }).runtime;
-  return readLiveObjectField<{
-    availableStudentIds: string[];
-    pickedStudentIds: string[];
-    excludedStudentIds: string[];
-    currentStudentIds: string[];
-    cycleNumber: number;
-    includeTeacher: boolean;
-    mode: PickerMode;
-    history: { at: number; studentIds: string[]; mode: PickerMode }[];
-  }>(runtime, "picker") ?? null;
-}
-
-export function StudentPickerPanel(props: Props) {
-  const liveblocksPicker = useStorage((root) => readPicker(root));
-  return <StudentPickerPanelContent {...props} picker={props.picker ?? liveblocksPicker} />;
-}
 
 export function StudentPickerPanelContent({
   sessionId,

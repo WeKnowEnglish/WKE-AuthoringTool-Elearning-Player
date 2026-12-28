@@ -1,8 +1,6 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useState } from "react";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { ClassroomStatusKind } from "@/lib/virtual-classroom/tools/status";
 import type { ClassroomStatusState } from "@/lib/virtual-classroom/tools/status";
 import type { RandomiserState } from "@/lib/virtual-classroom/tools/dice";
@@ -29,37 +27,6 @@ const QUICK: { id: ClassroomStatusKind; label: string }[] = [
   { id: "hand", label: "Hand" },
   { id: "finished", label: "Done" },
 ];
-
-export function StudentSessionChrome(props: Props) {
-  const liveblocksRandomiser = useStorage((root) => {
-    const runtime = (root as { runtime?: unknown }).runtime;
-    return readLiveObjectField<RandomiserState>(runtime, "randomiser") ?? createEmptyRandomiser();
-  });
-  const liveblocksPoints = useStorage((root) => {
-    const runtime = (root as { runtime?: unknown }).runtime;
-    return readLiveObjectField<SessionPointsState>(runtime, "points") ?? createEmptySessionPoints();
-  });
-  const liveblocksMyStatus = useStorage((root) => {
-    const runtime = (root as { runtime?: unknown }).runtime;
-    const status = readLiveObjectField<{ byStudentId?: Record<string, ClassroomStatusKind> }>(
-      runtime,
-      "classroomStatus",
-    );
-    return status?.byStudentId?.[props.userId] ?? "none";
-  });
-  const status = props.realtimeStatus ?? {
-    byStudentId: { [props.userId]: liveblocksMyStatus },
-    interactionFrozen: false,
-  };
-  return (
-    <StudentSessionChromeContent
-      {...props}
-      randomiser={props.realtimeRandomiser ?? liveblocksRandomiser}
-      points={props.realtimePoints ?? liveblocksPoints}
-      status={status}
-    />
-  );
-}
 
 export function StudentSessionChromeContent({
   userId,

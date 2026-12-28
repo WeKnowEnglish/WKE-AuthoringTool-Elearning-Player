@@ -18,9 +18,9 @@ it("distinguishes no saved artifact from one, and never mounts live editor in ar
  html=renderToStaticMarkup(await LegacyActivityPage(args));
  expect(html).toContain("Saved essay");expect(html).toContain("Download saved snapshots");expect(html).not.toContain("Liveblocks editor");
 });
-it("allows previously active compatibility view when explicitly selected",async()=>{
+it("never mounts obsolete compatibility view",async()=>{
  f.load.mockResolvedValue({kind:"live"});
- expect(renderToStaticMarkup(await LegacyActivityPage(args))).toContain("Liveblocks editor");
+ expect(renderToStaticMarkup(await LegacyActivityPage(args))).not.toContain("Liveblocks editor");
 });
 it("exports authorized saved boards with no provider adapter",async()=>{
  f.load.mockResolvedValue({...archive,activityKind:"whiteboard",rows:[{id:"r",board_id:"board1",document_json:{elements:[{type:"text",text:"Saved!",fontSize:22,x:10,y:10,color:"#000000"}]}}]});

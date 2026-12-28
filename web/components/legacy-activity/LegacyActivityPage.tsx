@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { legacyArchivePath, loadLegacyArchive, parseArchivePage, type LegacyActivityKind } from "@/lib/legacy-activity/archive";
 
 function Drawing({value}:{value:unknown}){
@@ -20,9 +19,8 @@ function Drawing({value}:{value:unknown}){
   </svg>;
 }
 
-export async function LegacyActivityPage({kind,id,page,legacy}:{kind:LegacyActivityKind;id:string;page?:unknown;legacy:ReactNode}){
+export async function LegacyActivityPage({kind,id,page}:{kind:LegacyActivityKind;id:string;page?:unknown}){
   const result=await loadLegacyArchive({kind,id,page:parseArchivePage(page)});
-  if(result.kind==="live")return legacy;
   if(result.kind!=="archive")return <main className="mx-auto max-w-xl space-y-4 p-6 text-slate-800">
     <h1 className="text-xl font-bold">Saved activity</h1>
     <p>{result.kind==="sign-in"?"Sign in to view your saved work.":result.kind==="unavailable"?"Saved work is temporarily unavailable. Please retry.":"This saved activity is not available to your account."}</p>

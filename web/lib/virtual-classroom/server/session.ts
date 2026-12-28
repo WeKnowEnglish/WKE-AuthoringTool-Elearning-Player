@@ -62,6 +62,7 @@ export async function endActiveSessionsForClass(classId: string): Promise<void> 
       class_phase: "ended",
     })
     .eq("class_id", classId)
+    .eq("class_linked_native_realtime", true)
     .eq("status", "active");
   if (error) throw error;
 }
@@ -78,6 +79,7 @@ export async function endActiveOneOffSessionsForTeacher(teacherId: string): Prom
     })
     .eq("created_by", teacherId)
     .is("class_id", null)
+    .eq("standalone_native_realtime", true)
     .eq("status", "active");
   if (error) throw error;
 }
@@ -102,6 +104,7 @@ export type CreateVirtualClassroomSessionInput = {
 export async function createVirtualClassroomSession(
   input: CreateVirtualClassroomSessionInput,
 ): Promise<void> {
+  if (input.classId ? input.classLinkedNativeRealtime !== true || input.standaloneNativeRealtime === true : input.standaloneNativeRealtime !== true || input.classLinkedNativeRealtime === true) throw new Error("Only new native classroom sessions may be created.");
   const supabase = requireServiceRoleClient();
 
   if (input.classId) {
@@ -210,6 +213,7 @@ export async function getActiveVirtualClassroomForClass(
     .select("*")
     .eq("class_id", classId)
     .eq("status", "active")
+    .or("class_linked_native_realtime.eq.true,and(join_code.is.null,liveblocks_room_id.is.null)")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();

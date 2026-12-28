@@ -1,8 +1,6 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useRef, useState } from "react";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { DicePreset, RandomiserState } from "@/lib/classroom-tools/dice";
 import { createEmptyRandomiser } from "@/lib/classroom-tools/dice";
 
@@ -14,12 +12,6 @@ type Props = {
   randomiser?: RandomiserState | null;
 };
 
-function readRandomiser(root: unknown): RandomiserState {
-  const runtime = (root as { runtime?: unknown }).runtime;
-  return (
-    readLiveObjectField<RandomiserState>(runtime, "randomiser") ?? createEmptyRandomiser()
-  );
-}
 
 const PRESETS: { id: DicePreset; label: string }[] = [
   { id: "d6", label: "1d6" },
@@ -30,12 +22,6 @@ const PRESETS: { id: DicePreset; label: string }[] = [
   { id: "labels", label: "Labels" },
 ];
 
-export function DicePanel(props: Props) {
-  const liveblocksRandomiser = useStorage((root) => readRandomiser(root));
-  return <DicePanelContent {...props} randomiser={props.randomiser ?? liveblocksRandomiser} />;
-}
-
-/** Provider-neutral randomiser UI for the Supabase-native classroom shell. */
 export function DicePanelContent({
   busy,
   role,

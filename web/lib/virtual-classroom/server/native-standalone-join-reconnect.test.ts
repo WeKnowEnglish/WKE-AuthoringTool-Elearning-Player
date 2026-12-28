@@ -82,6 +82,7 @@ afterEach(() => vi.unstubAllEnvs());
 beforeEach(async () => {
   vi.resetAllMocks(); fx.user=fx.host; fx.ready=true; fx.room=null; fx.snapshot=null;
   vi.stubEnv("CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT","true");
+  vi.stubEnv("CLASSROOM_REALTIME_NATIVE_STANDALONE_HOST_IDS",fx.host);
   vi.stubEnv("VIRTUAL_CLASSROOM_COOKIE_SECRET","native-standalone-test-secret");
   await db.exec("truncate public.classroom_standalone_memberships,public.class_sessions,auth.users");
   await db.query("insert into auth.users values($1),($2),($3)",[fx.host,fx.student,fx.outsider]);
@@ -162,8 +163,8 @@ it("refuses anonymous join and leaves legacy rooms unmodified when the pilot is 
   const host=await open();fx.user=null;expect((await sendJoin(host.joinCode)).status).toBe(401);
   expect((await restoreRoom()).status).toBe(403);
   vi.stubEnv("CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT","false");fx.user=fx.host;
-  await open();expect(fx.room?.standaloneNativeRealtime).toBeUndefined();
-  expect(fx.legacyAssert).toHaveBeenCalledOnce();expect(fx.legacy).toHaveBeenCalledOnce();
+  await expect(open()).rejects.toThrow("Native live classroom is not enabled");
+  expect(fx.legacyAssert).not.toHaveBeenCalled();expect(fx.legacy).not.toHaveBeenCalled();
 });
 it("rejects stale join clients and expired membership; a fresh valid invite renews it",async()=>{
   const host=await open();fx.user=fx.student;

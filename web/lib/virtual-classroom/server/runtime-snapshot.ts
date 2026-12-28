@@ -291,29 +291,6 @@ export function findClassroomRuntimeSnapshotDrift(input: {
  * Host-only pilot diagnostic. It does not mutate either transport and is used
  * to prove that the recovery snapshot remains suitable for a later cutover.
  */
-export async function verifyClassroomRuntimeSnapshot(input: {
-  sessionId: string;
-  roomId: string;
-}): Promise<
-  | { ok: true; stateVersion: number; driftedFields: string[] }
-  | { ok: false; error: string }
-> {
-  const snapshot = await getClassroomRuntimeSnapshot(input.sessionId);
-  if (!snapshot) return { ok: false, error: "Runtime snapshot is not available yet." };
-  try {
-    const { getLiveblocksServerClient } = await import("@/lib/liveblocks/server-client");
-    const storage = await getLiveblocksServerClient().getStorageDocument(input.roomId, "json");
-    const runtime = readRuntimeFromStorage(storage);
-    if (!runtime) return { ok: false, error: "Live classroom runtime is unavailable." };
-    return {
-      ok: true,
-      stateVersion: snapshot.stateVersion,
-      driftedFields: findClassroomRuntimeSnapshotDrift({ snapshot, runtime }),
-    };
-  } catch {
-    return { ok: false, error: "Could not verify the live classroom runtime." };
-  }
-}
 
 async function advanceClassroomRuntimeSnapshot(input: {
   expectedVersion: number;
@@ -762,67 +739,4 @@ export async function setClassroomRuntimeActiveActivity(input: {
     }
   }
   return { ok: false, error: "Classroom state changed; please try again." };
-}
-
-/**
- * Shadow-mode dual write. Reads the completed Liveblocks mutation, then stores
- * the same control-plane state with optimistic versioning. It must never make
- * a visible Liveblocks tool command fail during migration.
- */
-export async function syncClassroomRuntimeSnapshotFromLiveblocks(input: {
-  sessionId: string;
-  roomId: string;
-  actorUserId: string;
-}): Promise<ClassroomRuntimeSnapshot | null> {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const current = await getClassroomRuntimeSnapshot(input.sessionId);
-    if (!current) return null;
-    try {
-      const { getLiveblocksServerClient } = await import("@/lib/liveblocks/server-client");
-      const liveblocks = getLiveblocksServerClient();
-      const storage = await liveblocks.getStorageDocument(input.roomId, "json");
-      const runtime = readRuntimeFromStorage(storage);
-      if (!runtime) return null;
-      const next = mergeLiveblocksRuntimeIntoSnapshot({
-        current,
-        runtime,
-        actorUserId: input.actorUserId,
-      });
-      const saved = await advanceClassroomRuntimeSnapshot({
-        expectedVersion: current.stateVersion,
-        snapshot: next,
-        actorUserId: input.actorUserId,
-      });
-      if (saved) {
-        // Only a version signal is broadcast. Shadow clients make one
-        // authenticated recovery request, which avoids duplicating the whole
-        // Liveblocks state over a second transport.
-        void broadcastClassroomRuntimeUpdate(snapshotEvent(saved, ["runtime"]));
-        return saved;
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-const classroomRuntimeSnapshotQueue = createLatestOnlyWorkQueue<
-  string,
-  Parameters<typeof syncClassroomRuntimeSnapshotFromLiveblocks>[0]
->({
-  delayMs: 120,
-  work: async (input) => {
-    await syncClassroomRuntimeSnapshotFromLiveblocks(input);
-  },
-});
-
-/**
- * Process-local write coalescing for rapid teacher actions. The durable
- * compare-and-swap remains the concurrency guard across server instances.
- */
-export function queueClassroomRuntimeSnapshotSync(
-  input: Parameters<typeof syncClassroomRuntimeSnapshotFromLiveblocks>[0],
-): Promise<void> {
-  return classroomRuntimeSnapshotQueue.enqueue(input.sessionId, input);
 }

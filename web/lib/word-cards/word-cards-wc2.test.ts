@@ -5,7 +5,6 @@ import {
 } from "@/lib/activity-runtime/activity-permissions";
 import { studentFacingState, toRuntimePhase } from "@/lib/activity-runtime/activity-phases";
 import { teacherControlLabel } from "@/lib/activity-runtime/activity-commands";
-import { createEmptyDrawing } from "@/lib/word-cards/liveblocks/initial-storage";
 
 describe("word cards create cycle (WC-2)", () => {
   it("exposes Collect / Return / Revise labels", () => {
@@ -89,7 +88,4 @@ describe("word cards create cycle (WC-2)", () => {
     ).toBe("Revision");
   });
 
-  it("starts drawings empty for new cards", () => {
-    expect(createEmptyDrawing()).toEqual({ strokes: [] });
-  });
 });

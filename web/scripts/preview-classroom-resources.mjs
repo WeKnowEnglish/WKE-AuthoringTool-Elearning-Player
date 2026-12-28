@@ -58,7 +58,7 @@ const result = await build({ entryPoints: [entry], outdir: out, entryNames: 'fix
   }}], logLevel:'warning' });
 const forbidden = Object.keys(result.metafile.inputs).filter(file => /[\\/]@liveblocks[\\/]/.test(file));
 // Beta's new resource graph should not pull in any Liveblocks implementation.
-if (!fullControls && forbidden.length) throw new Error(`Unexpected legacy connection in fixture: ${forbidden.length} modules`);
+if (forbidden.length) throw new Error(`Unexpected legacy connection in fixture: ${forbidden.length} modules`);
 await fs.writeFile(path.join(out,'bundle-inputs.json'),JSON.stringify(Object.keys(result.metafile.inputs),null,2));
 const css=await postcss([tailwind({base:web})]).process((await fs.readFile(path.join(web, "app/globals.css"), "utf8")) + ' @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif} button,input,select,a{touch-action:manipulation}',{from:path.join(out,'utilities.css')});
 await fs.writeFile(path.join(out,'utilities.css'),css.css);

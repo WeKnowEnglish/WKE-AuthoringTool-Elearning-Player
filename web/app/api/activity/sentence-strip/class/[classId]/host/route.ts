@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { generateJoinCode } from "@/lib/board-game/liveblocks/join-code";
+import { generateJoinCode } from "@/lib/classroom-tools/join-code";
 import { requireWhiteboardTeacher } from "@/lib/whiteboard/product/access";
 import { createSentenceStripRound } from "@/lib/sentence-strip/server/store";
 import { createDefaultPrompt } from "@/lib/sentence-strip/domain";

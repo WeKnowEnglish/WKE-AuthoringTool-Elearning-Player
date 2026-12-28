@@ -45,8 +45,7 @@ export async function broadcastClassroomRealtimeEvent(
     });
     return response.ok;
   } catch {
-    // Liveblocks remains authoritative during this migration, so notification
-    // failures must never affect a teacher action.
+    // Durable Supabase state is authoritative; a failed notification is recovered on reconnect.
     return false;
   }
 }

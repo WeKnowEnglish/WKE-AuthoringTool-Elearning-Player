@@ -31,11 +31,6 @@ const VirtualClassroomPresentationStage = dynamic(
   { ssr: false, loading: () => <ToolLoading /> },
 );
 
-const VirtualClassroomDocumentEmbed = dynamic(
-  () => import("@/components/virtual-classroom/VirtualClassroomDocumentEmbed").then((module) => module.VirtualClassroomDocumentEmbed),
-  { ssr: false, loading: () => <ToolLoading /> },
-);
-
 function ToolLoading() {
   return <p role="status" className="p-4 text-sm text-slate-600">Opening learning tool…</p>;
 }
@@ -80,7 +75,7 @@ export function VirtualClassroomLearnStage({
   activeActivity,
 }: Props) {
   const isHost = role === "host";
-  const legacyReadOnly = isolatedDocumentProvider || legacyLiveToolsDisabled();
+  const legacyReadOnly = true;
   const nativeActivity = useRoomResource(sessionId, true);
   const showDefaultBoard = learnStage === "whiteboard" || (learnStage === "activity" && !learnActivity && activeActivity?.kind !== "document");
   const teaching = useClassroomTeaching();
@@ -187,12 +182,6 @@ export function VirtualClassroomLearnStage({
             <p className="font-bold">This older activity is read-only.</p>
             <a className="underline font-semibold" target="_blank" rel="noreferrer" href={activeActivity.kind === "document" ? `/document/${encodeURIComponent((activeActivity.roundId ?? activeActivity.joinCode)!)}` : activeActivity.kind === "word_cards" ? `/word-cards/${encodeURIComponent(activeActivity.joinCode ?? activeActivity.roundId!)}` : `/whiteboard/${encodeURIComponent(activeActivity.joinCode ?? activeActivity.roundId!)}`}>View saved work</a>
             <p>Choose a shared document, whiteboard, or vocabulary activity to continue.</p>
-          </div>
-        ) : learnStage === "activity" && activeActivity?.kind === "document" && (activeActivity.roundId || activeActivity.joinCode) ? (
-          <div className="h-full overflow-y-auto rounded-xl border border-sky-200 bg-white">
-            <VirtualClassroomDocumentEmbed key={activeActivity.roundId ?? activeActivity.joinCode}
-              roundId={(activeActivity.roundId ?? activeActivity.joinCode)!}
-              isolatedLiveblocksProvider={isolatedDocumentProvider} />
           </div>
         ) : showDefaultBoard && classInk.supported ? (
           <ClassroomLearnBoard controller={classInk} host={isHost} />

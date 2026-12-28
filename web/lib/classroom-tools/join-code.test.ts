@@ -3,7 +3,7 @@ import {
   generateJoinCode,
   isValidJoinCode,
   JOIN_CODE_LENGTH,
-} from "@/lib/board-game/liveblocks/join-code";
+} from "@/lib/classroom-tools/join-code";
 
 describe("join-code", () => {
   it("generates a 6-character code", () => {

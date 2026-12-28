@@ -6,9 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import {
   requireVirtualClassroomTeacher,
 } from "@/lib/virtual-classroom/server/access";
-import { classLinkedNativeCreationEnabled } from "@/lib/virtual-classroom/server/class-linked-pilot";
+import { classLinkedNativeCreationEnabled, standaloneNativeCreationEnabled } from "@/lib/virtual-classroom/server/class-linked-pilot";
 import { bootstrapVirtualClassroomHost } from "@/lib/virtual-classroom/server/host-bootstrap";
 import {
+  requireClassroomCookieSecret,
   VC_HOST_COOKIE,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
@@ -16,7 +17,7 @@ import { requireWhiteboardTeacher } from "@/lib/whiteboard/product/access";
 
 type Body = {
   title?: string;
-  /** Omit or null for a one-off session (guest students allowed). */
+  /** Omit or null for a one-off session (signed-in students only). */
   classId?: string | null;
   nativeStandaloneSupported?: boolean;
   nativeClassLinkedSupported?: boolean;
@@ -26,7 +27,7 @@ type Body = {
 /**
  * Teacher-only host. Optional classId:
  * - with classId → enrolled students join
- * - without → one-off; anyone with the code can join as a guest
+ * - without → one-off; signed-in participants admitted by the current code
  */
 export async function POST(request: Request) {
   return withCollabServerTiming("vc.host", async (timer) => {
@@ -68,7 +69,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Teacher login required." }, { status: 401 });
     }
 
-    if (classLinkedNativeCreationEnabled(classId) && body.nativeClassLinkedSupported !== true) {
+    if (!(classId ? classLinkedNativeCreationEnabled(classId) : standaloneNativeCreationEnabled(teacher.userId))) return NextResponse.json({error:"Native live classroom is not enabled for this account/class in this environment yet."},{status:403});
+    try { requireClassroomCookieSecret(); } catch { return NextResponse.json({error:"Classroom signing key is not configured. Please contact the administrator."},{status:503}); }
+    if (classId ? body.nativeClassLinkedSupported !== true : body.nativeStandaloneSupported !== true) {
       return NextResponse.json({ error: "Refresh your classroom page before starting class." }, { status: 409 });
     }
     let classLessonId: string | null = null;

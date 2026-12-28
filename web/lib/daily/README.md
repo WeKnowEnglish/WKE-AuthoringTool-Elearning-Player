@@ -52,7 +52,7 @@ One-off sessions and classes with no nearby slot keep the ad-hoc 4h room rules (
 
 - Daily `teacher` / owner tokens require a valid **HMAC-signed** host cookie (member cookies cannot forge owner).
 - VC member cookies are HMAC-signed with expiry (8h); unsigned/tampered cookies are rejected.
-- Prefer `VIRTUAL_CLASSROOM_COOKIE_SECRET` in production (falls back to `LIVEBLOCKS_SECRET_KEY`).
+- Set independent `VIRTUAL_CLASSROOM_COOKIE_SECRET` in hosted environments.
 - Successful joins remember per-tab, per-account, per-session recovery intent and mute choices; meeting tokens are never persisted.
 - Refresh obtains a freshly authorized token and skips the repeat lobby. First entry keeps the camera/microphone lobby.
 - Temporary network/provider errors retry with bounded backoff and resume when online. Brief SDK interruptions keep the existing iframe alive. Explicit leave, removal, lost access, and session end stop automatic recovery.
@@ -95,11 +95,10 @@ The endpoint returns `200` for Daily’s `{"test":"test"}` probe used when regis
 - [ ] `DAILY_ENABLED` not set to `false` (or explicitly `true`)
 - [ ] `DAILY_DOMAIN` / `NEXT_PUBLIC_DAILY_DOMAIN` optional but useful for support
 - [ ] `DAILY_WEBHOOK_HMAC` set and webhook registered to `https://YOUR_APP/api/webhooks/daily`
-- [ ] `VIRTUAL_CLASSROOM_COOKIE_SECRET` set (or rely on `LIVEBLOCKS_SECRET_KEY`)
+- [ ] `VIRTUAL_CLASSROOM_COOKIE_SECRET` set
 - [ ] `CRON_SECRET` set and `/api/cron/daily-cleanup` scheduled
 - [ ] Optional: `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` for shared rate limits
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` present (room + attendance + webhook + storage writes)
-- [ ] `LIVEBLOCKS_SECRET_KEY` still present (classroom tools)
 - [ ] Smoke: host + student Connect video; attendance row `verified` after webhook
 - [ ] Confirm Teacher Plus / live hosting gate still matches product policy
 

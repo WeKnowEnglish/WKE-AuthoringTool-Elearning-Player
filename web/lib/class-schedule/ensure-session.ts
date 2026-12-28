@@ -13,6 +13,8 @@ import { resolveClassLiveMeeting } from "@/lib/class-schedule/trial-meeting";
 import { listMeetingSlotsForClassServiceRole } from "@/lib/daily/schedule-bind";
 import { occurrenceStartsMatch } from "@/lib/class-schedule/occurrence-match";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
+import { classLinkedNativeCreationEnabled } from "@/lib/virtual-classroom/server/class-linked-pilot";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { bootstrapVirtualClassroomHost } from "@/lib/virtual-classroom/server/host-bootstrap";
 import { finalizeVirtualClassroomSessionClose } from "@/lib/virtual-classroom/server/close-session";
 import type { VirtualClassroomSessionRecord } from "@/lib/virtual-classroom/domain";
@@ -81,6 +83,12 @@ export async function ensureClassSessionForClock(input: {
     active = null;
   }
 
+  // Never promote, close or replace the provider of historical full rooms. Beta directory rows are handled above.
+  if (active && !classroomSessionUsesNativeRealtime(active)) active = null;
+  if (!active && !classLinkedNativeCreationEnabled(input.classId)) {
+    if (mode !== "auto") throw new Error("Native live classroom is not enabled for this class in this environment yet.");
+    return { session: null, created: false, promoted: false, phase: null };
+  }
   // An explicitly opened extra class stays in charge until the teacher ends it.
   if (mode === 'auto' && active?.sessionKind === 'extra' && active.classPhase === 'live') {
     return { session: active, created: false, promoted: false, phase: 'live' };

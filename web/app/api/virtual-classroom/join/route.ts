@@ -1,9 +1,10 @@
 import { getAppRole } from "@/lib/auth/roles";
 import { NextResponse } from "next/server";
-import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
+import { isValidJoinCode } from "@/lib/classroom-tools/join-code";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 import { createClient } from "@/lib/supabase/server";
 import {
+  requireClassroomCookieSecret,
   encodeVcMemberToken,
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
@@ -89,16 +90,8 @@ export async function POST(request: Request) {
       if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
       if (snapshot.status === "ended") return NextResponse.json({ error: "This classroom has ended." }, { status: 410 });
     }
-    if (!nativeSupabaseShell) {
-      try {
-        const { assertLiveblocksSecret } = await import("@/lib/env/liveblocks-server");
-        assertLiveblocksSecret();
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Liveblocks is not configured.";
-        return NextResponse.json({ error: message }, { status: 500 });
-      }
-    }
-
+    if (!nativeSupabaseShell) return NextResponse.json({error:"This historical classroom is retired. Ask the teacher for a new join code."},{status:410});
+    try { requireClassroomCookieSecret(); } catch { return NextResponse.json({error:"Classroom signing key is not configured. Please contact the administrator."},{status:503}); }
     let userId: string;
     let displayName: string;
 
@@ -127,16 +120,6 @@ export async function POST(request: Request) {
           admitNativeStandaloneMember(session.id, joinCode, userId),
         );
         if (!admitted) return NextResponse.json({ error: "Classroom admission was denied." }, { status: 403 });
-      } else if (!nativeSupabaseShell) {
-        const { ensureVcMember } = await import("@/lib/virtual-classroom/server/liveblocks-session");
-        await timer.measure("ensureMember", () =>
-          ensureVcMember({
-            roomId: session.liveblocksRoomId,
-            userId,
-            displayName,
-            role: "member",
-          }),
-        );
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not join session.";

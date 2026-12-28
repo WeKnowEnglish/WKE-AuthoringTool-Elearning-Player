@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
+import { isValidJoinCode } from "@/lib/classroom-tools/join-code";
 import {
   ensureStudentStripBoard,
   getSentenceStripRound,

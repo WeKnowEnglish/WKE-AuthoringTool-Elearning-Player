@@ -207,8 +207,7 @@ function optimisticPatchForCommand(
 
 /**
  * Class-linked classroom shell backed by the durable Supabase snapshot,
- * Broadcast patches, and Presence. The collaborative whiteboard receives its
- * own isolated Liveblocks provider only while that surface is mounted.
+ * Broadcast patches, Presence, and native shared learning resources.
  */
 export function VirtualClassroomNativeSessionView(props: Props) {
   const { sessionId, role, userId, displayName, classId, initialSnapshot } = props;

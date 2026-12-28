@@ -60,4 +60,4 @@ approved pilot explicitly enables public registration, the server also requires
 Upstash and applies hashed client and username limits before using the service
 role to create an account.
 
-Virtual Classroom host/member cookies are HMAC-signed (`VIRTUAL_CLASSROOM_COOKIE_SECRET` or `LIVEBLOCKS_SECRET_KEY`).
+Virtual Classroom host/member cookies are HMAC-signed (independent `VIRTUAL_CLASSROOM_COOKIE_SECRET`).

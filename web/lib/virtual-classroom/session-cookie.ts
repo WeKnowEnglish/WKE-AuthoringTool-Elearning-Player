@@ -17,16 +17,15 @@ export type VirtualClassroomMemberToken = {
   expiresAt?: number;
 };
 
-function cookieSecret(): string {
-  return (
-    process.env.VIRTUAL_CLASSROOM_COOKIE_SECRET ||
-    process.env.LIVEBLOCKS_SECRET_KEY ||
-    "wke-vc-dev-cookie-secret"
-  );
+export function requireClassroomCookieSecret(): string {
+  const secret=process.env.VIRTUAL_CLASSROOM_COOKIE_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development") return "wke-vc-dev-cookie-secret";
+  throw new Error("Classroom signing key is not configured.");
 }
 
 function hmac(payload: string): string {
-  return createHmac("sha256", cookieSecret()).update(payload).digest("base64url");
+  return createHmac("sha256", requireClassroomCookieSecret()).update(payload).digest("base64url");
 }
 
 function signaturesMatch(supplied: string, expected: string): boolean {
@@ -61,7 +60,7 @@ export function parseVcHostCookie(
   if (!joinCodeRaw || !hostSecret || !sig) return null;
   const joinCode = joinCodeRaw.toUpperCase();
   const body = `${joinCode}.${hostSecret}`;
-  if (!signaturesMatch(sig, hmac(body))) return null;
+  try { if (!signaturesMatch(sig, hmac(body))) return null; } catch { return null; }
   return { joinCode, hostSecret };
 }
 
@@ -96,7 +95,7 @@ export function decodeVcMemberToken(
   if (dot <= 0 || dot === value.length - 1) return null;
   const encoded = value.slice(0, dot);
   const sig = value.slice(dot + 1);
-  if (!signaturesMatch(sig, hmac(encoded))) return null;
+  try { if (!signaturesMatch(sig, hmac(encoded))) return null; } catch { return null; }
 
   try {
     const parsed = JSON.parse(

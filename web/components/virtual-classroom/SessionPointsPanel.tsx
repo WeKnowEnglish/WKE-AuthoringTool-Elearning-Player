@@ -1,7 +1,5 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { SessionPointsState } from "@/lib/virtual-classroom/tools/points";
 import { createEmptySessionPoints, leaderboard } from "@/lib/virtual-classroom/tools/points";
 
@@ -15,17 +13,6 @@ type Props = {
   points?: SessionPointsState | null;
 };
 
-function readPoints(root: unknown): SessionPointsState {
-  const runtime = (root as { runtime?: unknown }).runtime;
-  return (
-    readLiveObjectField<SessionPointsState>(runtime, "points") ?? createEmptySessionPoints()
-  );
-}
-
-export function SessionPointsPanel(props: Props) {
-  const liveblocksPoints = useStorage((root) => readPoints(root));
-  return <SessionPointsPanelContent {...props} points={props.points ?? liveblocksPoints} />;
-}
 
 export function SessionPointsPanelContent({
   members,

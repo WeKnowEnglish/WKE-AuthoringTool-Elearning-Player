@@ -50,19 +50,15 @@ export function validateWke006PilotEnv(env) {
     }
   }
 
+  if (env.WKE_006_ISOLATED_DB_CONFIRMED !== "true" || env.CLASSROOM_NATIVE_ONLY_ALL_HOSTS !== "true") errors.push("Fixture-generating reconnect E2E is restricted to an explicitly isolated database with native creation enabled. Use approved existing test accounts on shared preview.");
   const students = positiveInteger(env.WKE_006_PILOT_STUDENT_COUNT);
   const supabaseCapacity = positiveInteger(env.WKE_006_SUPABASE_CONNECTION_CAPACITY);
-  const liveblocksCapacity = positiveInteger(env.WKE_006_LIVEBLOCKS_CONNECTION_CAPACITY);
   if (students === null || students < 2) errors.push("WKE_006_PILOT_STUDENT_COUNT must be at least 2.");
   if (supabaseCapacity === null) errors.push("Record WKE_006_SUPABASE_CONNECTION_CAPACITY from the current plan.");
-  if (liveblocksCapacity === null) errors.push("Record WKE_006_LIVEBLOCKS_CONNECTION_CAPACITY from the current plan.");
   if (students !== null) {
     const minimum = students + 2;
     if (supabaseCapacity !== null && supabaseCapacity < minimum) {
       errors.push(`Supabase connection capacity must be at least ${minimum} (students + teacher + buffer).`);
-    }
-    if (liveblocksCapacity !== null && liveblocksCapacity < minimum) {
-      errors.push(`Liveblocks connection capacity must be at least ${minimum} for compatibility rollback.`);
     }
   }
   if (!env.WKE_006_ROLLBACK_OWNER?.trim()) errors.push("WKE_006_ROLLBACK_OWNER is required.");

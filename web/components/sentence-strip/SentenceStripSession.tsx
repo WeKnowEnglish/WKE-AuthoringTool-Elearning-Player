@@ -113,7 +113,7 @@ export function SentenceStripSession({ sessionId }: { sessionId: string }) {
             <button
               type="button"
               className="text-sm text-slate-600 underline"
-              onClick={() => router.push("/whiteboard/join")}
+              onClick={() => router.push("/activity/sentence-strip/join")}
             >
               Exit
             </button>

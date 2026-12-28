@@ -8,7 +8,8 @@ const full = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "publishable",
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_SERVICE_ROLE_KEY: "service-role",
-  LIVEBLOCKS_SECRET_KEY: "liveblocks",
+  VIRTUAL_CLASSROOM_COOKIE_SECRET: "independent-key",
+  CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT: "true",
   NEXT_PUBLIC_CLASSROOM_REALTIME_SHADOW_MODE: "true",
   NEXT_PUBLIC_CLASSROOM_REALTIME_NATIVE_SHELL_PILOT: "true",
   NEXT_PUBLIC_CLASSROOM_REALTIME_ANNOUNCEMENT_PILOT: "true",
@@ -32,13 +33,13 @@ describe("classroom realtime rollout environment", () => {
     expect(validateClassroomRealtimeRollout(full)).toEqual([]);
   });
 
-  it("reports a missing server authority lane", () => {
+  it("requires independent signing key for scoped native creation", () => {
     const errors = validateClassroomRealtimeRollout({
       ...full,
-      CLASSROOM_REALTIME_SUPABASE_TOOL_AUTHORITY_PILOT: "false",
+      VIRTUAL_CLASSROOM_COOKIE_SECRET: "",
     });
     expect(errors).toContain(
-      "CLASSROOM_REALTIME_SUPABASE_TOOL_AUTHORITY_PILOT=true is required by the native classroom shell.",
+      "VIRTUAL_CLASSROOM_COOKIE_SECRET is required for native classroom creation.",
     );
   });
 

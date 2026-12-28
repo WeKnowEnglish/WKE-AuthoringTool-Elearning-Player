@@ -19,12 +19,10 @@ import {
   toRuntimePhase,
 } from "@/lib/activity-runtime";
 import {
-  canAccessDocumentRoom,
   isDocumentActivityRegistered,
-  joinCodeFromDocumentVcSessionId,
 } from "@/lib/document-activity";
 import { encodeVcMemberToken } from "@/lib/virtual-classroom/session-cookie";
-import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
+import { getRoomProduct } from "@/lib/legacy-activity/room-prefix";
 
 describe("activity-runtime registry", () => {
   it("retains historical activity kinds without enabling legacy launchers", () => {
@@ -139,7 +137,7 @@ describe("activity-runtime review + routing", () => {
   });
 });
 
-describe("document room identity + auth stub", () => {
+describe("historical document room identity", () => {
   it("builds and parses document room ids", () => {
     const roomId = toDocumentRoomId("vcs_AB34CD", "docr_01HX");
     expect(roomId).toBe("wke-doc-vcs_AB34CD-docr_01HX");
@@ -148,34 +146,7 @@ describe("document room identity + auth stub", () => {
       roundId: "docr_01HX",
     });
     expect(getRoomProduct(roomId)).toBe("document");
-    expect(joinCodeFromDocumentVcSessionId("vcs_AB34CD")).toBe("AB34CD");
   });
 
-  it("authorizes via VC member cookie", () => {
-    const room = toDocumentRoomId("vcs_AB34CD", "docr_1");
-    const memberCookie = encodeVcMemberToken({
-      sessionId: "vcs_AB34CD",
-      joinCode: "AB34CD",
-      roomId: "wke-vc-session-AB34CD",
-      userId: "u1",
-      displayName: "Sam",
-      role: "member",
-    });
-    expect(
-      canAccessDocumentRoom({
-        room,
-        role: "player",
-        hostCookie: null,
-        memberCookie,
-      }),
-    ).toBe(true);
-    expect(
-      canAccessDocumentRoom({
-        room,
-        role: "player",
-        hostCookie: null,
-        memberCookie: null,
-      }),
-    ).toBe(false);
-  });
+
 });

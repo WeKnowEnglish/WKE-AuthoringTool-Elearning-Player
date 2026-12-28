@@ -4,7 +4,7 @@ import { createPendingSnapshotCodec } from "@/lib/activity-runtime/server/pendin
 
 const codec = createPendingSnapshotCodec({
   version: "document-submission-v1",
-  getSecret: () => process.env.DOCUMENT_SUBMISSION_SECRET || process.env.VIRTUAL_CLASSROOM_COOKIE_SECRET || process.env.LIVEBLOCKS_SECRET_KEY,
+  getSecret: () => process.env.DOCUMENT_SUBMISSION_SECRET || process.env.VIRTUAL_CLASSROOM_COOKIE_SECRET,
   configurationError: "Document submission recovery is not configured.",
 });
 

@@ -6,7 +6,6 @@ import {
   encodeVcMemberToken,
   formatVcHostCookie,
 } from "@/lib/virtual-classroom/session-cookie";
-import { ensureVirtualClassroomHostRoom } from "@/lib/virtual-classroom/server/host-bootstrap";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import type { VirtualClassroomSessionRecord } from "@/lib/virtual-classroom/domain";
 
@@ -20,16 +19,7 @@ export async function mintHostCookiesForSession(input: {
     throw new Error("Classroom recovery state is unavailable. Please retry.");
   }
 
-  if (!nativeSupabaseShell) {
-    await ensureVirtualClassroomHostRoom({
-      sessionId: input.session.id,
-      joinCode: input.session.joinCode,
-      roomId: input.session.liveblocksRoomId,
-      classId: input.session.classId,
-      title: input.session.title,
-      teacher: input.teacher,
-    });
-  }
+  if (!nativeSupabaseShell) throw new Error("This historical classroom is retired. Start a new classroom.");
   const hostSecret = randomBytes(24).toString("hex");
   return {
     hostCookie: formatVcHostCookie(input.session.joinCode, hostSecret),

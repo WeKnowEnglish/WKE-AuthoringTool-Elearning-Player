@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  requireClassroomCookieSecret,
   encodeVcMemberToken,
   formatVcHostCookie,
   parseVcHostCookie,
@@ -7,7 +8,6 @@ import {
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
-import { ensureVirtualClassroomHostRoom } from "@/lib/virtual-classroom/server/host-bootstrap";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
 import { authorizeNativeStandaloneMember, authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
@@ -29,6 +29,8 @@ export async function POST(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Session has ended." }, { status: 410 });
   }
 
+  if (!classroomSessionUsesNativeRealtime(session)) return NextResponse.json({error:"This historical classroom is retired. Start or join a new classroom."},{status:410});
+  try { requireClassroomCookieSecret(); } catch { return NextResponse.json({error:"Classroom signing key is not configured. Please contact the administrator."},{status:503}); }
   const cookieStore = await cookies();
   let participant: { userId: string; displayName: string; role: "host" | "member" };
   try {
@@ -64,26 +66,6 @@ export async function POST(_request: Request, context: RouteContext) {
     const snapshot = await getClassroomRuntimeSnapshot(session.id).catch(() => null);
     if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
     if (snapshot.status === "ended") return NextResponse.json({ error: "This classroom has ended." }, { status: 410 });
-  }
-
-  if (!nativeSupabaseShell) {
-    try {
-      if (participant.role === "host") await ensureVirtualClassroomHostRoom({
-        sessionId: session.id,
-        joinCode: session.joinCode,
-        roomId: session.liveblocksRoomId,
-        classId: session.classId,
-        title: session.title,
-        teacher: participant,
-      });
-      else {
-        const { ensureVcMember } = await import("@/lib/virtual-classroom/server/liveblocks-session");
-        await ensureVcMember({ roomId: session.liveblocksRoomId, ...participant });
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Room unavailable.";
-      return NextResponse.json({ error: message }, { status: 503 });
-    }
   }
 
   const existingHost = cookieStore.get(VC_HOST_COOKIE)?.value;

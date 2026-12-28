@@ -37,18 +37,6 @@ const fixture = vi.hoisted(() => {
 
 vi.mock("next/navigation", () => ({ useRouter: () => fixture.router, redirect: (path: string) => { throw new Error("Redirect to " + path); } }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
-vi.mock("@liveblocks/react/suspense", () => ({
-  useStorage: (select: (root: unknown) => unknown) => select({ runtime: fixture.session }),
-  useBroadcastEvent: () => vi.fn(),
-  useEventListener: vi.fn(),
-}));
-vi.mock("@/components/virtual-classroom/VirtualClassroomLiveProvider", () => ({
-  VirtualClassroomLiveProvider: ({ children }: { children: ReactNode }) => children,
-}));
-vi.mock("@/components/virtual-classroom/VirtualClassroomRoomShell", () => ({
-  VirtualClassroomRoomShell: ({ children }: { children: ReactNode }) => children,
-  ClassroomConnectionStatus: () => null,
-}));
 vi.mock("@/components/virtual-classroom/useLobbyPresence", () => ({ useLobbyPresence: vi.fn() }));
 vi.mock("@/components/virtual-classroom/useClassroomRealtimeShadowPresence", () => ({
   useClassroomRealtimeShadowPresence: () => ({ enabled: false }),
@@ -140,67 +128,18 @@ async function click(label: string) {
 }
 
 describe("standalone signed-in classroom joining", () => {
-  it("shares the code link, requires sign-in, and admits the matching student account", async () => {
-    await visit(hostPath, await HostPage());
-    await click("Start one-off Virtual Classroom");
+  it("starts from the signed-in host and directs a signed-out member to login", async()=>{
+    await visit(hostPath,await HostPage());await click("Start one-off Virtual Classroom");
     expect(fixture.router.push).toHaveBeenLastCalledWith(teacherRoomPath);
-
-    await visit(teacherRoomPath, await TeacherRoomPage());
-    expect(container.querySelector("summary")?.parentElement?.parentElement?.textContent).toContain("At the MarketLive");
-    await click("Join");
-    expect(container.querySelector("details")?.open).toBe(true);
-    expect(container.querySelector("details code")?.textContent).toBe(fixture.session.joinCode);
-    await click("Copy join link");
-    const link = new URL(fixture.copy.mock.calls[0][0]);
-    expect(link.pathname).toBe("/virtual-classroom/join");
-    expect(link.searchParams.get("code")).toBe(fixture.session.joinCode);
-    expect(container.querySelector("details [role=status]")?.textContent).toContain("Join link copied.");
-
-    sessionStorage.clear();
-    fixture.auth.mockResolvedValue({ data: { user: null } });
-    const props = { searchParams: Promise.resolve({ code: fixture.session.joinCode }) };
+    fixture.auth.mockResolvedValue({data:{user:null}});
+    const props={searchParams:Promise.resolve({code:fixture.session.joinCode})};
     await expect(JoinPage(props)).rejects.toThrow("Redirect to /login?next=");
-    const anonymous = await joinClassroom(new Request("http://localhost/api/virtual-classroom/join", {
-      method: "POST", body: JSON.stringify({ joinCode: fixture.session.joinCode, displayName: "Forged Guest" }),
-    }));
-    expect(anonymous.status).toBe(401);
-    expect(fixture.ensureMember).not.toHaveBeenCalled();
-
-    fixture.auth.mockResolvedValue({ data: { user: { id: "fixture-student", app_metadata:{role:"student"}, user_metadata:{display_name:"Fixture Student"} } } });
-    await visit(link.pathname, await JoinPage(props));
-    expect(container.querySelector<HTMLInputElement>('input[placeholder="ABC234"]')?.value).toBe(fixture.session.joinCode);
-    expect(container.textContent).not.toContain("Display name");
-    await click("Enter classroom");
-    expect(fixture.ensureMember).toHaveBeenCalledWith(expect.objectContaining({
-      userId: "fixture-student", displayName: "Fixture Student", role: "member",
-    }));
-    expect(fixture.router.push).toHaveBeenLastCalledWith(guestRoomPath);
-    await visit(guestRoomPath, await GuestRoomPage({params:Promise.resolve({sessionId:fixture.session.id})}));
-    expect(container.querySelector("[data-classroom-shell]")).not.toBeNull();
-    expect(container.querySelector("summary")).toBeNull();
+    const result=await joinClassroom(new Request("http://localhost/api/virtual-classroom/join",{method:"POST",body:JSON.stringify({joinCode:fixture.session.joinCode,displayName:"Forged"})}));
+    expect(result.status).toBe(401);
   });
-
-  it("offers the join panel while the standalone host connects video", async () => {
-    fixture.dailyPhase = "connecting";
-    setVirtualClassroomContext(hostContext);
-    await visit(teacherRoomPath, await TeacherRoomPage());
-    await click("Join");
-    expect(container.querySelector("details code")?.textContent).toBe(fixture.session.joinCode);
-  });
-
-  it("omits guest controls for a class-linked host and rejects a signed-out join", async () => {
-    fixture.session.classId = "fixture-class";
-    setVirtualClassroomContext({ ...hostContext, classId: fixture.session.classId });
-    await visit(teacherRoomPath, await TeacherRoomPage());
-    expect(container.querySelector("summary")).toBeNull();
-    expect(container.textContent).not.toContain("Classroom code");
-
-    fixture.auth.mockResolvedValue({ data: { user: null } });
-    const response = await joinClassroom(new Request("http://localhost/api/virtual-classroom/join", {
-      method: "POST",
-      body: JSON.stringify({ joinCode: fixture.session.joinCode, displayName: "Fixture Guest" }),
-    }));
-    expect(response.status).toBe(401);
-    expect(fixture.ensureMember).not.toHaveBeenCalled();
+  it("does not permit a signed-in learner to join an old unmarked classroom",async()=>{
+    fixture.auth.mockResolvedValue({data:{user:{id:"fixture-student",app_metadata:{role:"student"}}}});
+    const result=await joinClassroom(new Request("http://localhost/api/virtual-classroom/join",{method:"POST",body:JSON.stringify({joinCode:fixture.session.joinCode})}));
+    expect(result.status).toBe(410);expect(fixture.ensureMember).not.toHaveBeenCalled();
   });
 });

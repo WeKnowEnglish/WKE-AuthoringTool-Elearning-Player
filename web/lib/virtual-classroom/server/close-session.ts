@@ -4,13 +4,11 @@ import { clearDailyRoomOnSessionEnd } from "@/lib/daily/session-room";
 import type { VirtualClassroomSessionRecord } from "@/lib/virtual-classroom/domain";
 import {
   endVirtualClassroomSession,
-  listWhiteboardRoomsForClassSession,
 } from "@/lib/virtual-classroom/server/session";
 import { endClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
-import { classroomRealtimeLifecycleAuthorityPilotEnabled } from "@/lib/classroom-realtime/shadow-mode";
 import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 
-/** End durable room state and Daily; retain cleanup for unmigrated learning tools. */
+/** End native durable state and Daily only. Historical rooms are never mutated. */
 export async function finalizeVirtualClassroomSessionClose(
   session: Pick<
     VirtualClassroomSessionRecord,
@@ -20,29 +18,9 @@ export async function finalizeVirtualClassroomSessionClose(
 ): Promise<void> {
   if (session.status === "ended") return;
 
-  // A persistent native room must still be terminable if rollout flags change.
-  const native = classroomSessionUsesNativeRealtime(session);
-  const lifecycleAuthority = native || (Boolean(session.classId) && classroomRealtimeLifecycleAuthorityPilotEnabled());
-  if (lifecycleAuthority) {
-    const endedSnapshot = await endClassroomRuntimeSnapshot({
-      sessionId: session.id,
-      actorUserId,
-    }).catch(() => null);
-    if (!endedSnapshot) {
-      throw new Error("Could not persist the classroom's final realtime state.");
-    }
-    if (!native) {
-      const legacy = await import("./liveblocks-session");
-      await legacy.markVcSessionEndedInStorage(session.liveblocksRoomId);
-    }
-  } else {
-    const legacy = await import("./liveblocks-session");
-    await legacy.markVcSessionEndedInStorage(session.liveblocksRoomId);
-    await endClassroomRuntimeSnapshot({
-      sessionId: session.id,
-      actorUserId,
-    }).catch(() => null);
-  }
+  if (!classroomSessionUsesNativeRealtime(session)) throw new Error("Historical classroom records are read-only.");
+  const endedSnapshot = await endClassroomRuntimeSnapshot({sessionId:session.id,actorUserId}).catch(()=>null);
+  if (!endedSnapshot) throw new Error("Could not persist the classroom final realtime state.");
   const ended = await endVirtualClassroomSession(session.id);
   if (!ended) {
     throw new Error(
@@ -55,11 +33,4 @@ export async function finalizeVirtualClassroomSessionClose(
     // Non-fatal once DB row is ended.
   }
 
-  if (!native) {
-    const legacy = await import("./liveblocks-session");
-    const whiteboardRooms = await listWhiteboardRoomsForClassSession(session.id);
-    await legacy.deleteLiveblocksRooms([session.liveblocksRoomId, ...whiteboardRooms]);
-  }
-  // Native End never deletes legacy child rooms. They may contain unsaved
-  // historical work; inspect/export separately before provider retirement.
 }

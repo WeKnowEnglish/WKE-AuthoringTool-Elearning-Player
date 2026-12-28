@@ -68,6 +68,7 @@ export async function authorizeVirtualClassroomRuntimeReader(input: {
   /** Only the session metadata endpoint may report that a signed-in member’s classroom ended. */
   allowEndedMetadata?: boolean;
 }): Promise<VirtualClassroomRuntimeReader | null> {
+  if (!input.allowEndedMetadata && !input.session.standaloneNativeRealtime && !input.session.classLinkedNativeRealtime) return null;
   if (!input.allowEndedMetadata && (input.session.status !== "active" || input.session.endedAt)) return null;
   if (input.session.standaloneNativeRealtime) {
     try {

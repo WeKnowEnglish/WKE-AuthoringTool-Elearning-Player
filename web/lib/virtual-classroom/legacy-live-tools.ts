@@ -1,9 +1,9 @@
 import type { VirtualClassroomSessionRecord } from "./domain";
 import { classroomSessionUsesNativeRealtime } from "./native-provider";
 
-/** Preview-wide opt-in. Only enable after all old child rounds are idle or saved. */
+/** Historical child tools are permanently read-only in this runtime. */
 export function legacyLiveToolsDisabled(): boolean {
-  return process.env.NEXT_PUBLIC_CLASSROOM_LEGACY_LIVE_TOOLS_DISABLED === "true";
+  return true;
 }
 
 /** A native full classroom never mounts or mutates a legacy live child room. */

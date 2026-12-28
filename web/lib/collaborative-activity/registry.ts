@@ -15,9 +15,9 @@ export type RegisteredActivity = {
 const REGISTRY: Omit<RegisteredActivity, "label" | "description">[] = [
   {
     kind: "whiteboard",
-    enabled: true,
+    enabled: false,
     productJoinPath: "/whiteboard/join",
-    teacherStartHint: "Start from the class whiteboard panel",
+    teacherStartHint: "Open the native classroom shared whiteboard; old codes show saved work only",
   },
   {
     kind: "sentence_strip",

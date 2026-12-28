@@ -70,6 +70,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (!session) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
+  if (!session.classLinkedNativeRealtime) return NextResponse.json({ error: "Historical classroom is read-only." }, { status: 410 });
   if (session.status !== "active") {
     return NextResponse.json({ error: "Session has ended." }, { status: 410 });
   }

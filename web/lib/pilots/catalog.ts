@@ -910,14 +910,14 @@ export const PILOT_CATALOG: PilotEntry[] = [
     href: "/teacher/classes",
     title: "Teacher toolkit (timer + picker + scratch board)",
     description:
-      "Sticky localStorage-backed Teacher tools floater: timer, name picker, and a local-only scratch board for screen share (no Liveblocks/websockets). Collaborative whiteboard stays on VC /whiteboard/join. FAB until dismissed.",
+      "Sticky localStorage-backed Teacher tools floater: timer, name picker, and a local-only scratch board for screen share (no network connection). The shared whiteboard is in the virtual classroom. FAB until dismissed.",
     group: "classroom",
     status: "review",
   },
   {
     href: "/whiteboard/join",
-    title: "Whiteboard (production join)",
-    description: "Signed-in student join for existing collaborative whiteboard sessions.",
+    title: "Saved whiteboards (archive)",
+    description: "Signed-in access to saved historical board submissions.",
     group: "classroom",
     status: "review",
   },

@@ -44,7 +44,8 @@ export function validateClassroomRealtimeRollout(env, options = {}) {
     errors.push("NEXT_PUBLIC_CLASSROOM_REALTIME_SHADOW_MODE=true is required by every classroom realtime pilot.");
   }
 
-  if (shadow) {
+  const nativeCreation = enabled(env, "CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT") || enabled(env,"CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT") || enabled(env,"CLASSROOM_NATIVE_ONLY_ALL_HOSTS");
+  if (shadow || nativeCreation) {
     if (!present(env, "NEXT_PUBLIC_SUPABASE_URL")) errors.push("NEXT_PUBLIC_SUPABASE_URL is required.");
     if (!present(env, "NEXT_PUBLIC_SUPABASE_ANON_KEY")) errors.push("NEXT_PUBLIC_SUPABASE_ANON_KEY is required.");
     if (!present(env, "SUPABASE_URL") && !present(env, "NEXT_PUBLIC_SUPABASE_URL")) {
@@ -53,17 +54,9 @@ export function validateClassroomRealtimeRollout(env, options = {}) {
     if (!present(env, "SUPABASE_SERVICE_ROLE_KEY")) errors.push("SUPABASE_SERVICE_ROLE_KEY is required.");
   }
 
-  if (nativeShell) {
-    for (const key of [...PUBLIC_READ_FLAGS, ...SERVER_AUTHORITY_FLAGS]) {
-      if (!enabled(env, key)) errors.push(`${key}=true is required by the native classroom shell.`);
-    }
-    if (!present(env, "LIVEBLOCKS_SECRET_KEY")) {
-      errors.push("LIVEBLOCKS_SECRET_KEY is still required for guest classes and the shared whiteboard.");
-    }
-  }
-
+  if (nativeCreation && !present(env,"VIRTUAL_CLASSROOM_COOKIE_SECRET")) errors.push("VIRTUAL_CLASSROOM_COOKIE_SECRET is required for native classroom creation.");
   const migrationExists = options.migrationExists ?? (() => true);
-  if (shadow) {
+  if (shadow || nativeCreation) {
     for (const migration of REQUIRED_MIGRATIONS) {
       if (!migrationExists(migration)) errors.push(`Missing Supabase migration file: ${migration}`);
     }

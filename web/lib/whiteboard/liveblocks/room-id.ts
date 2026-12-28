@@ -1,5 +1,5 @@
-import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
-import { WHITEBOARD_ROOM_PREFIX } from "@/lib/liveblocks/room-prefix";
+import { isValidJoinCode } from "@/lib/classroom-tools/join-code";
+import { WHITEBOARD_ROOM_PREFIX } from "@/lib/legacy-activity/room-prefix";
 
 export function toWhiteboardRoomId(sessionId: string): string {
   return `${WHITEBOARD_ROOM_PREFIX}${sessionId}`;

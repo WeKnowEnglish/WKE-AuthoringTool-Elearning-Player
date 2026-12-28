@@ -1,8 +1,6 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useState } from "react";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { GroupSetState, GroupSizeMode } from "@/lib/virtual-classroom/tools/groups";
 
 type Member = { id: string; name: string; role: string };
@@ -18,15 +16,6 @@ type Props = {
   groupSet?: GroupSetState | null;
 };
 
-function readGroupSet(root: unknown): GroupSetState | null {
-  const runtime = (root as { runtime?: unknown }).runtime;
-  return readLiveObjectField<GroupSetState>(runtime, "groupSet") ?? null;
-}
-
-export function GroupMakerPanel(props: Props) {
-  const liveblocksGroupSet = useStorage((root) => readGroupSet(root));
-  return <GroupMakerPanelContent {...props} groupSet={props.groupSet ?? liveblocksGroupSet} />;
-}
 
 export function GroupMakerPanelContent({
   sessionId,

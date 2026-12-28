@@ -41,15 +41,15 @@ it("does not use an old provider when the native roster or command is unavailabl
   expect(fake.legacy).not.toHaveBeenCalled();expect(fake.mirror).not.toHaveBeenCalled();
   expect(fake.legacyAdapterLoads).toBe(0);expect(fake.mirrorAdapterLoads).toBe(0);
 });
-it("preserves the deliberate compatibility mirror for unmigrated rooms",async()=>{
-  fake.native=false;expect((await send()).status).toBe(200);await Promise.all(fake.after);
-  expect(fake.mirror).toHaveBeenCalledOnce();
+it("does not change old unmarked rooms",async()=>{
+  fake.native=false;expect((await send()).status).toBe(410);await Promise.all(fake.after);
+  expect(fake.mirror).not.toHaveBeenCalled();expect(fake.apply).not.toHaveBeenCalled();
 });
 
-it("loads the legacy adapter only for a deliberate compatibility command",async()=>{
+it("rejects unmarked rooms even for unsupported native commands",async()=>{
   fake.native=false;fake.apply.mockResolvedValue({handled:false});fake.legacy.mockResolvedValue({ok:true});
-  expect((await send()).status).toBe(200);await Promise.all(fake.after);
-  expect(fake.legacyAdapterLoads).toBe(1);expect(fake.legacy).toHaveBeenCalledOnce();
+  expect((await send()).status).toBe(410);await Promise.all(fake.after);
+  expect(fake.legacyAdapterLoads).toBe(0);expect(fake.legacy).not.toHaveBeenCalled();
 });
 it("uses native standalone tools and a membership-filtered roster without class rollout flags",async()=>{
   fake.native=false;fake.standalone=true;fake.roster.mockResolvedValue(["admitted","revoked"]);

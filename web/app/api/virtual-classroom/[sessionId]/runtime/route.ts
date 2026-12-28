@@ -38,6 +38,7 @@ export async function GET(
   if (!reader) return NextResponse.json({ error: "Not authorized for this classroom." }, { status: 403 });
 
   const nativeAuthorityReady = classroomSessionUsesNativeRealtime(session);
+  if (!nativeAuthorityReady) return NextResponse.json({error:"Historical classroom is read-only."},{status:410});
   const readinessOnly = new URL(request.url).searchParams.get("readiness") === "1";
 
   if (readinessOnly && !nativeAuthorityReady) {

@@ -27,22 +27,22 @@ beforeEach(()=>{
 describe("standalone classroom signed-in Daily identity",()=>{
   it("rejects a previously minted anonymous guest cookie",async()=>{
     membership("guest-old");fake.auth.mockResolvedValue({data:{user:null}});
-    expect(await resolveDailyIdentity(session)).toMatchObject({ok:false,status:401,code:"auth_required"});
+    expect(await resolveDailyIdentity(session)).toMatchObject({ok:false,status:403,code:"not_authorized"});
   });
   it("rejects a genuine member cookie when the user is signed out",async()=>{
     fake.auth.mockResolvedValue({data:{user:null}});
-    expect(await resolveDailyIdentity(session)).toMatchObject({ok:false,status:401});
+    expect(await resolveDailyIdentity(session)).toMatchObject({ok:false,status:403});
   });
   it("does not allow an unrelated signed-in account to reuse another member's cookie",async()=>{
     signedIn("student-b");
     expect(await resolveDailyIdentity(session)).toMatchObject({ok:false,status:403});
   });
-  it("allows only the matching signed-in member identity",async()=>{
-    expect(await resolveDailyIdentity(session)).toMatchObject({ok:true,userId:"student-a",role:"guest"});
+  it("never reconnects through a retired full-room identity",async()=>{
+    expect(await resolveDailyIdentity(session)).toMatchObject({ok:false,status:403});
   });
   it("still requires class enrollment for scheduled classes",async()=>{
     fake.student.mockRejectedValue(new Error("Not enrolled"));
-    expect(await resolveDailyIdentity({...session,classId:"class-a"})).toMatchObject({ok:false,status:403,code:"not_enrolled"});
+    expect(await resolveDailyIdentity({...session,classId:"class-a"})).toMatchObject({ok:false,status:403,code:"not_authorized"});
   });
 });
 

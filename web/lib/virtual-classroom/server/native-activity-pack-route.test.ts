@@ -43,9 +43,9 @@ it("requires current room authorization before accessing either provider or the 
   expect(m.storage).not.toHaveBeenCalled();
   expect(m.activity).not.toHaveBeenCalled();
 });
-it("keeps old compatibility rooms intact while they remain on their explicit transport",async()=>{
+it("rejects old room requests without reading either provider",async()=>{
   m.native=false; m.storage.mockResolvedValue({runtime:{learnActivity:choice}});
-  expect((await request()).status).toBe(200);
-  expect(m.storage).toHaveBeenCalledWith(m.session.liveblocksRoomId,"json");
+  expect((await request()).status).toBe(410);
+  expect(m.storage).not.toHaveBeenCalled();
   expect(m.snapshot).not.toHaveBeenCalled();
 });

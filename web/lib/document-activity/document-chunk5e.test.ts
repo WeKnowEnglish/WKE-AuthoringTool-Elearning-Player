@@ -12,7 +12,6 @@ import {
   canSubmitDocumentAsUser,
   documentIdForUserInRound,
 } from "@/lib/document-activity/group-membership";
-import { createDocumentInitialStorage } from "@/lib/document-activity/liveblocks/initial-storage";
 import {
   createDocumentCompareReview,
   documentReviewLabel,
@@ -103,17 +102,7 @@ describe("document chunk 5 regression (5e)", () => {
     expect(defaultPromptForTemplate("story_continuation").stimulus?.length).toBeGreaterThan(0);
   });
 
-  it("seeds whole-class storage with one class document only", () => {
-    const storage = createDocumentInitialStorage({
-      hostUserId: "t1",
-      roundId: "docr_reg",
-      vcSessionId: "vcs_REG001",
-      participationMode: "whole_class",
-      templateType: "paragraph",
-    });
-    expect(storage.documents.size).toBe(1);
-    expect(storage.documents.get(documentIdForWholeClass())?.get("ownerType")).toBe("class");
-  });
+
 
   it("keeps individual compare → vote → reveal path", () => {
     let review = createDocumentCompareReview({

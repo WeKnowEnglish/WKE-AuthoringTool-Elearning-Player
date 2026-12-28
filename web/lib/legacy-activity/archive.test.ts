@@ -61,9 +61,9 @@ it("word-card archive never releases another learner's or an unverified group ca
  expect(JSON.stringify(result)).not.toContain("Private text");
  expect(fx.filters).toContainEqual(["eq","owner_type","student"]);
 });
-it("keeps active compatibility resume when off; native or archive-only uses saved snapshots",async()=>{
+it("always reads saved snapshots even for an active old round",async()=>{
  fx.doc.mockResolvedValue({...docRound,phase:"active"});fx.session.mockResolvedValue({...oldSession,status:"active"});
- expect((await loadLegacyArchive({kind:"document",id:"round1"})).kind).toBe("live");
+ expect((await loadLegacyArchive({kind:"document",id:"round1"})).kind).toBe("archive");
  expect((await loadLegacyArchive({kind:"document",id:"round1",forceArchive:true})).kind).toBe("archive");
  fx.session.mockResolvedValue({...oldSession,status:"active",classLinkedNativeRealtime:true});
  expect((await loadLegacyArchive({kind:"document",id:"round1"})).kind).toBe("archive");

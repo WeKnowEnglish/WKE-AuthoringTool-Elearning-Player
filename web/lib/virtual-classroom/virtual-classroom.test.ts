@@ -11,7 +11,7 @@ import {
   vcHostMatchesJoinCode,
 } from "@/lib/virtual-classroom/session-cookie";
 import { canAccessVirtualClassroomRoom } from "@/lib/virtual-classroom/auth-policy";
-import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
+import { getRoomProduct } from "@/lib/legacy-activity/room-prefix";
 
 describe("virtual classroom room ids", () => {
   it("builds and parses session rooms", () => {

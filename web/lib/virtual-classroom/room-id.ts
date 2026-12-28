@@ -1,4 +1,4 @@
-import { isValidJoinCode } from "@/lib/board-game/liveblocks/join-code";
+import { isValidJoinCode } from "@/lib/classroom-tools/join-code";
 import { VC_SESSION_ROOM_PREFIX } from "@/lib/virtual-classroom/domain";
 
 export function toVirtualClassroomRoomId(joinCode: string): string {

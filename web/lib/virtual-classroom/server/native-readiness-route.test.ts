@@ -14,8 +14,8 @@ it("returns a recovery error instead of a compatibility selection for a native r
   fake.snapshot.mockResolvedValue({status:"active",stateVersion:1});
   expect(await (await request()).json()).toMatchObject({nativeShellReady:true,snapshot:{stateVersion:1}});
 });
-it("keeps the deliberate legacy selection when native authority is not enabled",async()=>{
+it("rejects readiness for historical unmarked rooms",async()=>{
   fake.native=false;
-  expect(await (await request()).json()).toEqual({nativeShellReady:false});
+  expect((await request()).status).toBe(410);
   expect(fake.snapshot).not.toHaveBeenCalled();
 });

@@ -61,11 +61,11 @@ it("keeps saved lesson activities and image/PDF presentation without retired rol
   expect(setActivity).toHaveBeenCalledWith(expect.objectContaining({activityId:"saved"}));
   expect(node.querySelector('[role="dialog"]')).toBeNull();
 });
-it("retains already active writing task without creating a second shared-document option",async()=>{
+it("preserves historical writing link without mounting retired editor",async()=>{
   await act(async()=>root.render(createElement(VirtualClassroomLearnStage,{...common,learnStage:"activity",activeActivity:{kind:"document",joinCode:"DOC123",roundId:"r1"} as ActiveActivityRef})));
-  expect(node.textContent).toContain("Existing writing task");
+  expect(node.textContent).toContain("This older activity is read-only.");
   await act(async()=>button("Choose activity").click());
-  expect(button("Resume existing writing task")).toBeTruthy();
+  expect(node.textContent).not.toContain("Resume existing writing task");
   expect(node.querySelectorAll("button").length).toBeGreaterThan(0);
   expect(Array.from(node.querySelectorAll("button")).filter(b=>b.textContent?.trim()==="Shared document")).toHaveLength(1);
 });

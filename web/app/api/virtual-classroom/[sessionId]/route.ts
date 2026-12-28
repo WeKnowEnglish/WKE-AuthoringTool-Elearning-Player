@@ -46,6 +46,7 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
 
+  if (!session.standaloneNativeRealtime && !session.classLinkedNativeRealtime) return NextResponse.json({error:"Historical classroom is read-only."},{status:410});
   let body: { type?: string } = {};
   try {
     body = (await request.json()) as { type?: string };

@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ auth: vi.fn(), from: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: mocks.auth }, from: mocks.from }) }));
 vi.mock("@/lib/supabase/service-role-client", () => ({ createServiceRoleSupabase: () => ({ from: mocks.from }) }));
 const session: VirtualClassroomSessionRecord = {
-  id: "vcs_AB34CD", classId: "class-a", classLessonId: null, joinCode: "AB34CD",
+  classLinkedNativeRealtime:true, id: "vcs_AB34CD", classId: "class-a", classLessonId: null, joinCode: "AB34CD",
   liveblocksRoomId: "wke-vc-session-AB34CD", title: "Class", status: "active",
   createdBy: "teacher-a", createdAt: "2026-10-06", endedAt: null,
   meetingSlotId: null, occurrenceStartsAt: null, occurrenceEndsAt: null,
@@ -76,16 +76,16 @@ describe("Virtual Classroom current membership", () => {
   });
   it("denies anonymous one-off guests even with a formerly valid member token", async () => {
     mocks.auth.mockResolvedValue({ data: { user: null }, error: { name: "AuthSessionMissingError" } });
-    expect(await authorize(member("guest-server-generated"), null, { classId: null })).toBeNull();
-    expect(await authorize(member("student-a"), null, { classId: null })).toBeNull();
+    expect(await authorize(member("guest-server-generated"), null, { classId:null, classLinkedNativeRealtime:false, standaloneNativeRealtime:true })).toBeNull();
+    expect(await authorize(member("student-a"), null, { classId:null, classLinkedNativeRealtime:false, standaloneNativeRealtime:true })).toBeNull();
   });
   it("denies a suspended teacher's one-off member cookie", async () => {
     user("teacher-a", "teacher", "suspended");
-    expect(await authorize(member("teacher-a"), null, { classId: null })).toBeNull();
+    expect(await authorize(member("teacher-a"), null, { classId:null, classLinkedNativeRealtime:false, standaloneNativeRealtime:true })).toBeNull();
   });
   it("checks the creating teacher for one-off host access", async () => {
-    expect(await authorize(member("teacher-a", "host"), null, { classId: null })).toMatchObject({ role: "host" });
+    expect(await authorize(member("teacher-a", "host"), null, { classId:null, classLinkedNativeRealtime:false, standaloneNativeRealtime:true })).toMatchObject({ role: "host" });
     user("teacher-b");
-    expect(await authorize(member("teacher-a", "host"), null, { classId: null })).toBeNull();
+    expect(await authorize(member("teacher-a", "host"), null, { classId:null, classLinkedNativeRealtime:false, standaloneNativeRealtime:true })).toBeNull();
   });
 });

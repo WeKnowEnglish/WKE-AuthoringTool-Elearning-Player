@@ -1,17 +1,16 @@
 "use client";
 import { ClassroomControlButton as ControlButton, ClassroomPanel as OverlayShell } from "@/components/virtual-classroom/ClassroomControls";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useClassroomTeaching } from "./ClassroomTeachingContext";
-import { ClassroomStatusPanel, ClassroomStatusPanelContent } from "@/components/virtual-classroom/ClassroomStatusPanel";
-import { DicePanel, DicePanelContent } from "@/components/virtual-classroom/DicePanel";
-import { GlobalTimerPanel, GlobalTimerPanelContent } from "@/components/virtual-classroom/GlobalTimerPanel";
-import { GroupMakerPanel, GroupMakerPanelContent } from "@/components/virtual-classroom/GroupMakerPanel";
+import { ClassroomStatusPanelContent } from "@/components/virtual-classroom/ClassroomStatusPanel";
+import { DicePanelContent } from "@/components/virtual-classroom/DicePanel";
+import { GlobalTimerPanelContent } from "@/components/virtual-classroom/GlobalTimerPanel";
+import { GroupMakerPanelContent } from "@/components/virtual-classroom/GroupMakerPanel";
 import { SessionAttendancePanel } from "@/components/virtual-classroom/SessionAttendancePanel";
-import { SessionPointsPanel, SessionPointsPanelContent } from "@/components/virtual-classroom/SessionPointsPanel";
-import { StudentPickerPanel, StudentPickerPanelContent } from "@/components/virtual-classroom/StudentPickerPanel";
+import { SessionPointsPanelContent } from "@/components/virtual-classroom/SessionPointsPanel";
+import { StudentPickerPanelContent } from "@/components/virtual-classroom/StudentPickerPanel";
 import {
   countByStatus,
   createEmptyClassroomStatus,
@@ -21,7 +20,6 @@ import {
   createIdleGlobalTimer,
   type GlobalTimerState,
 } from "@/lib/virtual-classroom/tools/timer";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type { RandomiserState } from "@/lib/classroom-tools/dice";
 import { createEmptyRandomiser } from "@/lib/classroom-tools/dice";
 import { createEmptySessionPoints, type SessionPointsState } from "@/lib/virtual-classroom/tools/points";
@@ -67,23 +65,7 @@ const TOOLS: { id: VcToolId; label: string; short: string; blurb: string }[] = [
   { id: "status", label: "Status & announce", short: "Status", blurb: "Ready / help / announcements" },
 ];
 
-function readTimer(root: unknown): GlobalTimerState {
-  return (
-    readLiveObjectField<GlobalTimerState>(
-      (root as { runtime?: unknown }).runtime,
-      "timer",
-    ) ?? createIdleGlobalTimer()
-  );
-}
 
-function readStatus(root: unknown): ClassroomStatusState {
-  return (
-    readLiveObjectField<ClassroomStatusState>(
-      (root as { runtime?: unknown }).runtime,
-      "classroomStatus",
-    ) ?? createEmptyClassroomStatus()
-  );
-}
 
 function ToolGlyph({ id }: { id: VcToolId }) {
   const common = "text-base font-black leading-none";
@@ -109,21 +91,6 @@ function ToolGlyph({ id }: { id: VcToolId }) {
  * Learn-mode bottom controls: Tools · Attendance · Chat · Pen.
  * Teacher tools open from a compact overlay instead of a permanent left rail.
  */
-export function VirtualClassroomLearnControls({
-  ...props
-}: Props) {
-  const liveblocksTimer = useStorage((root) => readTimer(root));
-  const liveblocksStatus = useStorage((root) => readStatus(root));
-  return (
-    <VirtualClassroomLearnControlsContent
-      {...props}
-      source="liveblocks"
-      timer={props.realtimeTimer ?? liveblocksTimer}
-      status={props.realtimeStatus ?? liveblocksStatus}
-    />
-  );
-}
-
 export function VirtualClassroomLearnControlsContent({
   sessionId,
   classId,
@@ -147,7 +114,7 @@ export function VirtualClassroomLearnControlsContent({
   timer,
   status,
 }: Props & {
-  source: "liveblocks" | "supabase";
+  source: "supabase";
   timer: GlobalTimerState;
   status: ClassroomStatusState;
 }) {
@@ -190,7 +157,7 @@ export function VirtualClassroomLearnControlsContent({
   const toolPanel = (() => {
     switch (activeTool) {
       case "picker":
-        return source === "supabase" ? (
+        return (
           <StudentPickerPanelContent
             sessionId={sessionId}
             members={members}
@@ -198,17 +165,9 @@ export function VirtualClassroomLearnControlsContent({
             onCommand={onCommand}
             picker={realtimePicker ?? null}
           />
-        ) : (
-          <StudentPickerPanel
-            sessionId={sessionId}
-            members={members}
-            busy={busy}
-            onCommand={onCommand}
-            picker={realtimePicker}
-          />
         );
       case "groups":
-        return source === "supabase" ? (
+        return (
           <GroupMakerPanelContent
             sessionId={sessionId}
             members={members}
@@ -219,42 +178,22 @@ export function VirtualClassroomLearnControlsContent({
             onCommand={onCommand}
             groupSet={realtimeGroupSet ?? null}
           />
-        ) : (
-          <GroupMakerPanel
-            sessionId={sessionId}
-            members={members}
-            busy={busy}
-            hasWhiteboardActivity={hasWhiteboardActivity}
-            hasDocumentActivity={hasDocumentActivity}
-            hasWordCardsActivity={hasWordCardsActivity}
-            onCommand={onCommand}
-            groupSet={realtimeGroupSet}
-          />
         );
       case "timer":
-        return source === "supabase" ? (
+        return (
           <GlobalTimerPanelContent busy={busy} onCommand={onCommand} timer={timer} />
-        ) : (
-          <GlobalTimerPanel busy={busy} onCommand={onCommand} timer={realtimeTimer} />
         );
       case "dice":
-        return source === "supabase" ? (
+        return (
           <DicePanelContent
             role="host"
             busy={busy}
             onCommand={onCommand}
             randomiser={realtimeRandomiser ?? createEmptyRandomiser()}
           />
-        ) : (
-          <DicePanel
-            role="host"
-            busy={busy}
-            onCommand={onCommand}
-            randomiser={realtimeRandomiser}
-          />
         );
       case "points":
-        return source === "supabase" ? (
+        return (
           <SessionPointsPanelContent
             members={members}
             role="host"
@@ -262,17 +201,9 @@ export function VirtualClassroomLearnControlsContent({
             onCommand={onCommand}
             points={realtimePoints ?? createEmptySessionPoints()}
           />
-        ) : (
-          <SessionPointsPanel
-            members={members}
-            role="host"
-            busy={busy}
-            onCommand={onCommand}
-            points={realtimePoints}
-          />
         );
       case "status":
-        return source === "supabase" ? (
+        return (
           <ClassroomStatusPanelContent
             members={members}
             userId={userId}
@@ -280,15 +211,6 @@ export function VirtualClassroomLearnControlsContent({
             busy={busy}
             onCommand={onCommand}
             status={status}
-          />
-        ) : (
-          <ClassroomStatusPanel
-            members={members}
-            userId={userId}
-            role="host"
-            busy={busy}
-            onCommand={onCommand}
-            status={realtimeStatus}
           />
         );
       default:

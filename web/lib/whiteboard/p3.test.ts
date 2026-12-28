@@ -17,8 +17,6 @@ import {
   sessionIdFromWhiteboardRoom,
   toWhiteboardRoomId,
 } from "@/lib/whiteboard/liveblocks/room-id";
-import { canAccessWhiteboardRoom } from "@/lib/whiteboard/liveblocks/auth-policy";
-import { encodeWhiteboardPlayerToken } from "@/lib/whiteboard/liveblocks/host-cookie";
 
 describe("collaborative activity contract", () => {
   it("shares phase transitions", () => {
@@ -58,7 +56,7 @@ describe("collaborative activity contract", () => {
 
   it("lists enabled activities including sentence strip", () => {
     const kinds = listEnabledActivities().map((a) => a.kind);
-    expect(kinds).toContain("whiteboard");
+    expect(kinds).not.toContain("whiteboard"); // old standalone board is archived; the native room has a shared board
     expect(kinds).toContain("sentence_strip");
   });
 });
@@ -77,28 +75,12 @@ describe("sentence strip domain", () => {
   });
 });
 
-describe("whiteboard multi-room auth", () => {
+describe("historical whiteboard identifiers", () => {
   it("parses session id from control and board rooms", () => {
     expect(sessionIdFromWhiteboardRoom(toWhiteboardRoomId("AB34CD"))).toBe("AB34CD");
     expect(sessionIdFromWhiteboardRoom("wke-whiteboard-ctrl-AB34CD-round1")).toBe("AB34CD");
     expect(sessionIdFromWhiteboardRoom("wke-whiteboard-board-AB34CD-s-student1")).toBe("AB34CD");
   });
 
-  it("fans out player cookie across session rooms", () => {
-    const token = encodeWhiteboardPlayerToken({
-      roomId: "wke-whiteboard-AB34CD",
-      sessionId: "AB34CD",
-      userId: "u1",
-      displayName: "Sam",
-      role: "player",
-    });
-    expect(
-      canAccessWhiteboardRoom({
-        room: "wke-whiteboard-board-AB34CD-s-abc",
-        role: "player",
-        hostCookie: null,
-        playerCookie: token,
-      }),
-    ).toBe(true);
-  });
+
 });

@@ -41,17 +41,7 @@ export async function GET(_request: Request, context: RouteContext) {
       if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
       if (snapshot.status === "ended") return NextResponse.json({ error: "This classroom has ended." }, { status: 410 });
       learnActivity = snapshot.learnStage === "activity" ? normalizeVirtualClassroomLearnActivity(snapshot.learnActivity) : null;
-    } else {
-      // Existing compatibility sessions still use their old runtime until
-      // standalone membership and the provider cutover are reviewed.
-      const { getLiveblocksServerClient } = await import("@/lib/liveblocks/server-client");
-      const liveblocks = getLiveblocksServerClient();
-      const storage = (await liveblocks.getStorageDocument(
-        session.liveblocksRoomId,
-        "json",
-      )) as { runtime?: { learnActivity?: unknown } };
-      learnActivity = normalizeVirtualClassroomLearnActivity(storage?.runtime?.learnActivity);
-    }
+    } else return NextResponse.json({error:"Historical classroom is read-only."},{status:410});
     if (!learnActivity) {
       return NextResponse.json(
         { error: "No activity is shared on the Learn stage yet." },

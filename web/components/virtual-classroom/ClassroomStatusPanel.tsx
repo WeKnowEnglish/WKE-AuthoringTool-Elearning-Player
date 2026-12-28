@@ -1,8 +1,6 @@
 "use client";
 
-import { useStorage } from "@liveblocks/react/suspense";
 import { useState } from "react";
-import { readLiveObjectField } from "@/lib/whiteboard/liveblocks/storage-read";
 import type {
   ClassroomStatusKind,
   ClassroomStatusState,
@@ -32,18 +30,6 @@ const STATUS_OPTIONS: { id: ClassroomStatusKind; label: string }[] = [
   { id: "none", label: "Clear" },
 ];
 
-function readStatus(root: unknown): ClassroomStatusState {
-  const runtime = (root as { runtime?: unknown }).runtime;
-  return (
-    readLiveObjectField<ClassroomStatusState>(runtime, "classroomStatus") ??
-    createEmptyClassroomStatus()
-  );
-}
-
-export function ClassroomStatusPanel(props: Props) {
-  const liveblocksStatus = useStorage((root) => readStatus(root));
-  return <ClassroomStatusPanelContent {...props} status={props.status ?? liveblocksStatus} />;
-}
 
 export function ClassroomStatusPanelContent({
   members,

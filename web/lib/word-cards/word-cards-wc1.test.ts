@@ -7,7 +7,7 @@ import {
   toWordCardsRoomId,
   parseWordCardsRoomId,
 } from "@/lib/activity-runtime";
-import { getRoomProduct } from "@/lib/liveblocks/room-prefix";
+import { getRoomProduct } from "@/lib/legacy-activity/room-prefix";
 import {
   assignWordsRoundRobin,
   cardIdForStudent,

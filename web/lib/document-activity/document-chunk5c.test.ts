@@ -5,7 +5,6 @@ import {
   canSubmitDocumentAsUser,
   documentIdForUserInRound,
 } from "@/lib/document-activity/group-membership";
-import { createDocumentInitialStorage } from "@/lib/document-activity/liveblocks/initial-storage";
 import { canPushDocumentForReview } from "@/lib/document-activity/review";
 
 describe("document whole-class domain (chunk 5c)", () => {
@@ -26,30 +25,9 @@ describe("document whole-class domain (chunk 5c)", () => {
     ).toBe("document:whole-class");
   });
 
-  it("creates class document in initial storage", () => {
-    const storage = createDocumentInitialStorage({
-      hostUserId: "teacher1",
-      roundId: "docr_wc",
-      vcSessionId: "vcs_AB34CD",
-      participationMode: "whole_class",
-    });
-    expect(storage.runtime.get("participationMode")).toBe("whole_class");
-    expect(storage.documents.has(documentIdForWholeClass())).toBe(true);
-    const doc = storage.documents.get(documentIdForWholeClass());
-    expect(doc?.get("ownerType")).toBe("class");
-    expect(doc?.get("ownerId")).toBe("class");
-    expect(doc?.get("displayName")).toBe("Class");
-  });
 
-  it("does not create class doc for individual launches", () => {
-    const storage = createDocumentInitialStorage({
-      hostUserId: "teacher1",
-      roundId: "docr_ind",
-      vcSessionId: "vcs_AB34CD",
-      participationMode: "individual",
-    });
-    expect(storage.documents.size).toBe(0);
-  });
+
+
 
   it("blocks student submit; host collects instead", () => {
     const gate = canSubmitDocumentAsUser({

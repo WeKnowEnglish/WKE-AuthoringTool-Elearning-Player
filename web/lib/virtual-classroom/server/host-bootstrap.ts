@@ -1,8 +1,9 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { generateJoinCode } from "@/lib/board-game/liveblocks/join-code";
-import { classLinkedNativeCreationEnabled } from "./class-linked-pilot";
+import { generateJoinCode } from "@/lib/classroom-tools/join-code";
+import { classLinkedNativeCreationEnabled, standaloneNativeCreationEnabled } from "./class-linked-pilot";
+import { requireClassroomCookieSecret } from "@/lib/virtual-classroom/session-cookie";
 import {
   classSessionIdFromJoinCode,
   toVirtualClassroomRoomId,
@@ -38,12 +39,6 @@ export type HostVirtualClassroomResult = {
   dailyRoomUrl: string | null;
 };
 
-/** Compatibility adapter, loaded only for an explicitly legacy session. */
-export async function ensureVirtualClassroomHostRoom(input: import("./legacy-host-room").EnsureHostRoomInput): Promise<void> {
-  const legacy = await import("./legacy-host-room");
-  await legacy.ensureVirtualClassroomHostRoom(input);
-}
-
 /** Shared bootstrap for class-linked and one-off Virtual Classroom hosts. */
 export async function bootstrapVirtualClassroomHost(input: {
   teacher: { userId: string; displayName: string };
@@ -59,17 +54,10 @@ export async function bootstrapVirtualClassroomHost(input: {
   /** When true, do not end other active sessions for the class (reuse path handles that). */
   skipEndOthers?: boolean;
 }): Promise<HostVirtualClassroomResult> {
-  const standaloneNativeRealtime = !input.classId && input.standaloneNativeRealtime === true &&
-    process.env.CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT === "true";
-  const classLinkedNativeRealtime = classLinkedNativeCreationEnabled(input.classId);
-  const nativeSupabaseShellRequested = standaloneNativeRealtime || classLinkedNativeRealtime;
-  if (!nativeSupabaseShellRequested && process.env.CLASSROOM_LEGACY_OUTER_CREATION_DISABLED === "true") {
-    throw new Error("Native classroom is not enabled for this class yet. No legacy room was started.");
-  }
-  if (!nativeSupabaseShellRequested) {
-    const legacy = await import("./legacy-host-room");
-    legacy.assertLegacyClassroomConfigured();
-  }
+  if (!(input.classId ? classLinkedNativeCreationEnabled(input.classId) : standaloneNativeCreationEnabled(input.teacher.userId))) throw new Error("Native live classroom is not enabled for this account/class in this environment yet.");
+  requireClassroomCookieSecret();
+  const standaloneNativeRealtime = !input.classId;
+  const classLinkedNativeRealtime = !!input.classId;
   const joinCode = generateJoinCode();
   const sessionId = classSessionIdFromJoinCode(joinCode);
   const roomId = toVirtualClassroomRoomId(joinCode);
@@ -111,29 +99,10 @@ export async function bootstrapVirtualClassroomHost(input: {
     await updateVirtualClassroomSessionPhase(sessionId, "ended").catch(() => null);
     throw error;
   });
-  if (nativeSupabaseShellRequested && !runtimeSeed.ok) {
+  if (!runtimeSeed.ok) {
     await updateVirtualClassroomSessionPhase(sessionId, "ended").catch(() => null);
     throw new Error("Classroom recovery state is unavailable. Please retry.");
   }
-  const nativeSupabaseShell = nativeSupabaseShellRequested;
-
-  if (!nativeSupabaseShell) {
-    try {
-      await ensureVirtualClassroomHostRoom({
-        sessionId,
-        joinCode,
-        roomId,
-        classId: input.classId,
-        title,
-        teacher: input.teacher,
-      });
-    } catch (error) {
-      // Do not leave an active database session pointing at an unusable room.
-      await updateVirtualClassroomSessionPhase(sessionId, "ended").catch(() => null);
-      throw error;
-    }
-  }
-
   // Daily room creation is intentionally deferred to the token request. It no
   // longer blocks navigation into the classroom, and the SDK loads in parallel.
   const dailyRoomUrl: string | null = null;

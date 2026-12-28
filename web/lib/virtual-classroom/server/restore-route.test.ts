@@ -5,12 +5,12 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined })
 vi.mock("@/lib/virtual-classroom/server/session", () => ({ getVirtualClassroomSessionById: mocks.session }));
 vi.mock("@/lib/virtual-classroom/server/access", () => ({ requireVirtualClassroomSessionHost: mocks.host }));
 vi.mock("@/lib/whiteboard/product/access", () => ({ requireWhiteboardStudent: mocks.student }));
-vi.mock("@/lib/virtual-classroom/server/runtime-access", () => ({ authorizeVirtualClassroomRuntimeReader: mocks.reader }));
+vi.mock("@/lib/virtual-classroom/server/runtime-access", () => ({ authorizeVirtualClassroomRuntimeReader: mocks.reader, authorizeNativeStandaloneMember:mocks.reader }));
 vi.mock("@/lib/virtual-classroom/server/host-bootstrap", () => ({ ensureVirtualClassroomHostRoom: mocks.ensureHost }));
 vi.mock("@/lib/virtual-classroom/server/liveblocks-session", () => ({ ensureVcMember: mocks.ensureMember }));
 vi.mock("@/lib/classroom-realtime/shadow-mode", () => ({ classroomRealtimeNativeShellAuthorityReady: () => mocks.native, classroomRealtimeNativeShellPilotEnabled: () => mocks.native }));
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot", () => ({ getClassroomRuntimeSnapshot: mocks.snapshot }));
-const session = { id: "vcs_TEST01", joinCode: "TEST01", liveblocksRoomId: "wke-vc-session-TEST01", classId: "class-a", classPhase: "live", title: "Class", status: "active", endedAt: null };
+const session = { classLinkedNativeRealtime:true, id: "vcs_TEST01", joinCode: "TEST01", liveblocksRoomId: "wke-vc-session-TEST01", classId: "class-a", classPhase: "live", title: "Class", status: "active", endedAt: null };
 const restore = () => POST(new Request("https://preview.example/api/virtual-classroom/vcs_TEST01/restore", { method: "POST", body: JSON.stringify({ userId: "forged", role: "host" }) }), { params: Promise.resolve({ sessionId: session.id }) });
 beforeEach(() => {
   vi.resetAllMocks(); process.env.VIRTUAL_CLASSROOM_COOKIE_SECRET = "restore-test-secret";
@@ -32,7 +32,7 @@ describe("classroom restore endpoint", () => {
     mocks.host.mockResolvedValue({ userId: "teacher-a", displayName: "Teacher" });
     const response = await restore();
     expect(await response.json()).toMatchObject({ role: "host", userId: "teacher-a" });
-    expect(mocks.ensureHost).toHaveBeenCalledOnce(); expect(mocks.student).not.toHaveBeenCalled();
+    expect(mocks.ensureHost).not.toHaveBeenCalled(); expect(mocks.student).not.toHaveBeenCalled();
   });
   it("denies accounts that are no longer enrolled", async () => {
     mocks.student.mockRejectedValue(new Error("Not enrolled"));
@@ -49,13 +49,13 @@ describe("classroom restore endpoint", () => {
     expect(await (await restore()).json()).toMatchObject({ landing: "waiting" });
   });
   it("requires original verified membership for signed-in one-off participants", async () => {
-    mocks.session.mockResolvedValue({ ...session, classId: null });
+    mocks.session.mockResolvedValue({ ...session, classId: null, classLinkedNativeRealtime:false, standaloneNativeRealtime:true });
     expect((await restore()).status).toBe(403);
     mocks.reader.mockResolvedValue({ role: "member", userId: "student-original", displayName: "Student" });
     expect(await (await restore()).json()).toMatchObject({ userId: "student-original", role: "member" });
   });
   it("makes temporary provider failure retryable without claiming recovery", async () => {
-    mocks.ensureMember.mockRejectedValue(new Error("Temporarily unavailable"));
+    mocks.snapshot.mockRejectedValue(new Error("Temporarily unavailable"));
     expect((await restore()).status).toBe(503);
   });
   it.each(["host", "member"])("restores the native %s without creating or repairing a Liveblocks room", async role => {

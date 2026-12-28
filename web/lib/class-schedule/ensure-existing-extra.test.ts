@@ -14,9 +14,10 @@ vi.mock("@/lib/supabase/service-role-client",()=>({createServiceRoleSupabase:() 
   const query = {select:()=>query,eq:()=>query,maybeSingle:fake.beta};
   return {from:()=>query};
 }}));
+vi.mock("@/lib/virtual-classroom/server/class-linked-pilot",()=>({classLinkedNativeCreationEnabled:()=>true}));
 import { ensureClassSessionForClock } from "./ensure-session";
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   fake.beta.mockResolvedValue({ data: { status: "active", expires_at: "2099-01-01T00:00:00Z" }, error: null });
 });
 

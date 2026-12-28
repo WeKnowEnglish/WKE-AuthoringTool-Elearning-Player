@@ -21,7 +21,6 @@ const FILTERS: Array<{ key: ViewFilter; label: string }> = [
   { key: "launch", label: "Launch" },
   { key: "submit", label: "Submit" },
   { key: "command", label: "Command" },
-  { key: "liveblocks", label: "Liveblocks" },
   { key: "system", label: "System" },
 ];
 

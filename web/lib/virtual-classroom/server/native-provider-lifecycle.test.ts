@@ -93,21 +93,20 @@ it("native End keeps historical child rooms intact for separate salvage", async 
   expect(fake.daily).toHaveBeenCalledOnce();
   expect(fake.children).not.toHaveBeenCalled();expect(fake.remove).not.toHaveBeenCalled();
 });
-it("keeps legacy hosting and teardown intact for rooms that have not migrated", async () => {
+it("rejects unapproved creation and old-room mutation", async () => {
   fake.native = false;
   vi.stubEnv("CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT", "false");
-  await bootstrapVirtualClassroomHost({teacher,classId:selectedClassId});
-  await finalizeVirtualClassroomSessionClose({...session,classLinkedNativeRealtime:false},teacher.userId);
-  expect(fake.legacyAssert).toHaveBeenCalledOnce(); expect(fake.legacyHost).toHaveBeenCalledOnce(); expect(fake.mark).toHaveBeenCalledOnce();
-  expect(fake.remove).toHaveBeenCalledWith(["old-room"]);
+  await expect(bootstrapVirtualClassroomHost({teacher,classId:selectedClassId})).rejects.toThrow("not enabled");
+  await expect(finalizeVirtualClassroomSessionClose({...session,classLinkedNativeRealtime:false},teacher.userId)).rejects.toThrow("read-only");
+  expect(fake.persist).not.toHaveBeenCalled(); expect(fake.endSession).not.toHaveBeenCalled();
 });
 
 it("marks only newly created allowlisted full rooms and never changes a pre-existing room provider", async () => {
   const created = await bootstrapVirtualClassroomHost({teacher,classId:selectedClassId});
   expect(created.classLinkedNativeRealtime).toBe(true);
   expect(fake.persist).toHaveBeenCalledWith(expect.objectContaining({classId:selectedClassId,classLinkedNativeRealtime:true}));
-  await mintHostCookiesForSession({teacher,session:{...session,classLinkedNativeRealtime:false} as never});
-  expect(fake.legacyHost).toHaveBeenCalledOnce();
+  await expect(mintHostCookiesForSession({teacher,session:{...session,classLinkedNativeRealtime:false} as never})).rejects.toThrow("retired");
+  expect(fake.legacyHost).not.toHaveBeenCalled();
   fake.legacyHost.mockClear();
   vi.stubEnv("CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT","false");
   fake.native = false;
@@ -124,11 +123,17 @@ it("rejects a stale class client and prevents unauthorized native membership", a
   expect(fake.member).not.toHaveBeenCalled();
 });
 
-it("suppresses only new legacy outer creation while leaving native and existing legacy rooms resumable",async()=>{
+it("blocks new unapproved and old unmarked rooms while native remains available",async()=>{
   vi.stubEnv("CLASSROOM_LEGACY_OUTER_CREATION_DISABLED","true");
-  await expect(bootstrapVirtualClassroomHost({teacher,classId:"10000000-0000-4000-8000-000000000011"})).rejects.toThrow("No legacy room");
+  await expect(bootstrapVirtualClassroomHost({teacher,classId:"10000000-0000-4000-8000-000000000011"})).rejects.toThrow("not enabled");
   expect(fake.persist).not.toHaveBeenCalled();expect(fake.legacyAssert).not.toHaveBeenCalled();
   expect((await bootstrapVirtualClassroomHost({teacher,classId:selectedClassId})).classLinkedNativeRealtime).toBe(true);
-  await mintHostCookiesForSession({teacher,session:{...session,classLinkedNativeRealtime:false} as never});
-  expect(fake.legacyHost).toHaveBeenCalledOnce();
+  await expect(mintHostCookiesForSession({teacher,session:{...session,classLinkedNativeRealtime:false} as never})).rejects.toThrow("retired");
+  expect(fake.legacyHost).not.toHaveBeenCalled();
+});
+
+it("never creates a session if independent signing secret is absent", async()=>{
+ vi.stubEnv("NODE_ENV","production");vi.stubEnv("VIRTUAL_CLASSROOM_COOKIE_SECRET","");vi.stubEnv("LIVEBLOCKS_SECRET_KEY","historical-vendor-fixture");
+ await expect(bootstrapVirtualClassroomHost({teacher,classId:selectedClassId})).rejects.toThrow("signing key");
+ expect(fake.persist).not.toHaveBeenCalled();expect(fake.seed).not.toHaveBeenCalled();
 });

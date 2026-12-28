@@ -71,6 +71,7 @@ function fakeDaily() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  hostBody = undefined;
   classInk = createClassroomInk(false);
   inkVersion = 1;
   vi.stubGlobal("MediaStream", class {});
@@ -106,7 +107,7 @@ beforeEach(() => {
         params: Promise.resolve({ sessionId }),
       });
     }
-    if (url.endsWith("/live-state")) return Response.json({ phase: "no_slot" });
+    if (url.endsWith("/live-state")) return Response.json({ phase: "none", classPhase: null, sessionId: null });
     return Response.json({ ok: true });
   }));
   element = document.body.appendChild(document.createElement("div"));
@@ -142,14 +143,22 @@ async function click(label: string) {
   await act(async () => button!.click());
 }
 
+async function confirmUnscheduledLaunch() {
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+  await click("Start unscheduled class");
+  expect(hostBody).toBeUndefined();
+  const dialog = document.querySelector('[role="alertdialog"]');
+  expect(dialog).toBeTruthy();
+  const confirm = [...dialog!.querySelectorAll("button")].find(button => button.textContent === "Start unscheduled class");
+  expect(confirm).toBeDefined();
+  await act(async () => confirm!.click());
+}
+
 it("takes the teacher’s unscheduled class launch into the new Daily view on the same class session", async () => {
   const call = fakeDaily();
   mocks.createCall.mockReturnValue(call);
   await act(async () => root.render(createElement(VirtualClassroomClassPanel, { classId: session.classId, archived: false })));
-  const disclosure = [...element.querySelectorAll("summary")].find((item) => item.textContent?.includes("unscheduled class"));
-  expect(disclosure).toBeDefined();
-  await act(async () => disclosure!.click());
-  await click("Go live without a schedule");
+  await confirmUnscheduledLaunch();
   expect(hostBody).toMatchObject({ mode: "extra" });
   expect(mocks.push).toHaveBeenCalledWith(`/teacher/virtual-classroom/${sessionId}`);
   expect(getVirtualClassroomContext()).toMatchObject({ classId: session.classId, sessionId, role: "host" });
@@ -229,9 +238,9 @@ it("follows the existing class's Beta room without creating legacy session conte
   const betaId = "10000000-0000-4000-8000-000000000001";
   vi.mocked(fetch).mockImplementation(async (url) => String(url) === hostPath
     ? Response.json({ sessionId: betaId, runtime: "beta" })
-    : Response.json({ phase: "no_slot" }));
+    : Response.json({ phase: "none", classPhase: null, sessionId: null }));
   await act(async () => root.render(createElement(VirtualClassroomClassPanel, { classId: session.classId, archived: false })));
-  await click("Go live without a schedule");
+  await confirmUnscheduledLaunch();
   expect(mocks.push).toHaveBeenCalledWith(`/beta-live/${betaId}`);
   expect(getVirtualClassroomContext()).toBeNull();
 });

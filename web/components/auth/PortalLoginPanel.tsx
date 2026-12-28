@@ -349,45 +349,45 @@ export function PortalLoginPanel({
     }}/>
     {portal==="student"?<>
       <AuthHeading title={studentHeading} artKind="student" badge={pathName} level={headingLevel}/>
-      <form onSubmit={onStudentSubmit} className={styles.form} data-login-ready={hydrated?"true":"false"} noValidate id="student-login-form">
+      <form onSubmit={onStudentSubmit} className={styles.form} data-login-ready={hydrated ? "true" : "false"} noValidate id="student-login-form">
         <div className={styles.field}>
           <label htmlFor="portal-username">Username</label>
-          <AuthInput kind="name"><input id="portal-username" type="text" required autoComplete="username" disabled={!hydrated||loading} value={username} onChange={e=>setUsername(e.target.value)} className={styles.input} placeholder="Enter your username"/></AuthInput>
+          <AuthInput kind="name"><input id="portal-username" type="text" required autoComplete="username" disabled={!hydrated || loading} value={username} onChange={e=>setUsername(e.target.value)} className={styles.input} placeholder="Enter your username"/></AuthInput>
         </div>
         <div className={styles.field}>
           <label htmlFor="portal-pin">Secret code</label>
-          <AuthInput kind="password"><input id="portal-pin" type="password" required inputMode="numeric" autoComplete={studentMode==="sign_up"?"new-password":"current-password"} disabled={!hydrated||loading} pattern={studentMode==="sign_up"?"\\d{6}":"\\d{4,6}"} maxLength={6} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,6))} className={styles.input} placeholder={studentMode==="sign_up"?"6 numbers":"4–6 numbers"}/></AuthInput>
+          <AuthInput kind="password"><input id="portal-pin" type="password" required inputMode="numeric" autoComplete={studentMode==="sign_up"?"new-password":"current-password"} disabled={!hydrated || loading} pattern={studentMode==="sign_up"?"\\d{6}":"\\d{4,6}"} maxLength={6} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,6))} className={styles.input} placeholder={studentMode==="sign_up"?"6 numbers":"4–6 numbers"}/></AuthInput>
           {studentMode==="sign_up"?<p className={styles.hint}>Choose a 6-number secret code.</p>:null}
         </div>
         <div className={styles.path}><span className={styles.pathTitle}>Learning space</span>
           <div className={styles.pathChoices} role="group" aria-label="Learning space">
             {(["a1","a2"] as const).map(band=>learningBand?
               learningBand===band?<span key={band} className={styles.pathChoice} data-active="true" aria-current="page">{learningBandLabel(band)}</span>:<Link key={band} className={styles.pathChoice} href={band==="a1"?"/primary/login":"/secondary/login"}>{learningBandLabel(band)}</Link>
-              :<button key={band} type="button" disabled={!hydrated||loading} className={styles.pathChoice} data-active={signupBand===band||undefined} aria-pressed={signupBand===band} onClick={()=>setSignupBand(band)}>{learningBandLabel(band)}</button>)}
+              :<button key={band} type="button" disabled={!hydrated || loading} className={styles.pathChoice} data-active={signupBand===band||undefined} aria-pressed={signupBand===band} onClick={()=>setSignupBand(band)}>{learningBandLabel(band)}</button>)}
           </div>
         </div>
         {message?<p className={styles.message} role="alert">{message}</p>:null}
-        <button type="submit" className={styles.primary} disabled={!hydrated||loading}>{loading?"Please wait…":studentMode==="sign_up"?"Create account":"Sign in"}</button>
+        <button type="submit" className={styles.primary} disabled={!hydrated || loading}>{loading?"Please wait…":studentMode==="sign_up"?"Create account":"Sign in"}</button>
       </form>
       {studentSelfRegistrationEnabled?<div className={styles.switchRow}>
         <button type="button" className={styles.secondary} disabled={loading} onClick={()=>{setStudentMode(studentMode==="sign_in"?"sign_up":"sign_in");setMessage("");setInfo("");}}>{studentMode==="sign_in"?"Create a student account":"Already registered? Sign in"}</button>
       </div>:<p className={styles.notice}>{STUDENT_SELF_REGISTRATION_DISABLED_MESSAGE}</p>}
     </>:teacherMode==="sign_up"?<TeacherSignupForm nextPath={nextPath} headingLevel={headingLevel} onCancel={()=>{setTeacherMode("sign_in");setMessage("");setInfo("");}}/>:<>
       <AuthHeading title="Welcome back, teacher" artKind="teacher" level={headingLevel}/>
-      <form onSubmit={onTeacherSubmit} className={styles.form} data-login-ready={hydrated?"true":"false"}>
+      <form onSubmit={onTeacherSubmit} className={styles.form} data-login-ready={hydrated ? "true" : "false"}>
         <div className={styles.field}>
           <label htmlFor="portal-teacher-email">Email</label>
-          <AuthInput kind="mail"><input id="portal-teacher-email" type="email" required autoComplete="email" disabled={!hydrated||loading} value={teacherEmail} onChange={e=>setTeacherEmail(e.target.value)} className={styles.input} placeholder="Enter your email"/></AuthInput>
+          <AuthInput kind="mail"><input id="portal-teacher-email" type="email" required autoComplete="email" disabled={!hydrated || loading} value={teacherEmail} onChange={e=>setTeacherEmail(e.target.value)} className={styles.input} placeholder="Enter your email"/></AuthInput>
         </div>
         <div className={styles.field}>
           <div className={styles.labelRow}><label htmlFor="portal-teacher-password">Password</label>
             <button type="button" disabled={!hydrated||resetLoading||loading} onClick={e=>void sendTeacherReset(e)} className={styles.secondary}>{resetLoading?"Sending…":"Forgot password?"}</button>
           </div>
-          <AuthInput kind="password"><input id="portal-teacher-password" type="password" required autoComplete="current-password" disabled={!hydrated||loading} value={teacherPassword} onChange={e=>setTeacherPassword(e.target.value)} className={styles.input} placeholder="Enter your password"/></AuthInput>
+          <AuthInput kind="password"><input id="portal-teacher-password" type="password" required autoComplete="current-password" disabled={!hydrated || loading} value={teacherPassword} onChange={e=>setTeacherPassword(e.target.value)} className={styles.input} placeholder="Enter your password"/></AuthInput>
         </div>
         {message?<p role="alert" className={styles.message}>{message}</p>:null}
         {info?<p role="status" className={styles.status}>{info}</p>:null}
-        <button type="submit" disabled={!hydrated||loading} className={styles.primary}>{loading?"Signing in…":"Teacher sign in"}</button>
+        <button type="submit" disabled={!hydrated || loading} className={styles.primary}>{loading?"Signing in…":"Teacher sign in"}</button>
       </form>
       <div className={styles.switchRow}><span>New here?</span><button type="button" disabled={loading} className={styles.secondary} onClick={()=>{setTeacherMode("sign_up");setMessage("");setInfo("");}}>Create a free beta account</button></div>
     </>}

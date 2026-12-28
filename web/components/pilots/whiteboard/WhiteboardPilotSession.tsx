@@ -50,13 +50,13 @@ export function WhiteboardPilotSession() {
   if (!context) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-slate-100 p-6 text-center">
-        <p className="text-lg font-bold text-slate-900">Join from the pilot home first.</p>
+        <p className="text-lg font-bold text-slate-900">Join an existing whiteboard with your class code.</p>
         <button
           type="button"
           className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white"
-          onClick={() => router.push("/pilots/whiteboard")}
+          onClick={() => router.push("/whiteboard/join")}
         >
-          Back to whiteboard pilot
+          Join whiteboard
         </button>
       </div>
     );

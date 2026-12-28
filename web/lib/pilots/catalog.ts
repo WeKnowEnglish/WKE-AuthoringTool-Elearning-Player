@@ -536,13 +536,6 @@ export const PILOT_CATALOG: PilotEntry[] = [
     status: "review",
   },
   {
-    href: "/pilots/whiteboard",
-    title: "Whiteboard (guest pilot)",
-    description: "Guest whiteboard pilot landing. Production routes listed under Classroom.",
-    group: "authoring",
-    status: "review",
-  },
-  {
     href: "/pilots/media-picker",
     title: "Media picker (Mine shelf)",
     description:
@@ -924,7 +917,7 @@ export const PILOT_CATALOG: PilotEntry[] = [
   {
     href: "/whiteboard/join",
     title: "Whiteboard (production join)",
-    description: "Student/guest join for collaborative whiteboard sessions.",
+    description: "Signed-in student join for existing collaborative whiteboard sessions.",
     group: "classroom",
     status: "review",
   },

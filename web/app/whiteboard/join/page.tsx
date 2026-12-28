@@ -74,9 +74,6 @@ export default function WhiteboardProductJoinPage() {
         {busy ? "Joining…" : "Enter board"}
       </button>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <p className="text-xs text-slate-500">
-        Guest pilot remains at <code>/pilots/whiteboard</code>.
-      </p>
     </div>
   );
 }

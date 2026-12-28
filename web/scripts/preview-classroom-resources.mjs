@@ -60,9 +60,9 @@ const forbidden = Object.keys(result.metafile.inputs).filter(file => /[\\/]@live
 // Beta's new resource graph should not pull in any Liveblocks implementation.
 if (!fullControls && forbidden.length) throw new Error(`Unexpected legacy connection in fixture: ${forbidden.length} modules`);
 await fs.writeFile(path.join(out,'bundle-inputs.json'),JSON.stringify(Object.keys(result.metafile.inputs),null,2));
-const css=await postcss([tailwind({base:web})]).process('@import "tailwindcss"; @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif} button,input,select,a{touch-action:manipulation}',{from:path.join(out,'utilities.css')});
+const css=await postcss([tailwind({base:web})]).process((await fs.readFile(path.join(web, "app/globals.css"), "utf8")) + ' @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif} button,input,select,a{touch-action:manipulation}',{from:path.join(out,'utilities.css')});
 await fs.writeFile(path.join(out,'utilities.css'),css.css);
-await fs.writeFile(path.join(out,'index.html'),`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local synthetic classroom activities</title><link rel="stylesheet" href="/utilities.css"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script>window.process={env:{NODE_ENV:'development'}};</script><script type="module" src="/fixture.js"></script></body></html>`);
+await fs.writeFile(path.join(out,'index.html'),`<!doctype html><html class="h-full"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local synthetic classroom activities</title><link rel="stylesheet" href="/utilities.css"><link rel="stylesheet" href="/fixture.css"></head><body class="min-h-full"><div id="root"></div><script>window.process={env:{NODE_ENV:'development'}};</script><script type="module" src="/fixture.js"></script></body></html>`);
 await build({entryPoints:[path.join(web,'lib/classroom-resources/crdt.ts')],bundle:true,platform:'node',format:'cjs',outfile:path.join(out,'merge.cjs'),packages:'external',tsconfig:path.join(web,'tsconfig.json')});
 const {mergeResource,createResourceDocument,savedDeckSlides}=require(path.join(out,'merge.cjs'));
 const Y=require('yjs');

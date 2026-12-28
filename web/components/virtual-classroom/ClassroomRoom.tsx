@@ -14,7 +14,7 @@ export function ClassroomRoom({ host, view, compact = true, studyLayout = view =
   ComponentProps<"div"> & { host: boolean; view: "learn" | "meeting"; compact?: boolean; studyLayout?: boolean; inkSessionId?: string; inkController?: ClassroomInkController }) {
   const [shareFocused, setShareFocused] = useState(false);
   return <ClassroomTeachingProvider host={host} view={view} sessionId={inkSessionId} controller={inkController}><ShareFocus.Provider value={setShareFocused}>
-    <div {...props} data-compact-room={compact || undefined} data-room-view={view}
+    <div {...props} data-wke-viewport="classroom" data-compact-room={compact || undefined} data-room-view={view}
       data-study-layout={studyLayout ? host ? "teacher" : "learner" : undefined}
       inert={shareFocused || props.inert || undefined} aria-hidden={shareFocused || props["aria-hidden"] || undefined}
       className={`${classroomWorkspaceClass} ${styles.workspace} ${className}`}>{children}</div>

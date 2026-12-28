@@ -857,13 +857,52 @@ body:has([data-student-shell]) {
   background: var(--student-chrome-page, var(--background));
 }
 
-/* Keep teacher workspace backgrounds fully neutral even when route content
-   is shorter than viewport and body background would otherwise show through.
-   Also clip sideways overflow so theme bg (#020617 fallback) cannot appear as
-   an empty horizontal “black bar” beside the page. */
-body:has([data-teacher-root]) {
-  background: var(--teacher-bg, #020617);
-  overflow-x: hidden;
+/* App-only viewport ownership. Public pages and signed-out flows retain normal
+   document scrolling. The live viewport and workspace scrollers handle overflow.
+   Match the document backdrop to the active theme: CSS variables declared on a
+   child teacher shell do not inherit upward to the document/body. */
+html:has([data-wke-viewport]) {
+  --wke-viewport-background: #faf8f5;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--wke-viewport-background);
+}
+html:has([data-wke-viewport="teacher"][data-teacher-theme-mode="medium"]) {
+  --wke-viewport-background: #3f3f46;
+}
+html:has([data-wke-viewport="teacher"][data-teacher-theme-mode="sepia"]) {
+  --wke-viewport-background: #f3e7d3;
+}
+html:has([data-wke-viewport="teacher"][data-teacher-theme-mode="dark"]) {
+  --wke-viewport-background: #020617;
+}
+html:has([data-wke-viewport="classroom"][data-room-view]) {
+  --wke-viewport-background: #f8fafc;
+}
+html:has([data-wke-viewport="classroom"][data-compact-room]) {
+  --wke-viewport-background: #f6f2f1;
+}
+html:has([data-wke-viewport="classroom"][data-compact-room][data-room-view="meeting"]) {
+  --wke-viewport-background: #2b424a;
+}
+html:has([data-wke-viewport]) body {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--wke-viewport-background);
+}
+[data-wke-viewport] {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  min-width: 0;
+  overscroll-behavior: none;
 }
 
 /* Teacher editor: global keyframes so Tailwind layer order cannot drop the animation name. */

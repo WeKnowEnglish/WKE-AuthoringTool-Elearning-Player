@@ -91,11 +91,11 @@ const result = await build({
 });
 // Tailwind scans only checked-in component code, never .env or hosted data.
 const css = await postcss([tailwind({ base: web })]).process(
-  '@import "tailwindcss"; @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif} button,a,summary,input,select{touch-action:manipulation}',
+  (await fs.readFile(path.join(web, "app/globals.css"), "utf8")) + ' @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif} button,a,summary,input,select{touch-action:manipulation}',
   { from: path.join(out,"utilities.css") },
 );
 await fs.writeFile(path.join(out,"utilities.css"),css.css);
-await fs.writeFile(path.join(out,"index.html"),`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher workspace — local synthetic preview</title><link rel="stylesheet" href="/utilities.css"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script>window.process={env:{NODE_ENV:"development"}};</script><script type="module" src="/fixture.js"></script></body></html>`);
+await fs.writeFile(path.join(out,"index.html"),`<!doctype html><html class="h-full"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher workspace — local synthetic preview</title><link rel="stylesheet" href="/utilities.css"><link rel="stylesheet" href="/fixture.css"></head><body class="min-h-full"><div id="root"></div><script>window.process={env:{NODE_ENV:"development"}};</script><script type="module" src="/fixture.js"></script></body></html>`);
 console.log(`Built ${Object.keys(result.metafile.inputs).length} local modules. Server actions are fixture stubs; toolkit is omitted.`);
 if (!process.argv.includes("--build-only")) http.createServer(async(req,res)=>{
   const pathname=new URL(req.url,"http://127.0.0.1").pathname;

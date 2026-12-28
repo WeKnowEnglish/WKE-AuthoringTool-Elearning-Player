@@ -453,3 +453,31 @@
 [data-teacher-tools] .roomMenu { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
 [data-teacher-tools] .roomMenu > p { grid-column: 1 / -1; padding: 0 .1rem; font-size: .7rem; }
 [data-teacher-tools] .roomMenu button { padding: .5rem .35rem; text-align: center; }
+
+/* The classroom owns a bounded viewport. On compact/short screens there may
+   not be room for the video, usable whiteboard and tool tray simultaneously.
+   Let the room scroll internally, without shrinking the stage into unusability
+   or exposing the document underneath. Board/canvas touch handling stays local. */
+.workspace {
+  overscroll-behavior: contain;
+}
+@media (max-width: 819px), (max-height: 549px) {
+  .workspace[data-room-view="learn"] {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .workspace[data-room-view="learn"][data-compact-room] > [data-class-activity],
+  .workspace[data-room-view="learn"][data-compact-room] > .body {
+    flex: 1 0 auto;
+    min-height: max(18rem, 42dvh);
+  }
+  .workspace[data-room-view="learn"] > [data-classroom-tool-tray] {
+    flex-shrink: 0;
+  }
+  .workspace[data-room-view="learn"] > [data-class-study-dock]:not(:empty) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+}

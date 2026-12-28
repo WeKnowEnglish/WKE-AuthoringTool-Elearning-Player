@@ -51,7 +51,7 @@ export function TeacherWorkspaceFrame({ navigation, settings, preview, focused =
       <div className={styles.account}>{settings}</div>
     </header>
     {preview}
-    <div className={styles.body}>
+    <div className={styles.body} data-teacher-workspace-scroll>
       <aside className={styles.sidebar} aria-label="Teacher workspace">{navigation}</aside>
       <div className={styles.mobileNavigation}>
         <details data-mobile-teacher-menu><summary>Navigation</summary>{navigation}</details>

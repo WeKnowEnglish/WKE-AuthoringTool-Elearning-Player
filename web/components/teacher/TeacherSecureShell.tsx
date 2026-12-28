@@ -151,8 +151,8 @@ export function TeacherSecureShell({
   const previewing = isAdmin && previewAsTeacherLight;
   const effectiveTier = previewing ? "light" : teacherTier;
   const effectiveBeta = teacherBeta || previewing;
-  return <div data-teacher-root data-teacher-themed="true" style={themeVars}>
-    {immersiveLiveClass || immersiveResourceWorkspace ? <div data-teacher-content className="flex h-dvh min-w-0 flex-col overflow-hidden">{children}</div> :
+  return <div data-teacher-root data-wke-viewport="teacher" data-teacher-theme-mode={theme.mode} data-teacher-themed="true" style={themeVars}>
+    {immersiveLiveClass || immersiveResourceWorkspace ? <div data-teacher-content className="flex h-full min-h-0 min-w-0 flex-col overflow-auto overscroll-contain">{children}</div> :
       <TeacherWorkspaceFrame focused={focused}
         settings={<TeacherSettingsMenu userEmail={userEmail} isAdmin={isAdmin} />}
         navigation={<Suspense fallback={<p className="p-3">Loading navigation…</p>}>

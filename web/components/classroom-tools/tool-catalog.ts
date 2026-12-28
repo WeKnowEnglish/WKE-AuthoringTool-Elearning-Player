@@ -10,7 +10,7 @@ export const localTools = [
 ] as const satisfies readonly { id:ToolkitToolId; label:string; detail:string; icon:typeof Timer }[];
 
 export const liveOnlyTools = [
-  { id:"points", label:"Session points", detail:"Award points to learners and teams", icon:Award },
+  { id:"points", label:"Session points", detail:"Award participation points to learners", icon:Award },
   { id:"status", label:"Status & announcements", detail:"See ready/help signals and send a message", icon:MessageCircle },
   { id:"attendance", label:"Attendance", detail:"See who is actually in the room", icon:ListChecks },
 ] as const;

@@ -48,6 +48,8 @@ export function AssignStudioActivityHomeworkOverlay({
   const [instructions, setInstructions] = useState("");
   const [dueLocal, setDueLocal] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const creation = useRef<{ signature: string; key: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{
     classId: string;
@@ -71,7 +73,7 @@ export function AssignStudioActivityHomeworkOverlay({
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        if (!submitting.current) onClose();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -84,17 +86,22 @@ export function AssignStudioActivityHomeworkOverlay({
   }, [open, onClose]);
 
   async function submit(status: "draft" | "assigned") {
+    if (submitting.current) return;
+    submitting.current = true;
     setError(null);
     setBusy(true);
     try {
-      const result = await assignStudioActivityAsHomework({
+      const input = {
         activityId,
         classId,
         title,
         instructions,
         dueAt: dueLocal ? new Date(dueLocal).toISOString() : null,
         status,
-      });
+      };
+      const signature = JSON.stringify(input);
+      if (creation.current?.signature !== signature) creation.current = { signature, key: crypto.randomUUID() };
+      const result = await assignStudioActivityAsHomework({ ...input, creationKey: creation.current.key });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -104,9 +111,11 @@ export function AssignStudioActivityHomeworkOverlay({
         status: result.homework.status === "assigned" ? "assigned" : "draft",
         homeworkTitle: result.homework.title,
       });
+      creation.current = null;
     } catch {
-      setError("Could not confirm the assignment. Check your class before trying again.");
+      setError("Could not confirm the assignment. Check your class before trying again. Retrying this form recovers the same assignment.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -120,7 +129,7 @@ export function AssignStudioActivityHomeworkOverlay({
       ref={dialogRef}
       aria-modal="true"
       aria-labelledby={titleId}
-      onClick={onClose}
+      onClick={() => { if (!submitting.current) onClose(); }}
     >
       <div
         className="flex max-h-[min(92dvh,40rem)] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-xl"
@@ -142,6 +151,7 @@ export function AssignStudioActivityHomeworkOverlay({
           <button
             ref={closeRef}
             type="button"
+            disabled={busy}
             onClick={onClose}
             className="min-h-11 shrink-0 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
           >

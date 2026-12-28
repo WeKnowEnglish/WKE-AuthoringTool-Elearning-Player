@@ -5,7 +5,7 @@ import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI"
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, ClipboardList, Link2, Plus, UsersRound } from "lucide-react";
 import styles from "./ClassHomeworkPanel.module.css";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   createClassHomework,
   deleteClassHomework,
@@ -163,6 +163,8 @@ export function ClassHomeworkPanel({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const creating = useRef(false);
+  const creation = useRef<{ classId: string; key: string } | null>(null);
 
   useEffect(() => {
     setItems(initialHomework);
@@ -194,15 +196,24 @@ export function ClassHomeworkPanel({
   }, [completions]);
 
   const create = () => {
+    if (creating.current) return;
+    creating.current = true;
+    if (creation.current?.classId !== classId) creation.current = { classId, key: crypto.randomUUID() };
+    const creationKey = creation.current.key;
     setError(null);
     startTransition(async () => {
-      const result = await createClassHomework({ classId, title: "New homework" });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      setItems((current) => [result.homework, ...current]);
-      setEditingId(result.homework.id);
+      try {
+        const result = await createClassHomework({ classId, title: "New homework", creationKey });
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        setItems((current) => [result.homework, ...current]);
+        setEditingId(result.homework.id);
+        creation.current = null;
+      } catch {
+        setError("Could not confirm the draft. Try again to recover the same assignment.");
+      } finally { creating.current = false; }
     });
   };
 
@@ -555,32 +566,36 @@ function HomeworkEditor({
       return;
     }
     startTransition(async () => {
-      const result = await saveClassHomework({
-        homeworkId: homework.id,
-        title,
-        instructions,
-        dueAt: dueLocal ? new Date(dueLocal).toISOString() : null,
-        status: nextStatus,
-        ...(payload ? { payload } : {}),
-        ...(source ? { source } : {}),
-        targetStudentIds: assignToAll ? null : selectedStudentIds,
-      });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      if (nextStatus === "assigned" && homework.status !== "assigned") {
-        recordHomeworkJourneyEvent({
-          surface: "teacher",
-          name: "assignment_created",
-          homeworkId: result.homework.id,
-          classId,
-          status: "assigned",
-          durationMs: Math.max(0, performance.now() - startedAt),
-          synthetic: title.trim().startsWith("WKE-003"),
+      try {
+        const result = await saveClassHomework({
+          homeworkId: homework.id,
+          title,
+          instructions,
+          dueAt: dueLocal ? new Date(dueLocal).toISOString() : null,
+          status: nextStatus,
+          ...(payload ? { payload } : {}),
+          ...(source ? { source } : {}),
+          targetStudentIds: assignToAll ? null : selectedStudentIds,
         });
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        if (nextStatus === "assigned" && homework.status !== "assigned") {
+          recordHomeworkJourneyEvent({
+            surface: "teacher",
+            name: "assignment_created",
+            homeworkId: result.homework.id,
+            classId,
+            status: "assigned",
+            durationMs: Math.max(0, performance.now() - startedAt),
+            synthetic: title.trim().startsWith("WKE-003"),
+          });
+        }
+        onSaved(result.homework);
+      } catch {
+        setError("Could not confirm the save. Your changes are still here. Check your connection and try again.");
       }
-      onSaved(result.homework);
     });
   };
 
@@ -912,7 +927,7 @@ function HomeworkEditor({
         {emptyClassWarning ? <p role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{emptyClassWarning}</p> : null}
       </fieldset>
 
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
 
       {legacyWritingEvidenceNotice(homework.payload.type) ? <p className="text-sm text-neutral-600">{legacyWritingEvidenceNotice(homework.payload.type)}</p> : null}
       {(homework.payload.type === "picture_writing" || homework.payload.type === "question_writing" || homework.payload.type === "pack_quiz" ||

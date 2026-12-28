@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { insertHomeworkOnce } from "@/lib/class-homework/creation";
 import { isTeacher } from "@/lib/auth/roles";
 import type { StudentActionAuthFailure } from "@/lib/auth/student-action-auth";
 import { resolveStudentActionSession } from "@/lib/auth/student-action-auth-server";
@@ -89,6 +90,7 @@ function revalidateClass(classId: string) {
 export async function createClassHomework(input: {
   classId: string;
   title?: string;
+  creationKey?: string;
 }): Promise<ClassHomeworkActionResult> {
   try {
     const teacherId = await requireTeacherUserId();
@@ -107,18 +109,14 @@ export async function createClassHomework(input: {
     if (!ownedClass) return { ok: false, error: "Class not found." };
 
     const title = normalizeHomeworkTitle(input.title, "New homework");
-    const { data, error } = await supabase
-      .from("class_homework")
-      .insert({
+    const { data, error } = await insertHomeworkOnce(supabase, {
         class_id: classId,
         teacher_id: teacherId,
         title,
         instructions: "",
         status: "draft",
         payload: { type: "external_note", body: "Complete this homework." },
-      })
-      .select("id")
-      .single();
+      }, input.creationKey);
 
     if (error || !data?.id) {
       return { ok: false, error: error?.message ?? "Could not create homework." };
@@ -1362,6 +1360,7 @@ export async function recordWritingPromptHomeworkCompletion(input: {
 export async function assignStudioActivityAsHomework(input: {
   activityId: string;
   classId: string;
+  creationKey?: string;
   title?: string;
   instructions?: string;
   dueAt?: string | null;
@@ -1532,9 +1531,7 @@ export async function assignStudioActivityAsHomework(input: {
     const instructions = normalizeHomeworkInstructions(input.instructions);
     const dueAt = normalizeDueAt(input.dueAt);
 
-    const { data: inserted, error: insertError } = await supabase
-      .from("class_homework")
-      .insert({
+    const { data: inserted, error: insertError } = await insertHomeworkOnce(supabase, {
         class_id: classId,
         teacher_id: teacherId,
         title,
@@ -1544,9 +1541,7 @@ export async function assignStudioActivityAsHomework(input: {
         payload,
         assigned_at: status === "assigned" ? now : null,
         updated_at: now,
-      })
-      .select("id")
-      .single();
+      }, input.creationKey);
 
     if (insertError || !inserted?.id) {
       if (/class_homework|schema cache|does not exist/i.test(insertError?.message ?? "")) {

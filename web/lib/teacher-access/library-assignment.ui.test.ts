@@ -109,4 +109,19 @@ describe("assignment after class setup", () => {
     );
     expect(document.activeElement).toBe(buttons[0]);
   });
+  it("retries an uncertain assignment with the same key and locks duplicate clicks", async () => {
+    await render();
+    let resolve!: (value: unknown) => void;
+    assign.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    const button = Array.from(container.querySelectorAll("button")).find(b => b.textContent === "Assign now")!;
+    await act(async () => { button.click(); button.click(); });
+    expect(assign).toHaveBeenCalledTimes(1);
+    const key = assign.mock.calls[0][0].creationKey;
+    expect(key).toMatch(/^[\da-f-]{36}$/);
+    await act(async () => resolve({ ok: false, error: "Uncertain receipt" }));
+    assign.mockResolvedValue({ ok: true, homework: { classId: "new", status: "assigned", title: "Colours" } });
+    await submit();
+    expect(assign.mock.calls[1][0].creationKey).toBe(key);
+    expect(container.textContent).toContain("Assigned: Colours");
+  });
 });

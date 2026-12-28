@@ -5,6 +5,7 @@ import { TeacherPageHeader } from "./workspace/TeacherWorkspaceUI";
 import styles from "./workspace/TeacherWorkspace.module.css";
 import { useState } from "react";
 import { Plus, ChevronRight, Users } from "lucide-react";
+import { isOrdinaryNavigationClick, noteClassListEntry } from "@/lib/teacher/class-hub-history";
 import type { TeacherClassSummary } from "@/lib/data/teacher-classes";
 
 /** Class roster entry point; no bank, Classroom Wall or toolkit dependencies. */
@@ -52,6 +53,7 @@ export function TeacherClassesWorkspace({
             <li key={item.id}>
               <Link
                 href={`/teacher/classes/${item.id}`}
+                onClick={event => { if (isOrdinaryNavigationClick(event)) noteClassListEntry(item.id); }}
                 className="flex min-h-24 items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 hover:border-teal-400"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">

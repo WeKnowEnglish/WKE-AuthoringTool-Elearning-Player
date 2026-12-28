@@ -81,12 +81,14 @@ try{
   const title=page.getByRole('textbox',{name:'Title',exact:true});
   await title.fill('Unfinished homework');await button('Roster').click();await waitText('Alex');
   await button('Homework').click();assert.equal(await title.inputValue(),'Unfinished homework');
-  await link('Back to class').click();await link('Roster').click();await button('Homework').click();assert.equal(await title.inputValue(),'Unfinished homework');
+  await link('Back').click();await waitText('Alex');
+  await link('Back').click();assert.equal(await title.inputValue(),'Unfinished homework');
+  await link('Back').click();await link('Roster').click();await button('Homework').click();assert.equal(await title.inputValue(),'Unfinished homework');
   await page.goBack();await waitText('Alex');
   console.log('Homework draft survives roster switch, hub return, and browser back');
   await open('role=plus&tab=lesson&lessonId=synthetic-lesson');
   const lesson=page.getByRole('textbox',{name:'Lesson title',exact:true});await lesson.fill('Unfinished lesson');
-  await link('Back to class').click();await link('Lessons').click();assert.equal(await lesson.inputValue(),'Unfinished lesson');
+  await link('Back').click();await page.getByRole('button',{name:/At the market/}).click();assert.equal(await lesson.inputValue(),'Unfinished lesson');
   await page.reload();await lesson.waitFor();assert.equal(await lesson.inputValue(),'At the market');
   await open('role=beta&tab=schedule');await waitText('Activities');assert.equal(await link('Schedule').count(),0);
   await open('role=plus&tab=settings');await waitText('Student classroom tabs');

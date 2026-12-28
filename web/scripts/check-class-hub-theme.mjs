@@ -108,7 +108,7 @@ try{
   await primary(button('New lesson'),'subview new lesson','Dark Blue');
   await page.reload();
   await primary(button('New lesson'),'reloaded lesson action','Dark Blue');
-  await link('Back to class').click();await primary(start,'back to hub','Dark Blue');
+  await link('Back').click();await primary(start,'back to hub','Dark Blue');
   const options=hub.locator('summary[aria-label="Class options"]');
   await options.click();const optionsPanel=hub.locator('summary[aria-label="Class options"] + div');
   const panel=await colors(optionsPanel);assert.deepEqual(panel.solid,panel.elevated);
@@ -130,7 +130,8 @@ try{
   const input=await contrast(hub.getByRole('textbox',{name:'Title',exact:true}),'homework input','Dark Blue');assert.deepEqual(input.solid,input.input);
   await button('Roster').click();await button('Homework').click();
   await hub.getByRole('textbox',{name:'Title',exact:true}).waitFor();
-  await link('Back to class').click();
+  for(let step=0;step<5;step++)if(await link('Back').count())await link('Back').click();
+  await link('Lessons').waitFor();
   await page.screenshot({path:'../output/teacher-workspace-qa/class-hub-theme-dark-blue.png',fullPage:true});
   console.log('Theme selection and inputs/primary controls persist through subviews, options and reload');
 

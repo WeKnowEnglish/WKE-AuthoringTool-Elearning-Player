@@ -2,8 +2,9 @@
 import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, ClipboardList, FileText, GraduationCap, Laptop, Link2, MoreHorizontal, UsersRound } from "lucide-react";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import { backClassHub, backToClassList, claimClassListEntry, isOrdinaryNavigationClick, navigateClassHub } from "@/lib/teacher/class-hub-history";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import styles from "./ClassHub.module.css";
 import "./class-hub-theme.css";
@@ -159,7 +160,7 @@ export function TeacherClassHubClient({
   const [rememberedStudentsView, setRememberedStudentsView] = useState(studentsView);
   if (activeTab === "students" && rememberedStudentsView !== studentsView) setRememberedStudentsView(studentsView);
   const mounted = (tab: ClassHubTab) => tabs.includes(tab) && (activeTab === tab || visited.includes(tab));
-  const lessonHref = rememberedLessonId ? `${classHubTabHref(classId, "lesson")}&lessonId=${encodeURIComponent(rememberedLessonId)}` : classHubTabHref(classId, "lesson");
+  const lessonHref = classHubTabHref(classId, "lesson");
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const closeHistory = useCallback(() => setHistoryOpen(false), []);
@@ -173,7 +174,17 @@ export function TeacherClassHubClient({
       if (copyResetTimer.current != null) window.clearTimeout(copyResetTimer.current);
     };
   }, []);
-  useEffect(() => { if (optionsRef.current) optionsRef.current.open = false; }, [activeTab, lessonId]);
+  useEffect(() => { claimClassListEntry(classId); }, [classId]);
+  useEffect(() => {
+    if (optionsRef.current) optionsRef.current.open = false;
+    // These are real route transitions, not modal/setting changes. Reset the
+    // owning workspace scroller rather than scrolling the browser's body.
+    const owner = document.querySelector<HTMLElement>("[data-teacher-content]");
+    const mobileOwner = document.querySelector<HTMLElement>("[data-teacher-workspace-scroll]");
+    if (owner) owner.scrollTop = 0;
+    if (mobileOwner) mobileOwner.scrollTop = 0;
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  }, [activeTab, lessonId, studentsView]);
 
   const copyJoinLink = useCallback(async () => {
     if (archived) return;
@@ -189,20 +200,36 @@ export function TeacherClassHubClient({
   }, [joinCode, archived]);
 
   const chooseStudentsView = (view: "roster" | "homework") => {
-    // Native history preserves the mounted homework editor. App Router
-    // synchronizes useSearchParams with same-document history updates.
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", "students"); url.searchParams.set("view", view);
-    window.history.pushState(null, "", url);
-    setRememberedStudentsView(view);
+    if (activeTab === "students" && studentsView === view) return;
+    navigateClassHub(classId, classHubTabHref(classId, "students", view));
+  };
+  const onHubLinkClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!isOrdinaryNavigationClick(event)) return;
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+    if (!link || link.hasAttribute("data-class-hub-back") || link.hasAttribute("download") || link.hash || (link.target && link.target !== "_self")) return;
+    // Intercept only same-class destinations. Other links (including the live
+    // room, external materials, modified clicks) retain normal link semantics.
+    if (navigateClassHub(classId, link.href)) event.preventDefault();
+  };
+  const fallback = activeTab === "lesson" && lessonId ? lessonHref : classHref;
+  const onBack = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isOrdinaryNavigationClick(event)) return;
+    if (overview) {
+      // A direct class URL must not send a teacher back to an unrelated site.
+      // Link replace gives a safe Classes fallback without a back-button loop.
+      if (backToClassList(classId)) event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    backClassHub(classId, fallback);
   };
 
   return (
-    <div className={styles.hub} data-class-hub>
+    <div className={styles.hub} data-class-hub onClickCapture={onHubLinkClick}>
       <header className={styles.header}>
         <div className={styles.identity}>
-          <Link href={overview ? "/teacher/classes" : classHref} className={styles.backLink}>
-            <ArrowLeft size={19} aria-hidden />{overview ? "Classes" : "Back to class"}
+          <Link href={overview ? "/teacher/classes" : fallback} replace data-class-hub-back onClick={onBack} className={styles.backLink}>
+            <ArrowLeft size={19} aria-hidden />{overview ? "Classes" : "Back"}
           </Link>
           <div className={styles.titleGroup}>
             <span className={styles.classIcon} aria-hidden><GraduationCap size={27} strokeWidth={2} /></span>

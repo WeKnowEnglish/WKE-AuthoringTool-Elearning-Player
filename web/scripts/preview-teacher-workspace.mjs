@@ -15,6 +15,7 @@ const entry = path.join(out, "fixture.tsx");
 await fs.writeFile(entry, `
 import React from 'react';
 import {createRoot} from 'react-dom/client';
+import {usePathname} from 'next/navigation';
 import {TeacherSecureShell} from '${web.replaceAll("\\", "/")}/components/teacher/TeacherSecureShell';
 import {TeacherClassesWorkspace} from '${web.replaceAll("\\", "/")}/components/teacher/TeacherClassesWorkspace';
 import {TeacherClassHubClient} from '${web.replaceAll("\\", "/")}/components/teacher/class-hub/TeacherClassHubClient';
@@ -52,9 +53,9 @@ window.fetch=async(input,options={})=>{
   if(path==='/api/beta-live')return result({session:{id:'20000000-0000-4000-8000-000000000001'}});
   return result({error:'Local fixture: no hosted API access.'},403);
 };
-const isDetail=location.pathname.includes('synthetic-class');
-createRoot(document.getElementById('root')).render(<TeacherSecureShell userEmail="synthetic@example.invalid" teacherTier={props.teacherTier} teacherBeta={role==='beta'} isAdmin={role==='admin'}>
-{location.pathname.includes('/admin')?<><TeacherPageHeader title="Admin" description="Manage access, communications and platform health."/><AdminSubnav active="hub"/><TeacherPanel><h2>Local synthetic admin preview</h2><p>No account or learner data is loaded.</p></TeacherPanel></>:isDetail?<TeacherClassHubClient {...props}/>:<TeacherClassesWorkspace classes={[cls]}/>}</TeacherSecureShell>);
+function FixtureApp(){const pathname=usePathname();const isDetail=pathname.includes('synthetic-class');return <TeacherSecureShell userEmail="synthetic@example.invalid" teacherTier={props.teacherTier} teacherBeta={role==='beta'} isAdmin={role==='admin'}>
+{pathname.includes('/admin')?<><TeacherPageHeader title="Admin" description="Manage access, communications and platform health."/><AdminSubnav active="hub"/><TeacherPanel><h2>Local synthetic admin preview</h2><p>No account or learner data is loaded.</p></TeacherPanel></>:isDetail?<TeacherClassHubClient {...props}/>:<TeacherClassesWorkspace classes={[cls]}/>}</TeacherSecureShell>}
+createRoot(document.getElementById('root')).render(<FixtureApp/>);
 `);
 
 const result = await build({
@@ -67,7 +68,7 @@ const result = await build({
     b.onResolve({ filter: /^next\/navigation$/ }, () => ({ path: "navigation", namespace: "fixture" }));
     b.onResolve({ filter: /^@\/components\/classroom-tools\/TeacherToolkitFloat$/ }, () => ({ path: "toolkit", namespace: "fixture" }));
     b.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path: name }) => ({ loader: "jsx", resolveDir: web, contents:
-      name === "link" ? `import React from 'react'; export default function Link({children,prefetch,scroll,href,...props}){const url=new URL(href,location.href);if(url.origin===location.origin&&url.pathname.startsWith('/teacher/')){for(const key of ['role','state','archived','trial','empty']){const value=new URLSearchParams(location.search).get(key);if(value&&!url.searchParams.has(key))url.searchParams.set(key,value)}}const onClick=event=>{props.onClick?.(event);if(!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&props.target!=='_blank'&&url.origin===location.origin&&url.pathname===location.pathname){event.preventDefault();history.pushState(null,'',url)}};return <a {...props} href={url.origin===location.origin?url.pathname+url.search+url.hash:url.href} onClick={onClick}>{children}</a>}` :
+      name === "link" ? `import React from 'react'; export default function Link({children,prefetch,scroll,replace,href,...props}){const url=new URL(href,location.href);if(url.origin===location.origin&&url.pathname.startsWith('/teacher/')){for(const key of ['role','state','archived','trial','empty']){const value=new URLSearchParams(location.search).get(key);if(value&&!url.searchParams.has(key))url.searchParams.set(key,value)}}const onClick=event=>{props.onClick?.(event);if(!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&props.target!=='_blank'&&url.origin===location.origin&&(url.pathname===location.pathname||(['/teacher/classes','/teacher/classes/synthetic-class'].includes(url.pathname)&&['/teacher/classes','/teacher/classes/synthetic-class'].includes(location.pathname)))){event.preventDefault();history[replace?'replaceState':'pushState'](null,'',url)}};return <a {...props} href={url.origin===location.origin?url.pathname+url.search+url.hash:url.href} onClick={onClick}>{children}</a>}` :
       name === "toolkit" ? `export function TeacherToolkitFloat(){return null}` :
       `import {useSyncExternalStore} from 'react';
       for(const method of ['pushState','replaceState']){const original=history[method].bind(history);history[method]=(...args)=>{original(...args);dispatchEvent(new PopStateEvent('popstate'))}}

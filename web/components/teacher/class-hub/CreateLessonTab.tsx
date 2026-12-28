@@ -2,7 +2,8 @@
 
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { backClassHub, navigateClassHub } from "@/lib/teacher/class-hub-history";
+import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
 import Link from "next/link";
 import { ClassLessonEditor } from "@/components/teacher/class-hub/ClassLessonEditor";
 import {
@@ -46,9 +47,19 @@ export function CreateLessonTab({
   vocabularyLists,
   initialLessonId = null,
 }: Props) {
-  const router = useRouter();
   const [lessons, setLessons] = useState(initialLessons);
-  const [activeLessonId, setActiveLessonId] = useState<string | null>(initialLessonId);
+  // The URL is the single source of truth for the selected editor. Retain
+  // visited editors, so browser Back, Forward and the app's Back button do
+  // not discard their in-memory drafts while this class stays mounted.
+  const activeLessonId = initialLessonId;
+  const [visitedLessonIds, setVisitedLessonIds] = useState<string[]>(activeLessonId ? [activeLessonId] : []);
+  if (activeLessonId && !visitedLessonIds.includes(activeLessonId)) setVisitedLessonIds([...visitedLessonIds, activeLessonId]);
+  const listHref = classHubTabHref(classId, "lesson");
+  const lessonHref = (id: string) => `${listHref}&lessonId=${encodeURIComponent(id)}`;
+  const viewing = (id: string | null) => {
+    const url = new URL(window.location.href);
+    return url.pathname === classHubTabHref(classId, "overview") && url.searchParams.get("tab") === "lesson" && url.searchParams.get("lessonId") === id;
+  };
   const [showTemplates, setShowTemplates] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -56,10 +67,6 @@ export function CreateLessonTab({
   useEffect(() => {
     setLessons(initialLessons);
   }, [initialLessons]);
-
-  useEffect(() => {
-    setActiveLessonId(initialLessonId);
-  }, [initialLessonId]);
 
   const activeLesson = useMemo(
     () => lessons.find((lesson) => lesson.id === activeLessonId) ?? null,
@@ -78,51 +85,36 @@ export function CreateLessonTab({
         result.lesson,
         ...current.filter((item) => item.id !== result.lesson.id),
       ]);
-      setActiveLessonId(result.lesson.id);
       setShowTemplates(false);
-      router.replace(`/teacher/classes/${classId}?tab=lesson&lessonId=${result.lesson.id}`, {
-        scroll: false,
-      });
+      if (viewing(null)) navigateClassHub(classId, lessonHref(result.lesson.id));
     });
   };
 
-  if (activeLesson) {
-    return (
-      <ClassLessonEditor
-        key={activeLesson.id}
-        lesson={activeLesson}
-        archivedClass={archived}
-        studioActivities={studioActivities}
-        liveGameSets={liveGameSets}
-        onClose={() => {
-          setActiveLessonId(null);
-          router.replace(`/teacher/classes/${classId}?tab=lesson`, { scroll: false });
-        }}
-        onSaved={(lesson) => {
-          setLessons((current) =>
-            current.map((item) => (item.id === lesson.id ? lesson : item)),
-          );
-        }}
-        onDuplicated={(lesson) => {
-          setLessons((current) => [
-            lesson,
-            ...current.filter((item) => item.id !== lesson.id),
-          ]);
-          setActiveLessonId(lesson.id);
-          router.replace(`/teacher/classes/${classId}?tab=lesson&lessonId=${lesson.id}`, {
-            scroll: false,
-          });
-        }}
-        onArchived={(lessonId) => {
-          setLessons((current) => current.filter((item) => item.id !== lessonId));
-          setActiveLessonId(null);
-          router.replace(`/teacher/classes/${classId}?tab=lesson`, { scroll: false });
-        }}
-      />
-    );
-  }
-
-  return (
+  return <>
+    {lessons.filter(lesson => visitedLessonIds.includes(lesson.id) || lesson.id === activeLessonId).map(lesson => (
+      <div key={lesson.id} hidden={lesson.id !== activeLessonId}>
+        <ClassLessonEditor
+          lesson={lesson}
+          archivedClass={archived}
+          studioActivities={studioActivities}
+          liveGameSets={liveGameSets}
+          onClose={() => backClassHub(classId, listHref, true)}
+          onSaved={(updatedLesson) => {
+            setLessons((current) => current.map((item) => (item.id === updatedLesson.id ? updatedLesson : item)));
+          }}
+          onDuplicated={(newLesson) => {
+            setLessons((current) => [newLesson, ...current.filter((item) => item.id !== newLesson.id)]);
+            // Duplication is an editor command, not another navigation level.
+            if (viewing(lesson.id)) navigateClassHub(classId, lessonHref(newLesson.id), true);
+          }}
+          onArchived={(archivedLessonId) => {
+            setLessons((current) => current.filter((item) => item.id !== archivedLessonId));
+            if (viewing(archivedLessonId)) navigateClassHub(classId, listHref, true);
+          }}
+        />
+      </div>
+    ))}
+    {!activeLesson ? (
     <div className="space-y-4">
       <TeacherPanel className="">
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
@@ -208,13 +200,7 @@ export function CreateLessonTab({
             <li key={lesson.id}>
               <button
                 type="button"
-                onClick={() => {
-                  setActiveLessonId(lesson.id);
-                  router.replace(
-                    `/teacher/classes/${classId}?tab=lesson&lessonId=${lesson.id}`,
-                    { scroll: false },
-                  );
-                }}
+                onClick={() => navigateClassHub(classId, lessonHref(lesson.id))}
                 className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-neutral-400"
               >
                 <div className="min-w-0">
@@ -253,5 +239,6 @@ export function CreateLessonTab({
         </ul>
       )}
     </div>
-  );
+    ) : null}
+  </>;
 }

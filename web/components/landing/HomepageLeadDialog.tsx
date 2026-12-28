@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { BookOpen, Users, Video, GraduationCap, X, Mail, Check, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
@@ -26,6 +26,9 @@ export function HomepageLeadDialog() {
   const [purpose, setPurpose] = useState<ContactPurpose | "">("");
   const [status, setStatus] = useState<"idle" | "saving" | "error" | "success">("idle");
   const [message, setMessage] = useState("");
+  useLayoutEffect(() => {
+    if (status === "success" && dialog.current?.open) statusElement.current?.focus();
+  }, [status]);
 
   function open() {
     const modal = dialog.current;
@@ -68,8 +71,6 @@ export function HomepageLeadDialog() {
       } else {
         form.reset();
         setStatus("success");
-        // Focus success heading after React renders it; no personal data retained.
-        requestAnimationFrame(() => statusElement.current?.focus());
       }
     } catch {
       setStatus("error");

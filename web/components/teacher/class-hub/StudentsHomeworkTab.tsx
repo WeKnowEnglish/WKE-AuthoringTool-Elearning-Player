@@ -78,7 +78,7 @@ export function StudentsHomeworkTab({
       ]} />
       <section aria-label="Class roster" hidden={view !== "roster"} className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-lg font-semibold text-neutral-900">Roster</h3>
+          <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold text-neutral-900">Roster</h3><span className="rounded-md bg-neutral-100 px-2 py-1 text-xs font-semibold text-neutral-700">{roster.length} student{roster.length === 1 ? "" : "s"}</span></div>
           {!isLight && pendingSentenceTotal > 0 ? (
             <p className="text-sm font-medium text-amber-800">
               {pendingSentenceTotal} sentence{pendingSentenceTotal === 1 ? "" : "s"} waiting for

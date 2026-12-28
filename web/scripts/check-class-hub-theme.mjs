@@ -120,7 +120,7 @@ try{
   await rename.getByRole('button',{name:'Cancel'}).click();
   await options.click();
 
-  await link('Homework').click();await primary(button('New homework'),'new homework','Dark Blue');
+  await link('Homework').click();await primary(button('Assign work'),'new homework','Dark Blue');
   await button('Roster').click();const roster=hub.getByRole('region',{name:'Class roster'});
   const remove=roster.getByRole('button',{name:'Remove',exact:true}).first();
   await contrast(remove,'danger text','Dark Blue');

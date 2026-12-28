@@ -1,0 +1,80 @@
+.workPanel, .editor { min-width:0; color:var(--teacher-fg); display:grid; gap:14px; }
+.header { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; min-width:0; }
+.header>div { min-width:0; flex:1 1 240px; }
+.header h3 { font-size:clamp(18px,2vw,25px); font-weight:760; line-height:1.15; letter-spacing:-.025em; }
+.header p,.hint { font-size:13px; line-height:1.4; color:var(--teacher-muted); margin-top:4px; }
+.primary,.secondary,.danger { min-height:44px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 14px; font-size:14px; font-weight:700; text-align:center; cursor:pointer; }
+.primary { color:var(--teacher-primary-btn-fg); background:var(--teacher-primary-btn); border:1px solid var(--teacher-primary-btn); }
+.primary:hover:not(:disabled) { background:var(--hub-primary-hover); }
+.secondary { color:var(--hub-accent-ink); background:var(--teacher-elevated); border:1px solid var(--hub-accent-border); }
+.secondary:hover:not(:disabled) { background:var(--hub-accent-subtle); }
+.danger { color:var(--teacher-error-fg); background:var(--teacher-elevated); border:1px solid var(--teacher-error-border); }
+.primary:disabled,.secondary:disabled,.danger:disabled { opacity:.5; cursor:not-allowed; }
+.group { min-width:0; display:grid; gap:7px; }
+.group h4,.fold>summary { font-size:14px; font-weight:700; display:flex; align-items:center; gap:7px; }
+.count,.status,.done { display:inline-flex; align-items:center; width:max-content; max-width:100%; border-radius:6px; padding:4px 7px; font-size:12px; font-weight:650; color:var(--teacher-muted); background:var(--teacher-panel); }
+.count { font-size:12px; }
+.status[data-status="draft"] { color:var(--teacher-warn-fg); background:var(--teacher-warn-bg); }
+.status[data-status="assigned"],.done[data-complete="true"] { color:var(--hub-success-ink); background:var(--hub-success-bg); }
+.rows { list-style:none; margin:0; padding:0; border:1px solid var(--teacher-border); border-radius:10px; overflow:hidden; }
+.row { display:flex; gap:4px; align-items:center; min-width:0; background:var(--teacher-elevated); }
+.row+.row { border-top:1px solid var(--teacher-border); }
+.rowOpen { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto; gap:12px; align-items:center; text-align:left; min-height:72px; padding:10px; min-width:0; flex:1; color:var(--teacher-fg); cursor:pointer; }
+.rowOpen:hover { background:var(--hub-accent-subtle); }
+.rowIdentity { display:flex; align-items:center; min-width:0; gap:9px; }
+.rowIcon { flex:none; width:36px; height:36px; display:grid; place-items:center; color:var(--hub-accent-ink); background:var(--hub-accent-surface); border-radius:8px; }
+.rowText { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.rowText strong { font-size:14px; font-weight:730; line-height:1.25; }
+.rowText small,.rowMeta { font-size:12px; line-height:1.35; color:var(--teacher-muted); }
+.rowMeta { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.due,.audience,.openLabel { display:flex; align-items:center; gap:5px; }
+.due svg,.audience svg,.openLabel svg { flex:none; }
+.rowOutcome { display:grid; justify-items:end; gap:5px; min-width:0; }
+.openLabel { font-size:13px; font-weight:650; color:var(--hub-accent-ink); }
+.copyLink { display:inline-flex; justify-content:center; align-items:center; gap:6px; flex:none; min-height:44px; min-width:44px; margin-right:9px; border:1px solid var(--teacher-border); border-radius:8px; padding:8px; font-size:12px; font-weight:700; color:var(--hub-accent-ink); background:var(--teacher-elevated); cursor:pointer; }
+.copyLink:hover { background:var(--hub-accent-subtle); }
+.empty { padding:14px; border:1px dashed var(--teacher-border); border-radius:9px; color:var(--teacher-muted); font-size:13px; }
+.fold { border:1px solid var(--teacher-border); border-radius:9px; padding:0 10px; background:var(--teacher-elevated); }
+.fold>summary { min-height:44px; list-style:none; cursor:pointer; }
+.fold>summary::-webkit-details-marker { display:none; }
+.chevron { margin-left:auto; color:var(--hub-accent-ink); flex:none; }
+.fold[open]>.rows { margin-bottom:10px; }
+.fold[open]>summary .chevron { transform:rotate(180deg); }
+.warning,.error { border-radius:9px; padding:10px 12px; font-size:13px; line-height:1.4; }
+.warning { background:var(--teacher-warn-bg); color:var(--teacher-warn-fg); border:1px solid var(--teacher-warn-border); }
+.error { background:var(--teacher-error-bg); color:var(--teacher-error-fg); border:1px solid var(--teacher-error-border); }
+.editor { max-width:840px; }
+.editor label,.editor fieldset { min-width:0; }
+.editor input:not([type="checkbox"]), .editor select,.editor textarea { min-width:0; max-width:100%; min-height:44px; }
+.editorField { display:block; font-size:14px; font-weight:650; min-width:0; }
+.editorFields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.instructions { display:block; padding-bottom:10px; }
+.editorActions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--teacher-border); padding-top:10px; }
+.editorActions .danger { margin-left:auto; }
+@media(max-width:680px) {
+  .workPanel,.editor { padding:12px!important; gap:10px; }
+  .header>div { flex:1 1 135px; }
+  .header h3 { font-size:19px; }
+  .header p { font-size:12px; }
+  .header .primary { font-size:13px; padding:8px 10px; }
+  .rowOpen { grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:6px; padding:9px; }
+  .rowIdentity { grid-column:1/-1; gap:7px; }
+  .rowIcon { width:29px; height:29px; }
+  .rowIcon svg { width:16px; height:16px; }
+  .rowMeta { grid-column:1; gap:4px; font-size:11px; }
+  .rowOutcome { grid-column:2; align-self:center; }
+  .rowText small { font-size:11px; }
+  .copyLink { margin-right:6px; min-width:44px; padding:8px; }
+  .copyLink span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .editorFields { grid-template-columns:minmax(0,1fr); }
+  .editor .secondary { font-size:13px; }
+}
+@media(max-width:360px) {
+  .workPanel,.editor { padding:9px!important; }
+  .header>div { flex-basis:100%; }
+  .header .primary { width:100%; }
+  .row { gap:0; }
+  .rowOpen { padding:8px 6px; }
+  .rowIdentity { align-items:flex-start; }
+  .copyLink { margin-right:4px; }
+}

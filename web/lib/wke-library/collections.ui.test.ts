@@ -137,12 +137,11 @@ describe("teacher library collection journey", () => {
   });
   it("shows real collection counts and filters to the four connected activities", async () => {
     await render();
-    expect(container.querySelectorAll("button[aria-pressed]")).toHaveLength(8);
+    const topics = container.querySelector<HTMLSelectElement>('select[aria-label="Topic"]')!;
+    expect(topics.options).toHaveLength(9);
+    expect(topics.options[2].textContent).toContain("Ready for school (4)");
     expect(container.textContent).toContain("32 available activities");
-    const school = Array.from(
-      container.querySelectorAll("button[aria-pressed]"),
-    ).find((node) => node.textContent?.includes("Ready for school"))!;
-    await act(async () => (school as HTMLButtonElement).click());
+    await act(async () => { topics.value = "school"; topics.dispatchEvent(new Event("change",{bubbles:true})); });
     expect(container.querySelectorAll("article")).toHaveLength(4);
     expect(container.textContent).toContain("4 matching activities");
     expect(mocks.fork).not.toHaveBeenCalled();
@@ -172,7 +171,7 @@ describe("teacher library collection journey", () => {
     expect(container.textContent).toContain("Assigned practice");
   });
   it("keeps the chosen activity through first-class setup without forking or exposing admin tools", async () => {
-    await render({ classes: [] });
+    await render({ classes: [], initialCollection: "colours" });
     expect(container.querySelector(`a[href="/teacher/classes/new?libraryItem=${items[0].id}"]`)?.textContent).toContain("Create class & assign");
     expect(mocks.fork).not.toHaveBeenCalled();
     expect(
@@ -191,6 +190,25 @@ describe("teacher library collection journey", () => {
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     expect(mocks.assign).not.toHaveBeenCalled();
     expect(mocks.push).not.toHaveBeenCalled();
+  });
+  it("selects a resource without saving, then assigns precisely the selected item", async () => {
+    await render({ initialCollection: "colours" });
+    const select = container.querySelector<HTMLButtonElement>('button[id="resource-select-' + items[2].id + '"]')!;
+    await act(async () => select.click());
+    expect(select.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector('[aria-label="Selected resource"]')?.textContent).toContain(items[2].title);
+    expect(mocks.fork).not.toHaveBeenCalled();
+    await click("Assign");
+    expect(mocks.fork).toHaveBeenCalledWith({libraryItemId:items[2].id});
+  });
+  it("closes preview, keeps the gallery and links to every resource destination", async () => {
+    await render({initialCollection:"colours"});
+    await act(async()=>container.querySelector<HTMLButtonElement>('button[aria-label="Close selected resource"]')!.click());
+    expect(container.querySelector('[aria-label="Selected resource"]')).toBeNull();
+    expect(container.querySelectorAll("article")).toHaveLength(4);
+    for (const route of ["/teacher/activities", "/teacher/classroom-activities", "/teacher/activity-builder/tracks", "/resources#teacher-lesson-plans", "/teacher/beta/create"]) {
+      expect(container.querySelector('a[href="' + route + '"]')).not.toBeNull();
+    }
   });
   it("adapts a private copy only when the teacher chooses to edit", async () => {
     await render({ initialCollection: "colours" });

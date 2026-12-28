@@ -7,22 +7,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  Backpack,
-  Blocks,
   BookOpen,
   Check,
   Clock3,
   Headphones,
-  House,
   Layers3,
-  Music,
-  Palette,
-  PawPrint,
   Search,
-  Sunrise,
-  Users,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import {
   forkWkeLibraryItemToBank,
@@ -51,35 +42,16 @@ import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/Assign
 import { AssignHomeworkTemplateOverlay } from "./AssignHomeworkTemplateOverlay";
 import type { HomeworkTemplateId } from "@/lib/homework-templates/registry";
 import { newClassForLibraryHref } from "@/lib/teacher-access/library-class-journey";
+import { TeacherResourcesHeader } from "../workspace/TeacherResourcesHeader";
+import styles from "../workspace/TeacherResources.module.css";
+import { LibraryDigitalPacks } from "@/components/digital-packs/LibraryDigitalPacks";
 
-const ICONS: Record<string, LucideIcon> = {
-  Palette,
-  Backpack,
-  Users,
-  House,
-  PawPrint,
-  Blocks,
-  Sunrise,
-  Music,
-};
-const TONES: Record<string, string> = {
-  rose: "#fce6eb",
-  sky: "#e2f0fc",
-  violet: "#eee6fb",
-  amber: "#fcf0d4",
-  emerald: "#e1f0de",
-  orange: "#fce8d8",
-  teal: "#ddf1ec",
-  indigo: "#e5e9fb",
-};
 const STAGES = {
   learn: { title: "Learn", number: "01", icon: BookOpen },
   recognize: { title: "Quick check", number: "02", icon: Check },
   listen: { title: "Listen", number: "03", icon: Headphones },
   apply: { title: "Use it", number: "04", icon: Layers3 },
 };
-const inputClass =
-  "min-h-11 rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
 type Props = {
   isAdmin?: boolean;
   classes?: readonly { id: string; title: string }[];
@@ -109,6 +81,7 @@ export function WkeLibraryBrowse({
   const [level, setLevel] = useState("");
   const [format, setFormat] = useState("");
   const [visibleCount, setVisibleCount] = useState(12);
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [loading, setLoading] = useState(initialItems === undefined);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -121,6 +94,9 @@ export function WkeLibraryBrowse({
   const [templateId, setTemplateId] = useState<HomeworkTemplateId | null>(null);
   const preparedCopies = useRef(new Map<string, string>());
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
+  // undefined = first result; null = explicitly closed. No copy or server mutation on selection.
+  const [selectedItemId, setSelectedItemId] = useState<string | null | undefined>(undefined);
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -160,6 +136,8 @@ export function WkeLibraryBrowse({
     return collection ? matches : orderLibraryOverview(matches);
   }, [items, collection, query, level, format]);
   const hasFilters = Boolean(collection || query.trim() || level || format);
+  const selectedItem = selectedItemId === null ? undefined : filtered.slice(0, visibleCount).find(item => item.id === selectedItemId) ?? filtered[0];
+  const explicitSelection = Boolean(selectedItem && selectedItemId === selectedItem.id);
   const closeAssignment = useCallback(() => setAssignment(null), []);
   const reset = () => {
     setCollection("");
@@ -167,17 +145,24 @@ export function WkeLibraryBrowse({
     setLevel("");
     setFormat("");
     setVisibleCount(12);
+    setSelectedItemId(undefined);
   };
   function chooseCollection(id: string) {
     setCollection(id);
     setVisibleCount(12);
-    window.setTimeout(() => {
-      resultHeading.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-      resultHeading.current?.focus({ preventScroll: true });
+    setSelectedItemId(undefined);
+  }
+  function selectItem(id: string) {
+    setSelectedItemId(id);
+    if (window.innerWidth <= 760) window.setTimeout(() => {
+      previewRef.current?.scrollIntoView({ block: "start" });
+      previewRef.current?.focus({ preventScroll: true });
     }, 0);
+  }
+  function closePreview() {
+    const id = selectedItem?.id;
+    setSelectedItemId(null);
+    if (id) window.setTimeout(() => document.getElementById("resource-select-" + id)?.focus(), 0);
   }
   async function prepareItem(
     item: WkeLibraryItemSummary,
@@ -226,174 +211,71 @@ export function WkeLibraryBrowse({
       setAdminBusy(false);
     }
   }
+  function illustration(item: WkeLibraryItemSummary, priority = false) {
+    const topic = item.catalog ? getWkeCollection(item.catalog.collectionId) : undefined;
+    const source = topic ? "/teacher-resources/" + topic.id + ".webp" : item.coverImageUrl ? mediaUrl(item.coverImageUrl) : null;
+    return <div className={styles.illustration} data-object={!topic || undefined}>
+      {source ? <Image src={source} width={384} height={384} alt="" unoptimized loading={priority ? "eager" : "lazy"} sizes="(max-width: 760px) 45vw, 300px" /> : <BookOpen size={46} aria-hidden />}
+    </div>;
+  }
   function activityCard(item: WkeLibraryItemSummary) {
-    const theme = item.catalog
-      ? getWkeCollection(item.catalog.collectionId)
-      : undefined;
+    const topic = item.catalog ? getWkeCollection(item.catalog.collectionId) : undefined;
     const stage = item.catalog ? STAGES[item.catalog.stage] : undefined;
-    const busy = busyId === item.id;
-    const assignable = isAssignableStudioHomeworkFormat(item.format);
     return (
-      <article
-        key={item.id}
-        className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:border-violet-300 hover:shadow-md"
-      >
-        <Link
-          href={`/teacher/activity-builder/library/${item.id}`}
-          aria-label={`Preview ${item.title}`}
-          className="relative block h-40 overflow-hidden"
-          style={{ backgroundColor: TONES[theme?.tone ?? "violet"] }}
-        >
-          {item.coverImageUrl ? (
-            <Image
-              src={mediaUrl(item.coverImageUrl)}
-              alt=""
-              fill
-              unoptimized
-              loading={
-                filtered.slice(0, 3).some((row) => row.id === item.id)
-                  ? "eager"
-                  : "lazy"
-              }
-              fetchPriority={filtered[0]?.id === item.id ? "high" : "auto"}
-              sizes="(max-width: 640px) 90vw, 320px"
-              className="object-contain p-6 transition duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <BookOpen className="absolute inset-0 m-auto h-16 w-16 text-violet-400" />
-          )}
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-stone-700">
-            {item.cefr ?? "Teacher selected"}
-          </span>
-          {stage ? (
-            <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-700">
-              {stage.title}
-            </span>
-          ) : null}
-        </Link>
-        <div className="flex flex-1 flex-col p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-700">
-            {theme?.shortTitle ??
-              assignableStudioHomeworkFormatLabel(item.format)}
-          </p>
-          <h3 className="mt-1 text-base font-bold leading-snug text-stone-900">
-            {item.title.split(" · ").pop()}
-          </h3>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600">
-            {item.catalog?.objective ?? item.description}
-          </p>
-          {item.catalog ? (
-            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
-              <span className="inline-flex items-center gap-1">
-                <Clock3 className="h-3.5 w-3.5" />
-                About {item.catalog.minutes} min
-              </span>
-              <span>{item.catalog.itemCount} items</span>
-              {item.catalog.audio ? (
-                <span>{catalogAudioLabel(item.catalog.audio)}</span>
-              ) : null}
-            </p>
-          ) : null}
-          {item.creditName ? (
-            <p className="mt-2 text-[11px] text-stone-400">
-              By {item.creditName}
-            </p>
-          ) : null}
-          {item.betaAvailable && item.status !== "published" ? (
-            <p className="mt-2 text-xs text-amber-800">
-              Beta activity · recordings under review
-            </p>
-          ) : null}
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Link
-              href={`/teacher/activity-builder/library/${item.id}`}
-              className="flex min-h-10 items-center justify-center rounded-xl border border-stone-200 px-2 text-sm font-semibold text-stone-700 hover:bg-stone-50"
-            >
-              Preview
-            </Link>
-            {!isWkeLibraryItemAvailable(item) ? (
-              <Link
-                href="/teacher/admin/wke-library"
-                className="flex min-h-10 items-center justify-center rounded-xl bg-amber-50 px-2 text-sm font-semibold text-amber-900"
-              >
-                Review draft
-              </Link>
-            ) : assignable && !classLoadError && classes.length === 0 ? (
-              <Link href={newClassForLibraryHref(item.id)} className="flex min-h-11 items-center justify-center rounded-xl bg-violet-700 px-2 text-center text-sm font-semibold text-white">Create class & assign</Link>
-            ) : assignable ? (
-              <button
-                type="button"
-                disabled={
-                  Boolean(busyId) || classLoadError || classes.length === 0
-                }
-                onClick={() => void prepareItem(item, "assign")}
-                className="min-h-10 rounded-xl bg-violet-700 px-2 text-sm font-semibold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {busy ? "Preparing…" : "Assign"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={Boolean(busyId)}
-                onClick={() => void prepareItem(item, "adapt")}
-                className="min-h-10 rounded-xl bg-violet-700 px-2 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {busy ? "Copying…" : "Make a copy"}
-              </button>
-            )}
+      <article key={item.id} className={styles.card} data-selected={selectedItem?.id === item.id || undefined}>
+        <button type="button" id={"resource-select-" + item.id} className={styles.cardSelect} aria-label={"Select " + item.title} aria-pressed={selectedItem?.id === item.id} onClick={() => selectItem(item.id)}>
+          {illustration(item, filtered[0]?.id === item.id)}
+          <div className={styles.cardContent}>
+            <h3>{item.title}</h3>
+            <div className={styles.meta}>
+              {item.cefr ? <span className={styles.badge}>{item.cefr}</span> : null}
+              {topic ? <span>Ages {topic.ages}</span> : null}
+              {stage ? <span className="inline-flex items-center gap-1"><stage.icon size={13} aria-hidden />{stage.title}</span> : <span>{assignableStudioHomeworkFormatLabel(item.format)}</span>}
+            </div>
           </div>
-          {assignable && isWkeLibraryItemAvailable(item) ? (
-            <button
-              type="button"
-              disabled={Boolean(busyId)}
-              onClick={() => void prepareItem(item, "adapt")}
-              className="mt-3 self-center text-xs font-medium text-stone-500 underline-offset-2 hover:text-violet-700 hover:underline"
-            >
-              Adapt a private copy
-            </button>
-          ) : null}
-          {isAdmin ? (
-            <button
-              type="button"
-              disabled={adminBusy}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    `Retire “${item.title}” from the shared library?`,
-                  )
-                )
-                  void administer(async () => {
-                    await retireWkeLibraryItem({ libraryItemId: item.id });
-                    return `Retired “${item.title}”.`;
-                  });
-              }}
-              className="mt-2 self-center text-[11px] text-stone-400 hover:text-rose-700"
-            >
-              Retire from catalog
-            </button>
-          ) : null}
+        </button>
+        <div className={styles.cardFooter}>
+          <span>{item.catalog ? "About " + item.catalog.minutes + " min" : item.creditName ? "By " + item.creditName : ""}</span>
+          <Link href={"/teacher/activity-builder/library/" + item.id} prefetch={false} aria-label={"Preview " + item.title}>Preview <ArrowRight size={14} aria-hidden /></Link>
         </div>
       </article>
     );
   }
+  function preview(item: WkeLibraryItemSummary) {
+    const topic = item.catalog ? getWkeCollection(item.catalog.collectionId) : undefined;
+    const busy = busyId === item.id;
+    const available = isWkeLibraryItemAvailable(item);
+    const assignable = isAssignableStudioHomeworkFormat(item.format);
+    return <aside aria-label="Selected resource" ref={previewRef} tabIndex={-1} className={styles.preview} data-explicit={explicitSelection || undefined}>
+      <div className={styles.previewHeader}><h2>{item.title}</h2><button className={styles.close} type="button" aria-label="Close selected resource" onClick={closePreview}><X size={20} aria-hidden /></button></div>
+      {illustration(item, true)}
+      <div className={styles.meta}>
+        {item.cefr ? <span className={styles.badge}>{item.cefr}</span> : null}
+        {topic ? <span>Ages {topic.ages}</span> : null}
+        <span>{assignableStudioHomeworkFormatLabel(item.format)}</span>
+      </div>
+      <p className={styles.previewDescription}>{item.catalog?.objective ?? item.description}</p>
+      {item.catalog ? <p className={styles.meta}><span className="inline-flex items-center gap-1"><Clock3 size={14} aria-hidden />About {item.catalog.minutes} min</span><span>{item.catalog.itemCount} items</span>{item.catalog.audio ? <span>{catalogAudioLabel(item.catalog.audio)}</span> : null}</p> : null}
+      {item.creditName ? <p className={styles.meta}>By {item.creditName}</p> : null}
+      {item.betaAvailable && item.status !== "published" ? <p className="text-xs text-amber-800">Beta activity · recordings under review</p> : null}
+      <div className={styles.previewActions}>
+        <Link className={styles.primary} href={"/teacher/activity-builder/library/" + item.id} prefetch={false}>Preview activity <ArrowRight size={16} aria-hidden /></Link>
+        {!available ? isAdmin ? <Link href="/teacher/admin/wke-library" className={styles.secondary}>Review draft</Link> : null : assignable && !classLoadError && classes.length === 0 ?
+          <Link href={newClassForLibraryHref(item.id)} className={styles.secondary}>Create class &amp; assign</Link> :
+          assignable ? <button className={styles.secondary} type="button" disabled={Boolean(busyId) || classLoadError || classes.length === 0} onClick={() => void prepareItem(item,"assign")}>{busy ? "Preparing…" : "Assign"}</button> : null}
+        {available ? <button type="button" disabled={Boolean(busyId)} onClick={() => void prepareItem(item,"adapt")} className={styles.textAction}>{busy ? "Preparing…" : assignable ? "Adapt a private copy" : "Make a copy"}</button> : null}
+        {isAdmin ? <button type="button" disabled={adminBusy} onClick={() => { if (window.confirm(`Retire "${item.title}" from the shared library?`)) void administer(async () => { await retireWkeLibraryItem({libraryItemId:item.id}); return `Retired "${item.title}".`; }); }} className={styles.textAction}>Retire from catalog</button> : null}
+      </div>
+    </aside>;
+  }
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-7">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-            Activity library
-          </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Find an activity, preview it, then assign it to your class.
-          </p>
-        </div>
-        <Link
-          href="/teacher/activities"
-          className="inline-flex min-h-10 items-center rounded-xl border border-stone-200 bg-white px-3 text-sm font-semibold text-violet-700"
-        >
-          My activities
-        </Link>
-      </header>
+    <div className={styles.workspace}>
+      <TeacherResourcesHeader section="library" search={
+        <label className={styles.search}>
+          <Search size={18} aria-hidden /><span className="sr-only">Search activities</span>
+          <input value={query} onChange={event => {setQuery(event.target.value);setVisibleCount(12);setSelectedItemId(undefined);}} placeholder="Search resources…" />
+        </label>
+      } />
       {notice ? (
         <p
           role="status"
@@ -443,128 +325,40 @@ export function WkeLibraryBrowse({
           </Link>
         </p>
       ) : null}
-      <div className="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-3 sm:flex-row sm:flex-wrap">
-        <label className="relative min-w-0 flex-1 sm:min-w-56">
-          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-stone-400" />
-          <span className="sr-only">Search activities</span>
-          <input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setVisibleCount(12);
-            }}
-            placeholder="Try colours, hobbies, a word…"
-            className={`${inputClass} w-full pl-9`}
-          />
-        </label>
-        <label>
-          <span className="sr-only">Level</span>
-          <select
-            aria-label="Level"
-            value={level}
-            onChange={(event) => {
-              setLevel(event.target.value);
-              setVisibleCount(12);
-            }}
-            className={`${inputClass} w-full`}
-          >
-            <option value="">All levels</option>
-            <option>A1</option>
-            <option>A2</option>
-            <option>B1</option>
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">Practice type</span>
-          <select
-            aria-label="Practice type"
-            value={format}
-            onChange={(event) => {
-              setFormat(event.target.value);
-              setVisibleCount(12);
-            }}
-            className={`${inputClass} w-full`}
-          >
-            <option value="">All practice types</option>
-            <option value="flashcards">Learn with cards</option>
-            <option value="multiple_choice">Picture quick check</option>
-            <option value="listen_and_choose">Listening</option>
-            <option value="fill_blanks">Sentence practice</option>
-            <option value="learning_track">Learning tracks</option>
-            <option value="explore_hotspots">Explore & listen</option>
-          </select>
-        </label>
-        {hasFilters ? (
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex min-h-11 items-center justify-center gap-1 px-2 text-xs font-semibold text-stone-500"
-          >
-            <X className="h-3.5 w-3.5" />
-            Clear filters
-          </button>
-        ) : null}
+      <div className={styles.mobileFilterToggle}>
+        <button type="button" className={styles.secondary} aria-expanded={filtersExpanded} aria-controls="resource-filters" onClick={()=>setFiltersExpanded(value=>!value)}>{filtersExpanded ? "Hide filters" : "Filters"}{hasFilters ? " · active" : ""}</button>
+        {hasFilters ? <button className={styles.textAction} type="button" onClick={reset}>Reset</button> : null}
+        <a href="#digital-kits" className={styles.textAction}>Digital kits <ArrowRight size={14} aria-hidden /></a>
       </div>
-
-      {WKE_COLLECTIONS.some((topic) =>
-        items.some((item) => item.catalog?.collectionId === topic.id),
-      ) ? (
-        <section
-          id="library-collections"
-          aria-labelledby="collections-heading"
-          className="space-y-2"
-        >
-          <h2
-            id="collections-heading"
-            className="text-sm font-semibold text-stone-700"
-          >
-            Collections
-          </h2>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {WKE_COLLECTIONS.filter((topic) =>
-              items.some((item) => item.catalog?.collectionId === topic.id),
-            ).map((topic) => {
-              const count = items.filter(
-                (item) => item.catalog?.collectionId === topic.id,
-              ).length;
-              const Icon = ICONS[topic.icon];
-              return (
-                <button
-                  key={topic.id}
-                  type="button"
-                  onClick={() => chooseCollection(topic.id)}
-                  aria-pressed={collection === topic.id}
-                  className={
-                    "flex min-h-20 min-w-0 items-center gap-2 rounded-xl border p-3 text-left transition " +
-                    (collection === topic.id
-                      ? "border-violet-500 ring-2 ring-violet-100"
-                      : "border-stone-200 hover:border-violet-300")
-                  }
-                  style={{ backgroundColor: TONES[topic.tone] }}
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-stone-600" />
-                  <span className="min-w-0">
-                    <span className="block text-xs font-semibold leading-snug text-stone-900">
-                      {topic.title}
-                    </span>
-                    <span className="mt-1 block text-[11px] text-stone-600">
-                      {topic.cefr} · {count} activities
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-      <section aria-labelledby="activities-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <div id="resource-filters" data-expanded={filtersExpanded || undefined} className={styles.filters}>
+        <label className={styles.filter}>Level
+          <select aria-label="Level" value={level} onChange={event=>{setLevel(event.target.value);setVisibleCount(12);setSelectedItemId(undefined);}}>
+            <option value="">All levels</option>
+            {[...new Set(items.flatMap(item=> item.cefr?.split(/[^A-Z0-9]+/).filter(Boolean) ?? []))].sort().map(value=><option key={value}>{value}</option>)}
+          </select>
+        </label>
+        <label className={styles.filter}>Practice type
+          <select aria-label="Practice type" value={format} onChange={event=>{setFormat(event.target.value);setVisibleCount(12);setSelectedItemId(undefined);}}>
+            <option value="">All practice types</option>
+            {[...new Set(items.map(item=>item.format))].sort().map(value=><option key={value} value={value}>{assignableStudioHomeworkFormatLabel(value)}</option>)}
+          </select>
+        </label>
+        <label className={styles.filter}>Topic
+          <select aria-label="Topic" value={collection} onChange={event=>chooseCollection(event.target.value)}>
+            <option value="">All topics</option>
+            {WKE_COLLECTIONS.filter(topic=>topic.id===collection || items.some(item=>item.catalog?.collectionId===topic.id)).map(topic=><option key={topic.id} value={topic.id}>{topic.title} ({items.filter(item=>item.catalog?.collectionId===topic.id).length})</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={reset} disabled={!hasFilters} className={styles.textAction}><X size={15} aria-hidden /> Clear filters</button>
+      </div>
+      <section aria-labelledby="activities-heading" className="space-y-3">
+        <div className={styles.summaryLine}>
           <div>
             <h2
               ref={resultHeading}
               tabIndex={-1}
               id="activities-heading"
-              className="mt-1 scroll-mt-4 text-2xl font-bold tracking-tight text-stone-900 outline-none"
+              className="scroll-mt-4 outline-none"
             >
               {selected?.title ??
                 (items.some((item) => !isWkeLibraryItemAvailable(item))
@@ -572,7 +366,7 @@ export function WkeLibraryBrowse({
                   : "Available activities")}
             </h2>
             {selected ? (
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
+              <p className={styles.helper}>
                 {selected.objective}{" "}
                 <span className="text-stone-400">
                   Suggested ages {selected.ages}; choose for your learners.
@@ -581,7 +375,7 @@ export function WkeLibraryBrowse({
             ) : null}
           </div>
           {!loading ? (
-            <span className="text-xs text-stone-500">
+            <div className="flex flex-wrap items-center gap-x-3"><a href="#digital-kits" className={styles.textAction + " " + styles.desktopKits}>Digital kits <ArrowRight size={14} aria-hidden /></a><span className="text-xs text-stone-500">
               {filtered.length}{" "}
               {hasFilters
                 ? "matching"
@@ -589,7 +383,7 @@ export function WkeLibraryBrowse({
                   ? "listed"
                   : "available"}{" "}
               {filtered.length === 1 ? "activity" : "activities"}
-            </span>
+            </span></div>
           ) : null}
         </div>
         {loading ? (
@@ -607,8 +401,9 @@ export function WkeLibraryBrowse({
           </div>
         ) : filtered.length ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.slice(0, visibleCount).map(activityCard)}
+            <div className={styles.layout} data-no-selection={!selectedItem || undefined} data-explicit={explicitSelection || undefined}>
+              <div className={styles.gallery}>{filtered.slice(0, visibleCount).map(activityCard)}</div>
+              {selectedItem ? preview(selectedItem) : null}
             </div>
             {filtered.length > visibleCount ? (
               <div className="text-center">
@@ -648,6 +443,7 @@ export function WkeLibraryBrowse({
           </div>
         )}
       </section>
+      <div id="digital-kits" className={styles.legacySection}><LibraryDigitalPacks /></div>
       {!hasFilters ? (
         <section aria-labelledby="longer-practice-heading">
           <div className="mb-4">
@@ -811,15 +607,6 @@ export function WkeLibraryBrowse({
           </p>
         </details>
       ) : null}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-5 text-xs text-stone-500">
-        <span>WKE Library</span>
-        <Link
-          href="/teacher/beta/create"
-          className="font-semibold text-violet-700 hover:underline"
-        >
-          Create activity <ArrowRight className="inline h-3.5 w-3.5" />
-        </Link>
-      </footer>
       {assignment ? (
         <AssignStudioActivityHomeworkOverlay
           key={assignment.activityId}

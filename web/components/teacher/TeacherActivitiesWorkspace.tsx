@@ -5,12 +5,14 @@ import { BetaVocabularyGroups } from "./beta/BetaVocabularyGroups";
 import { groupBetaVocabularyActivities, filterBetaVocabularyGroups } from "@/lib/teacher-access/beta-vocabulary-groups";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Search, Plus, BookOpen } from "lucide-react";
+import { Search, BookOpen } from "lucide-react";
 import type { StudioActivitySummary } from "@/lib/studio-activities/load";
 import {
   assignableStudioHomeworkFormatLabel,
   isAssignableStudioHomeworkFormat,
 } from "@/lib/class-homework/assignable-studio-formats";
+import { TeacherResourcesHeader } from "./workspace/TeacherResourcesHeader";
+import resourceStyles from "./workspace/TeacherResources.module.css";
 import { AssignStudioActivityHomeworkOverlay } from "@/components/teacher/AssignStudioActivityHomeworkOverlay";
 
 /** Private activity bank, independent of class rosters and Classroom Wall state. */
@@ -82,24 +84,8 @@ export function TeacherActivitiesWorkspace({
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 py-5 sm:py-7">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">
-            My activities
-          </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Your saved work. Preview it or assign it to a class.
-          </p>
-        </div>
-        <Link
-          href="/teacher/beta/create"
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet-700 px-4 text-sm font-semibold text-white"
-        >
-          <Plus className="h-4 w-4" />
-          Create activity
-        </Link>
-      </header>
+    <div className={resourceStyles.workspace + " " + resourceStyles.materialsWorkspace}>
+      <TeacherResourcesHeader section="materials" search={<label className={resourceStyles.search}><Search size={18} aria-hidden /><span className="sr-only">Search my activities</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search saved activities" /></label>} />
       {loadError ? (
         <div
           role="alert"
@@ -116,33 +102,7 @@ export function TeacherActivitiesWorkspace({
         </div>
       ) : (
         <>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <label className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-stone-400" />
-              <span className="sr-only">Search my activities</span>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search saved activities"
-                className="min-h-10 w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-sm"
-              />
-            </label>
-            <label>
-              <span className="sr-only">Activity type</span>
-              <select
-                value={format}
-                onChange={(event) => setFormat(event.target.value)}
-                className="min-h-10 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm sm:w-48"
-              >
-                <option value="">All activity types</option>
-                {formats.map((value) => (
-                  <option key={value} value={value}>
-                    {assignableStudioHomeworkFormatLabel(value)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-lg font-semibold">My saved activities</h2><label className={resourceStyles.filter}>Activity type<select value={format} onChange={event=>setFormat(event.target.value)}><option value="">All activity types</option>{formats.map(value=><option key={value} value={value}>{assignableStudioHomeworkFormatLabel(value)}</option>)}</select></label></div>
           <p className="text-xs text-stone-500">
             {filtered.length + visibleGroups.length}{" "}
             {filtered.length + visibleGroups.length === 1 ? "activity" : "activities"}
@@ -244,6 +204,6 @@ export function TeacherActivitiesWorkspace({
           classes={classes}
         />
       ) : null}
-    </main>
+    </div>
   );
 }

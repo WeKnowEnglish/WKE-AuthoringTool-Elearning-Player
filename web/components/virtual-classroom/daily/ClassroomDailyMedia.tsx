@@ -510,7 +510,9 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
       </FloatingClassVideo>
     ) : null}
     {compact && controlPosition ? createPortal(<div ref={controlPanel} className={styles.callMenu} role="group" aria-label="Classroom controls"
-      style={controlPosition}>{controls}{roomActions?.(() => setControlPosition(null))}</div>, document.body) : null}
+      style={controlPosition}>{controls}
+      {host && teaching ? <div className="mt-2 rounded-lg bg-slate-50 p-2 text-slate-900"><TeacherWritingControls /></div> : null}
+      {roomActions?.(() => setControlPosition(null))}</div>, document.body) : null}
     {inDock ? createPortal(<div className={styles.dock} data-class-roster={Boolean(managed && !compact) || undefined} aria-label="Teacher self preview and call controls">
       {timer ? <div className={styles.dockTimer}>{timer}</div> : null}
       {selfTile}

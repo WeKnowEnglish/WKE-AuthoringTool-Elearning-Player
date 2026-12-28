@@ -16,7 +16,9 @@ The new slide overlay targets the shared Presentation activity, not arbitrary sa
 
 Verified locally: typecheck; 316 tests across classroom resources, Beta, full-room runtime/admission and Daily; focused rerun of 9 popup/page-permission/late-join tests; changed-file lint (zero errors, existing hook warnings); diff whitespace check. Browser checks used the actual Beta shell and Start/resume entry with a synthetic Daily adapter and local in-memory resources: separate window while desk stayed usable, 1280x720 Study overflow/dock fit, learner slide stroke received by teacher, permission revocation preserving ink, screen-focused floating tray/pen/stop, return to presentation after stopping share.
 
-Not verified with real devices or live learners: native popup behavior on mobile browsers, real camera/microphone and OS screen capture, full-room two-device persistence/late rejoin, narrow/tablet visual pass. The fixture never opens devices or creates hosted rooms/accounts. Regression tests cover unchanged student admission, media lifecycle, full-room rendering and permissions.
+Follow-up checks: learner presentation at 390x844 has no horizontal overflow; collapsed teacher video menu retains working My pen/Student pens switches. Typecheck and 9 Daily/unified-room tests passed after that fallback was added; focused lint has no errors. Tablet visual pass remains open.
+
+Not verified with real devices or live learners: native popup behavior on mobile browsers, real camera/microphone and OS screen capture, full-room two-device persistence/late rejoin. The fixture never opens devices or creates hosted rooms/accounts. Regression tests cover unchanged student admission, media lifecycle, full-room rendering and permissions.
 
 ## Preview deployment
 

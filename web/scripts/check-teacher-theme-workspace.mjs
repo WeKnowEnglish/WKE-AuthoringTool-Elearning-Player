@@ -20,7 +20,7 @@ const colors = () => nav.evaluate(el => {
 const hexRGB = hex => 'rgb(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i+2), 16)).join(', ') + ')';
 try {
   await page.goto(url);
-  await settings.click();
+  await settings.focus(); await settings.press('Enter');
   const rails = new Set(), backgrounds = new Set();
   for (const m of modes) {
     await mode.getByRole('button', { name: m, exact: true }).click();
@@ -33,7 +33,7 @@ try {
     }
   }
   assert.equal(rails.size, 4); assert.equal(backgrounds.size, 4);
-  await settings.click();
+  await settings.focus(); await settings.press('Enter');
   await page.reload();
   await nav.waitFor();
   assert.equal((await colors()).primary, '#c2410c');

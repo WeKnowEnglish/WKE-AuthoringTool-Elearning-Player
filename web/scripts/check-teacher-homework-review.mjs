@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import path from "node:path";
-const origin='http://127.0.0.1:4520', out=path.resolve(import.meta.dirname,'../../output/teacher-homework-review-qa');
+const origin='http://127.0.0.1:'+(process.env.PORT||4520), out=path.resolve(import.meta.dirname,'../../output/teacher-homework-review-qa');
 const kinds=['assessment-results','homework-collection-results','homework-template-results','homework-writing-results'];
 const route=kind=>`${origin}/teacher/classes/fixture-class/${kind}/fixture-homework?role=plus`;
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
- const browser=await engine.launch();
+ const browser=await engine.launch({executablePath:process.env[name==='Chromium'?'QA_CHROMIUM_EXECUTABLE':'QA_WEBKIT_EXECUTABLE']});
  try{for(const width of [1440,390,320]){
   const page=await browser.newPage({viewport:{width,height:width<700?844:900},hasTouch:width<700,deviceScaleFactor:1});
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());

@@ -51,7 +51,9 @@ const secondaryMixedFreeze={...collectionFreeze,level:'secondary',originTemplate
 const secondaryMixed={...base,id:'secondary-mixed',title:secondaryMixedFreeze.title,payload:{type:'graded_track',title:secondaryMixedFreeze.title,sectionCount:3,level:'secondary',originTemplateId:secondaryMixedFreeze.originTemplateId,document:secondaryMixedFreeze,frozenAt:'2026-12-28T12:00:00Z'}};
 const work=[quiz,writing,collection,template,mixed,secondaryTemplate,assessment,secondaryMixed,...more,completed,closed].map(item=>({...item,completedAt:localStorage.getItem('wke-fixture-finished-'+item.id)||item.completedAt}));
 window.__template=HOMEWORK_TEMPLATE_ONE;window.__secondary=SECONDARY_HOMEWORK_ONE;window.__assessment=PRIMARY_A2_ASSESSMENT_PILOT;window.__work=work;window.__fixtureUser=role==='anonymous'?null:{id:studentId,app_metadata:{role},user_metadata:{learning_band:band}};
+const fixtureTransport=window.fetch.bind(window);
 window.__fixtureActions=[];window.__fixtureAction=async(name,args)=>{
+ if(q.get('transport')==='1')await fixtureTransport('/fixture-transport',{method:'POST'});
  window.__fixtureActions.push({name,args});const input=args[0];
  if(name==='savePrimaryA2AssessmentAttempt'){
  const key='wke-fixture-assessment:'+studentId+':'+input.homeworkId;const prior=JSON.parse(localStorage.getItem(key)||'null');

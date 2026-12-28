@@ -14,9 +14,18 @@ await fs.writeFile(entry,`
 import React from 'react';import {createRoot} from 'react-dom/client';
 import Assessment from '${page('assessment-results')}';import Collection from '${page('homework-collection-results')}';import Template from '${page('homework-template-results')}';import Writing from '${page('homework-writing-results')}';
 import {TeacherSecureShell} from '@/components/teacher/TeacherSecureShell';
+import {ClassHomeworkPanel} from '@/components/teacher/class-hub/ClassHomeworkPanel';
+import {AssignStudioActivityHomeworkOverlay} from '@/components/teacher/AssignStudioActivityHomeworkOverlay';
+import {LessonHomeworkPanel} from '@/components/teacher/class-hub/LessonHomeworkPanel';
+function Authoring(){const [open,setOpen]=React.useState(false);return <div className="p-4 space-y-4">
+<button onClick={()=>setOpen(true)}>Assign reusable activity</button>
+<AssignStudioActivityHomeworkOverlay open={open} onClose={()=>setOpen(false)} activityId="fixture-activity" activityTitle="Reusable vocabulary" format="multiple_choice" classes={[{id:'other-class',title:'Other class'},{id:'fixture-class',title:'Maple Class'}]} initialClassId="fixture-class"/>
+<LessonHomeworkPanel releaseId="fixture-release" disabled={false}/>
+<ClassHomeworkPanel classId="fixture-class" archived={false} homework={JSON.parse(localStorage.getItem('fixture-authoring')||'[]').filter(row=>row.classId==='fixture-class')} wordPacks={[]} packQuizzes={[]} packFlashcardSets={[]} studioActivities={[{id:'fixture-activity',title:'Reusable vocabulary',format:'multiple_choice'}]} homeworkTrackDrafts={[]} rosterSize={2} rosterNames={[{studentId:'maya',displayName:'Maya'},{studentId:'leo',displayName:'Leo'}]} completions={[]}/>
+</div>}
 const role=new URLSearchParams(location.search).get('role')||'plus';
 async function mount(){const root=createRoot(document.getElementById('root'));let view;try{const page=location.pathname.includes('assessment-results')?Assessment:location.pathname.includes('homework-collection-results')?Collection:location.pathname.includes('homework-template-results')?Template:Writing;view=await page({params:Promise.resolve({classId:'fixture-class',homeworkId:'fixture-homework'})});}catch(e){view=<main role="alert">Access denied or missing record</main>;}root.render(<TeacherSecureShell userEmail="synthetic@example.invalid" teacherTier={role==='plus'||role==='admin'?'plus':'light'} teacherBeta={role==='beta'} isAdmin={role==='admin'}>{view}</TeacherSecureShell>);}
-void mount();
+if(location.pathname.endsWith('/authoring'))createRoot(document.getElementById('root')).render(<Authoring/>);else void mount();
 `);
 const aliases={"next/link":"link","next/navigation":"navigation","next/cache":"cache","server-only":"empty","@/components/classroom-tools/TeacherToolkitFloat":"toolkit","@/lib/auth/request-auth":"auth","@/lib/data/teacher-classes":"data","@/lib/data/class-homework":"data","@/lib/data/homework-collection-attempts":"data","@/lib/data/homework-collection-speaking-recordings":"data","@/lib/data/homework-template-submissions":"data","@/lib/data/homework-writing-submissions":"data","@/lib/data/assessment-attempts":"data","@/lib/homework-journey/diagnostics":"beacon","@/lib/actions/homework-collection-review":"actions","@/lib/actions/homework-template-review":"actions","@/lib/actions/assessment-speaking-review":"actions"};
 const contents={
@@ -25,7 +34,7 @@ const contents={
  cache:`export function unstable_noStore(){}`,
  empty:`export {}`,
  toolkit:`export function TeacherToolkitFloat(){return null}`,
- beacon:`export function HomeworkJourneyOpenedBeacon(){return null}`,
+ beacon:`export function HomeworkJourneyOpenedBeacon(){return null}export function recordHomeworkJourneyEvent(){}`,
  auth:`export async function getRequestAuth(){const role=new URLSearchParams(location.search).get('role')||'plus';return {user:role==='anonymous'?null:{id:role==='foreign'?'foreign':'fixture-owner',app_metadata:{role:role==='student'?'student':'teacher',teacher_tier:role==='plus'||role==='admin'?'plus':'light',teacher_experience:role==='beta'?'beta':undefined,admin:role==='admin'}}}}`,
  actions:`function save(kind,input){window.__fixtureCalls??=[];window.__fixtureCalls.push({kind,input});return new URLSearchParams(location.search).get('fail')==='1'?{ok:false,error:'Synthetic save failure'}:{ok:true,reviewedAt:'2026-12-28T01:00:00Z'}}export async function saveHomeworkCollectionReview(input){return save('collection',input)} export async function saveHomeworkTemplateReview(input){return save('template',input)} export async function saveAssessmentSpeakingReview(input){return save('assessment',input)}`,
  data:`
@@ -46,6 +55,20 @@ const contents={
  export async function listAssessmentResultsForTeacher(){const part=listAssessmentParts(PRIMARY_A2_ASSESSMENT_PILOT)[0]; const ids=assessmentPartItemIds(part);const responses={[part.id]:{[ids[0]]:ids[0]}};const p=assessmentProgress(PRIMARY_A2_ASSESSMENT_PILOT,responses);return all.slice(0,4).map((r,i)=>({...r,status:i===3?'in_progress':'submitted',responses,answered:p.answered,itemTotal:p.total,correct:p.correct,objectiveTotal:p.objectiveTotal,recordings:[{id:'audio-'+r.studentId,partId:'speaking-part-1',responseId:'fixture-response',durationMs:5000,url:''}],speakingReview:i===0?{scores:{'speaking-part-1':4,'speaking-part-2':3,'speaking-part-3':4},feedback:'Good work!',reviewedAt:date}:null,updatedAt:date,submittedAt:i===3?null:date}))};
  `,
 };
+aliases['@/lib/actions/class-homework']='authoring-actions';
+aliases['@/lib/actions/lesson-delivery']='authoring-actions';
+contents['authoring-actions']=`
+const key='fixture-authoring';
+const read=()=>JSON.parse(localStorage.getItem(key)||'[]');
+function call(name,input){window.__fixtureCalls??=[];window.__fixtureCalls.push({name,input});const fault=sessionStorage.getItem('authoring-fail');sessionStorage.removeItem('authoring-fail');if(fault==='throw')throw Error('Synthetic connection lost');if(fault)return {ok:false,error:'Synthetic save failure'};return null;}
+function create(input){const rows=read(),id=input.creationKey||crypto.randomUUID();let homework=rows.find(row=>row.id===id);if(!homework){homework={id,classId:input.classId,teacherId:'fixture-owner',title:input.title||'New homework',instructions:input.instructions||'',dueAt:input.dueAt||null,status:input.status||'draft',payload:input.payload||{type:'external_note',body:'Complete this homework.'},assignedAt:null,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),targetStudentIds:null};rows.push(homework);localStorage.setItem(key,JSON.stringify(rows));}return {ok:true,homework};}
+export async function createClassHomework(input){return call('create',input)||create(input)}
+export async function assignStudioActivityAsHomework(input){return call('bank',input)||create({...input,payload:{type:'studio_activity',activityId:input.activityId,title:'Reusable vocabulary',format:'multiple_choice',screenCount:1,pack:{},frozenAt:new Date().toISOString()}})}
+export async function saveClassHomework(input){const failure=call('save',input);if(failure)return failure;const rows=read(),homework=rows.find(row=>row.id===input.homeworkId);Object.assign(homework,input);if(input.source)homework.payload={type:'studio_activity',activityId:input.source.activityId,title:'Reusable vocabulary',format:'multiple_choice',screenCount:1,pack:{},frozenAt:new Date().toISOString()};delete homework.homeworkId;delete homework.source;localStorage.setItem(key,JSON.stringify(rows));return {ok:true,homework}}
+export async function deleteClassHomework(){return {ok:false,error:'Not part of this fixture'}}
+export async function getReleasedLessonHomework(){return {ok:true,steps:[{id:'fixture-step',title:'Lesson vocabulary recall',minutes:5,instructions:'Recall these words before looking at the answers.',previewPath:'/teacher/classes/fixture-class/released-preview'}]}}
+export async function assignReleasedLessonHomework(input){const failure=call('lesson',input);if(failure)return failure;const result=create({classId:'fixture-class',title:'Lesson vocabulary recall',status:'assigned',creationKey:'fixture-release-step',payload:{type:'external_note',body:'Recall these words.'}});return {ok:true,homeworkId:result.homework.id}}
+`;
 await build({entryPoints:[entry],outdir:out,entryNames:"fixture",bundle:true,format:"esm",jsx:"automatic",nodePaths:[path.join(web,"node_modules")],tsconfig:path.join(web,"tsconfig.json"),define:{"process.env.NODE_ENV":'"development"'},loader:{".woff2":"empty",".png":"dataurl",".mp3":"empty",".webp":"dataurl"},plugins:[{name:"synthetic-only",setup(b){
  b.onResolve({filter:/^\/resources\//},args=>({path:args.path,external:true}));
  b.onResolve({filter:/.*/},args=>{const alias=aliases[args.path];if(alias)return {path:alias,namespace:"fixture"};});

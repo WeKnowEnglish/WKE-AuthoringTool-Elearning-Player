@@ -13,6 +13,7 @@ import { reserveTeacherClassroomWindow } from "@/lib/virtual-classroom/teacher-w
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
 import { classLaunchPresentation, type ClassLaunchAction } from "@/lib/teacher/class-launch-presentation";
 import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
+import hubStyles from "./class-hub/ClassHub.module.css";
 
 type Props = {
   classId: string;
@@ -22,8 +23,8 @@ type Props = {
 };
 type HostMode = "early" | "live" | "extra";
 type RoomWindow = ReturnType<typeof reserveTeacherClassroomWindow>;
-const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-900 disabled:opacity-50";
-const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal-700 bg-white px-4 py-2.5 text-sm font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50";
+const primary = hubStyles.launchPrimary;
+const secondary = hubStyles.launchSecondary;
 
 export function VirtualClassroomClassPanel({ classId, archived, activeSession, readyLessons = [] }: Props) {
   const router = useRouter();
@@ -167,34 +168,34 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
   return (
     <TeacherPanel className="!p-5 sm:!p-7">
       <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-5">
-        <div aria-hidden className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-800 sm:flex">
+        <div aria-hidden className={`hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl sm:flex ${hubStyles.launchIcon}`}>
           <Laptop size={36} strokeWidth={2.1} />
         </div>
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{archived ? "Past class" : "Ready to teach?"}</h2>
-            <span role="status" className="inline-flex max-w-full items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
+            <h2 className={`text-2xl font-bold tracking-tight sm:text-3xl ${hubStyles.launchTitle}`}>{archived ? "Past class" : "Ready to teach?"}</h2>
+            <span role="status" data-state={checkError ? "error" : liveState?.classPhase === "prep" && !archived ? "warning" : model.active && liveState?.classPhase === "live" ? "success" : "default"} className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${hubStyles.statusPill}`}>
               <CalendarDays size={16} aria-hidden className="shrink-0" />{model.label}
             </span>
           </div>
-          {archived ? <p className="text-sm text-slate-600">View past work or restore the class in Options before teaching again.</p> : <>
-            {liveState?.occurrenceLabel ? <p className="text-sm text-slate-700">{liveState.occurrenceLabel}</p> : null}
-            {liveState?.classPhase === "prep" && !checkError ? <p className="text-sm font-medium text-amber-800">Teacher preparation only. Students cannot join yet.</p>
-              : !checkError && (liveState?.canStudentEnterWaiting || liveState?.canStudentEnterLive) ? <p className="text-sm font-medium text-teal-800">Students can see this class and join now.</p>
-              : liveState?.phase === "idle" && liveState.waitingOpensAt && !checkError ? <p className="text-sm text-slate-600">
+          {archived ? <p className={`text-sm ${hubStyles.muted}`}>View past work or restore the class in Options before teaching again.</p> : <>
+            {liveState?.occurrenceLabel ? <p className={`text-sm ${hubStyles.foreground}`}>{liveState.occurrenceLabel}</p> : null}
+            {liveState?.classPhase === "prep" && !checkError ? <p className={`text-sm font-medium ${hubStyles.warningText}`}>Teacher preparation only. Students cannot join yet.</p>
+              : !checkError && (liveState?.canStudentEnterWaiting || liveState?.canStudentEnterLive) ? <p className={`text-sm font-medium ${hubStyles.successText}`}>Students can see this class and join now.</p>
+              : liveState?.phase === "idle" && liveState.waitingOpensAt && !checkError ? <p className={`text-sm ${hubStyles.muted}`}>
                   Waiting opens {new Date(liveState.waitingOpensAt).toLocaleString()}
                   {liveState.autoLiveAt ? ` · Auto-live ${new Date(liveState.autoLiveAt).toLocaleString()}` : ""}
                 </p> : null}
-            {!checkError && model.active && liveState?.joinCode ? <p className="text-sm text-slate-700">
-              Live session code <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold">{liveState.joinCode}</span>
+            {!checkError && model.active && liveState?.joinCode ? <p className={`text-sm ${hubStyles.foreground}`}>
+              Live session code <span className={`rounded px-2 py-0.5 font-mono font-semibold ${hubStyles.liveCode}`}>{liveState.joinCode}</span>
               {boundLessonTitle ? <> · Lesson <span className="font-semibold">{boundLessonTitle}</span></> : null}
             </p> : null}
-            {checkError ? <p role="alert" className="text-sm text-red-700">{checkError} No new room has been started.</p> : null}
+            {checkError ? <p role="alert" className={`text-sm ${hubStyles.errorText}`}>{checkError} No new room has been started.</p> : null}
             <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-              {!model.active && liveState && !checkError ? <label className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
+              {!model.active && liveState && !checkError ? <label className={`min-w-0 flex-1 text-sm font-semibold ${hubStyles.foreground}`}>
                 Today&apos;s lesson (optional)
                 <select value={selectedLessonId} disabled={busy || checking} onChange={event => setSelectedLessonId(event.target.value)}
-                  className="mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900">
+                  className={`mt-1 block min-h-11 w-full min-w-0 rounded-xl px-3 py-2 text-sm font-normal ${hubStyles.input}`}>
                   <option value="">No lesson selected</option>
                   {readyLessons.map(lesson => <option key={lesson.id} value={lesson.id}>{lesson.title} ({lesson.steps.length} step{lesson.steps.length === 1 ? "" : "s"})</option>)}
                 </select>
@@ -209,13 +210,13 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
                 </button> : null}
               </div>
             </div>
-            {model.secondary?.action === "early" && liveState?.phase === "idle" ? <p className="text-xs text-slate-600">Prepare room is for the teacher only until the scheduled waiting window.</p> : null}
+            {model.secondary?.action === "early" && liveState?.phase === "idle" ? <p className={`text-xs ${hubStyles.muted}`}>Prepare room is for the teacher only until the scheduled waiting window.</p> : null}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href={classHubTabHref(classId, "schedule")} className="text-sm font-semibold text-teal-800 underline underline-offset-4">Schedule a class</Link>
-              {!model.active && model.primary?.action === "live" ? <button type="button" disabled={busy || checking} onClick={() => setConfirmExtra(true)} className="text-sm font-medium text-slate-600 underline">Start an unscheduled class instead</button> : null}
+              <Link href={classHubTabHref(classId, "schedule")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Schedule a class</Link>
+              {!model.active && model.primary?.action === "live" ? <button type="button" disabled={busy || checking} onClick={() => setConfirmExtra(true)} className={`text-sm font-medium underline ${hubStyles.muted}`}>Start an unscheduled class instead</button> : null}
             </div>
-            {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
-            {opened ? <p role="status" className="text-sm text-teal-800">Classroom opened in its own window. Keep working here.</p> : null}
+            {error ? <p role="alert" className={`text-sm ${hubStyles.errorText}`}>{error}</p> : null}
+            {opened ? <p role="status" className={`text-sm ${hubStyles.successText}`}>Classroom opened in its own window. Keep working here.</p> : null}
           </>}
         </div>
       </div>

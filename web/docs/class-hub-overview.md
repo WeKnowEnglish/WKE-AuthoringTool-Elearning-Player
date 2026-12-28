@@ -50,3 +50,20 @@ the three failures in `class-lessons/session-release-access.test.ts` reproduce
 unchanged on pre-patch native-classroom commit 0fa14bc7 and return
 "Not authorized." This existing backend/mock discrepancy was not modified by
 the class management work.
+
+## Existing teacher theme integration
+
+The class launchpad and previously existing class subviews now consume the same
+contrast mode and accent tint as the teacher workspace. No additional store or
+setting was introduced. The scoped `data-class-hub` adapter covers the class
+panels' previous fixed palette while leaving learner preview surfaces and
+unrelated teacher tools unchanged. Warning/error/success retain their semantic
+meaning independently of the selected tint; keyboard focus is accent-aware.
+The global teacher rail is outside this patch.
+
+With the same synthetic fixture, run `node scripts/check-class-hub-theme.mjs`.
+The browser exercises the actual Settings control across all four modes and four
+tints (16 combinations), verifies all four tint surfaces differ per mode and
+checks text contrast, persisted preferences on navigation and reload, legacy
+forms/primary controls, semantic status colors, and mobile role affordances.
+The suite does not use hosted credentials or mutate shared data.

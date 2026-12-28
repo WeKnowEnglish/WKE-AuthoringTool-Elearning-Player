@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import styles from "./ClassHub.module.css";
+import "./class-hub-theme.css";
 import { ArchiveClassButton } from "@/components/teacher/ArchiveClassButton";
 import { RenameClassButton } from "@/components/teacher/class-hub/RenameClassButton";
 import { ClassHubHistoryOverlay } from "@/components/teacher/class-hub/ClassHubHistoryOverlay";
@@ -200,7 +201,7 @@ export function TeacherClassHubClient({
   };
 
   return (
-    <div className={styles.hub}>
+    <div className={styles.hub} data-class-hub>
       <header className={styles.header}>
         <div className={styles.identity}>
           <Link href={overview ? "/teacher/classes" : classHref} className={styles.backLink}>
@@ -228,7 +229,7 @@ export function TeacherClassHubClient({
           <details className={styles.options} ref={optionsRef}>
             <summary aria-label="Class options"><MoreHorizontal size={22} aria-hidden /> Options</summary>
             <div className={styles.optionsPanel}>
-              <p className="text-xs text-slate-600">Class enrollment code <span className="font-mono font-bold">{joinCode}</span></p>
+              <p className={`text-xs ${styles.muted}`}>Class enrollment code <span className="font-mono font-bold">{joinCode}</span></p>
               {permissions.settings ? <Link href={classHubTabHref(classId, "settings")} className={styles.optionsLink}>Student classroom settings</Link> : null}
               <RenameClassButton classId={classId} title={title} disabled={archived} />
               <button type="button" onClick={() => { if (optionsRef.current) optionsRef.current.open = false; setHistoryOpen(true); }} className={styles.optionsLink}>Class history</button>
@@ -238,7 +239,7 @@ export function TeacherClassHubClient({
         </div>
         {copyError ? <div role="alert" className={styles.copyError}>
           <p>Clipboard access was blocked. Copy the enrollment link manually.</p>
-          <input aria-label="Class enrollment link" readOnly value={copyError} onFocus={event => event.target.select()} className="min-w-0 w-full rounded border p-2 text-sm" />
+          <input aria-label="Class enrollment link" readOnly value={copyError} onFocus={event => event.target.select()} className={`min-w-0 w-full rounded p-2 text-sm ${styles.input}`} />
         </div> : null}
         <span className="sr-only" role="status">{codeCopied ? "Class enrollment invitation copied" : ""}</span>
       </header>
@@ -249,14 +250,14 @@ export function TeacherClassHubClient({
 
       {overview ? <>
         {archived ? <TeacherPanel className="!p-5">
-          <h2 className="text-xl font-bold text-slate-900">Archived class</h2>
-          <p className="mt-1 text-sm text-slate-600">View past class work. Restore the class in Options when you are ready to teach or invite students again.</p>
+          <h2 className={`text-xl font-bold ${styles.launchTitle}`}>Archived class</h2>
+          <p className={`mt-1 text-sm ${styles.muted}`}>View past class work. Restore the class in Options when you are ready to teach or invite students again.</p>
         </TeacherPanel> : permissions.betaLaunch && liveAction ? <TeacherPanel className="!p-5 sm:!p-7">
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
-            <span className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-800 sm:flex" aria-hidden><Laptop size={36} strokeWidth={2.1} /></span>
+            <span className={`hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl sm:flex ${styles.launchIcon}`} aria-hidden><Laptop size={36} strokeWidth={2.1} /></span>
             <div className="min-w-0 flex-1 space-y-3">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Ready to teach?</h2>
-              <p className="text-sm text-slate-600">Up to three enrolled students can join. Open or resume your class, then choose an activity together.</p>
+              <h2 className={`text-2xl font-bold tracking-tight sm:text-3xl ${styles.launchTitle}`}>Ready to teach?</h2>
+              <p className={`text-sm ${styles.muted}`}>Up to three enrolled students can join. Open or resume your class, then choose an activity together.</p>
               {liveAction}
             </div>
           </div>

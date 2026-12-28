@@ -382,7 +382,7 @@ function StatusPill({ status }: { status: ClassHomework["status"] }) {
         ? "bg-neutral-200 text-neutral-700"
         : "bg-amber-100 text-amber-900";
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${styles}`}>
+    <span data-class-state={status === "assigned" ? "success" : undefined} className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${styles}`}>
       {status}
     </span>
   );

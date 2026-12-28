@@ -221,6 +221,7 @@ export function CreateLessonTab({
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-neutral-900">{lesson.title}</h3>
                     <span
+                      data-class-state={lesson.status === "ready" ? "success" : undefined}
                       className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                         lesson.status === "ready"
                           ? "bg-teal-100 text-teal-900"

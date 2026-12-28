@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { TeacherPanel } from '@/components/teacher/workspace/TeacherWorkspaceUI';
 import styles from '@/components/teacher/workspace/TeacherWorkspace.module.css';
+import hubStyles from '@/components/teacher/class-hub/ClassHub.module.css';
 import { useRouter } from 'next/navigation';
 import { betaLiveRequest } from './api';
 import type { BetaLiveSession } from '@/lib/beta-live/types';
@@ -25,7 +26,7 @@ export function StartBetaLive({ classId, classes = [], compact = false }: {
         {classes.map((classroom) => <option key={classroom.id} value={classroom.id}>{classroom.title}</option>)}
       </select>
     </label> : null}
-    <button type="button" className={styles.primaryAction} disabled={busy} onClick={async () => {
+    <button type="button" className={compact ? hubStyles.launchPrimary : styles.primaryAction} disabled={busy} onClick={async () => {
       if (busyRef.current) return;
       busyRef.current = true;
       const roomWindow = reserveTeacherClassroomWindow(selectedClassId || 'beta-general');
@@ -36,7 +37,7 @@ export function StartBetaLive({ classId, classes = [], compact = false }: {
       } catch (e) { roomWindow.cancel(); setError((e as Error).message); }
       finally { busyRef.current = false; setBusy(false); }
     }}>{busy ? 'Opening…' : compact ? 'Start or resume class' : selectedClassId ? 'Start or resume video lesson' : 'Start or resume live session'}</button>
-    {error && <p role="alert" className="mt-3 text-red-800">{error}</p>}
-    {opened ? <p role="status" className="mt-2 text-sm">Classroom opened in its own window. Keep working here.</p> : null}
+    {error && <p role="alert" className={`mt-3 ${compact ? hubStyles.errorText : "text-red-800"}`}>{error}</p>}
+    {opened ? <p role="status" className={`mt-2 text-sm ${compact ? hubStyles.successText : ""}`}>Classroom opened in its own window. Keep working here.</p> : null}
   </TeacherPanel>;
 }

@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "reviewedThroughMigration": "20261008181637",
+  "reviewedThroughMigration": "20261228130000",
+  "reviewEvidence": "docs/database/migration-review-20261228.md",
+  "reviewScope": "Reviewed source migrations and runtime consumers; deployment parity is separately blocked where linked migrations are missing or divergent.",
   "scope": "Learning-critical public objects plus storage and realtime policy surfaces for the first 100 active students.",
   "objects": [
     {
@@ -1962,6 +1964,568 @@
       "usage": "schema-reviewed; feature rollout pending",
       "callSites": [
         "supabase/migrations/159_teacher_account_lifecycle.sql"
+      ]
+    },
+    {
+      "name": "public.teacher_beta_signup_ready",
+      "kind": "function",
+      "journeys": [
+        "identity"
+      ],
+      "owner": "Teacher signup readiness",
+      "sensitivity": "Boolean policy availability",
+      "authority": "Trusted enrollment action",
+      "migration": "supabase/migrations/20261025090000_teacher_beta_signup.sql",
+      "relationships": [],
+      "access": "Public boolean only; anon/authenticated/service_role execute",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/actions/teacher-beta.ts",
+        "lib/actions/teacher-beta-test-account.ts"
+      ]
+    },
+    {
+      "name": "public.initialize_teacher_beta_signup",
+      "kind": "function",
+      "journeys": [
+        "identity"
+      ],
+      "owner": "One-time teacher beta account lifecycle",
+      "sensitivity": "Role/approval metadata and admin audit",
+      "authority": "Auth trigger; only new opt-in/confirmed pending teacher, stale metadata protection",
+      "migration": "supabase/migrations/20261025090000_teacher_beta_signup.sql",
+      "relationships": [
+        "auth.users trigger"
+      ],
+      "access": "Trigger only, browser execute revoked",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/actions/teacher-beta.ts",
+        "lib/actions/teacher-beta-test-account.ts"
+      ]
+    },
+    {
+      "name": "public.approve_verified_teacher_beta",
+      "kind": "function",
+      "journeys": [
+        "identity"
+      ],
+      "owner": "One-time teacher beta account lifecycle",
+      "sensitivity": "Role/approval metadata and admin audit",
+      "authority": "Auth trigger; only new opt-in/confirmed pending teacher, stale metadata protection",
+      "migration": "supabase/migrations/20261203010000_teacher_beta_confirmation_persistence.sql",
+      "relationships": [
+        "auth.users trigger"
+      ],
+      "access": "Trigger only, browser execute revoked",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/actions/teacher-beta.ts",
+        "lib/actions/teacher-beta-test-account.ts"
+      ]
+    },
+    {
+      "name": "public.is_teacher_beta",
+      "kind": "function",
+      "journeys": [
+        "identity",
+        "learning-progress"
+      ],
+      "owner": "Beta shared curriculum restrictions",
+      "sensitivity": "Current account tier metadata",
+      "authority": "Current auth.uid()",
+      "migration": "supabase/migrations/20261025090000_teacher_beta_signup.sql",
+      "relationships": [
+        "restrictive curriculum/media/voice RLS"
+      ],
+      "access": "Authenticated execute for current-account check (no shared write entitlement)",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/auth/roles.ts",
+        "supabase/migrations/20261025090000_teacher_beta_signup.sql"
+      ]
+    },
+    {
+      "name": "public.beta_live_sessions",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Beta legacy sessions",
+      "sensitivity": "Classroom metadata, participant identifiers or student responses",
+      "authority": "Fresh approved teacher metadata and authenticated leased student seat",
+      "migration": "supabase/migrations/20261204010000_beta_live_classroom.sql",
+      "relationships": [
+        "teacher_id -> auth.users; activity_id -> studio_activities"
+      ],
+      "access": "RLS authenticated SELECT only; commands serialize and enforce access; service role direct access.",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "lib/beta-live/class-sessions.ts"
+      ]
+    },
+    {
+      "name": "public.beta_live_seats",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Beta student admission",
+      "sensitivity": "Classroom metadata, participant identifiers or student responses",
+      "authority": "Fresh approved teacher metadata and authenticated leased student seat",
+      "migration": "supabase/migrations/20261204010000_beta_live_classroom.sql",
+      "relationships": [
+        "session_id -> beta_live_sessions; user_id -> auth.users"
+      ],
+      "access": "Service-role direct access only; approved command RPC grants seat.",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "lib/beta-live/class-sessions.ts"
+      ]
+    },
+    {
+      "name": "public.beta_live_responses",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Beta private answers",
+      "sensitivity": "Classroom metadata, participant identifiers or student responses",
+      "authority": "Fresh approved teacher metadata and authenticated leased student seat",
+      "migration": "supabase/migrations/20261204010000_beta_live_classroom.sql",
+      "relationships": [
+        "session_id -> beta_live_sessions; user_id -> auth.users"
+      ],
+      "access": "RLS authenticated SELECT only; commands serialize and enforce access; service role direct access.",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "lib/beta-live/class-sessions.ts"
+      ]
+    },
+    {
+      "name": "public.beta_live_teacher",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Legacy Beta admission and command authority",
+      "sensitivity": "Room metadata, seats and private responses",
+      "authority": "Current auth.uid(), approved Light Beta teacher; invitation/lease; three-student cap; owner commands",
+      "migration": "supabase/migrations/20261204010000_beta_live_classroom.sql",
+      "relationships": [
+        "beta_live_sessions",
+        "beta_live_seats",
+        "beta_live_responses"
+      ],
+      "access": "Authenticated execute, anon/public revoked; SECURITY DEFINER fixed search_path",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "lib/classroom-resources/access.ts"
+      ]
+    },
+    {
+      "name": "public.beta_live_access",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Legacy Beta admission and command authority",
+      "sensitivity": "Room metadata, seats and private responses",
+      "authority": "Current auth.uid(), approved Light Beta teacher; invitation/lease; three-student cap; owner commands",
+      "migration": "supabase/migrations/20261204010000_beta_live_classroom.sql",
+      "relationships": [
+        "beta_live_sessions",
+        "beta_live_seats",
+        "beta_live_responses"
+      ],
+      "access": "Authenticated execute, anon/public revoked; SECURITY DEFINER fixed search_path",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "lib/classroom-resources/access.ts"
+      ]
+    },
+    {
+      "name": "public.beta_live_command",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Legacy Beta admission and command authority",
+      "sensitivity": "Room metadata, seats and private responses",
+      "authority": "Current auth.uid(), approved Light Beta teacher; invitation/lease; three-student cap; owner commands",
+      "migration": "supabase/migrations/20261204010000_beta_live_classroom.sql",
+      "relationships": [
+        "beta_live_sessions",
+        "beta_live_seats",
+        "beta_live_responses"
+      ],
+      "access": "Authenticated execute, anon/public revoked; SECURITY DEFINER fixed search_path",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "lib/classroom-resources/access.ts"
+      ]
+    },
+    {
+      "name": "public.beta_live_quick_tool",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery"
+      ],
+      "owner": "Legacy Beta classroom timer and picker",
+      "sensitivity": "Participant UUIDs, timer and picker state",
+      "authority": "Current active owning approved Beta teacher; active leased participant selection",
+      "migration": "supabase/migrations/20261222010000_beta_live_quick_tools.sql",
+      "relationships": [
+        "beta_live_sessions",
+        "beta_live_seats"
+      ],
+      "access": "Authenticated execute, anon/public revoked; locked active session and SECURITY DEFINER fixed search_path",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/beta-live/route.ts",
+        "components/beta-live/BetaLiveClassroom.tsx"
+      ],
+      "rollout": "Source migration reviewed; shared database lacks this RPC and four columns. Ordinary Beta path reachable; deployment parity blocker until scoped migration or separately verified retirement. Linked audit must report missing object."
+    },
+    {
+      "name": "public.student_registration_limits",
+      "kind": "table",
+      "journeys": [
+        "identity"
+      ],
+      "owner": "Student signup abuse prevention",
+      "sensitivity": "Opaque expiring quota bucket keys, no credentials or raw IP",
+      "authority": "Trusted student signup server; atomic client/username upsert",
+      "migration": "supabase/migrations/20261207010000_student_registration_limits.sql",
+      "relationships": [
+        "student registration frontend"
+      ],
+      "access": "Service role only; table RLS; SECURITY DEFINER fixed search_path; input format constrained",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/actions/student-auth.ts"
+      ]
+    },
+    {
+      "name": "public.consume_student_registration_limits",
+      "kind": "function",
+      "journeys": [
+        "identity"
+      ],
+      "owner": "Student signup abuse prevention",
+      "sensitivity": "Opaque expiring quota bucket keys, no credentials or raw IP",
+      "authority": "Trusted student signup server; atomic client/username upsert",
+      "migration": "supabase/migrations/20261207010000_student_registration_limits.sql",
+      "relationships": [
+        "student registration frontend"
+      ],
+      "access": "Service role only; table RLS; SECURITY DEFINER fixed search_path; input format constrained",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/actions/student-auth.ts"
+      ]
+    },
+    {
+      "name": "public.admin_audit_log",
+      "kind": "table",
+      "journeys": [
+        "diagnostics",
+        "identity",
+        "class-membership"
+      ],
+      "owner": "Audited account and class history",
+      "sensitivity": "Private account identifiers, teacher email, display name/class metadata",
+      "authority": "Auth and enrollment triggers and authorized administrators",
+      "migration": "supabase/migrations/20261207020000_account_history.sql",
+      "relationships": [
+        "auth.users",
+        "class_enrollments",
+        "teacher_classes"
+      ],
+      "access": "History access is existing protected admin surface; new triggers are browser-execute revoked",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/admin/audit-log.ts",
+        "lib/data/admin-history.ts"
+      ]
+    },
+    {
+      "name": "public.classroom_resources",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "learning-progress"
+      ],
+      "owner": "Native teacher documents/decks",
+      "sensitivity": "Teacher/learner authored content or selection metadata",
+      "authority": "Current permitted room reader; owner-only selection; CAS on room/content revisions",
+      "migration": "supabase/migrations/20261227010000_classroom_resources.sql",
+      "relationships": [
+        "teacher_id -> auth.users"
+      ],
+      "access": "RLS enabled and direct browser grants revoked; service role only; uses table select/insert only",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/classroom-resources/route.ts",
+        "lib/classroom-resources/access.ts"
+      ]
+    },
+    {
+      "name": "public.classroom_resource_rooms",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "learning-progress"
+      ],
+      "owner": "Active room resource and slide selection",
+      "sensitivity": "Teacher/learner authored content or selection metadata",
+      "authority": "Current permitted room reader; owner-only selection; CAS on room/content revisions",
+      "migration": "supabase/migrations/20261227010000_classroom_resources.sql",
+      "relationships": [
+        "resource_id -> classroom_resources; room_id scoped in API"
+      ],
+      "access": "RLS enabled and direct browser grants revoked; service role only; uses table select/insert only",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/classroom-resources/route.ts",
+        "lib/classroom-resources/access.ts"
+      ]
+    },
+    {
+      "name": "public.classroom_resource_uses",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "learning-progress"
+      ],
+      "owner": "Previously selected room resources for in-flight writes",
+      "sensitivity": "Teacher/learner authored content or selection metadata",
+      "authority": "Current permitted room reader; owner-only selection; CAS on room/content revisions",
+      "migration": "supabase/migrations/20261227010000_classroom_resources.sql",
+      "relationships": [
+        "room_id -> classroom_resource_rooms; resource_id -> classroom_resources"
+      ],
+      "access": "RLS enabled and direct browser grants revoked; service role only; uses table select/insert only",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/classroom-resources/route.ts",
+        "lib/classroom-resources/access.ts"
+      ]
+    },
+    {
+      "name": "public.classroom_standalone_memberships",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Durable native standalone admission",
+      "sensitivity": "Session and Auth identity, expiry/revocation",
+      "authority": "Current account, exact invitation, active native room; owning host can revoke",
+      "migration": "supabase/migrations/20261228100000_native_standalone_classroom_memberships.sql",
+      "relationships": [
+        "session_id -> class_sessions; user_id -> auth.users"
+      ],
+      "access": "RLS enabled, service-role select/insert/update; no raw browser roster",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/virtual-classroom/server/standalone-membership.ts",
+        "lib/virtual-classroom/server/runtime-access.ts"
+      ]
+    },
+    {
+      "name": "public.admit_standalone_classroom_member",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Durable standalone room membership operations",
+      "sensitivity": "Session, admission and Auth identity",
+      "authority": "Trusted server verifies current account/owner; SQL checks exact session, marker, lifecycle or owner",
+      "migration": "supabase/migrations/20261228100000_native_standalone_classroom_memberships.sql",
+      "relationships": [
+        "classroom_standalone_memberships",
+        "class_sessions"
+      ],
+      "access": "Service role only; fixed search_path SECURITY DEFINER",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/virtual-classroom/server/standalone-membership.ts"
+      ]
+    },
+    {
+      "name": "public.has_standalone_classroom_member",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Durable standalone room membership operations",
+      "sensitivity": "Session, admission and Auth identity",
+      "authority": "Trusted server verifies current account/owner; SQL checks exact session, marker, lifecycle or owner",
+      "migration": "supabase/migrations/20261228100000_native_standalone_classroom_memberships.sql",
+      "relationships": [
+        "classroom_standalone_memberships",
+        "class_sessions"
+      ],
+      "access": "Service role only; fixed search_path SECURITY DEFINER",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/virtual-classroom/server/standalone-membership.ts"
+      ]
+    },
+    {
+      "name": "public.revoke_standalone_classroom_member",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "class-membership"
+      ],
+      "owner": "Durable standalone room membership operations",
+      "sensitivity": "Session, admission and Auth identity",
+      "authority": "Trusted server verifies current account/owner; SQL checks exact session, marker, lifecycle or owner",
+      "migration": "supabase/migrations/20261228100000_native_standalone_classroom_memberships.sql",
+      "relationships": [
+        "classroom_standalone_memberships",
+        "class_sessions"
+      ],
+      "access": "Service role only; fixed search_path SECURITY DEFINER",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/virtual-classroom/server/standalone-membership.ts"
+      ]
+    },
+    {
+      "name": "public.is_current_standalone_classroom_participant",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery"
+      ],
+      "owner": "Native private topic access",
+      "sensitivity": "Current server-derived identity and membership",
+      "authority": "auth.uid() against exact private topic and current durable seat",
+      "migration": "supabase/migrations/20261228100000_native_standalone_classroom_memberships.sql",
+      "relationships": [
+        "classroom_standalone_memberships",
+        "realtime.messages"
+      ],
+      "access": "Authenticated execute; anon/public revoked; presence only for client writes",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261228100000_native_standalone_classroom_memberships.sql",
+        "lib/virtual-classroom/server/runtime-access.ts"
+      ]
+    },
+    {
+      "name": "public.teacher_conversion_events",
+      "kind": "table",
+      "journeys": [
+        "diagnostics"
+      ],
+      "owner": "Teacher conversion acquisition/activation",
+      "sensitivity": "Pseudonymous visitor cohort tags; no Auth PII in table",
+      "authority": "Server event recorder and one-time trusted Auth/teacher work triggers",
+      "migration": "supabase/migrations/20261227090000_teacher_conversion_funnel.sql",
+      "relationships": [
+        "signup_submitted baseline attribution",
+        "one event per visitor/environment/stage"
+      ],
+      "access": "RLS, service role only; constrained segment tags",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/traffic/record-conversion.ts",
+        "lib/data/teacher-conversion.ts"
+      ]
+    },
+    {
+      "name": "public.teacher_conversion_report",
+      "kind": "function",
+      "journeys": [
+        "diagnostics"
+      ],
+      "owner": "Admin-only conversion cohort summary",
+      "sensitivity": "Aggregate pseudonymous conversion counts",
+      "authority": "Authorized administrator through service client",
+      "migration": "supabase/migrations/20261227090000_teacher_conversion_funnel.sql",
+      "relationships": [
+        "teacher_conversion_events"
+      ],
+      "access": "SECURITY INVOKER, fixed search_path, service role execute only",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/data/teacher-conversion.ts"
+      ]
+    },
+    {
+      "name": "public.resource_download_events",
+      "kind": "table",
+      "journeys": [
+        "diagnostics"
+      ],
+      "owner": "Resource file delivery tracking",
+      "sensitivity": "Download event and environment classification",
+      "authority": "Trusted delivery event recorder",
+      "migration": "supabase/migrations/20261227090000_teacher_conversion_funnel.sql",
+      "relationships": [
+        "environment classification; legacy NULL retained"
+      ],
+      "access": "Existing event access unchanged; classification additive and constrained",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/lesson-plans/record-download-event.ts",
+        "lib/data/admin-traffic.ts"
+      ]
+    },
+    {
+      "name": "public.traffic_arrivals",
+      "kind": "table",
+      "journeys": [
+        "diagnostics"
+      ],
+      "owner": "Public marketing arrival tracking",
+      "sensitivity": "Historical paths and campaign tags; new validated public classifications",
+      "authority": "Public event recorder; aggregate admin report",
+      "migration": "supabase/migrations/20261228130000_public_traffic_arrival_quality.sql",
+      "relationships": [
+        "environment, source_group and traffic_kind constrained; historical NULL retained"
+      ],
+      "access": "Existing RLS preserved; classifies only new observations; no private historical labels exported by report",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/traffic/arrival/route.ts",
+        "lib/data/admin-traffic.ts"
+      ]
+    },
+    {
+      "name": "public.public_traffic_arrival_report",
+      "kind": "function",
+      "journeys": [
+        "diagnostics"
+      ],
+      "owner": "Admin marketing arrival aggregate",
+      "sensitivity": "Aggregated source/landing/campaign counts for classified browser observations",
+      "authority": "Admin service role",
+      "migration": "supabase/migrations/20261228130000_public_traffic_arrival_quality.sql",
+      "relationships": [
+        "traffic_arrivals"
+      ],
+      "access": "SECURITY INVOKER, fixed search_path, service role execute only; legacy aggregates do not include private paths",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/data/admin-traffic.ts"
       ]
     }
   ]

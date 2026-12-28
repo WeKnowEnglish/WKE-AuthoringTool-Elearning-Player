@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
+import type { TeacherThemeSelection } from "@/lib/teacher-theme";
 import { createPortal } from "react-dom";
 import { TeacherMediaLibraryBrowser } from "@/components/teacher/media/TeacherMediaLibraryBrowser";
 import {
@@ -11,6 +12,8 @@ import {
 
 type Props = {
   ownerId: string;
+  /** Opt-in only for the presentation editor, whose picker portals beyond its theme boundary. */
+  presentationTheme?: { selection: TeacherThemeSelection; vars: CSSProperties };
 };
 
 function useTeacherMediaLibrary() {
@@ -22,7 +25,7 @@ function useTeacherMediaLibrary() {
 }
 
 /** Modal shell around TeacherMediaLibraryBrowser (field pickers / MediaUrlControls). */
-export function TeacherMediaLibraryModal({ ownerId }: Props) {
+export function TeacherMediaLibraryModal({ ownerId, presentationTheme }: Props) {
   const library = useTeacherMediaLibrary();
   const owns =
     library.open &&
@@ -44,13 +47,17 @@ export function TeacherMediaLibraryModal({ ownerId }: Props) {
   return createPortal(
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4"
+      data-presentation-chrome={Boolean(presentationTheme) || undefined}
+      data-presentation-mode={presentationTheme?.selection.mode}
+      data-presentation-tint={presentationTheme?.selection.tint}
+      style={presentationTheme?.vars}
       role="dialog"
       aria-modal="true"
       aria-label="Asset library"
       onClick={() => closeTeacherMediaLibrary()}
     >
       <div
-        className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl"
+        className={(presentationTheme ? "presentation-media-panel " : "") + "flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl"}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">

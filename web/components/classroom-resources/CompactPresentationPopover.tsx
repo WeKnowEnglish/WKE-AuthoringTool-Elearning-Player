@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { usePresentationTheme } from './usePresentationTheme';
 
 type Props = {
   label: string;
@@ -18,6 +19,7 @@ type Props = {
  * overflow containers as well as the standalone prep workspace. Escape returns
  * focus to the trigger; outside clicks close without hijacking pointer focus. */
 export function CompactPresentationPopover({ label, open, onOpenChange, disabled, trigger, triggerClassName, width = 310, children }: Props) {
+  const { selection, vars } = usePresentationTheme();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -77,9 +79,9 @@ export function CompactPresentationPopover({ label, open, onOpenChange, disabled
     <button ref={triggerRef} type="button" className={triggerClassName} aria-label={label} aria-haspopup="dialog" aria-controls={open ? panelId : undefined} aria-expanded={open}
       disabled={disabled} onClick={() => { if (!open) shouldFocus.current = true; onOpenChange(!open); }}>{trigger}</button>
     {open && typeof document !== 'undefined' ? createPortal(
-      <div ref={panelRef} id={panelId} role="dialog" aria-label={label} className="fixed z-[180] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 text-slate-900 shadow-xl"
+      <div ref={panelRef} id={panelId} role="dialog" aria-label={label} className="presentation-popover fixed z-[180] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 text-slate-900 shadow-xl" data-presentation-chrome data-presentation-mode={selection.mode} data-presentation-tint={selection.tint}
         onBlur={event=>{const next=event.relatedTarget as Node | null;if(next && !panelRef.current?.contains(next) && !triggerRef.current?.contains(next)) changed.current(false);}}
-        style={position ?? { visibility: 'hidden', top: 0, left: 0, width, maxHeight: 320 }}>
+        style={{...vars,...(position ?? { visibility: 'hidden', top: 0, left: 0, width, maxHeight: 320 })}}>
         {children}
       </div>, document.body) : null}
   </>;

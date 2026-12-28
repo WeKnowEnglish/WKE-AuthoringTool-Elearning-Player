@@ -1,0 +1,133 @@
+/* Presentation authoring chrome only. Frames marked data-student-surface keep
+   authored background, text, shapes, images and the learner rendering independent. */
+[data-presentation-chrome].presentation-workspace-shell,
+[data-presentation-chrome].presentation-editor {
+  background: var(--teacher-bg);
+  color: var(--teacher-fg);
+}
+[data-presentation-chrome][data-presentation-mode="dark"],
+[data-presentation-chrome][data-presentation-mode="medium"] { color-scheme: dark; }
+[data-presentation-chrome] [data-student-surface] { color-scheme: light; }
+[data-presentation-chrome] .presentation-header,
+[data-presentation-chrome] .presentation-toolstrip {
+  background: var(--teacher-elevated);
+  border-color: var(--teacher-border);
+  color: var(--teacher-fg);
+}
+[data-presentation-chrome] .presentation-header[data-preparation-header] {
+  box-shadow: inset 0 2px var(--teacher-accent-border);
+}
+[data-presentation-chrome] .presentation-rail,
+[data-presentation-chrome] .presentation-stage-surround {
+  background: var(--teacher-panel);
+  border-color: var(--teacher-border);
+  color: var(--teacher-fg);
+}
+[data-presentation-chrome] .presentation-library-card,
+[data-presentation-chrome] .presentation-thumbnail,
+[data-presentation-chrome].presentation-popover {
+  background: var(--teacher-elevated);
+  color: var(--teacher-fg);
+  border-color: var(--teacher-border);
+}
+[data-presentation-chrome] .presentation-thumbnail[data-active="true"] {
+  background: var(--teacher-selected-bg);
+}
+[data-presentation-chrome] .presentation-thumbnail-button {
+  border-color: transparent;
+  color: var(--teacher-muted);
+}
+[data-presentation-chrome] .presentation-thumbnail-button[aria-current="page"],
+[data-presentation-chrome] .presentation-thumbnail[data-drop="true"] {
+  border-color: var(--teacher-selected-border);
+  outline: 1px solid var(--teacher-selected-border);
+}
+[data-presentation-chrome] .presentation-thumbnail-button:hover {
+  border-color: var(--teacher-accent-border);
+}
+[data-presentation-chrome] .presentation-theme-text { color: var(--teacher-fg); }
+[data-presentation-chrome] .presentation-theme-muted { color: var(--teacher-muted); }
+[data-presentation-chrome] .presentation-theme-accent { color: var(--teacher-accent); }
+[data-presentation-chrome] .presentation-theme-divider { border-color: var(--teacher-border); }
+[data-presentation-chrome] .presentation-theme-rule { background: var(--teacher-border); }
+
+.presentation-theme-button { background: #ffffff; }
+[data-presentation-chrome] .presentation-theme-button,
+[data-presentation-chrome] .presentation-resource-picker button,
+[data-presentation-chrome] .teacher-theme-chip {
+  background: var(--teacher-elevated);
+  color: var(--teacher-fg);
+  border-color: var(--teacher-border-strong);
+}
+[data-presentation-chrome] .presentation-theme-button:not(:disabled):hover,
+[data-presentation-chrome] .presentation-resource-picker button:not(:disabled):hover,
+[data-presentation-chrome] .teacher-theme-chip:not(:disabled):hover {
+  background: var(--teacher-selected-bg);
+  border-color: var(--teacher-accent-border);
+  color: var(--teacher-fg);
+}
+[data-presentation-chrome] .presentation-theme-button[aria-pressed="true"],
+[data-presentation-chrome] .presentation-theme-button[aria-expanded="true"],
+[data-presentation-chrome] .teacher-theme-chip[data-active="true"] {
+  background: var(--teacher-selected-bg);
+  border-color: var(--teacher-selected-border);
+  color: var(--teacher-fg);
+}
+[data-presentation-chrome] .presentation-theme-primary,
+[data-presentation-chrome] .presentation-resource-picker button[type="submit"] {
+  background: var(--teacher-primary-btn);
+  color: var(--teacher-primary-btn-fg);
+  border-color: var(--teacher-accent-border);
+}
+[data-presentation-chrome] .presentation-theme-primary:not(:disabled):hover,
+[data-presentation-chrome] .presentation-resource-picker button[type="submit"]:not(:disabled):hover {
+  background: color-mix(in srgb,var(--teacher-primary-btn) 90%,black);
+  color: var(--teacher-primary-btn-fg);
+}
+[data-presentation-chrome] :is(button,a,input,select,textarea):not([data-student-surface] *):focus-visible {
+  outline: 2px solid var(--teacher-accent-border);
+  outline-offset: 2px;
+}
+[data-presentation-chrome] :is(input,select,textarea):not([data-student-surface] *) {
+  background-color: var(--teacher-input);
+  color: var(--teacher-fg);
+  border-color: var(--teacher-border-strong);
+}
+[data-presentation-chrome] .presentation-snap-switch[data-active="true"] { background: var(--teacher-primary-btn); }
+[data-presentation-chrome] .presentation-snap-switch[data-active="false"] { background: var(--teacher-border-strong); }
+[data-presentation-chrome] .presentation-warning { background: var(--teacher-warn-bg); color:var(--teacher-warn-fg); border-color:var(--teacher-warn-border); }
+[data-presentation-chrome] .presentation-error { background:var(--teacher-error-bg); color:var(--teacher-error-fg); border-color:var(--teacher-error-border); }
+[data-presentation-chrome] .presentation-resource-picker :is(.text-slate-700,.text-slate-800) { color: var(--teacher-fg); }
+[data-presentation-chrome] .presentation-resource-picker .text-red-800 { color: var(--teacher-error-fg); }
+[data-presentation-chrome] :is(.teacher-theme-controls,.teacher-theme-presets) { background:var(--teacher-panel); border-color:var(--teacher-border); }
+[data-presentation-chrome] .teacher-theme-label {color:var(--teacher-muted);}
+[data-presentation-chrome] .teacher-theme-chip {border:1px solid var(--teacher-border-strong);}
+
+/* The canvas itself is the original authored surface. Only editor overlays and
+   selection geometry take teacher tint. A light outline keeps these visible
+   even when the slide uses a very dark authored background. */
+[data-presentation-chrome] .presentation-edit-canvas:focus-visible { outline: 2px solid var(--teacher-accent-border); outline-offset: 2px; }
+[data-presentation-chrome] .presentation-edit-object:not([aria-pressed="true"]):hover { outline: 1px solid var(--teacher-accent-border); }
+[data-presentation-chrome] .presentation-edit-object[aria-pressed="true"] {
+  outline: 2px solid var(--teacher-accent-border);
+  box-shadow: 0 0 0 1px white;
+}
+[data-presentation-chrome] .presentation-edit-object:focus-visible { outline: 2px solid var(--teacher-accent-border); outline-offset: 2px; }
+[data-presentation-chrome] .presentation-resize-handle { background: var(--teacher-primary-btn); border-color:white; }
+[data-presentation-chrome] .presentation-snap-guide { background: var(--teacher-accent-border); }
+
+[data-presentation-chrome] .presentation-snap-knob { background:#ffffff; }
+/* The existing media finder opts in only when launched from a slide. Generic
+   media fields retain their current appearance elsewhere on the site. */
+[data-presentation-chrome] .presentation-media-panel {
+  background:var(--teacher-elevated);
+  border-color:var(--teacher-border);
+  color:var(--teacher-fg);
+}
+[data-presentation-chrome] .presentation-media-panel :is(.bg-white,.bg-neutral-50,.bg-neutral-100) { background:var(--teacher-panel); }
+[data-presentation-chrome] .presentation-media-panel :is(.border-neutral-200,.border-neutral-300,.border-b) { border-color:var(--teacher-border); }
+[data-presentation-chrome] .presentation-media-panel :is(.text-neutral-900,.text-neutral-800) { color:var(--teacher-fg); }
+[data-presentation-chrome] .presentation-media-panel :is(.text-neutral-700,.text-neutral-600,.text-neutral-500) { color:var(--teacher-muted); }
+[data-presentation-chrome] .presentation-media-panel .text-sky-800 { color:var(--teacher-accent); }
+[data-presentation-chrome] .presentation-media-panel .text-red-700 { color:var(--teacher-error-fg); }
+[data-presentation-chrome] .presentation-media-panel :is(button,a):hover { color:var(--teacher-accent); background:var(--teacher-selected-bg); }

@@ -11,6 +11,7 @@ import {
 import type { LearningTrackPresentationElement, LearningTrackPresentationSlide } from "@/lib/learning-tracks/composition-types";
 import { PresentationElementContent } from "./PresentationElementContent";
 import { CompactPresentationPopover } from "@/components/classroom-resources/CompactPresentationPopover";
+import { usePresentationTheme } from "@/components/classroom-resources/usePresentationTheme";
 
 type Element = LearningTrackPresentationElement;
 type DragSession = {
@@ -18,7 +19,7 @@ type DragSession = {
   ids: Set<string>; startClientX: number; startClientY: number; moved: boolean; latest: Element[];
 };
 type History = { past: LearningTrackPresentationSlide[]; future: LearningTrackPresentationSlide[] };
-const tag = "inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-600 disabled:opacity-40 aria-pressed:bg-sky-100";
+const tag = "presentation-theme-button inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-md border border-slate-300 px-2 text-xs text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-600 disabled:opacity-40 aria-pressed:bg-sky-100";
 const MediaModal = lazy(() => import('@/components/teacher/media/TeacherMediaLibraryModal').then(m => ({ default: m.TeacherMediaLibraryModal })));
 const clone = <T,>(value: T): T => structuredClone(value);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -72,6 +73,7 @@ function SizeTag({ value, onChange }: { value: number; onChange: (value: number)
 export function PresentationSlideCanvasEditor({ slide, onChange }: {
   slide: LearningTrackPresentationSlide; onChange: (slide: LearningTrackPresentationSlide) => void;
 }) {
+  const { selection: theme, vars: themeVars } = usePresentationTheme();
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragSession | null>(null);
   const current = useRef(slide);
@@ -244,7 +246,7 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
     if (next === all) setNotice('Separate the selected objects a little before distributing.'); else { setNotice(''); save(next); }
   }
 
-  return <div className="flex h-full min-h-0 min-w-0 flex-col bg-slate-100"
+  return <div data-presentation-chrome data-presentation-mode={theme.mode} data-presentation-tint={theme.tint} style={themeVars} className="presentation-editor flex h-full min-h-0 min-w-0 flex-col bg-slate-100"
     onKeyDown={event => {
       if ((event.target as HTMLElement).closest('input, textarea, select')) return;
       const modifier = event.ctrlKey || event.metaKey;
@@ -262,12 +264,12 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
         save(movePresentationElements(currentElements(), selectedIds, event.key === 'ArrowLeft' ? -delta : event.key === 'ArrowRight' ? delta : 0, event.key === 'ArrowUp' ? -delta : event.key === 'ArrowDown' ? delta : 0).elements);
       }
     }}>
-    <div className="flex shrink-0 flex-wrap items-center justify-center gap-1 border-b border-slate-200 bg-white px-2 py-1.5" data-slide-editor-toolbar>
+    <div className="presentation-toolstrip flex shrink-0 flex-wrap items-center justify-center gap-1 border-b border-slate-200 px-2 py-1.5" data-slide-editor-toolbar>
       <span className="sr-only" title="Shift-click to select multiple objects. Double-click text to edit. Arrow keys move selected objects.">{slide.title}</span>
       <div role="toolbar" aria-label="Insert slide objects" className="flex flex-wrap items-center justify-center gap-1">
         <button type="button" className={tag} disabled={!historyAvailability.undo} title="Undo (Ctrl+Z)" aria-label="Undo" onClick={undo}><Undo2 size={14}/></button>
         <button type="button" className={tag} disabled={!historyAvailability.redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo" onClick={redo}><Redo2 size={14}/></button>
-        <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden/>
+        <span className="presentation-theme-rule mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden/>
         <button type="button" className={tag} disabled={elements.length >= limit} onClick={()=>add('text')}><Type size={14}/>Text</button>
         <CompactPresentationPopover label="Insert shape" open={menu==='shape'} disabled={elements.length>=limit}
           onOpenChange={open=>setMenu(open?'shape':null)} triggerClassName={tag} width={180}
@@ -278,12 +280,12 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
           </div>
         </CompactPresentationPopover>
         <button type="button" className={tag} disabled={elements.length>=limit} onClick={()=>void addImage()}><ImagePlus size={14}/>Image</button>
-        <input aria-label="Slide background color" title="Slide background color" type="color" className="h-8 w-9 rounded-md border border-slate-300 bg-white p-1" value={slide.backgroundColor} onChange={event=>commit({...current.current,backgroundColor:event.target.value})}/>
-        <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden/>
-        <button type="button" className={tag} aria-pressed={snap} title="Snap to guides and grid (Alt to temporarily disable)" onClick={()=>setSnap(v=>!v)}><Grid2X2 size={14}/>Snap<span aria-hidden className={'relative h-4 w-7 rounded-full '+(snap?'bg-teal-600':'bg-slate-300')}><span className={'absolute top-0.5 h-3 w-3 rounded-full bg-white '+(snap?'right-0.5':'left-0.5')}/></span></button>
+        <input aria-label="Slide background color" title="Slide background color" type="color" className="h-8 w-9 rounded-md border border-slate-300 p-1" value={slide.backgroundColor} onChange={event=>commit({...current.current,backgroundColor:event.target.value})}/>
+        <span className="presentation-theme-rule mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden/>
+        <button type="button" className={tag} aria-pressed={snap} title="Snap to guides and grid (Alt to temporarily disable)" onClick={()=>setSnap(v=>!v)}><Grid2X2 size={14}/>Snap<span aria-hidden data-active={snap} className='presentation-snap-switch relative h-4 w-7 rounded-full'><span className={'presentation-snap-knob absolute top-0.5 h-3 w-3 rounded-full '+(snap?'right-0.5':'left-0.5')}/></span></button>
       </div>
-      {selection.length && !editingId ? <div role="toolbar" aria-label="Selected object" className="flex items-center justify-center gap-1 border-l border-slate-200 pl-1.5">
-        <span className="hidden text-xs text-slate-500 lg:inline">{selection.length>1?selection.length+' selected':'Selected'}</span>
+      {selection.length && !editingId ? <div role="toolbar" aria-label="Selected object" className="presentation-theme-divider flex items-center justify-center gap-1 border-l border-slate-200 pl-1.5">
+        <span className="presentation-theme-muted hidden text-xs text-slate-500 lg:inline">{selection.length>1?selection.length+' selected':'Selected'}</span>
         <CompactPresentationPopover label="Format selected object" open={menu==='format'} onOpenChange={open=>setMenu(open?'format':null)} triggerClassName={tag} width={324}
           trigger={<><SlidersHorizontal size={14}/>Format<ChevronDown size={12}/></>}>
           <div role="toolbar" aria-label="Object formatting" className="space-y-2">
@@ -292,22 +294,22 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
       {selected?.kind === 'text' ? <>
         <button type="button" className={tag} title="Edit text" aria-label="Edit text" onClick={() => startText(selected.id)}><Pencil size={14} /></button>
         <SizeTag key={selected.id} value={selected.textSizePx} onChange={textSizePx => patch(activeIds, { textSizePx })} />
-        <input aria-label="Text color" title="Text color" type="color" className="h-8 w-9 rounded border border-slate-300 bg-white p-1" value={selected.textColor} onChange={event => patch(activeIds, { textColor: event.target.value })} />
+        <input aria-label="Text color" title="Text color" type="color" className="h-8 w-9 rounded border border-slate-300 p-1" value={selected.textColor} onChange={event => patch(activeIds, { textColor: event.target.value })} />
         <button type="button" className={tag} title="Bold" aria-label="Bold" aria-pressed={selected.fontWeight === 'bold'} onClick={() => patch(activeIds, { fontWeight: selected.fontWeight === 'bold' ? 'normal' : 'bold' })}><Bold size={14} /></button>
         <button type="button" className={tag} title="Italic" aria-label="Italic" aria-pressed={selected.fontStyle === 'italic'} onClick={() => patch(activeIds, { fontStyle: selected.fontStyle === 'italic' ? 'normal' : 'italic' })}><Italic size={14} /></button>
         <select aria-label="Text alignment" title="Text alignment" className={tag} value={selected.textAlign ?? 'center'} onChange={event => patch(activeIds, { textAlign: event.target.value as 'left'|'center'|'right' })}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
         <button type="button" className={tag} title="Readable card behind text" aria-label="Readable card behind text" aria-pressed={selected.showCard} onClick={() => patch(activeIds, { showCard: !selected.showCard })}>Card</button>
-        <input aria-label="Text box fill" title="Text box fill" type="color" className="h-8 w-9 rounded border border-slate-300 bg-white p-1" value={selected.fillColor ?? '#ffffff'} onChange={event => patch(activeIds, { fillColor: event.target.value })} />
+        <input aria-label="Text box fill" title="Text box fill" type="color" className="h-8 w-9 rounded border border-slate-300 p-1" value={selected.fillColor ?? '#ffffff'} onChange={event => patch(activeIds, { fillColor: event.target.value })} />
         {selected.fillColor ? <button type="button" className={tag} onClick={() => { const next = currentElements().map(e=> { if (e.id !== selected.id || e.kind !== 'text') return e; const next = { ...e }; delete next.fillColor; return next; }); save(next); }}>Clear fill</button> : null}
       </> : selected?.kind === 'shape' ? <>
         <select aria-label="Shape" className={tag + ' max-w-28'} value={selected.shape} onChange={event => patch(activeIds, { shape: event.target.value as 'rectangle' | 'ellipse' })}><option value="rectangle">Rectangle</option><option value="ellipse">Ellipse</option></select>
-        <input aria-label="Fill color" title="Fill color" type="color" className="h-8 w-9 rounded border border-slate-300 bg-white p-1" value={selected.fillColor} onChange={event => patch(activeIds, { fillColor: event.target.value })} />
+        <input aria-label="Fill color" title="Fill color" type="color" className="h-8 w-9 rounded border border-slate-300 p-1" value={selected.fillColor} onChange={event => patch(activeIds, { fillColor: event.target.value })} />
       </> : selected?.kind === 'image' ? <>
         <select aria-label="Image fit" className={tag} value={selected.imageFit} onChange={event => patch(activeIds, { imageFit: event.target.value as 'contain' | 'cover' })}><option value="contain">Fit image</option><option value="cover">Fill frame</option></select>
         <input aria-label="Image description" title="Image description (alt text)" className={tag+' w-32'} key={selected.id+'|'+selected.alt} defaultValue={selected.alt} maxLength={160} onBlur={event => patch(activeIds, { alt: event.target.value })}/>
       </> : null}
       {selected ? <>
-        <input type="color" className="h-8 w-9 rounded border border-slate-300 bg-white p-1" title="Border color" aria-label="Border color" value={selected.borderColor ?? '#475569'} onChange={event => patch(activeIds, { borderColor: event.target.value, borderWidthPx: selected.borderWidthPx ?? 2 })} />
+        <input type="color" className="h-8 w-9 rounded border border-slate-300 p-1" title="Border color" aria-label="Border color" value={selected.borderColor ?? '#475569'} onChange={event => patch(activeIds, { borderColor: event.target.value, borderWidthPx: selected.borderWidthPx ?? 2 })} />
         <select className={tag} title="Border width" aria-label="Border width" value={selected.borderWidthPx == null ? 'default' : String(selected.borderWidthPx)} onChange={event => {
           if (event.target.value === 'default') { save(currentElements().map(e=>{ if(!activeIds.has(e.id)) return e; const next={...e}; delete next.borderWidthPx; delete next.borderColor; return next; })); }
           else patch(activeIds,{borderWidthPx:Number(event.target.value)});
@@ -315,7 +317,7 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
         <select className={tag} title="Opacity" aria-label="Opacity" value={String(selected.opacity ?? 1)} onChange={event => patch(activeIds, { opacity:Number(event.target.value) })}>{[1,.9,.75,.5,.25,.1,0].map(v=><option value={v} key={v}>{Math.round(v*100)}%</option>)}</select>
       </> : null}
             </div>
-            <div className="flex flex-wrap gap-1 border-t border-slate-200 pt-2">
+            <div className="presentation-theme-divider flex flex-wrap gap-1 border-t border-slate-200 pt-2">
       <button type="button" className={tag} title="Send back" aria-label="Send back" disabled={!selected} onClick={() => selected && patch(activeIds, { zIndex: Math.max(-1000, selected.zIndex - 1) })}><ArrowDown size={14} /></button>
       <button type="button" className={tag} title="Bring forward" aria-label="Bring forward" disabled={!selected} onClick={() => selected && patch(activeIds, { zIndex: Math.min(1000, selected.zIndex + 1) })}><ArrowUp size={14} /></button>
       <button type="button" className={tag} title="Duplicate selected objects (Ctrl+D)" aria-label="Duplicate object" disabled={elements.length + selection.length > limit} onClick={duplicate}><Copy size={14} /></button>
@@ -330,17 +332,17 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
       {([['left','Left',AlignLeft],['center','Horizontal center',AlignCenter],['right','Right',AlignRight],['top','Top',AlignStartVertical],['middle','Vertical center',AlignCenterVertical],['bottom','Bottom',AlignEndVertical]] as const).map(([alignment,label,Icon])=><button key={alignment} type="button" className={tag} title={'Align '+label.toLowerCase()} aria-label={'Align '+label.toLowerCase()} onClick={()=>arrange(alignment)}><Icon size={14}/></button>)}
       <button type="button" className={tag+" col-span-3"} disabled={selection.length < 3} onClick={()=>distribute('horizontal')}>Space horizontally</button>
       <button type="button" className={tag+" col-span-3"} disabled={selection.length < 3} onClick={()=>distribute('vertical')}>Space vertically</button>
-      <span className="col-span-3 px-1 py-1 text-xs text-slate-500">Shift-click or Ctrl+A to select more</span>
+      <span className="presentation-theme-muted col-span-3 px-1 py-1 text-xs text-slate-500">Shift-click or Ctrl+A to select more</span>
           </div>
         </CompactPresentationPopover>
         <button type="button" className={tag} title="Duplicate selected objects (Ctrl+D)" aria-label="Duplicate objects shortcut" disabled={elements.length+selection.length>limit} onClick={duplicate}><Copy size={14}/></button>
         <button type="button" className={tag} title="Delete selected objects" aria-label="Delete objects shortcut" onClick={()=>{remove();setMenu(null);}}><Trash2 size={14}/></button>
       </div> : null}
     </div>
-    {notice ? <p role="status" className="text-xs text-amber-800">{notice}</p> : null}
+    {notice ? <p role="status" className="presentation-warning text-xs text-amber-800">{notice}</p> : null}
     <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2" style={{ containerType:'size' }}>
-      <div ref={canvasRef} tabIndex={0} role="application" aria-label={'Editable canvas for '+slide.title}
-        className="relative aspect-video touch-none rounded-lg shadow-sm ring-1 ring-slate-300 outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+      <div ref={canvasRef} data-student-surface tabIndex={0} role="application" aria-label={'Editable canvas for '+slide.title}
+        className="presentation-edit-canvas relative aspect-video touch-none rounded-lg shadow-sm ring-1 ring-slate-300 outline-none"
         style={{ width: 'max(0px, min(calc(100cqw - 1rem), calc((100cqh - 1rem) * 16 / 9)))', containerType:'inline-size', backgroundColor:slide.backgroundColor,
           ...(slide.backgroundImageUrl ? { backgroundImage:'url('+JSON.stringify(slide.backgroundImageUrl)+')', backgroundPosition:'center', backgroundRepeat:'no-repeat', backgroundSize:slide.imageFit } : {}) }}
         onPointerDown={event => { if (event.target === event.currentTarget) { setSelectedIds(new Set()); setMenu(null); finishText(); } }}
@@ -349,7 +351,7 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
           const active = activeIds.has(element.id), editing = editingId === element.id;
           return <div key={element.id} data-slide-object role="button" tabIndex={0} aria-pressed={active}
             aria-label={element.kind === 'text' ? 'Text box: '+element.text : element.kind === 'image' ? 'Image: '+element.alt : element.shape+' shape'}
-            className={'absolute '+(editing ? 'cursor-text' : 'cursor-move select-none')+' '+(active ? 'ring-2 ring-sky-500 ring-offset-1':'hover:ring-1 hover:ring-sky-300')+' focus-visible:outline-2 focus-visible:outline-sky-600'}
+            className={'presentation-edit-object absolute '+(editing ? 'cursor-text' : 'cursor-move select-none')}
             style={{ left:element.xPercent+'%', top:element.yPercent+'%', width:element.widthPercent+'%', height:element.heightPercent+'%', zIndex:10+element.zIndex }}
             onFocus={event => { if (event.target === event.currentTarget && !dragRef.current && !activeIds.size) select(element.id); }}
             onClick={event => { event.stopPropagation(); if(clickAfterDrag.current){clickAfterDrag.current=false;return;} if(editing) return; select(element.id,event.shiftKey||event.ctrlKey||event.metaKey); }}
@@ -360,15 +362,15 @@ export function PresentationSlideCanvasEditor({ slide, onChange }: {
               {editing && element.kind === 'text' ? <InlineText text={element.text} onChange={text=>patch(new Set([element.id]),{text},false)} onFinish={finishText}/> : undefined}
             </PresentationElementContent>
             {active && selection.length===1 && !editing ? <span role="button" tabIndex={0} aria-label="Resize element" title="Drag to resize or use arrow keys"
-              className="absolute -right-2 -bottom-2 h-4 w-4 cursor-se-resize rounded-sm border-2 border-white bg-sky-600 shadow"
+              className="presentation-resize-handle absolute -right-2 -bottom-2 h-4 w-4 cursor-se-resize rounded-sm border-2 border-white shadow"
               onPointerDown={event=>beginDrag(event,element,'resize')}
               onKeyDown={event=>{if(!event.key.startsWith('Arrow')) return; event.stopPropagation();event.preventDefault();const step=event.shiftKey?5:1;patch(new Set([element.id]),{widthPercent:element.widthPercent+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),heightPercent:element.heightPercent+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0)});}}/> : null}
           </div>;
         })}
-        {preview?.guideX != null ? <div aria-hidden className="pointer-events-none absolute inset-y-0 z-[2000] w-px bg-sky-500" style={{left:preview.guideX+'%'}} /> : null}
-        {preview?.guideY != null ? <div aria-hidden className="pointer-events-none absolute inset-x-0 z-[2000] h-px bg-sky-500" style={{top:preview.guideY+'%'}} /> : null}
+        {preview?.guideX != null ? <div aria-hidden className="presentation-snap-guide pointer-events-none absolute inset-y-0 z-[2000] w-px" style={{left:preview.guideX+'%'}} /> : null}
+        {preview?.guideY != null ? <div aria-hidden className="presentation-snap-guide pointer-events-none absolute inset-x-0 z-[2000] h-px" style={{top:preview.guideY+'%'}} /> : null}
       </div>
     </div>
-    {mediaOpen ? <Suspense fallback={<p role="status">Opening media library...</p>}><MediaModal ownerId={mediaOwner}/></Suspense> : null}
+    {mediaOpen ? <Suspense fallback={<p role="status">Opening media library...</p>}><MediaModal ownerId={mediaOwner} presentationTheme={{selection:theme,vars:themeVars}}/></Suspense> : null}
   </div>;
 }

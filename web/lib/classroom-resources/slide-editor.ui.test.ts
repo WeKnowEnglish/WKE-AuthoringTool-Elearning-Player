@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PresentationSlideCanvasEditor } from '@/components/teacher/activity-builder/PresentationSlideCanvasEditor';
 import { createPresentationTextElement, createPresentationShapeElement } from '@/lib/learning-tracks/presentation-elements';
 import type { LearningTrackPresentationSlide } from '@/lib/learning-tracks/composition-types';
+import { teacherThemeStore, TEACHER_THEME_DEFAULT } from '@/lib/teacher-theme';
 let root: Root, container: HTMLDivElement;
 const saved = vi.fn<(slide: LearningTrackPresentationSlide) => void>();
 const snapshot = () => saved.mock.lastCall?.[0] ?? original;
@@ -134,4 +135,33 @@ it('keeps one toolbar row in flow; formatting and alignment open on demand with 
   await click(find('Align')); expect(find('Alignment and spacing')).not.toBeNull();
   await act(async()=>{document.body.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true}));});
   expect(find('Alignment and spacing')).toBeNull();
+});
+
+it('inherits the existing teacher theme and themes portaled controls without altering any authored content', async () => {
+  await click(find('Text box: Hello'));
+  await click(find('Format selected object'));
+  const editor=container.querySelector<HTMLElement>('.presentation-editor')!;
+  const canvas=find('Editable canvas for Practice');
+  const authoredBefore=JSON.stringify(snapshot());
+  expect(canvas.hasAttribute('data-student-surface')).toBe(true);
+  const originalBackground=canvas.style.backgroundColor;
+  try {
+    await act(async()=>teacherThemeStore.persist({mode:'dark',tint:'orange'}));
+    expect(editor.getAttribute('data-presentation-mode')).toBe('dark');
+    expect(editor.style.getPropertyValue('--teacher-bg')).toBe('#020617');
+    expect(editor.style.getPropertyValue('--teacher-primary-btn')).toBe('#c2410c');
+    const popup=document.querySelector<HTMLElement>('[role=dialog][aria-label="Format selected object"]')!;
+    expect(popup.getAttribute('data-presentation-tint')).toBe('orange');
+    expect(popup.style.getPropertyValue('--teacher-primary-btn')).toBe('#c2410c');
+    expect(canvas.style.backgroundColor).toBe(originalBackground);
+    expect(JSON.stringify(snapshot())).toBe(authoredBefore);
+    expect(saved).not.toHaveBeenCalled();
+    await act(async()=>teacherThemeStore.persist({mode:'light',tint:'blue'}));
+    expect(editor.style.getPropertyValue('--teacher-bg')).toBe('#faf8f5');
+    expect(popup.style.getPropertyValue('--teacher-primary-btn')).toBe('#0369a1');
+    expect(canvas.style.backgroundColor).toBe(originalBackground);
+    expect(saved).not.toHaveBeenCalled();
+  } finally {
+    await act(async()=>teacherThemeStore.persist(TEACHER_THEME_DEFAULT));
+  }
 });

@@ -4,7 +4,7 @@ import { PresentationElementContent } from '@/components/teacher/activity-builde
 import type { LearningTrackPresentationSlide } from '@/lib/learning-tracks/composition-types';
 
 export function PresentationSlideSurface({ slide, thumbnail = false, children }: { slide: LearningTrackPresentationSlide; thumbnail?: boolean; children?: ReactNode }) {
-  const canvas = <div aria-label={thumbnail ? undefined : 'Presented slide'} aria-hidden={thumbnail || undefined}
+  const canvas = <div data-student-surface aria-label={thumbnail ? undefined : 'Presented slide'} aria-hidden={thumbnail || undefined}
     className={`relative aspect-video overflow-hidden rounded-lg outline outline-1 outline-slate-300 ${thumbnail ? 'w-full' : 'shadow-sm'}`}
     style={{
       backgroundColor: slide.backgroundColor, containerType: 'inline-size',

@@ -43,8 +43,9 @@ function createSupabase(input: {
   homeworkError?: { message: string } | null;
   membershipClassIds?: string[];
   membershipError?: { message: string } | null;
+  existing?: { status: string; updated_at: string };
 }) {
-  const submissionUpsert = vi.fn().mockResolvedValue({ error: null });
+  const submissionUpsert = vi.fn((row: { updated_at: string }) => ({ select: () => ({ single: async () => ({ data: { updated_at: row.updated_at }, error: null }) }) }));
   const from = vi.fn((table: string) => {
     if (table === "class_homework") {
       return {
@@ -63,11 +64,11 @@ function createSupabase(input: {
         select: () => ({
           eq: () => ({
             eq: () => ({
-              maybeSingle: async () => ({ data: null, error: null }),
+              maybeSingle: async () => ({ data: input.existing ?? null, error: null }),
             }),
           }),
         }),
-        upsert: submissionUpsert,
+        insert: submissionUpsert,
       };
     }
     throw new Error(`Unexpected table: ${table}`);
@@ -209,6 +210,13 @@ describe("saveHomeworkWritingSubmission authorization integration", () => {
     expect(submissionUpsert).not.toHaveBeenCalled();
   });
 
+  it("refuses stale device drafts, including a final submit", async () => {
+    const {supabase,submissionUpsert}=createSupabase({homework:homeworkRow(),membershipClassIds:["class-1"],existing:{status:"in_progress",updated_at:"revision-2"}});
+    mocks.resolveSession.mockResolvedValue({ok:true,user:student,supabase});
+    for(const submit of [false,true])expect(await saveHomeworkWritingSubmission({homeworkId:"homework-1",text:"My draft",expectedUpdatedAt:"revision-1",submit})).toMatchObject({ok:false,staleDraft:true});
+    expect(submissionUpsert).not.toHaveBeenCalled();
+  });
+
   it("writes a draft for the verified enrolled and targeted student only", async () => {
     const { supabase, submissionUpsert } = createSupabase({
       homework: homeworkRow({ target_student_ids: [student.id] }),
@@ -226,7 +234,7 @@ describe("saveHomeworkWritingSubmission authorization integration", () => {
       text: "My draft",
     });
 
-    expect(result).toEqual({ ok: true, status: "in_progress" });
+    expect(result).toMatchObject({ ok: true, status: "in_progress", updatedAt: expect.any(String) });
     expect(submissionUpsert).toHaveBeenCalledTimes(1);
     expect(submissionUpsert).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -234,7 +242,6 @@ describe("saveHomeworkWritingSubmission authorization integration", () => {
         student_id: "student-1",
         text: "My draft",
       }),
-      { onConflict: "homework_id,student_id" },
     );
   });
 });

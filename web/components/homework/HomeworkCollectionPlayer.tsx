@@ -40,7 +40,7 @@ type Props = {
   /** Embedded inside GradedTrackPlayer — hides nav/footer; parent owns navigation. */
   segmentMode?: boolean;
   responses?: Responses;
-  onResponsesChange?: (responses: Responses) => void;
+  onResponsesChange?: (updater: (current: Responses) => Responses) => void;
   speakingRecordings?: readonly AssessmentSpeakingRecording[];
   onSpeakingRecordingSaved?: (recording: AssessmentSpeakingRecording) => void;
 };
@@ -118,14 +118,10 @@ export function HomeworkCollectionPlayer({
   const responses = controlledResponses ?? internalResponses;
   const patchResponses = useCallback(
     (updater: (current: Responses) => Responses) => {
-      const next = updater(controlledResponses ?? internalResponses);
-      if (onResponsesChange) {
-        onResponsesChange(next);
-      } else {
-        setInternalResponses(next);
-      }
+      if (onResponsesChange) onResponsesChange(updater);
+      else setInternalResponses(updater);
     },
-    [controlledResponses, internalResponses, onResponsesChange],
+    [onResponsesChange],
   );
   const [attempt, setAttempt] = useState(initialAttempt ?? null);
   const [notice, setNotice] = useState<string | null>(null);

@@ -185,6 +185,7 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "writing_prompt" ? (
         <HomeworkWritingPromptPlayer
+          key={user.id + ":" + homework.id}
           homeworkId={homework.id}
           studentId={user.id}
           prompt={payload.prompt}
@@ -373,8 +374,10 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "graded_track" && payload.level === "primary" && gradedFreeze ? (
         <GradedTrackPlayer
+          key={user.id + ":" + homework.id}
           freeze={gradedFreeze}
           homeworkId={homework.id}
+          studentId={user.id}
           alreadyCompleted={Boolean(homework.completedAt)}
           initialCollectionAttempt={collectionAttempt}
           initialTemplateSubmission={templateSubmission}

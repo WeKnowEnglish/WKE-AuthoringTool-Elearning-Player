@@ -35,11 +35,16 @@ function fixture() {
     const chain = {
       select: () => chain,
       eq: (key: string, value: unknown) => { filters.push([table, key, value]); return chain; },
-      maybeSingle: async () => ({ data: table === "class_homework" ? homework : table === "homework_collection_reviews" ? review : stored, error: null }),
+      maybeSingle: async () => {
+        if (pending && table === "homework_collection_attempts") stored = { id: "attempt-1", ...pending };
+        return { data: table === "class_homework" ? homework : table === "homework_collection_reviews" ? review : stored, error: null };
+      },
       single: async () => {
         if (pending) stored = { id: "attempt-1", ...pending };
         return { data: stored, error: null };
       },
+      insert: (value: Record<string, unknown>) => { writes(table, value); pending = value; return chain; },
+      update: (value: Record<string, unknown>) => { writes(table, value); pending = value; return chain; },
       upsert: (value: Record<string, unknown>) => {
         writes(table, value);
         pending = value;
@@ -86,6 +91,17 @@ describe("Mini play homework server workflow", () => {
     expect(reviewed?.review).toMatchObject({ feedback: "Try reading it aloud.", parts: { [f.partId]: { score: 8, feedback: "Clear replies. Add a stronger ending." } } });
     expect(f.filters).toContainEqual(["homework_collection_reviews", "student_id", "student-1"]);
     expect(f.filters).toContainEqual(["homework_collection_reviews", "attempt_id", "attempt-1"]);
+  });
+
+  it("does not overwrite a newer remote draft or finalize a stale client", async () => {
+    const f = fixture();
+    const first = await saveHomeworkCollectionAttempt({ homeworkId: f.homework.id, responses: { [f.partId]: { answers: {"play-title":"fresh"} } }, expectedUpdatedAt: null });
+    expect(first).toMatchObject({ok:true});
+    const writesBefore = f.writes.mock.calls.length;
+    expect(await saveHomeworkCollectionAttempt({homeworkId:f.homework.id,responses:{},expectedUpdatedAt:null})).toMatchObject({ok:false,staleDraft:true});
+    expect(await saveHomeworkCollectionAttempt({homeworkId:f.homework.id,responses:{[f.partId]:{answers:f.answers}},expectedUpdatedAt:null,submit:true})).toMatchObject({ok:false,staleDraft:true});
+    expect(f.writes.mock.calls.length).toBe(writesBefore);
+    expect(f.rpc.mock.calls.filter(([name])=>name==="finalize_homework_collection_attempt")).toHaveLength(0);
   });
 
   it.each(["outside-class", "untargeted"])("rejects an %s student before writing", async (reason) => {

@@ -3,6 +3,7 @@ import {
   clearHomeworkWritingDraft,
   homeworkWritingDraftKey,
   readHomeworkWritingDraft,
+  resolveHomeworkWritingDraft,
   writeHomeworkWritingDraft,
 } from "@/lib/homework-writing/draft-storage";
 
@@ -62,10 +63,18 @@ describe("homework writing draft storage", () => {
     expect(readHomeworkWritingDraft("student-a", "homework-1")).toBeNull();
   });
 
-  it("removes the key when the student clears all text", () => {
+  it("preserves a deliberate empty edit until a server save", () => {
     writeHomeworkWritingDraft("student-a", "homework-1", "Temporary draft");
     writeHomeworkWritingDraft("student-a", "homework-1", "");
-    expect(localStorage.getItem(homeworkWritingDraftKey("student-a", "homework-1"))).toBeNull();
+    expect(readHomeworkWritingDraft("student-a", "homework-1")?.text).toBe("");
+  });
+
+  it("keeps local clear edits and requests a choice when writing changed elsewhere", () => {
+    writeHomeworkWritingDraft("student-a", "homework-1", "", "2026-09-10T02:00:00Z", {text:"old", updatedAt:"rev1"});
+    const local=readHomeworkWritingDraft("student-a","homework-1");
+    expect(resolveHomeworkWritingDraft(local,{text:"old",updatedAt:"rev1"})).toBe("device");
+    expect(resolveHomeworkWritingDraft(local,{text:"new server",updatedAt:"rev2"})).toBe("conflict");
+    expect(resolveHomeworkWritingDraft(local,{text:"",updatedAt:"rev2"})).toBe("server");
   });
 
   it("ignores malformed stored values", () => {

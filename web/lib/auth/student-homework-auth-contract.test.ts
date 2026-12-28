@@ -31,6 +31,6 @@ describe("student homework authorization migration contract", () => {
     const player = source("components/homework/HomeworkWritingPromptPlayer.tsx");
     expect(primaryPage).toContain("studentId={user.id}");
     expect(secondaryPage).toContain("studentId={user.id}");
-    expect(player).toContain("writeHomeworkWritingDraft(studentId, homeworkId, nextText)");
+    expect(player).toContain("writeHomeworkWritingDraft(studentId, homeworkId, nextText, new Date().toISOString(), serverBase.current)");
   });
 });

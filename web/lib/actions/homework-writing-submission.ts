@@ -23,14 +23,16 @@ type SaveHomeworkWritingSubmissionResult =
       ok: true;
       status: "in_progress" | "submitted";
       receipt?: HomeworkFinalizationReceipt;
+      updatedAt?: string;
     }
-  | { ok: false; error: string }
+  | { ok: false; error: string; staleDraft?: true }
   | StudentActionAuthFailure;
 
 export async function saveHomeworkWritingSubmission(input: {
   homeworkId: string;
   text: string;
   submit?: boolean;
+  expectedUpdatedAt?: string | null;
 }): Promise<SaveHomeworkWritingSubmissionResult> {
   try {
     const homeworkId = input.homeworkId.trim();
@@ -41,8 +43,8 @@ export async function saveHomeworkWritingSubmission(input: {
     });
     if (!auth.ok) return auth;
     const { supabase, user } = auth;
-    const text = normalizeWritingSubmissionText(input.text);
-    if (!text) return { ok: false, error: "Write something before saving." };
+    const text = normalizeWritingSubmissionText(input.text) ?? "";
+    if (input.submit && !text) return { ok: false, error: "Write something before submitting." };
 
     const { data: homework, error: homeworkError } = await supabase
       .from("class_homework")
@@ -91,7 +93,7 @@ export async function saveHomeworkWritingSubmission(input: {
 
     const { data: existing, error: existingError } = await supabase
       .from("homework_writing_submissions")
-      .select("status")
+      .select("status, updated_at")
       .eq("homework_id", homeworkId)
       .eq("student_id", user.id)
       .maybeSingle();
@@ -103,9 +105,11 @@ export async function saveHomeworkWritingSubmission(input: {
     }
     if (existingError) return { ok: false, error: existingError.message };
     if (existing?.status === "submitted" && !input.submit) {
-      return { ok: true, status: "submitted" };
+      return { ok: true, status: "submitted", updatedAt: existing.updated_at };
     }
 
+    const staleDraft = () => ({ ok: false as const, staleDraft: true as const, error: "A newer draft was saved elsewhere. Reload this homework to recover your writing." });
+    if (input.expectedUpdatedAt !== undefined && existing?.status !== "submitted" && (existing?.updated_at ?? null) !== input.expectedUpdatedAt) return staleDraft();
     const status = input.submit ? "submitted" : "in_progress";
     if (input.submit) {
       const { data, error } = await supabase.rpc(
@@ -126,33 +130,30 @@ export async function saveHomeworkWritingSubmission(input: {
       return { ok: true, status: "submitted", receipt };
     }
 
-    const now = new Date().toISOString();
-    const { error } = await supabase.from("homework_writing_submissions").upsert(
-      {
-        homework_id: homeworkId,
-        student_id: user.id,
-        status,
-        text,
-        submitted_at: input.submit ? now : null,
-        updated_at: now,
-      },
-      { onConflict: "homework_id,student_id" },
-    );
-    if (error) {
-      return {
-        ok: false,
-        error: /homework_writing_submissions|schema cache|does not exist/i.test(error.message)
-          ? "Writing submissions require migration 123."
-          : error.message,
-      };
-    }
+    const previousMs = Date.parse(String(existing?.updated_at ?? ""));
+    const now = new Date(Math.max(Date.now(), Number.isFinite(previousMs) ? previousMs + 1 : 0)).toISOString();
+    const row = {
+      homework_id: homeworkId, student_id: user.id, status, text, submitted_at: null, updated_at: now,
+    };
+    const { data: saved, error } = existing
+      ? await supabase.from("homework_writing_submissions")
+          .update(row).eq("homework_id", homeworkId).eq("student_id", user.id)
+          .eq("status", "in_progress").eq("updated_at", existing.updated_at).select("updated_at").maybeSingle()
+      : await supabase.from("homework_writing_submissions")
+          .insert(row).select("updated_at").single();
+    if (error?.code === "23505" || (!error && !saved)) return staleDraft();
+    if (error) return {
+      ok: false,
+      error: /homework_writing_submissions|schema cache|does not exist/i.test(error.message)
+        ? "Writing submissions require migration 123." : error.message,
+    };
 
     revalidatePath(`/primary/homework/${homeworkId}`);
     revalidatePath(`/secondary/homework/${homeworkId}`);
     revalidatePath(`/teacher/classes/${String(homework.class_id)}/homework-writing-results/${homeworkId}`);
     revalidatePath(`/teacher/classes/${String(homework.class_id)}`);
 
-    return { ok: true, status };
+    return { ok: true, status, updatedAt: saved?.updated_at ?? now };
   } catch (error) {
     return {
       ok: false,

@@ -1,7 +1,7 @@
 "use client";
 
 import { mediaUrl } from "@/lib/media/public-media-url";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Check, Volume2 } from "lucide-react";
 import { HomeworkCollectionPlayer } from "@/components/homework/HomeworkCollectionPlayer";
 import { HomeworkTemplateOnePilot } from "@/components/pilots/HomeworkTemplateOnePilot";
@@ -27,11 +27,12 @@ import { MiniPlayViewer } from "@/components/homework/MiniPlayViewer";
 import { StudentActionFailureNotice } from "@/components/homework/StudentActionFailureNotice";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
 
-type CollectionResponses = Record<string, { answers: Record<string, string> }>;
+import { applyCollectionConflicts, clearCollectionDraft, collectionResponsesFromAttempt, readCollectionDraft, restoreCollectionDraft, writeCollectionDraft, type CollectionConflict, type CollectionResponses } from "@/lib/homework-collections/draft-storage";
 
 type Props = {
   freeze: GradedTrackFreezeDocument;
   homeworkId?: string;
+  studentId?: string;
   alreadyCompleted?: boolean;
   mode?: "student" | "authoring-preview";
   focusPartId?: string | null;
@@ -40,18 +41,6 @@ type Props = {
   initialSpeakingRecordings?: readonly AssessmentSpeakingRecording[];
   homeHref?: string;
 };
-
-function responsesFromAttempt(
-  attempt?: HomeworkCollectionAttempt | null,
-): CollectionResponses {
-  if (!attempt) return {};
-  return Object.fromEntries(
-    Object.entries(attempt.content.parts).map(([partId, part]) => [
-      partId,
-      { answers: { ...part.answers } },
-    ]),
-  );
-}
 
 function gradingBadge(policy: GradedTrackSegment["gradingPolicy"]) {
   if (policy === "teacher_review") {
@@ -137,6 +126,7 @@ function playerTheme(theme: GradedTrackFreezeDocument["design"]["theme"]) {
 export function GradedTrackPlayer({
   freeze,
   homeworkId,
+  studentId,
   alreadyCompleted = false,
   mode = "student",
   focusPartId = null,
@@ -160,12 +150,35 @@ export function GradedTrackPlayer({
     const focusIndex = focusPartId
       ? segments.findIndex((segment) => segment.partId === focusPartId)
       : -1;
-    return focusIndex >= 0 ? focusIndex : 0;
+    if (focusIndex >= 0) return focusIndex;
+    if (authoringPreview || alreadyCompleted || initialCollectionAttempt?.status === "submitted") return 0;
+    // If there is no device cursor on a new device, pick the first activity
+    // without recorded evidence rather than sending the student to the start.
+    if (initialCollectionAttempt || initialTemplateSubmission) {
+      const incomplete = segments.findIndex((entry) => {
+        if (entry.type !== "collection") return !(initialTemplateSubmission?.content.parts[entry.partId] || initialTemplateSubmission?.content.parts[entry.sectionId]);
+        const part = initialCollectionAttempt?.content.parts[entry.partId];
+        return !part || !part.itemCount || part.answered < part.itemCount;
+      });
+      return incomplete >= 0 ? incomplete : Math.max(0, segments.length - 1);
+    }
+    return 0;
   });
   const [collectionResponses, setCollectionResponses] =
     useState<CollectionResponses>(() =>
-      responsesFromAttempt(initialCollectionAttempt),
+      collectionResponsesFromAttempt(initialCollectionAttempt),
     );
+  const collectionResponsesRef = useRef(collectionResponses);
+  const serverBaseline = useRef(collectionResponses);
+  const serverRevision = useRef(initialCollectionAttempt?.updatedAt ?? null);
+  const [refreshRequired, setRefreshRequired] = useState(false);
+  const activePartRef = useRef<string | null>(segments[activeIndex]?.partId ?? null);
+  const storageEnabled = !authoringPreview && !!homeworkId && !!studentId && hasCollectionSegments;
+  const [draftReady, setDraftReady] = useState(!storageEnabled);
+  const [localState, setLocalState] = useState<"none" | "kept" | "unavailable">("none");
+  const [conflicts, setConflicts] = useState<CollectionConflict[]>([]);
+  const pendingRef = useRef(false);
+  const [retryIntent, setRetryIntent] = useState<{ submit: boolean; nextIndex?: number } | null>(null);
   const [speakingRecordings, setSpeakingRecordings] = useState<
     AssessmentSpeakingRecording[]
   >(() => [...initialSpeakingRecordings]);
@@ -176,6 +189,70 @@ export function GradedTrackPlayer({
   const { authFailure, captureAuthFailure, clearAuthFailure } =
     useStudentActionAuthFailure();
   const [pending, startTransition] = useTransition();
+  const closedRef = useRef(submitted);
+  const restoredIdentity = useRef<string | null>(null);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
+  // This route keys the player by student+assignment. A server-action
+  // revalidation must not replace new edits while the player stays mounted.
+  useEffect(() => {
+    if (!storageEnabled || !studentId || !homeworkId) return;
+    const identity = studentId + ":" + homeworkId;
+    if (restoredIdentity.current === identity) return;
+    const timer = window.setTimeout(() => {
+      restoredIdentity.current = identity;
+      if (closedRef.current) {
+        clearCollectionDraft(studentId, homeworkId);
+        setDraftReady(true);
+        return;
+      }
+      const local = readCollectionDraft(studentId, homeworkId);
+      if (local) {
+        const restored = restoreCollectionDraft(serverBaseline.current, local, new Set(freeze.collectionDocument?.parts.map((part) => part.id)));
+        collectionResponsesRef.current = restored.responses;
+        setCollectionResponses(restored.responses);
+        setConflicts(restored.conflicts);
+        if (restored.dirty || restored.conflicts.length) setLocalState("kept");
+        const resumeIndex = segments.findIndex((entry) => entry.partId === local.activePartId);
+        if (resumeIndex >= 0) {
+          activePartRef.current = segments[resumeIndex]!.partId;
+          setActiveIndex(resumeIndex);
+        }
+      }
+      setDraftReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [storageEnabled, studentId, homeworkId, freeze.collectionDocument, segments]);
+
+  const keepOnDevice = (responses = collectionResponsesRef.current, activePartId = activePartRef.current) => {
+    if (!mounted.current || !storageEnabled || !studentId || !homeworkId || closedRef.current) return false;
+    const ok = writeCollectionDraft(studentId, homeworkId, { version: 1, base: serverBaseline.current, responses, activePartId });
+    setLocalState(ok ? "kept" : "unavailable");
+    return ok;
+  };
+
+  const updateCollectionResponses = (update: (current: CollectionResponses) => CollectionResponses) => {
+    if (closedRef.current || conflicts.length) return;
+    const next = update(collectionResponsesRef.current);
+    collectionResponsesRef.current = next;
+    setCollectionResponses(next);
+    keepOnDevice(next);
+    setDraftSaved(false);
+    setRetryIntent(null);
+    setNotice(null);
+    clearAuthFailure();
+  };
+
+  const resolveConflicts = (useDevice: boolean) => {
+    const next = useDevice ? applyCollectionConflicts(collectionResponsesRef.current, conflicts) : collectionResponsesRef.current;
+    collectionResponsesRef.current = next;
+    setCollectionResponses(next);
+    keepOnDevice(next);
+    setConflicts([]);
+  };
+
+
   const creativeParts =
     freeze.collectionDocument?.parts.filter(
       (part) => part.kind === "creative_presentation",
@@ -199,71 +276,124 @@ export function GradedTrackPlayer({
 
   const saveCollectionDraft = async (submit: boolean) => {
     if (!homeworkId || !freeze.collectionDocument) return { ok: true as const };
+    const sentResponses = collectionResponsesRef.current;
     if (submit) recordHomeworkFinalizationStarted(homeworkId, "graded_track");
     const result = await saveHomeworkCollectionAttempt({
       homeworkId,
-      responses: collectionResponses,
+      responses: sentResponses,
       submit,
+      expectedUpdatedAt: serverRevision.current,
     });
     if (submit) recordHomeworkFinalizationOutcome(homeworkId, "graded_track", result);
-    if (!result.ok) return result;
+    if (!mounted.current || !result.ok) return result;
     if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);
-    return result;
+    const authoritative = collectionResponsesFromAttempt(result.attempt);
+    const editedWhileSaving = collectionResponsesRef.current !== sentResponses;
+    serverRevision.current = result.attempt.updatedAt;
+    serverBaseline.current = authoritative;
+    if (!editedWhileSaving || result.attempt.status === "submitted") {
+      collectionResponsesRef.current = authoritative;
+      setCollectionResponses(authoritative);
+    }
+    if (result.attempt.status === "submitted") {
+      closedRef.current = true;
+      if (studentId) clearCollectionDraft(studentId, homeworkId);
+      setLocalState("none");
+      setSubmitted(true);
+      setFinished(true);
+    }
+    return { ...result, editedWhileSaving };
   };
 
   const handleNavigate = (nextIndex: number) => {
-    if (authoringPreview) {
+    if (pendingRef.current || conflicts.length || refreshRequired) return;
+    if (authoringPreview || closedRef.current || !hasCollectionSegments || !homeworkId) {
+      activePartRef.current = segments[nextIndex]?.partId ?? null;
       setActiveIndex(nextIndex);
       return;
     }
+    pendingRef.current = true;
     setNotice(null);
+    setRetryIntent(null);
     clearAuthFailure();
+    keepOnDevice();
     startTransition(async () => {
-      if (hasCollectionSegments && homeworkId && !submitted) {
+      try {
         const result = await saveCollectionDraft(false);
+        if (!mounted.current) return;
         if (!result.ok) {
+          if ("staleDraft" in result && result.staleDraft) { setRefreshRequired(true); setNotice(result.error); return; }
+          setRetryIntent({ submit: false, nextIndex });
           if (captureAuthFailure(result, "save_graded_track_draft")) return;
           setNotice(result.error);
           return;
         }
+        if (closedRef.current) return;
+        activePartRef.current = segments[nextIndex]?.partId ?? null;
+        setActiveIndex(nextIndex);
+        keepOnDevice();
+        setDraftSaved(!("editedWhileSaving" in result && result.editedWhileSaving));
+      } catch {
+        setRetryIntent({ submit: false, nextIndex });
+        setNotice("We couldn't save to your teacher. Check your connection and try again.");
+      } finally {
+        pendingRef.current = false;
       }
-      setActiveIndex(nextIndex);
-      setDraftSaved(hasCollectionSegments && !submitted);
     });
   };
 
   const handleFinalSubmit = () => {
-    if (authoringPreview) return;
+    if (authoringPreview || closedRef.current || pendingRef.current || conflicts.length || refreshRequired) return;
+    pendingRef.current = true;
     setNotice(null);
+    setRetryIntent(null);
     clearAuthFailure();
+    keepOnDevice();
     startTransition(async () => {
-      if (hasCollectionSegments && homeworkId) {
-        const collectionResult = await saveCollectionDraft(true);
-        if (!collectionResult.ok) {
-          if (captureAuthFailure(collectionResult, "submit_graded_track_collection")) {
+      try {
+        if (hasCollectionSegments && homeworkId) {
+          const collectionResult = await saveCollectionDraft(true);
+          if (!mounted.current) return;
+          if (!collectionResult.ok) {
+            if ("staleDraft" in collectionResult && collectionResult.staleDraft) { setRefreshRequired(true); setNotice(collectionResult.error); return; }
+            setRetryIntent({ submit: true });
+            if (captureAuthFailure(collectionResult, "submit_graded_track_collection")) return;
+            setNotice(collectionResult.error);
             return;
           }
-          setNotice(collectionResult.error);
-          return;
         }
+        if (hasTemplateSegments && !hasCollectionSegments && homeworkId) {
+          recordHomeworkFinalizationStarted(homeworkId, "graded_track");
+          const completion = await finalizeHomeworkTemplateSubmission({ homeworkId });
+          recordHomeworkFinalizationOutcome(homeworkId, "graded_track", completion);
+          if (!completion.ok) {
+            setRetryIntent({ submit: true });
+            if (captureAuthFailure(completion, "complete_graded_track")) return;
+            setNotice(completion.error);
+            return;
+          }
+          if (completion.receipt.rewardReceipt) acceptPrimaryRewardReceipt(completion.receipt.rewardReceipt);
+        }
+        closedRef.current = true;
+        if (mounted.current && studentId && homeworkId) clearCollectionDraft(studentId, homeworkId);
+        setLocalState("none");
+        setSubmitted(true);
+        setFinished(true);
+      } catch {
+        setRetryIntent({ submit: true });
+        setNotice("We couldn't confirm submission. Check your connection and try again.");
+      } finally {
+        pendingRef.current = false;
       }
-      if (hasTemplateSegments && !hasCollectionSegments && homeworkId) {
-        recordHomeworkFinalizationStarted(homeworkId, "graded_track");
-        const completion = await finalizeHomeworkTemplateSubmission({ homeworkId });
-        recordHomeworkFinalizationOutcome(homeworkId, "graded_track", completion);
-        if (!completion.ok) {
-          if (captureAuthFailure(completion, "complete_graded_track")) return;
-          setNotice(completion.error);
-          return;
-        }
-        if (completion.receipt.rewardReceipt) {
-          acceptPrimaryRewardReceipt(completion.receipt.rewardReceipt);
-        }
-      }
-      setSubmitted(true);
-      setFinished(true);
     });
   };
+
+  const retrySave = () => {
+    if (retryIntent?.submit) handleFinalSubmit();
+    else if (retryIntent?.nextIndex !== undefined) handleNavigate(retryIntent.nextIndex);
+  };
+
+  if (!draftReady) return <p role="status" className="rounded-xl bg-white p-4 text-sm font-semibold text-stone-700">Opening your saved work.</p>;
 
   if (finished) {
     return (
@@ -412,7 +542,7 @@ export function GradedTrackPlayer({
             <button
               key={entry.partId}
               type="button"
-              disabled={pending}
+              disabled={pending || conflicts.length > 0 || refreshRequired}
               onClick={() => handleNavigate(index)}
               aria-label={`Activity ${index + 1}: ${entry.label}`}
               className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold ${
@@ -438,7 +568,7 @@ export function GradedTrackPlayer({
           accentClass={theme.accent}
         />
 
-        <fieldset disabled={pending} className="mt-6 min-w-0">
+        <fieldset disabled={pending || (submitted && segment.type === "collection") || conflicts.length > 0} className="mt-6 min-w-0">
           {segment.type === "collection" ? (
             <HomeworkCollectionPlayer
               document={{ version: 1, parts: [segment.part] }}
@@ -449,7 +579,7 @@ export function GradedTrackPlayer({
               focusPartId={segment.partId}
               segmentMode
               responses={collectionResponses}
-              onResponsesChange={(next) => { setCollectionResponses(next); setDraftSaved(false); }}
+              onResponsesChange={updateCollectionResponses}
               speakingRecordings={speakingRecordings}
               onSpeakingRecordingSaved={(recording) => {
                 setSpeakingRecordings((current) => {
@@ -508,7 +638,8 @@ export function GradedTrackPlayer({
             failure={authFailure.failure}
             homeworkId={homeworkId}
             action={authFailure.action}
-            onRetry={clearAuthFailure}
+            retainedWorkMessage={localState === "kept" ? "Your answers are kept on this device." : undefined}
+            onRetry={retryIntent ? retrySave : clearAuthFailure}
           />
         ) : null}
 
@@ -518,8 +649,22 @@ export function GradedTrackPlayer({
           </p>
         ) : null}
 
-        {draftSaved ? <p role="status" className="mt-4 text-sm font-semibold text-emerald-800">Draft saved. You can return to this homework later.</p> : null}
-        {!authoringPreview && !submitted ? (
+        {!submitted && conflicts.length ? (
+          <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
+            Some answers were changed both on this device and on another device. Choose which version to keep for those answers. The other answers are preserved.
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" onClick={() => resolveConflicts(true)} className="min-h-11 rounded-lg border border-amber-700 bg-white px-3 font-bold">Keep this device&apos;s answers</button>
+              <button type="button" onClick={() => resolveConflicts(false)} className="min-h-11 rounded-lg border border-amber-700 bg-white px-3 font-bold">Keep server&apos;s answers</button>
+            </div>
+          </div>
+        ) : null}
+        {!submitted && !conflicts.length && draftSaved ? <p role="status" className="mt-4 text-sm font-semibold text-emerald-800">Draft saved. You can return to this homework later.</p> : null}
+        {!submitted && !conflicts.length && !draftSaved && localState === "kept" ? <p role="status" className="mt-4 text-sm font-semibold text-stone-700">Draft kept on this device. Save draft to sync your work.</p> : null}
+        {!submitted && !draftSaved && localState === "unavailable" ? <p role="alert" className="mt-4 text-sm font-semibold text-amber-800">This device cannot keep a backup. Save your draft before leaving.</p> : null}
+        {refreshRequired ? <button type="button" onClick={() => { if (keepOnDevice()) window.location.reload(); else setNotice("This device cannot keep a backup. Keep this page open and ask your teacher for help before reloading."); }} className="mt-2 min-h-11 rounded-lg border border-amber-700 bg-white px-3 text-sm font-bold text-amber-950">Reload to recover</button> : null}
+        {notice && retryIntent && !authFailure ? <button type="button" disabled={pending || conflicts.length > 0} onClick={retrySave} className="mt-2 min-h-11 rounded-lg border border-rose-700 bg-white px-3 text-sm font-bold text-rose-800">{retryIntent.submit ? "Retry submission" : "Retry save"}</button> : null}
+
+        {!authoringPreview && !submitted && !conflicts.length && !refreshRequired ? (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
             {hasCollectionSegments ? <button type="button" disabled={pending} onClick={() => handleNavigate(displayIndex)} className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold disabled:opacity-50">{pending ? "Saving…" : "Save draft"}</button> : null}
             <button

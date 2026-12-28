@@ -31,13 +31,15 @@ type SaveResult =
       receipt?: HomeworkFinalizationReceipt;
       rewardReceipt?: Record<string, unknown>;
     }
-  | { ok: false; error: string }
+  | { ok: false; error: string; staleDraft?: true }
   | StudentActionAuthFailure;
 
 export async function saveHomeworkCollectionAttempt(input: {
   homeworkId: string;
   responses: unknown;
   submit?: boolean;
+  /** Last server revision known to this client; null means no saved draft. */
+  expectedUpdatedAt?: string | null;
 }): Promise<SaveResult> {
   try {
     const homeworkId = input.homeworkId.trim();
@@ -74,6 +76,26 @@ export async function saveHomeworkCollectionAttempt(input: {
       : null;
     if (targets && !targets.includes(user.id)) {
       return studentHomeworkForbiddenFailure();
+    }
+
+    const staleDraft = () => ({
+      ok: false as const,
+      staleDraft: true as const,
+      error: "A newer draft was saved elsewhere. Reload this homework to recover your answers.",
+    });
+    const attemptColumns = "id, homework_id, student_id, status, content, auto_score, auto_max_score, manual_max_score, submitted_at, updated_at";
+    // A newer server draft must not be overwritten by an earlier device's
+    // full answer map. This read is authorized by the same student session.
+    if (input.submit && input.expectedUpdatedAt !== undefined) {
+      const { data: latest, error: readError } = await supabase
+        .from("homework_collection_attempts")
+        .select("status, updated_at")
+        .eq("homework_id", homeworkId)
+        .eq("student_id", user.id)
+        .maybeSingle();
+      if (readError) return studentHomeworkServiceUnavailableFailure();
+      if (latest?.status !== "submitted" &&
+          (latest?.updated_at ?? null) !== input.expectedUpdatedAt) return staleDraft();
     }
 
     const content = scoreHomeworkCollectionAttempt(document, input.responses);
@@ -129,42 +151,50 @@ export async function saveHomeworkCollectionAttempt(input: {
         error: "Homework collection saving is not configured on this server.",
       };
     }
-    const now = new Date().toISOString();
-    const { data: existing } = await admin
+    const { data: existing, error: existingError } = await admin
       .from("homework_collection_attempts")
-      .select("id, status")
+      .select(attemptColumns)
       .eq("homework_id", homeworkId)
       .eq("student_id", user.id)
       .maybeSingle();
-    if (existing?.status === "submitted" && !input.submit) {
-      const { data: stored } = await admin
-        .from("homework_collection_attempts")
-        .select("id, homework_id, student_id, status, content, auto_score, auto_max_score, manual_max_score, submitted_at, updated_at")
-        .eq("id", existing.id)
-        .single();
-      return stored
-        ? { ok: true, attempt: homeworkCollectionAttemptFromRow(stored as Record<string, unknown>) }
-        : { ok: false, error: "Could not load the submitted homework." };
+    if (existingError) return studentHomeworkServiceUnavailableFailure();
+    if (existing?.status === "submitted") {
+      return { ok: true, attempt: homeworkCollectionAttemptFromRow(existing as Record<string, unknown>) };
     }
-    const { data: saved, error: saveError } = await admin
-      .from("homework_collection_attempts")
-      .upsert(
-        {
-          homework_id: homeworkId,
-          student_id: user.id,
-          status: "in_progress",
-          content,
-          auto_score: totals.autoScore,
-          auto_max_score: totals.autoMaxScore,
-          manual_max_score: totals.manualMaxScore,
-          submitted_at: null,
-          updated_at: now,
-        },
-        { onConflict: "homework_id,student_id" },
-      )
-      .select("id, homework_id, student_id, status, content, auto_score, auto_max_score, manual_max_score, submitted_at, updated_at")
-      .single();
+    if (input.expectedUpdatedAt !== undefined &&
+        (existing?.updated_at ?? null) !== input.expectedUpdatedAt) return staleDraft();
+
+    const previousMs = Date.parse(String(existing?.updated_at ?? ""));
+    const now = new Date(Math.max(Date.now(), Number.isFinite(previousMs) ? previousMs + 1 : 0)).toISOString();
+    const row = {
+      homework_id: homeworkId,
+      student_id: user.id,
+      status: "in_progress",
+      content,
+      auto_score: totals.autoScore,
+      auto_max_score: totals.autoMaxScore,
+      manual_max_score: totals.manualMaxScore,
+      submitted_at: null,
+      updated_at: now,
+    };
+    // A conditional update prevents a race between the revision read and
+    // draft save, including another tab submitting before this action writes.
+    const { data: saved, error: saveError } = existing
+      ? await admin.from("homework_collection_attempts")
+          .update(row)
+          .eq("id", existing.id)
+          .eq("status", "in_progress")
+          .eq("updated_at", existing.updated_at)
+          .select(attemptColumns)
+          .maybeSingle()
+      : await admin.from("homework_collection_attempts")
+          .insert(row)
+          .select(attemptColumns)
+          .single();
     if (saveError || !saved) {
+      // Unique insert conflict / failed comparison means another client wrote
+      // first. Keep the student's local copy and recover on reload.
+      if (saveError?.code === "23505" || (!saveError && !saved)) return staleDraft();
       if (/homework_collection_attempts|schema cache|does not exist/i.test(saveError?.message ?? "")) {
         return { ok: false, error: "Homework collections require migration 137." };
       }

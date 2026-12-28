@@ -71,7 +71,7 @@ describe("student homework recovery migration", () => {
     expect(notice).toContain("{retainedWorkMessage ? (");
     expect(notice).toContain('failure.recovery === "retry" && onRetry');
     expect(notice).not.toContain('failure.recovery === "retry" && retainedWorkMessage');
-    expect(writing).toContain('retainedWorkMessage="Your writing is still kept on this device."');
+    expect(writing).toContain('retainedWorkMessage={deviceState === "kept" ? "Your writing is still kept on this device." : undefined}');
   });
 
   it("lets a wrong-role account reach the requested student sign-in portal", () => {

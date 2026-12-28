@@ -13,7 +13,8 @@ export function buildDeskMeetings(slots: ClassMeetingSlot[], trials: DeskTrialOc
   for (const slot of slots) {
     if (!owned.has(slot.classId)) continue;
     const next = resolveNextClassMeeting([slot], now);
-    if (next) meetings.push({ id: slot.id, classId: slot.classId, startsAt: next.startsAt, timezone: slot.timezone, kind: "weekly" });
+    if (!next) throw new Error("Could not resolve an existing weekly class time.");
+    meetings.push({ id: slot.id, classId: slot.classId, startsAt: next.startsAt, timezone: slot.timezone, kind: "weekly" });
   }
   for (const trial of trials) {
     if (!owned.has(trial.class_id)) continue;

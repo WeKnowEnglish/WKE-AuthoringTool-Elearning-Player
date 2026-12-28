@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { CalendarDays, Laptop, Radio, RotateCw } from "lucide-react";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { ConfirmDialog } from "@/components/teacher/ConfirmDialog";
@@ -214,7 +213,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
             </div>
             {model.secondary?.action === "early" && liveState?.phase === "idle" ? <p className={`text-xs ${hubStyles.muted}`}>Prepare room is for the teacher only until the scheduled waiting window.</p> : null}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href={classHubTabHref(classId, "schedule")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Schedule a class</Link>
+              <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId, "schedule")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Schedule a class</ClassWorkspaceLink>
               {compact ? <ClassWorkspaceLink classId={classId} href={classHubTabHref(classId,"overview")} className={`text-sm font-semibold underline underline-offset-4 ${hubStyles.accentLink}`}>Open class</ClassWorkspaceLink> : null}
               {!model.active && model.primary?.action === "live" ? <button type="button" disabled={busy || checking} onClick={() => setConfirmExtra(true)} className={`text-sm font-medium underline ${hubStyles.muted}`}>Start an unscheduled class instead</button> : null}
             </div>

@@ -3,10 +3,10 @@ import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:'+(process.env.PORT||4319);
 const engines=[['Chromium',chromium,process.env.WKE_BROWSER_EXECUTABLE?{executablePath:process.env.WKE_BROWSER_EXECUTABLE}:{}],['WebKit',webkit,{}]];
-for(const [name,engine,options] of engines){
+for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_DESK_ENGINE||engine===process.env.WKE_DESK_ENGINE)){
   const browser=await engine.launch({headless:true,...options});
   try{
-    for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:390,height:844},{width:320,height:700}]){
+    for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:390,height:844},{width:320,height:700}].filter(v=>!process.env.WKE_DESK_WIDTH||v.width===Number(process.env.WKE_DESK_WIDTH))){
       const context=await browser.newContext({viewport,hasTouch:viewport.width<700});
       const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
       const desk=page.locator('[data-teaching-desk]');const nav=page.getByRole('navigation',{name:'Teacher workspace'});

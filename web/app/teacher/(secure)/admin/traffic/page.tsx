@@ -60,7 +60,7 @@ export default async function TeacherAdminTrafficPage({ searchParams }: { search
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-neutral-900">Public first-touch arrivals</h2>
         <p className="text-sm text-neutral-600">
-          First public entry in a browser (up to once per 90-day attribution cookie), not total visits. The default report excludes known automated and unknown clients; ordinary-looking automation can still be present.
+          First-touch browser entries whose initial page was published public content (up to once per 90-day attribution cookie), not total visits. Known automated and unknown clients are separate; ordinary-looking automation can still be present. Direct can mean a hidden or unavailable source.
         </p>
         <div className="flex flex-wrap gap-2 text-sm">
           <Link href={`?funnel=${environment}&days=${days}`} aria-current={arrivalEnvironment === environment ? "true" : undefined} className="rounded border px-3 py-2 font-semibold">{environment} arrivals</Link>

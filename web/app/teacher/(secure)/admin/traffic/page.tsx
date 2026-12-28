@@ -6,6 +6,7 @@ import {
   resourceDownloadLabel,
   listRecentTrafficArrivals,
   type TrafficSourceCount,
+  type ArrivalReportEnvironment,
 } from "@/lib/data/admin-traffic";
 import { formatTrafficSource } from "@/lib/traffic/attribution";
 
@@ -32,13 +33,14 @@ const DOWNLOAD_STATUS: Record<string, string> = {
   error: "Failed",
 };
 
-export default async function TeacherAdminTrafficPage({ searchParams }: { searchParams: Promise<{ funnel?: string; days?: string; downloads?: string }> }) {
+export default async function TeacherAdminTrafficPage({ searchParams }: { searchParams: Promise<{ funnel?: string; days?: string; downloads?: string; arrivals?: string }> }) {
   const params = await searchParams;
   const environment = params.funnel === "preview" || params.funnel === "qa" ? params.funnel : "production";
   const days = params.days === "7" ? 7 : params.days === "90" ? 90 : 30;
+  const arrivalEnvironment: ArrivalReportEnvironment = params.arrivals === "legacy" || params.arrivals === "unknown" ? params.arrivals : environment;
   const downloadEnvironment = params.downloads === "legacy" ? "legacy" : environment;
   const [listed, downloads] = await Promise.all([
-    listRecentTrafficArrivals(),
+    listRecentTrafficArrivals(arrivalEnvironment, days),
     listRecentResourceDownloads(downloadEnvironment, days),
   ]);
 
@@ -47,9 +49,8 @@ export default async function TeacherAdminTrafficPage({ searchParams }: { search
       <div>
         <h1 className="text-2xl font-bold text-neutral-900">Traffic sources</h1>
         <p className="mt-1 max-w-2xl text-sm text-neutral-600">
-          First-touch arrivals in the last 30 days (including historical unclassified traffic), plus the filtered public resource funnel and file requests below. The referring site
-          is the host only, so a Google visit shows as google.com. Direct means they typed the
-          address, used a bookmark, or the previous site hid the source.
+          Public first-touch browser arrivals, teacher conversion milestones and file responses.
+          Production, preview, QA and unclassified traffic are kept separate. These are not verified people or total sessions.
         </p>
       </div>
 
@@ -57,41 +58,31 @@ export default async function TeacherAdminTrafficPage({ searchParams }: { search
       <TeacherConversionReport environment={environment} days={days} />
 
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-neutral-900">Arrivals</h2>
+        <h2 className="text-lg font-bold text-neutral-900">Public first-touch arrivals</h2>
+        <p className="text-sm text-neutral-600">
+          First public entry in a browser (up to once per 90-day attribution cookie), not total visits. The default report excludes known automated and unknown clients; ordinary-looking automation can still be present.
+        </p>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <Link href={`?funnel=${environment}&days=${days}`} aria-current={arrivalEnvironment === environment ? "true" : undefined} className="rounded border px-3 py-2 font-semibold">{environment} arrivals</Link>
+          <Link href={`?funnel=${environment}&days=${days}&arrivals=unknown`} aria-current={arrivalEnvironment === "unknown" ? "true" : undefined} className="rounded border px-3 py-2 font-semibold">Unknown host</Link>
+          <Link href={`?funnel=${environment}&days=${days}&arrivals=legacy`} aria-current={arrivalEnvironment === "legacy" ? "true" : undefined} className="rounded border px-3 py-2 font-semibold">Unclassified rows</Link>
+        </div>
         {!listed.ok ? (
-          <p className="text-sm text-red-600" role="alert">
-            {listed.error}
-          </p>
-        ) : listed.total === 0 ? (
+          <p className="text-sm text-red-600" role="alert">{listed.error}</p>
+        ) : arrivalEnvironment === "legacy" ? (
           <p className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-3 py-4 text-sm text-neutral-600">
-            No new arrivals in the last 30 days.
+            {listed.report.total} unclassified rows in the last {listed.days} days. Older versions did not label the host or client type. These may include tests and private entries and are never counted as external production traffic.
           </p>
         ) : (
           <div className="space-y-6">
             <p className="text-sm text-neutral-600">
-              {listed.total} arrival{listed.total === 1 ? "" : "s"}
-              {listed.capped ? " (showing the latest 1,000)" : ""}.
+              {listed.report.browserObserved} browser-observed arrivals in {listed.days} days; {listed.report.knownAutomation} known automated and {listed.report.unknownClient} unknown clients shown separately ({listed.report.total} total recorded).
             </p>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <SourceTable title="Referring site" rows={listed.byReferrer} />
-              <SourceTable title="First page" rows={listed.byLanding} />
+            <div className="grid gap-4 lg:grid-cols-3">
+              <SourceTable title="Source group" rows={listed.report.bySource} />
+              <SourceTable title="Public first page" rows={listed.report.byLanding} />
+              <SourceTable title="Campaign" rows={listed.report.byCampaign} />
             </div>
-            <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
-              {listed.recent.map((row, index) => (
-                <li key={`${row.createdAt}-${index}`} className="px-4 py-3">
-                  <p className="text-sm text-neutral-900">
-                    {formatTrafficSource({
-                      referrerHost: row.referrerHost,
-                      landingPath: row.landingPath,
-                      utmSource: row.utmSource,
-                      utmMedium: row.utmMedium,
-                      utmCampaign: row.utmCampaign,
-                    })}
-                  </p>
-                  <p className="mt-1 text-xs text-neutral-500">{formatWhen(row.createdAt)}</p>
-                </li>
-              ))}
-            </ul>
           </div>
         )}
       </section>

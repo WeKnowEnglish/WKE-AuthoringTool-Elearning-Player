@@ -30,17 +30,30 @@ export function conversionEnvironment(origin: string, source: string | null): "p
     return ["weknowenglish.online", "www.weknowenglish.online"].includes(new URL(origin).hostname) ? "production" : "preview";
   } catch { return "preview"; }
 }
-/** Classify the actual requested site, not the configured auth redirect domain. */
-export function conversionRequestEnvironment(h: Pick<Headers, "get">, source: string | null, requestUrl?: string) {
+/** Classify the actual requested site, not the configured auth redirect domain.
+ * Public arrival reporting retains unrecognized hosts as unknown. */
+export function requestTrafficEnvironment(
+  h: Pick<Headers, "get">,
+  source: string | null,
+  requestUrl?: string,
+): "production" | "qa" | "preview" | "unknown" {
+  if (source && ["marketing_qa", "funnel_qa"].includes(source.toLowerCase())) return "qa";
   const origins = [h.get("origin"), h.get("x-forwarded-host"), h.get("host"), requestUrl];
   for (const value of origins) {
     if (!value) continue;
     try {
       const url = new URL(value.includes("://") ? value : `https://${value.split(",")[0].trim()}`);
-      if (["weknowenglish.online", "www.weknowenglish.online", "preview.weknowenglish.online", "localhost", "127.0.0.1"].includes(url.hostname)) return conversionEnvironment(url.origin, source);
+      if (["weknowenglish.online", "www.weknowenglish.online"].includes(url.hostname)) return "production";
+      if (["preview.weknowenglish.online", "localhost", "127.0.0.1"].includes(url.hostname)) return "preview";
     } catch { /* unknown host */ }
   }
-  return conversionEnvironment("", source);
+  return "unknown";
+}
+/** Existing conversion/download schemas permit only three environments. Preserve
+ * their non-production fallback until that schema is separately reviewed. */
+export function conversionRequestEnvironment(h: Pick<Headers, "get">, source: string | null, requestUrl?: string) {
+  const environment = requestTrafficEnvironment(h, source, requestUrl);
+  return environment === "unknown" ? "preview" : environment;
 }
 export function sourceGroup(source: string | null, host: string | null): string {
   const v = (source || host || "").toLowerCase();

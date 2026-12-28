@@ -15,15 +15,16 @@ export type TrafficSourceCount = {
   arrivals: number;
 };
 
-export type TrafficArrivalRow = {
-  createdAt: string;
-  landingPath: string;
-  referrerHost: string | null;
-  utmSource: string | null;
-  utmMedium: string | null;
-  utmCampaign: string | null;
+export type ArrivalReportEnvironment = "production" | "preview" | "qa" | "unknown" | "legacy";
+export type TrafficArrivalReport = {
+  total: number;
+  browserObserved: number;
+  knownAutomation: number;
+  unknownClient: number;
+  bySource: TrafficSourceCount[];
+  byLanding: TrafficSourceCount[];
+  byCampaign: TrafficSourceCount[];
 };
-
 const WINDOW_DAYS = 30;
 const ROW_LIMIT = 1000;
 
@@ -108,55 +109,30 @@ export async function listRecentResourceDownloads(environment: ResourceDownloadE
   };
 }
 
-export async function listRecentTrafficArrivals(): Promise<
-  | {
-      ok: true;
-      days: number;
-      total: number;
-      capped: boolean;
-      byReferrer: TrafficSourceCount[];
-      byLanding: TrafficSourceCount[];
-      recent: TrafficArrivalRow[];
-    }
+export async function listRecentTrafficArrivals(
+  environment: ArrivalReportEnvironment = "production",
+  days = WINDOW_DAYS,
+): Promise<
+  | { ok: true; days: number; report: TrafficArrivalReport }
   | { ok: false; error: string }
 > {
   const gate = await requireAdminContext();
   if (!gate.ok) return gate;
 
-  const since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await gate.ctx.service
-    .from("traffic_arrivals")
-    .select("landing_path, referrer_host, utm_source, utm_medium, utm_campaign, created_at")
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(ROW_LIMIT);
-
-  if (error) {
-    if (/traffic_arrivals|schema cache/i.test(error.message)) {
-      return { ok: false, error: "Traffic storage is not ready yet. Apply migration 150_traffic_attribution.sql." };
-    }
-    return { ok: false, error: error.message };
+  const period = Math.min(Math.max(days, 1), 90);
+  const { data, error } = await gate.ctx.service.rpc("public_traffic_arrival_report", {
+    p_environment: environment,
+    p_days: period,
+  });
+  if (error || !data) {
+    return {
+      ok: false,
+      error: "Public arrival reporting requires the arrival-quality migration. Unclassified traffic is not assumed to be production.",
+    };
   }
 
-  const rows = data ?? [];
-  return {
-    ok: true,
-    days: WINDOW_DAYS,
-    total: rows.length,
-    capped: rows.length >= ROW_LIMIT,
-    byReferrer: countBy(rows, (row) => (row.referrer_host as string | null) || "direct"),
-    byLanding: countBy(rows, (row) => String(row.landing_path ?? "/")),
-    recent: rows.slice(0, 20).map((row) => ({
-      createdAt: String(row.created_at ?? ""),
-      landingPath: String(row.landing_path ?? "/"),
-      referrerHost: (row.referrer_host as string | null) ?? null,
-      utmSource: (row.utm_source as string | null) ?? null,
-      utmMedium: (row.utm_medium as string | null) ?? null,
-      utmCampaign: (row.utm_campaign as string | null) ?? null,
-    })),
-  };
+  return { ok: true, days: period, report: data as TrafficArrivalReport };
 }
-
 function countBy(
   rows: Array<Record<string, unknown>>,
   labelFor: (row: Record<string, unknown>) => string,

@@ -24,6 +24,8 @@ vi.mock("@/lib/progress/local-storage",()=>({setLearningBand:vi.fn()}));
 vi.mock("@/lib/actions/parent-notifications",()=>({updateParentPreferredLanguage:vi.fn()}));
 vi.mock("@/lib/supabase/client",()=>({createClient:()=>({auth:{signInWithPassword:state.signIn,signUp:state.signUp,getUser:state.getUser,getSession:state.getSession,resetPasswordForEmail:state.reset,signOut:state.signOut,updateUser:state.updateUser}})}));
 let container:HTMLDivElement,root:Root;
+// React createElement passes children as its third argument; allow that typed form here.
+const ParentProviderFixture = ParentI18nProvider as React.ComponentType<{ initialLocale: "en" | "vi"; children?: React.ReactNode }>;
 const input=(id:string)=>container.querySelector<HTMLInputElement>("#"+id)!;
 function button(label:string){const b=[...container.querySelectorAll("button")].find(b=>b.textContent?.trim()===label);expect(b,label).toBeTruthy();return b!;}
 async function fill(id:string,value:string){const el=input(id);expect(el,id).toBeTruthy();await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!.call(el,value);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));});}
@@ -96,7 +98,7 @@ describe("shared auth presentation — synthetic boundaries",()=>{
  });
  it("keeps invitation destination and parent language/create flow",async()=>{
   const next="/parent/invitations/fixture-only";
-  await render(createElement(ParentI18nProvider,{initialLocale:"en",children:createElement(ParentLoginPageView,{nextPath:next,invitationMode:true})}));
+  await render(createElement(ParentProviderFixture,{initialLocale:"en"},createElement(ParentLoginPageView,{nextPath:next,invitationMode:true})));
   await click("VI");expect(container.textContent).toContain("Đăng nhập để tiếp tục");await click("EN");
   await click("Create a parent account");expect(input("parent-password").minLength).toBe(8);
   await fill("parent-display-name","Example Parent");await fill("parent-email","PARENT@example.invalid");await fill("parent-password","examplepass");await submit();
@@ -116,7 +118,7 @@ describe("shared auth presentation — synthetic boundaries",()=>{
   expect(container.textContent).not.toContain("Password updated");
  });
  it("shows a localized parent callback notice without blocking sign-in",async()=>{
-  await render(createElement(ParentI18nProvider,{initialLocale:"en",children:createElement(ParentLoginPageView,{nextPath:"/parent",emailLinkError:"email_link_signin_browser"})}));
+  await render(createElement(ParentProviderFixture,{initialLocale:"en"},createElement(ParentLoginPageView,{nextPath:"/parent",emailLinkError:"email_link_signin_browser"})));
   expect(container.textContent).toContain("Your email may already be confirmed");
   expect(input("parent-email")).toBeTruthy();
   await click("VI");

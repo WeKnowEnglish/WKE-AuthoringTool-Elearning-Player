@@ -27,17 +27,18 @@ for (const [device, viewport] of [
     await mockHomepageArrival(page);
 
     await page.goto("/?utm_source=marketing_qa");
-    const hero = page.getByRole("link", { name: "Try the free quiz" });
-    await expect(hero).toHaveAttribute("href", "#daily-routines-quiz");
-    await hero.click();
-    const sample = page.getByRole("region", { name: "Daily Routines Picture Quiz" });
-    await expect(sample).toBeVisible();
-    await expect(sample).toHaveAttribute("id", "daily-routines-quiz");
+    await expect.poll(() => page.evaluate(() => Object.values(sessionStorage).some((value) => value.includes("homepage_view")))).toBe(true);
+    const hero = page.getByRole("link", { name: "Play the free Daily Routines picture quiz" });
+    await expect(hero).toHaveAttribute("href", "/resources/daily-routines#daily-routines-quiz");
     await expect(page.getByRole("link", { name: "Open the WKE Library" })).toHaveAttribute(
       "href", "/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary",
     );
     await expect(page.getByRole("link", { name: "Create a free teacher account" })).toHaveAttribute("href", "/teacher/signup");
-
+    await hero.click();
+    await expect(page).toHaveURL(/\/resources\/daily-routines#daily-routines-quiz$/);
+    const sample = page.getByRole("region", { name: "Daily Routines Picture Quiz" });
+    await expect(sample).toBeVisible();
+    await expect(sample).toHaveAttribute("id", "daily-routines-quiz");
     await expect.poll(() => page.evaluate(() => Object.values(sessionStorage).some((value) => value.includes("homepage_view")))).toBe(true);
     await expect.poll(() => page.evaluate(() => document.cookie)).not.toContain("wke_attr_ping=");
     const readClientState = () => page.evaluate(() => ({
@@ -53,7 +54,7 @@ for (const [device, viewport] of [
       const { origin: targetOrigin, pathname } = new URL(request.url());
       if (targetOrigin === origin && pathname === "/api/traffic/conversion" && request.method() === "POST") {
         const payload = request.postDataJSON();
-        if (Object.keys(payload).length !== 1 || !["landing_view", "activity_preview", "activity_play"].includes(payload.event)) unexpectedRequests.push("Unexpected conversion event payload");
+        if (Object.keys(payload).length !== 1 || !["landing_view", "resource_preview", "activity_preview", "activity_play"].includes(payload.event)) unexpectedRequests.push("Unexpected conversion event payload");
         else conversionEvents.push(payload.event);
         return;
       }
@@ -93,7 +94,7 @@ for (const [device, viewport] of [
     await expect(completeHeading).toBeVisible();
     await expect(completeHeading).toBeFocused();
     await expect(sample.getByRole("link", { name: "Get the Daily Routines lesson plans" })).toHaveAttribute(
-      "href", "/resources/daily-routines#teacher-lesson-plans",
+      "href", "#teacher-lesson-plans",
     );
     await sample.getByRole("button", { name: "Play again" }).click();
     await expect(sample.getByText("Question 1 of 3")).toBeVisible();
@@ -120,7 +121,7 @@ test("the sample remains playable if the picture cannot load", async ({ page, ba
       ? route.abort() : route.continue();
   });
   await mockHomepageArrival(page);
-  await page.goto("/?utm_source=marketing_qa#daily-routines-quiz");
+  await page.goto("/resources/daily-routines?utm_source=marketing_qa#daily-routines-quiz");
   const sample = page.getByRole("region", { name: "Daily Routines Picture Quiz" });
   await expect(sample.getByText("Picture clue: A child sits up in bed, stretching and yawning.")).toBeVisible();
   await expect(sample.getByRole("heading", { name: "Which sentence matches the clue?" })).toBeVisible();
@@ -138,7 +139,7 @@ test("the homepage exposes its search copy and the Daily Routines pack link", as
 
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your English classroom, connected.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("An online ESL classroom built for teachers.");
   await expect(page.getByRole("heading", { name: "Free ESL lesson plans and classroom games" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Teacher sign in" })).toHaveAttribute("href", "/login?portal=teacher");
   await expect(page.getByRole("banner").getByRole("link", { name: "Student sign in" })).toHaveAttribute("href", "/students");

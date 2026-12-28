@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandMark } from "./BrandMark";
 import { LandingIcon } from "@/components/landing/LandingIcon";
 
 const solidClass =
@@ -8,24 +7,23 @@ const solidClass =
 /**
  * Persistent utility header — student access stays above the fold on mobile and desktop.
  */
-const compactLink = "inline-flex min-h-11 items-center rounded-lg px-1.5 text-xs font-bold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 hover:text-violet-800 sm:px-2.5 sm:text-sm";
+const compactLink = "inline-flex min-h-11 items-center rounded-lg px-1.5 text-xs font-bold text-[#385367] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580] hover:text-[#205b78] sm:px-2.5 sm:text-sm";
 
 function CompactHomepageHeader() {
   return (
-    <header className="border-b border-violet-100 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:px-8 sm:py-2">
-        <Link href="/" aria-label="WeKnow English home" className="inline-flex min-h-11 items-center gap-2 text-base font-extrabold tracking-tight text-slate-950 focus-visible:outline-2 focus-visible:outline-violet-700 sm:text-xl"><BrandMark className="h-7 w-7 shrink-0 sm:h-9 sm:w-9" />WeKnow English</Link>
+    <header className="border-b border-[#d8e0df] bg-[#faf8f4]">
+      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-1 px-4 py-1 sm:gap-x-3 sm:px-8 sm:py-2">
+        <Link href="/" aria-label="WeKnow English home" className="inline-flex min-h-11 items-center gap-2 font-serif text-base font-bold tracking-tight text-[#142e42] focus-visible:outline-2 focus-visible:outline-[#236580] sm:text-xl"><span aria-hidden="true" className="rounded-lg bg-[#226784] px-2 py-1.5 font-sans text-xs font-extrabold tracking-tight text-white sm:text-sm">WKE</span>WeKnow English</Link>
         <nav
           aria-label="Main navigation"
-          className="order-last flex w-full flex-wrap items-center gap-x-1.5 border-t border-violet-100 sm:order-none sm:ml-auto sm:w-auto sm:gap-x-1 sm:border-0"
+          className="order-last flex w-full flex-wrap items-center justify-between gap-x-0 border-t border-[#d8e0df] lg:order-none lg:ml-auto lg:w-auto lg:gap-x-1 lg:border-0"
         >
           <Link href="/english-teaching-platform" className={compactLink}>For teachers</Link>
           <Link href="/resources" className={compactLink}>Free resources</Link>
-          <Link href="/articles" className={compactLink}>Articles</Link>
-          <Link href="/parents" className={compactLink}>Parents</Link>
-          <Link href="/login?portal=teacher" className={compactLink}>Teacher sign in</Link>
+          <Link href="/parents" className={compactLink}>For families</Link>
+          <Link href="/login?portal=teacher" className={`${compactLink} text-[#205b78]`}>Teacher sign in</Link>
         </nav>
-        <Link href="/students" className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-extrabold text-violet-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 hover:bg-violet-50 sm:text-sm">
+        <Link href="/students" className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs font-bold text-[#205b78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580] hover:bg-[#eaf0f3] sm:px-2 sm:text-sm">
           Student sign in
         </Link>
       </div>

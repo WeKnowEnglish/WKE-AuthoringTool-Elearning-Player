@@ -54,7 +54,7 @@ export default function EnglishTeachingPlatformPage() {
         <p>Create a teacher account, invite students with a class code, browse the WKE Library, build vocabulary practice and assign homework. For live teaching, the Beta room supports one teacher and up to three students.</p>
         <p>Automatic attendance tracking belongs to the main virtual classroom, separate from the Beta live room. Check the classroom options in your account when planning your lessons.</p>
         <TrackedMarketingLink href="/teacher/signup" event="teacher_signup_start" eventProps={{ cta: "platform_beta", userRole: "teacher" }} className="inline-flex min-h-12 items-center rounded-xl bg-violet-700 px-5 py-3 font-bold !text-white no-underline hover:bg-violet-800">Start with Teacher Beta →</TrackedMarketingLink>
-        <p>Want to try the content first? <Link href="/#daily-routines-quiz">Play the free picture quiz</Link> or <Link href="/resources">browse the downloadable teaching packs</Link>.</p>
+        <p>Want to try the content first? <Link href="/resources/daily-routines#daily-routines-quiz">Play the free picture quiz</Link> or <Link href="/resources">browse the downloadable teaching packs</Link>.</p>
       </section>
       <section aria-labelledby="questions-heading">
         <h2 id="questions-heading">Questions teachers ask</h2>

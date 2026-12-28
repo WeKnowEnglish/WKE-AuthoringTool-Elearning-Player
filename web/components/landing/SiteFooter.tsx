@@ -28,7 +28,33 @@ const ACCESS_LINKS = [
   { href: "/login?portal=teacher", label: "Teacher sign in" },
 ] as const;
 
-export function SiteFooter() {
+export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
+  if (compact) {
+    return (
+      <footer className="border-t border-[#d8e0df] bg-[#faf8f4] text-[#36566a]">
+        <div className="mx-auto max-w-[1320px] px-4 py-3 sm:px-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/" className="flex min-h-11 items-center gap-2 font-serif text-lg font-bold text-[#142e42]">
+              <span aria-hidden="true" className="rounded-md bg-[#226784] px-2 py-1 font-sans text-xs font-extrabold text-white">WKE</span>{SITE_NAME}
+            </Link>
+            <nav aria-label="Site information" className="flex flex-wrap items-center gap-x-4 gap-y-0">
+              {FOOTER_LINKS.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-xs font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#236580]">{link.label}</Link>)}
+            </nav>
+          </div>
+          <nav aria-label="Teaching guides" className="flex flex-wrap gap-x-4">
+            {GUIDE_LINKS.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#236580]">{link.label}</Link>)}
+          </nav>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 text-xs">
+            <nav aria-label="Account access" className="flex flex-wrap gap-x-4">
+              {ACCESS_LINKS.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#236580]">{link.label}</Link>)}
+            </nav>
+            <AnalyticsPreferences light />
+          </div>
+          <p className="text-xs text-[#526876]">© {new Date().getFullYear()} {SITE_NAME}. Built for online classes.</p>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="border-t-4 border-kid-ink bg-[#0f172a] text-white">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-4">

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const publicRoutes = [
-  ["/", "Your English classroom, connected."],
+  ["/", "An online ESL classroom built for teachers."],
   ["/resources", "Free English teaching resources"],
   ["/articles", "English teaching articles"],
   ["/english-teaching-platform", /English teaching/i],

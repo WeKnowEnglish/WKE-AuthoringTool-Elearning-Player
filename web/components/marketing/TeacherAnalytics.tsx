@@ -46,12 +46,12 @@ export function TeacherAnalytics() {
   </aside>;
 }
 
-export function AnalyticsPreferences() {
+export function AnalyticsPreferences({ light = false }: { light?: boolean } = {}) {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     setVisible(isPublicAnalyticsContext(pathname ?? undefined));
   }, [pathname]);
   if (!visible) return null;
-  return <button type="button" onClick={() => window.dispatchEvent(new Event(ANALYTICS_CHOICES_EVENT))} className="mt-2 min-h-11 text-sm font-bold text-white/85 underline underline-offset-2">Analytics preferences</button>;
+  return <button type="button" onClick={() => window.dispatchEvent(new Event(ANALYTICS_CHOICES_EVENT))} className={`mt-2 min-h-11 text-sm font-bold underline underline-offset-2 ${light ? "text-[#205b78]" : "text-white/85"}`}>Analytics preferences</button>;
 }

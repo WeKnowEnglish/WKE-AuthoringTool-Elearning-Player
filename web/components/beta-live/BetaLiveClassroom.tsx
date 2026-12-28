@@ -253,11 +253,10 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
     {host ? <>
       <p className="px-2 py-1 text-xs text-slate-200">{session?.student_count ?? 0}/3 students</p>
       <button type="button" onClick={() => { changeView(view === 'meeting' ? 'learn' : 'meeting'); close(); }}>{view === 'meeting' ? 'Learn' : 'Meeting'}</button>
-      <button type="button" disabled={busy} onClick={() => { void openActivities(); close(); }}>Choose activity</button>
+      {view === 'meeting' ? <button type="button" disabled={busy} onClick={() => { void openActivities(); close(); }}>Choose activity</button> : null}
       <button type="button" onClick={() => { setPanel('responses'); close(); }}>Responses{responses.length ? ` (${responses.length})` : ''}</button>
       <button type="button" aria-label="Copy student invitation" onClick={() => { void copyInvitation(); close(); }}>Copy invitation</button>
       {tools}
-      <button type="button" disabled={busy} className={styles.endAction} onClick={() => { void end(); close(); }}>End session</button>
     </> : <button type="button" onClick={() => { setPanel('responses'); close(); }}>Answer</button>}
   </div>;
 
@@ -313,6 +312,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
         host={host} teacherId={admission.session.teacher_id} study={studyLayout} dock={teacherMediaDock}
         trayHeader={<ClassroomRoomHeader title={sessionTitle} onLeave={() => void leave()}>
           <div ref={setHeaderClock} className={styles.mediaDock} />
+          {host ? <button type="button" disabled={busy} className={styles.endAction} onClick={() => void end()}>End session</button> : null}
         </ClassroomRoomHeader>}
         roomActions={roomActions}
         sharedInkController={sharedInkController} onCall={setDailyCall} onShareFocus={setShareFocused} onLeave={() => void leave()}

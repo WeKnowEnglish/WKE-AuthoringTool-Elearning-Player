@@ -425,12 +425,41 @@
 [data-compact-media] .gallery[data-study][data-dock] { min-height: 2.25rem; }
 [data-compact-media] .gallery:not([data-study]) .others:has(> .empty) { position: absolute; bottom: 1rem; left: 0; right: 0; }
 .controlLabel { display: none; }
-.expandedControls .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
-.expandedControls .icon { width: auto; height: auto; min-height: 2.25rem; padding: .375rem; gap: .25rem; font-size: .6875rem; text-align: left; }
-.expandedControls .controlLabel { display: inline; }
 .teacherTools { display: grid; min-height: 0; gap: .5rem; overflow-y: auto; overscroll-behavior: contain; padding: .25rem; color: #183e3c; }
-.teacherTools h2 { margin: 0; font-size: .8125rem; font-weight: 750; }
 .teacherTools button { color: inherit; }
 .teacherTools > div:not(:last-child) button { min-height: 2rem; font-size: .75rem; }
 .dock { max-height: calc(100dvh - 13rem); grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
 .dock .tile { max-height: 18dvh; }
+
+/* Teacher layout review: media stays on the preview; teaching actions stay below. */
+.videoControls { position: absolute; inset: auto .35rem .35rem; z-index: 3; border: 1px solid #ffffff35; border-radius: .6rem; color: #f2f8f8; background: #132c32e8; backdrop-filter: blur(8px); }
+.videoControls .toolbar { flex-wrap: nowrap; gap: .3rem; }
+.videoControls .icon { width: 2.1rem; height: 2.1rem; border: 0; background: transparent; }
+.videoControls .controlArea { padding: .2rem; }
+.videoControls .devices { position: fixed; inset: auto .75rem 5rem auto; z-index: 90; width: min(18rem, calc(100vw - 1.5rem)); color: #eff7f6; background: #233f46; border: 1px solid #69848a; border-radius: .75rem; padding: .75rem; }
+.dock { grid-template-rows: auto minmax(0, 1fr); gap: .5rem; }
+.dock:has(.dockTimer) { grid-template-rows: auto auto minmax(0, 1fr); }
+.dock .tile { height: auto; min-height: 9rem; max-height: 24dvh; aspect-ratio: 4 / 3; }
+.dock .tile .name { top: .35rem; bottom: auto; }
+.teacherTools { gap: .6rem; padding: .25rem; }
+.teacherTools > section button { min-height: 2.5rem; font-weight: 650; }
+.teacherTools > section button[aria-pressed='true'] { border-color: #4e958c; background: #d9eee8; box-shadow: inset 0 0 0 1px #74b2a8; }
+.teacherTools > div:not(:last-child) { padding-bottom: .5rem; border-bottom: 1px solid #bdcfce; }
+.meetingBar { display: flex; flex: none; justify-content: center; align-items: center; gap: .65rem; width: 100%; min-height: 4rem; overflow-x: auto; padding: .5rem .75rem max(.5rem, env(safe-area-inset-bottom)); border-top: 1px solid #91afb04d; background: #1d373ff5; color: #eef7f5; }
+.meetingBar > * { flex: none; }
+.meetingBar .controlLabel { display: inline; font-size: .7rem; }
+.meetingBar .icon { display: flex; flex-direction: column; width: auto; min-width: 3.5rem; height: auto; min-height: 2.75rem; padding: .35rem; gap: .2rem; border: none; }
+.meetingBar > section button { color: #e9f4f1; border-color: #77969777; background: transparent; min-height: 2.75rem; }
+.meetingBar > section button[aria-pressed='true'] { color: #123e36; background: #cce8df; }
+.meetingBar > div > div, .meetingBar nav { display: flex; flex-wrap: nowrap; gap: .35rem; align-items: center; }
+.meetingBar > div button { min-height: 2.75rem; white-space: nowrap; }
+.meetingBar > div p { display: none; }
+@media (max-width: 1099px) { .meetingBar { justify-content: safe center; gap: .35rem; } }
+.meetingBar > div { display: flex; flex-wrap: nowrap; align-items: center; gap: .4rem; margin: 0; padding: 0; border: 0; }
+.meetingBar > div:empty { display: none; }
+.meetingBar > div button { width: auto; }
+.meetingBar { --teacher-fg: #edf6f3; --teacher-border: #7b999b; --teacher-accent: #b7e8da; --teacher-accent-border: #78aa9d; }
+.meetingBar nav button { color: #edf6f3; }
+.meetingBar nav button:hover { color: #143e37; background: #d7ebe1; }
+.teacherTools [data-classroom-call-actions] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+.teacherTools [data-classroom-call-actions] button { min-width: 0; padding: .45rem .2rem; border: 1px solid #b5cbca; border-radius: .5rem; font-size: .65rem; text-align: center; }

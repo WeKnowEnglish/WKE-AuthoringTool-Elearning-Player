@@ -13,7 +13,7 @@ export const useClassroomShareFocus = () => useContext(ShareFocus);
 export function ClassroomRoom({ host, view, compact = true, studyLayout = view === "learn", className = "", children, inkSessionId, inkController, ...props }:
   ComponentProps<"div"> & { host: boolean; view: "learn" | "meeting"; compact?: boolean; studyLayout?: boolean; inkSessionId?: string; inkController?: ClassroomInkController }) {
   const [shareFocused, setShareFocused] = useState(false);
-  return <ClassroomTeachingProvider host={host} sessionId={inkSessionId} controller={inkController}><ShareFocus.Provider value={setShareFocused}>
+  return <ClassroomTeachingProvider host={host} view={view} sessionId={inkSessionId} controller={inkController}><ShareFocus.Provider value={setShareFocused}>
     <div {...props} data-compact-room={compact || undefined} data-room-view={view}
       data-study-layout={studyLayout ? host ? "teacher" : "learner" : undefined}
       inert={shareFocused || props.inert || undefined} aria-hidden={shareFocused || props["aria-hidden"] || undefined}

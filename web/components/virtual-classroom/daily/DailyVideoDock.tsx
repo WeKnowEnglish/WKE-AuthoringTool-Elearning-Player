@@ -330,7 +330,7 @@ export function DailyVideoDock({
                 : 10;
 
   const controlButtons = (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div data-classroom-call-actions className="flex flex-wrap items-center justify-end gap-2">
       {isHost && (joined || (customMedia && (recording || transcribing))) ? (
         <>
           <button
@@ -388,7 +388,7 @@ export function DailyVideoDock({
           }}
           title="Browser fullscreen (Esc to exit)"
         >
-          Browser fullscreen
+          {customMedia ? 'Fullscreen' : 'Browser fullscreen'}
         </button>
       ) : null}
       {!isStage && onEnterMeeting ? (
@@ -421,7 +421,7 @@ export function DailyVideoDock({
           Learn
         </button>
       ) : null}
-      {onEndSession ? (
+      {!customMedia && onEndSession ? (
         <button
           type="button"
           disabled={endSessionBusy}
@@ -435,7 +435,7 @@ export function DailyVideoDock({
           {endSessionBusy ? "Ending…" : "End session"}
         </button>
       ) : null}
-      {onLeaveClassroom ? (
+      {!customMedia && onLeaveClassroom ? (
         <button
           type="button"
           onClick={onLeaveClassroom}
@@ -731,6 +731,8 @@ export function DailyVideoDock({
               trayHeader={<ClassroomRoomHeader title={guestJoin?.title ?? undefined} onLeave={onLeaveClassroom}>
                 {guestJoinControl}
                 {activeMediaControls}
+                {isHost && onEndSession ? <button type="button" disabled={endSessionBusy} onClick={onEndSession}
+                  className="border-red-300/50 text-red-100">{endSessionBusy ? 'Ending…' : 'End session'}</button> : null}
               </ClassroomRoomHeader>}
               roomActions={() => controlButtons}
               activeMediaControls={activeMediaControls}

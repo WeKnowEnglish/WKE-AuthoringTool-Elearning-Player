@@ -304,7 +304,7 @@ export function VirtualClassroomLearnControlsContent({
         const tray = <div data-classroom-tool-tray className={isHost ? "space-y-2" : "pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3"}>
           <nav aria-label={isHost ? "Teacher classroom tools" : "Classroom controls"}
             className={isHost ? "grid grid-cols-2 gap-1" : "pointer-events-auto flex gap-1 rounded-xl border bg-white p-1 shadow-lg"}>
-            {isHost ? TOOLS.map(tool => <button key={tool.id} type="button" title={tool.blurb}
+            {isHost && teaching?.view === 'meeting' ? <ControlButton label="Tools" active={panel === 'tools'} onClick={() => openPanel('tools')} /> : isHost ? TOOLS.map(tool => <button key={tool.id} type="button" title={tool.blurb}
               className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-left text-xs font-semibold hover:bg-teal-50"
               onClick={() => { setActiveTool(tool.id); setPanel(null); }}>{tool.label}{badgeFor(tool.id) ? <span className="ml-1 text-teal-800">{badgeFor(tool.id)}</span> : null}</button>) : null}
             <ControlButton label="Attendance" active={panel === "attendance"} onClick={() => openPanel("attendance")} />

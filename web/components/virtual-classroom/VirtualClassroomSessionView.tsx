@@ -661,7 +661,9 @@ export function VirtualClassroomSessionView({
             </div>
           )}
         </main>
-
+      </div>
+      ) : null}
+      {!isMeeting || role === 'host' ? (
         <VirtualClassroomLearnControls
           sessionId={sessionId}
           classId={classId}
@@ -682,7 +684,6 @@ export function VirtualClassroomSessionView({
           whiteboardLive={activeActivity?.kind === "whiteboard"}
           onCommand={runToolCommand}
         />
-      </div>
       ) : null}
       {role === "host" ? <div data-class-study-dock ref={setStudyDock} /> : null}
     </ClassroomRoom>

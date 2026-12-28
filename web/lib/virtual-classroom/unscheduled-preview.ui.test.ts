@@ -160,7 +160,7 @@ it("takes the teacher’s unscheduled class launch into the new Daily view on th
   expect(mocks.createFrame).not.toHaveBeenCalled();
   expect(call.join).toHaveBeenCalledWith({ url: roomUrl, token: "fixture-token" });
   expect(element.textContent).toContain("Stop record");
-  await click("Classroom controls");
+  expect(element.querySelector('[aria-label="Teacher meeting controls"]')).toBeTruthy();
   expect(document.body.textContent).toContain("Keep off");
   expect(call.setLocalAudio).not.toHaveBeenCalled();
   expect(call.setLocalVideo).not.toHaveBeenCalled();
@@ -202,7 +202,6 @@ it("takes the teacher’s unscheduled class launch into the new Daily view on th
   expect(call.stopScreenShare).toHaveBeenCalledOnce();
   expect(document.querySelector('[aria-label="Floating classroom video"]')).toBeNull();
   expect(classInk.screen).toBeNull();
-  await click("Classroom controls");
   await click("Learn");
   expect(element.querySelector("[data-class-study-video]")).toBeTruthy();
   expect(dock.textContent).toContain("You");

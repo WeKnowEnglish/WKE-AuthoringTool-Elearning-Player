@@ -557,8 +557,10 @@ export function VirtualClassroomNativeSessionView(props: Props) {
               </div>
             ) : null}
           </main>
-
-          <VirtualClassroomLearnControlsContent
+        </div>
+      ) : null}
+      {!isMeeting || role === 'host' ? (
+        <VirtualClassroomLearnControlsContent
             sessionId={sessionId}
             classId={classId}
             members={members}
@@ -581,7 +583,6 @@ export function VirtualClassroomNativeSessionView(props: Props) {
             timer={runtime.timer}
             status={runtime.classroomStatus}
           />
-        </div>
       ) : null}
       {role === "host" ? <div data-class-study-dock ref={setStudyDock} /> : null}
     </ClassroomRoom>

@@ -11,6 +11,7 @@ import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const web = path.resolve(import.meta.dirname, '..');
 const realShell = process.argv.includes('--real-shell');
+const fullControls = process.argv.includes('--full-controls');
 const out = path.resolve(web, '../output/classroom-resources-qa');
 await fs.mkdir(out, { recursive: true });
 const entry = path.join(out, 'fixture.tsx');
@@ -26,10 +27,12 @@ const room={id:'20000000-0000-4000-8000-000000000001',teacher_id:'10000000-0000-
 const roomView=<BetaLiveClassroom sessionId={room.id} invitation={room.invitation} userId={role==='teacher'?room.teacher_id:'50000000-0000-4000-8000-000000000001'} initialSession={room} previewMode={{study:true,media:'daily'}}/>;
 createRoot(document.getElementById('root')).render(location.pathname.includes('/teacher/classroom-activities')?<ResourceLibrary/>:location.pathname==='/teacher/beta/live'?<main style={{padding:32}}><h1>Synthetic teaching desk</h1><StartBetaLive/></main>:${realShell}&&role==='teacher'?<TeacherClassroomWindowGate returnHref="/teacher/beta/live">{roomView}</TeacherClassroomWindowGate>:roomView);
 `);
+if (fullControls) await fs.writeFile(entry, await fs.readFile(path.join(web, 'scripts/fixtures/teacher-controls-review.tsx'), 'utf8'));
 const result = await build({ entryPoints: [entry], outdir: out, entryNames: 'fixture', bundle: true, format: 'esm', jsx: 'automatic', metafile: true,
   nodePaths: [path.join(web,'node_modules')], tsconfig: path.join(web,'tsconfig.json'),
   define: { 'process.env.NODE_ENV': '"development"' }, loader: { '.woff2':'empty', '.png':'dataurl', '.mp3':'empty' },
   plugins: [{ name: 'synthetic-connections', setup(b) {
+    if (fullControls) b.onResolve({filter:/useDailyCall$/},()=>({path:'managed-daily',namespace:'fixture'}));
     b.onLoad({filter:/[\\/]lib[\\/]actions[\\/].*\.ts$/},async({path:file})=>{
       const source=ts.createSourceFile(file,await fs.readFile(file,'utf8'),ts.ScriptTarget.Latest,true), names=[];
       for(const node of source.statements)if(node.modifiers?.some(modifier=>modifier.kind===ts.SyntaxKind.ExportKeyword)){
@@ -45,6 +48,7 @@ const result = await build({ entryPoints: [entry], outdir: out, entryNames: 'fix
     if (realShell) b.onResolve({filter:/^@daily-co\/daily-js$/},()=>({path:path.join(web,'scripts/fixtures/classroom-daily.mjs')}));
     else b.onResolve({filter:/^@\/components\/virtual-classroom\/daily\/ClassroomDailyMedia$/},()=>({path:'daily',namespace:'fixture'}));
     b.onLoad({filter:/.*/,namespace:'fixture'},({path:name})=>({loader:'jsx',resolveDir:web,contents:
+      name==='managed-daily'?`import {useMemo,useEffect} from 'react';import Daily from '@daily-co/daily-js';export function useDailyCall(){const call=useMemo(()=>Daily.createCallObject(),[]);useEffect(()=>()=>call.destroy(),[call]);return {phase:'joined',customCall:call,customMedia:{teacherId:'10000000-0000-4000-8000-000000000001',recording:false,transcribing:false},containerRef:{current:null},setExpanded(){},connect(){},requestFullscreen(){},retryProbe(){},cancelRecovery(){},reconnecting:false}}`:
       name==='link'?`import React from 'react';export default function Link({children,prefetch,scroll,...p}){return <a {...p}>{children}</a>}`:
       name==='dynamic'?`import React,{lazy,Suspense} from 'react';export default function dynamic(load){const View=lazy(()=>load().then(m=>({default:m.default||m})));return function Dynamic(p){return <Suspense fallback={<p>Opening…</p>}><View {...p}/></Suspense>}}`:
       name==='supabase'?`export function createClient(){return {channel(){return {on(){return this},subscribe(){return this}}},removeChannel(){}}}`:
@@ -54,7 +58,7 @@ const result = await build({ entryPoints: [entry], outdir: out, entryNames: 'fix
   }}], logLevel:'warning' });
 const forbidden = Object.keys(result.metafile.inputs).filter(file => /[\\/]@liveblocks[\\/]/.test(file));
 // Beta's new resource graph should not pull in any Liveblocks implementation.
-if (forbidden.length) throw new Error(`Unexpected legacy connection in fixture: ${forbidden.length} modules`);
+if (!fullControls && forbidden.length) throw new Error(`Unexpected legacy connection in fixture: ${forbidden.length} modules`);
 await fs.writeFile(path.join(out,'bundle-inputs.json'),JSON.stringify(Object.keys(result.metafile.inputs),null,2));
 const css=await postcss([tailwind({base:web})]).process('@import "tailwindcss"; @source "../../web/components"; body{margin:0;font-family:Arial,sans-serif} button,input,select,a{touch-action:manipulation}',{from:path.join(out,'utilities.css')});
 await fs.writeFile(path.join(out,'utilities.css'),css.css);

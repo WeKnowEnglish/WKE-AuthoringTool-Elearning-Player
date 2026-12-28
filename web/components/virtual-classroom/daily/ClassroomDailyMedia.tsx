@@ -75,8 +75,11 @@ function Tile({ participant, name, speaking, highlight, children }: { participan
 function IconControl({ label, onClick, active, disabled, children }: {
   label: string; onClick: () => void; active?: boolean; disabled?: boolean; children: ReactNode;
 }) {
+  const caption = label === 'Mute microphone' || label === 'Turn microphone on' ? 'Mic'
+    : label === 'Turn camera on' || label === 'Turn camera off' ? 'Camera'
+    : label === 'Share screen' ? 'Share' : label === 'Stop sharing' ? 'Stop share' : label;
   return <button type="button" className={styles.icon} aria-label={label} aria-pressed={active} disabled={disabled} title={label} onClick={onClick}>
-    {children}<span className={styles.controlLabel}>{label}</span>
+    {children}<span className={styles.controlLabel}>{caption}</span>
   </button>;
 }
 
@@ -407,7 +410,8 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
     </div> : null}
   </div> : null;
 
-  const selfControls = compact && !inDock ? <button ref={controlButton} type="button" className={styles.tileControl}
+  const meetingBar = compact && host && !study;
+  const selfControls = compact && !inDock && !meetingBar ? <button ref={controlButton} type="button" className={styles.tileControl}
     aria-label="Classroom controls" title="Classroom controls" aria-expanded={Boolean(controlPosition)}
     onClick={(event) => {
       const box = event.currentTarget.getBoundingClientRect();
@@ -419,6 +423,7 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
   const selfTile = <Tile participant={local} name="You" speaking={activeSpeaker === local?.session_id} highlight={highlight(local)}>
     {compact ? <span className={styles.callStatus} role="status" aria-label={ready && !recovering ? 'Call connected' : 'Connecting video'} data-connected={ready && !recovering || undefined} /> : null}
     {selfControls}
+    {compact && inDock ? <div className={styles.videoControls}>{controls}</div> : null}
   </Tile>;
 
   const shareStage = presentation ? (
@@ -509,7 +514,13 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
         ))}
       </FloatingClassVideo>
     ) : null}
-    {compact && controlPosition ? createPortal(<div ref={controlPanel} className={styles.callMenu} role="group" aria-label="Classroom controls"
+    {meetingBar ? <nav className={styles.meetingBar} data-teacher-meetingbar aria-label="Teacher meeting controls">
+      {controls}
+      {teaching ? <TeacherWritingControls /> : null}
+      {roomActions?.(() => {})}
+      <div ref={teaching?.setToolsTarget} />
+    </nav> : null}
+    {compact && !meetingBar && controlPosition ? createPortal(<div ref={controlPanel} className={styles.callMenu} role="group" aria-label="Classroom controls"
       style={controlPosition}>{controls}
       {host && teaching ? <div className="mt-2 rounded-lg bg-slate-50 p-2 text-slate-900"><TeacherWritingControls /></div> : null}
       {roomActions?.(() => setControlPosition(null))}</div>, document.body) : null}
@@ -517,9 +528,7 @@ export function ClassroomDailyMedia({ roomUrl, token, onReconnect, host, teacher
       {timer ? <div className={styles.dockTimer}>{timer}</div> : null}
       {selfTile}
       {compact && host ? <>
-        <div className={styles.expandedControls}>{controls}</div>
         <div className={styles.teacherTools} data-teacher-tools>
-          <h2>Teacher tools</h2>
           <TeacherWritingControls />
           {roomActions?.(() => {})}
           <div ref={teaching?.setToolsTarget} />

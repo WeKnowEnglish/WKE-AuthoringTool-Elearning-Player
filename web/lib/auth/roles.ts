@@ -9,7 +9,7 @@ export type AppRole = "teacher" | "student";
 export type TeacherTier = "light" | "plus";
 export type TeacherAccessStatus = "approved" | "pending" | "suspended";
 
-export const TEACHER_DEFAULT_PATH = "/teacher/classes";
+export const TEACHER_DEFAULT_PATH = "/teacher";
 /** First-login password induction (outside the secure teacher shell). */
 export const TEACHER_SET_PASSWORD_PATH = "/teacher/set-password";
 /** Primary student dashboard (canonical). Legacy `/home` redirects here (F5). */

@@ -3,7 +3,7 @@ import { resolveLandingRedirectPath, resolvePostLoginPath } from "@/lib/auth/pos
 
 describe("resolvePostLoginPath", () => {
   it("sends teachers to teacher area by default", () => {
-    expect(resolvePostLoginPath({ role: "teacher" })).toBe("/teacher/classes");
+    expect(resolvePostLoginPath({ role: "teacher" })).toBe("/teacher");
   });
 
   it("sends teachers with password induction to set-password", () => {
@@ -65,7 +65,7 @@ describe("resolvePostLoginPath", () => {
         role: "teacher",
         next: "/live-game/host",
       }),
-    ).toBe("/teacher/classes");
+    ).toBe("/teacher");
   });
 
   it("maps legacy /home student next paths onto Primary", () => {
@@ -116,12 +116,12 @@ describe("resolveLandingRedirectPath", () => {
     ).toBe("/teacher/set-password");
   });
 
-  it("sends normal teachers to classes", () => {
+  it("sends normal teachers to the teaching desk", () => {
     expect(
       resolveLandingRedirectPath({
         email: "t@school.com",
         app_metadata: { role: "teacher" },
       }),
-    ).toBe("/teacher/classes");
+    ).toBe("/teacher");
   });
 });

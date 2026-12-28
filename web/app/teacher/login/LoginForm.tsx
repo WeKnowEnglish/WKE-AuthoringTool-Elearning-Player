@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
-import { isTeacher } from "@/lib/auth/roles";
+import { isTeacher, TEACHER_DEFAULT_PATH } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {
@@ -29,7 +29,7 @@ function formatLoginError(code: string | undefined): string {
 
 export function LoginForm({ nextPath, initialError, initialMessage }: Props) {
   const router = useRouter();
-  const next = nextPath ?? "/teacher/classes";
+  const next = nextPath ?? TEACHER_DEFAULT_PATH;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

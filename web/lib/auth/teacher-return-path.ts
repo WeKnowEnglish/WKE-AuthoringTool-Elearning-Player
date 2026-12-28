@@ -1,3 +1,5 @@
+import { TEACHER_DEFAULT_PATH } from "@/lib/auth/roles";
+
 export const TEACHER_RETURN_PATH_HEADER = "x-wke-teacher-return-path";
 
 function teacherReturnPath(value: string | null | undefined): string | null {
@@ -37,5 +39,5 @@ export function teacherForwardedHeaders(
 export function teacherSignInHref(
   requestPath: string | null | undefined,
 ): string {
-  return `/login?${new URLSearchParams({ portal: "teacher", next: teacherReturnPath(requestPath) ?? "/teacher/classes" })}`;
+  return `/login?${new URLSearchParams({ portal: "teacher", next: teacherReturnPath(requestPath) ?? TEACHER_DEFAULT_PATH })}`;
 }

@@ -30,7 +30,7 @@ describe("teacher sign-in destination", () => {
       new URL(teacherSignInHref(path), "https://wke.internal").searchParams.get(
         "next",
       ),
-    ).toBe("/teacher/classes");
+    ).toBe("/teacher");
   });
   it("overwrites a forged path header and preserves other request headers", () => {
     const headers = teacherForwardedHeaders(

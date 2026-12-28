@@ -19,7 +19,7 @@ describe("teacher beta experience", () => {
     expect(resolvePostLoginPath({ role: "teacher", teacherBeta: true, next: "/teacher/classes/one" })).toBe("/teacher/classes/one");
     expect(resolvePostLoginPath({ role: "teacher", teacherBeta: true, mustChangePassword: true })).toBe("/teacher/set-password");
     expect(resolveLandingRedirectPath({ app_metadata: metadata })).toBe("/teacher/beta");
-    expect(resolvePostLoginPath({ role: "teacher" })).toBe("/teacher/classes");
+    expect(resolvePostLoginPath({ role: "teacher" })).toBe("/teacher");
   });
   it("shows focused beta class sections without removing legacy Light tools", () => {
     expect(classHubTabsForTier("light", true)).toEqual(["lesson", "students", "settings"]);

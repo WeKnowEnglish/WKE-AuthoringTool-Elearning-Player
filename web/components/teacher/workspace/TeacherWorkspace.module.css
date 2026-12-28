@@ -101,6 +101,14 @@
   .navigationPrimary .navigationMain svg { display:none; }
   .navigationPrimary .navigationMore { min-width:24px; padding:5px 2px; }
 }
+/* A very narrow CSS viewport (including scaled WebKit and large text) needs
+   two task rows. Do not let an adjacent label overlap a menu's hit target. */
+@media (max-width: 340px) {
+  .navigationPrimary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
+  .navigationPrimary .navigationTrigger { width:100%; justify-content:space-between; }
+  .navigationPrimary .navigationMain { flex:1; justify-content:flex-start; min-width:0; padding-left:8px; }
+  .navigationPrimary .navigationMore { flex:none; width:36px; }
+}
 @media (max-width: 639px) { .optionsPanel { left: 0; right: auto; } }
 @media (prefers-reduced-motion: reduce) { .frame * { scroll-behavior: auto; } }
 

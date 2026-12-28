@@ -38,7 +38,7 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
           await noOverflow();
         }
         await open('role=plus&state=live');await desk.getByRole('button',{name:'Resume class',exact:true}).waitFor();
-                await page.getByRole('button',{name:'Settings',exact:true}).click();
+                await page.getByRole('button',{name:'Settings',exact:true}).focus();await page.getByRole('button',{name:'Settings',exact:true}).press('Enter');
         await page.getByRole('group',{name:'Accent tint'}).getByRole('button',{name:'Blue',exact:true}).click();
         await page.getByRole('button',{name:'Settings',exact:true}).press('Escape');
         if(viewport.width<700){const owner=page.locator('[data-teacher-workspace-scroll]');await owner.evaluate(e=>e.scrollTop=e.scrollHeight);await page.getByText('Print & offline',{exact:true}).waitFor();assert.equal(await owner.evaluate(e=>e.scrollTop>0),true);await owner.evaluate(e=>e.scrollTop=0);}

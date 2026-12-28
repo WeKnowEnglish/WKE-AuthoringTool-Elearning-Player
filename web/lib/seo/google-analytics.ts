@@ -1,8 +1,13 @@
-/** Public teacher acquisition only. Never forward account URLs or form values. */
+/** Adult public teacher/parent acquisition only. Never forward account URLs or form values. */
 export const GOOGLE_MEASUREMENT_ID = "G-B7MSD54FC4";
-export const ANALYTICS_CHOICE_KEY = "wke:teacher-analytics-choice:v1";
+/** A broader adult marketing scope requires a fresh opt-in. Honor earlier declines. */
+export const ANALYTICS_CHOICE_KEY = "wke:adult-marketing-analytics-choice:v2";
+export const LEGACY_ANALYTICS_CHOICE_KEY = "wke:teacher-analytics-choice:v1";
+const QA_SESSION_KEY = "wke:analytics-qa-session:v1";
 export const ANALYTICS_CHOICES_EVENT = "wke:analytics-choices";
 const CHOICE_LIFETIME = 180 * 24 * 60 * 60 * 1000;
+// Explicit, reviewed adult-facing routes only. Do not add wildcard resources,
+// article slugs, public child practice players, classroom links or account pages.
 const PUBLIC_PATHS = new Set([
   "/", "/about", "/contact", "/privacy", "/terms", "/child-safety",
   "/resources", "/articles", "/articles/no-prep-english-games",
@@ -15,9 +20,13 @@ const PUBLIC_PATHS = new Set([
   "/resources/caring-for-a-pet", "/resources/where-does-my-stuff-come-from",
   "/resources/what-was-the-past-like",
   "/articles/warm-up-activities-for-any-classroom",
+  "/resources/winter-printables", "/resources/christmas-coloring-pages",
+  "/resources/christmas-winter-worksheets-ks1", "/resources/christmas-winter-worksheets-ks2",
+  "/resources/christmas-winter-maths-worksheets", "/resources/winter-science-worksheets",
+  "/parents", "/parents/teachers", "/english-learning-for-kids-at-home",
 ]);
 const EVENTS = new Set([
-  "audience_teacher_click", "teacher_signup_start", "sample_lesson_open",
+  "audience_teacher_click", "audience_parent_click", "teacher_signup_start", "sample_lesson_open",
   "resource_download_unlock", "resource_download_start",
 ]);
 export type AnalyticsChoice = "accepted" | "declined";
@@ -28,6 +37,7 @@ declare global {
     gtag?: Gtag;
     wkeGoogleInitialized?: boolean;
     wkeGoogleLastPath?: string;
+    wkeAnalyticsQaSession?: boolean;
     "ga-disable-G-B7MSD54FC4"?: boolean;
   }
 }
@@ -44,12 +54,55 @@ export function readAnalyticsChoice(raw: string | null, now = Date.now()): Analy
   } catch { return null; }
 }
 
+export function readBrowserAnalyticsChoice(storage: Pick<Storage, "getItem">, now = Date.now()): AnalyticsChoice | null {
+  try {
+    const current = readAnalyticsChoice(storage.getItem(ANALYTICS_CHOICE_KEY), now);
+    if (current) return current;
+    // The old teacher-only acceptance is too narrow for the expanded scope,
+    // but a still-current refusal must not be treated as a new invitation.
+    return readAnalyticsChoice(storage.getItem(LEGACY_ANALYTICS_CHOICE_KEY), now) === "declined" ? "declined" : null;
+  } catch { return null; }
+}
+
+export function isAnalyticsQaSource(search: string): boolean {
+  const source = new URLSearchParams(search).get("utm_source")?.toLowerCase();
+  return source === "marketing_qa" || source === "funnel_qa";
+}
+
+export function hasVisibleAuthCookie(cookieHeader: string): boolean {
+  return cookieHeader.split(";").some(part => {
+    const name = part.trim().split("=")[0];
+    return name.startsWith("sb-") && name.includes("-auth-token");
+  });
+}
+
+// Keep explicit QA traffic excluded after internal navigation or a same-tab
+// reload. Do not persist an identifier or block unrelated future tabs.
+function analyticsQaSession(): boolean {
+  if (isAnalyticsQaSource(window.location.search)) {
+    window.wkeAnalyticsQaSession = true;
+    try { window.sessionStorage.setItem(QA_SESSION_KEY, "1"); } catch { /* The in-memory flag still excludes this document. */ }
+  }
+  if (window.wkeAnalyticsQaSession) return true;
+  try { return window.sessionStorage.getItem(QA_SESSION_KEY) === "1"; }
+  catch { return false; }
+}
+
+export function isPublicAnalyticsContext(pathname?: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return !analyticsQaSession() &&
+      isTeacherAnalyticsPage(window.location.hostname, pathname ?? window.location.pathname) &&
+      !hasVisibleAuthCookie(document.cookie);
+  } catch { return false; }
+}
 /** Remove queries, fragments and referring paths. Campaign tags accept short labels only. */
 export function analyticsPageFields(href: string, referrer: string) {
   const url = new URL(href);
+  const safePath = isTeacherAnalyticsPage(url.hostname, url.pathname) ? url.pathname : "/";
   const fields: Record<string, string | boolean> = {
-    page_location: `${url.origin}${url.pathname}`,
-    page_title: "WeKnow English teacher resources",
+    page_location: `${url.origin}${safePath}`,
+    page_title: "WeKnow English public teaching and family resources",
     page_referrer: "",
   };
   try { fields.page_referrer = new URL(referrer).origin; } catch { /* Direct arrival. */ }
@@ -62,12 +115,10 @@ export function analyticsPageFields(href: string, referrer: string) {
 }
 
 function allowedNow(): boolean {
-  if (typeof window === "undefined" || !isTeacherAnalyticsPage(window.location.hostname, window.location.pathname)) return false;
-  if (new URLSearchParams(window.location.search).get("utm_source") === "marketing_qa") return false;
-  try { return readAnalyticsChoice(window.localStorage.getItem(ANALYTICS_CHOICE_KEY)) === "accepted"; }
+  if (!isPublicAnalyticsContext()) return false;
+  try { return readBrowserAnalyticsChoice(window.localStorage) === "accepted"; }
   catch { return false; }
 }
-
 export function stopGoogleAnalytics(clearCookies = false) {
   if (typeof window === "undefined") return;
   window["ga-disable-G-B7MSD54FC4"] = true;
@@ -119,6 +170,8 @@ export function startGoogleAnalytics() {
 
 /** No original event props: they may contain resource tokens or future user input. */
 export function sendTeacherMarketingEvent(name: string) {
-  if (!EVENTS.has(name) || !allowedNow() || !window.wkeGoogleInitialized) return;
+  if (!EVENTS.has(name)) return;
+  if (!allowedNow()) { stopGoogleAnalytics(); return; }
+  if (!window.wkeGoogleInitialized) return;
   window.gtag?.("event", name, { ...analyticsPageFields(window.location.href, document.referrer), send_to: GOOGLE_MEASUREMENT_ID });
 }

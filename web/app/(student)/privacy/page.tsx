@@ -35,16 +35,18 @@ export default function PrivacyPage() {
           <h2 id="website-analytics" className="pt-2 text-xl font-extrabold text-kid-ink">Optional website analytics</h2>
           <p>
             If you choose “Allow analytics”, Google Analytics collects visits and selected
-            resource and teacher-signup clicks on our public teacher marketing pages.
+            resource, teacher-signup and parent-information clicks on selected public adult marketing pages.
             It uses analytics cookies and processes technical visit information, such as
             browser and device information and approximate location. We disable advertising
             personalization, Google signals and automatic form measurement. We do not send
             account details, form entries, full query strings, student answers or classroom
             activity to Google Analytics. Private teacher, student and parent account routes
-            and preview sites are excluded from this integration.
+            and dedicated learner practice pages, as well as preview sites, are excluded. This optional
+            choice is intended for adults; browsers with a visible signed-in account cookie are excluded too.
           </p>
           <p>
-            Choose “No thanks” to continue without Google Analytics. Your choice is stored
+            Choose “No thanks” to continue without Google Analytics. Earlier declines remain in effect;
+            the broader adult marketing scope requires a new opt-in. Your choice is stored
             in this browser for up to 180 days. Use “Analytics preferences” in the footer
             to change it; declining disables collection and clears this site&apos;s Google
             Analytics cookies. Separately, our own service records first-touch referral

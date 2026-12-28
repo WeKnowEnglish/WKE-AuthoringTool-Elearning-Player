@@ -83,6 +83,8 @@ describe("LTC presentation activity", () => {
                   textColor: "#1e3a8a",
                   textSizePx: 32,
                   showCard: false,
+                  textAlign: "left", fontWeight: "bold", fontStyle: "italic", fillColor: "#ffffff", opacity: 0.75,
+                  borderColor: "#234567", borderWidthPx: 4,
                   xPercent: 14,
                   yPercent: 18,
                   widthPercent: 72,
@@ -99,6 +101,12 @@ describe("LTC presentation activity", () => {
                   widthPercent: 24,
                   heightPercent: 30,
                   zIndex: 1,
+                },
+                {
+                  id: "library-image", kind: "image", mediaAssetId: "00000000-0000-4000-8000-000000000000",
+                  imageUrl: "https://example.supabase.co/storage/v1/object/public/lesson_media/teacher/demo.png",
+                  imageFit: "cover", alt: "Pencil photograph", opacity: 0.9, borderColor: "#112233", borderWidthPx: 2,
+                  xPercent: 0, yPercent: 0, widthPercent: 10, heightPercent: 10, zIndex: 0,
                 },
               ],
             },
@@ -136,7 +144,16 @@ describe("LTC presentation activity", () => {
       text: "Can I have the blue pencil, please?",
       x_percent: 14,
       w_percent: 72,
-      show_card: false,
+      show_card: false, text_align: "left", font_weight: "bold", font_style: "italic",
+      opacity: 0.75, border_color: "#234567", border_width_px: 4, color_hex: "#ffffff",
+    });
+    expect(
+      parsed && "pages" in parsed
+        ? parsed.pages?.[1]?.items.find((item) => item.id === "library-image")
+        : null,
+    ).toMatchObject({
+      kind: "image", image_url: "https://example.supabase.co/storage/v1/object/public/lesson_media/teacher/demo.png",
+      name: "Pencil photograph", image_fit: "cover", opacity: 0.9, border_color: "#112233", border_width_px: 2,
     });
     expect(
       parsed && "pages" in parsed

@@ -8,10 +8,10 @@ test.describe("portal access boundaries", () => {
     await page.goto("/primary/login", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Primary student login" }),
+      page.getByRole("heading", { name: "Welcome back" }),
     ).toBeVisible();
     await expect(page.getByText(adultManagedMessage)).toBeVisible();
-    await expect(page.getByRole("button", { name: "I'm new" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Create a student account" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   });
 
@@ -19,10 +19,10 @@ test.describe("portal access boundaries", () => {
     await page.goto("/secondary/login", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Secondary student login" }),
+      page.getByRole("heading", { name: "Welcome back" }),
     ).toBeVisible();
     await expect(page.getByText(adultManagedMessage)).toBeVisible();
-    await expect(page.getByRole("button", { name: "I'm new" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Create a student account" })).toHaveCount(0);
   });
 
   test("Teacher login keeps the requested protected destination", async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe("portal access boundaries", () => {
   test("Parent portal has a separate adult account entry point", async ({ page }) => {
     await page.goto("/parent/login", { waitUntil: "domcontentloaded" });
 
-    await expect(page.getByRole("heading", { name: "Parent portal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welcome, parents" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
   });

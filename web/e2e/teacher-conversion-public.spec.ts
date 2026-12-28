@@ -18,7 +18,7 @@ test("a signed-out mobile visitor can explore two packs and open signup with the
     await expect.poll(() => events.has("activity_preview")).toBe(true);
     await expect.poll(() => events.has("activity_play")).toBe(true);
     await page.getByRole("link",{name:"Assign this activity to my class"}).click();
-    await expect(page.getByRole("heading",{name:"Teacher sign up"})).toBeVisible({timeout:30_000});
+    await expect(page.getByRole("heading",{name:"Start teaching"})).toBeVisible({timeout:30_000});
     expect(new URL(page.url()).searchParams.get("next")).toBe(pack.teacher);
     await expect.poll(() => events.has("signup_clicked")).toBe(true);
     await expect.poll(() => events.has("signup_form_opened")).toBe(true);

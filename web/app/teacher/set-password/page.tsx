@@ -1,3 +1,4 @@
+import { AuthShell, AuthHeading } from "@/components/auth/AuthShell";
 import { redirect } from "next/navigation";
 import { SetPasswordForm } from "./SetPasswordForm";
 import {
@@ -26,16 +27,8 @@ export default async function TeacherSetPasswordPage() {
     redirect(TEACHER_DEFAULT_PATH);
   }
 
-  return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-      <div className="rounded-lg border border-neutral-300 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold">Choose your password</h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Your invitation has been verified. Choose a password before using the teacher portal.
-          Enter it twice to confirm, and use Show if you want to check what you typed.
-        </p>
-        <SetPasswordForm />
-      </div>
-    </div>
-  );
+  return <AuthShell backHref="/login?portal=teacher">
+    <AuthHeading title="Choose your password" subtitle="Your invitation has been verified. Choose a secure password to enter the teacher portal." artKind="reset"/>
+    <SetPasswordForm/>
+  </AuthShell>;
 }

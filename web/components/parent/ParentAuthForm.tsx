@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { AuthHeading, AuthInput } from "@/components/auth/AuthShell";
+import styles from "@/components/auth/Auth.module.css";
 import { useParentI18n } from "@/components/parent/ParentI18nProvider";
 import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
 import { createClient } from "@/lib/supabase/client";
@@ -77,7 +79,7 @@ export function ParentAuthForm({ nextPath, invitationMode = false }: Props) {
         window.location.assign(destination);
         return;
       }
-      setMessage(t("login.checkEmail"));
+      setMessage(t(invitationMode ? "login.checkEmail" : "login.checkEmailRegular"));
     } catch {
       setError(t("login.errorGeneric"));
     } finally {
@@ -85,99 +87,32 @@ export function ParentAuthForm({ nextPath, invitationMode = false }: Props) {
     }
   }
 
-  return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      <div className="flex rounded-xl bg-slate-100 p-1" aria-label="Parent account mode">
-        <button
-          type="button"
-          onClick={() => {
-            setMode("sign_in");
-            setError("");
-            setMessage("");
-          }}
-          className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${
-            mode === "sign_in" ? "bg-white text-slate-950 shadow-sm" : "text-slate-600"
-          }`}
-        >
-          {t("login.modeSignIn")}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode("create");
-            setError("");
-            setMessage("");
-          }}
-          className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${
-            mode === "create" ? "bg-white text-slate-950 shadow-sm" : "text-slate-600"
-          }`}
-        >
-          {t("login.modeCreate")}
-        </button>
+  if(message&&!error)return <div className={styles.panel} role="status">
+    <AuthHeading title={t("login.checkEmailHeading")} artKind="parent"/>
+    <p className={styles.status}>{message}</p>
+    <button type="button" className={styles.secondary} onClick={()=>{setMode("sign_in");setMessage("");setPassword("");}}>{t("login.signInLink")}</button>
+  </div>;
+
+  return <div className={styles.panel}>
+    <AuthHeading title={invitationMode?t(mode==="create"?"login.invitationCreateHeading":"login.invitationHeading"):t(mode==="create"?"login.createHeading":"login.welcome")} subtitle={invitationMode?t("login.invitationSubtitle"):t("login.subtitle")} artKind="parent"/>
+    <form onSubmit={onSubmit} className={styles.form}>
+      {mode==="create"?<div className={styles.field}>
+        <label htmlFor="parent-display-name">{t("login.name")}</label>
+        <AuthInput kind="name"><input id="parent-display-name" className={styles.input} value={displayName} onChange={event=>setDisplayName(event.target.value)} autoComplete="name" required placeholder={t("login.namePlaceholder")} disabled={busy}/></AuthInput>
+      </div>:null}
+      <div className={styles.field}>
+        <label htmlFor="parent-email">{t("login.email")}</label>
+        <AuthInput kind="mail"><input id="parent-email" type="email" className={styles.input} value={email} onChange={event=>setEmail(event.target.value)} autoComplete="email" required placeholder={t("login.emailPlaceholder")} disabled={busy}/></AuthInput>
       </div>
-
-      <form onSubmit={onSubmit} className="mt-5 space-y-4">
-        {mode === "create" ? (
-          <label className="block text-sm font-bold text-slate-800">
-            {t("login.name")}
-            <input
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
-              autoComplete="name"
-              required
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal"
-            />
-          </label>
-        ) : null}
-        <label className="block text-sm font-bold text-slate-800">
-          {t("login.email")}
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            required
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal"
-          />
-        </label>
-        <label className="block text-sm font-bold text-slate-800">
-          {t("login.password")}
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete={mode === "create" ? "new-password" : "current-password"}
-            minLength={8}
-            required
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal"
-          />
-        </label>
-
-        <p aria-live="polite" className="min-h-5 text-sm">
-          {error ? <span className="text-red-700">{error}</span> : null}
-          {!error && message ? <span className="text-emerald-700">{message}</span> : null}
-        </p>
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60"
-        >
-          {busy
-            ? t("login.busy")
-            : mode === "create"
-              ? invitationMode
-                ? t("login.submitCreateInvite")
-                : t("login.submitCreate")
-              : invitationMode
-                ? t("login.submitSignInInvite")
-                : t("login.submitSignIn")}
-        </button>
-      </form>
-
-      {invitationMode ? (
-        <p className="mt-4 text-xs leading-relaxed text-slate-500">{t("login.inviteHint")}</p>
-      ) : null}
-    </div>
-  );
+      <div className={styles.field}>
+        <label htmlFor="parent-password">{t("login.password")}</label>
+        <AuthInput kind="password"><input id="parent-password" type="password" className={styles.input} value={password} onChange={event=>setPassword(event.target.value)} autoComplete={mode==="create"?"new-password":"current-password"} minLength={8} required aria-describedby={mode==="create"?"parent-password-rule":undefined} placeholder={t("login.passwordPlaceholder")} disabled={busy}/></AuthInput>
+        {mode==="create"?<p id="parent-password-rule" className={styles.hint}>{t("login.passwordRule")}</p>:null}
+      </div>
+      {error?<p role="alert" className={styles.message}>{error}</p>:null}
+      <button type="submit" disabled={busy} className={styles.primary}>{busy?t("login.busy"):mode==="create"?t(invitationMode?"login.submitCreateInvite":"login.submitCreate"):t(invitationMode?"login.submitSignInInvite":"login.submitSignIn")}</button>
+    </form>
+    <div className={styles.switchRow}><button type="button" disabled={busy} className={styles.secondary} onClick={()=>{setMode(mode==="create"?"sign_in":"create");setError("");setMessage("");}}>{t(mode==="create"?"login.signInLink":"login.createLink")}</button></div>
+    {invitationMode?<p className={styles.notice}>{t("login.inviteHint")}</p>:null}
+  </div>;
 }

@@ -3,7 +3,8 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useState } from "react";
-import { KidButton } from "@/components/kid-ui/KidButton";
+import { AuthHeading, AuthInput, AuthRoleSelector } from "@/components/auth/AuthShell";
+import styles from "./Auth.module.css";
 import { registerStudentAccount, updateStudentLearningBand } from "@/lib/actions/student-auth";
 import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
 import { migrateLocalStorageToStudentStorageId } from "@/lib/auth/student-storage-migrate";
@@ -47,6 +48,7 @@ type Props = {
   initialError?: string;
   initialMessage?: string;
   className?: string;
+  headingLevel?: 1 | 2;
 };
 
 function formatAuthError(code: string | undefined): string {
@@ -67,6 +69,7 @@ export function PortalLoginPanel({
   initialError,
   initialMessage,
   className,
+  headingLevel = 1,
 }: Props) {
   const hydrated = useClientHydrated();
   const studentSelfRegistrationEnabled = isStudentSelfRegistrationEnabled();
@@ -337,248 +340,56 @@ export function PortalLoginPanel({
     }
   }
 
-  const inputClass =
-    "mt-1 w-full rounded-lg border-2 border-kid-ink px-3 py-2.5 text-base font-semibold text-kid-ink";
-
-  return (
-    <div className={clsx("space-y-4", className)}>
-      {!studentOnly ?
-        <div
-          role="tablist"
-          aria-label="Account type"
-          className="flex rounded-xl border-2 border-kid-ink bg-white p-1"
-        >
-          {(["student", "teacher"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              role="tab"
-              aria-selected={portal === kind}
-              className={clsx(
-                "min-h-11 flex-1 rounded-lg px-3 py-2 text-sm font-extrabold capitalize transition-colors [touch-action:manipulation]",
-                portal === kind ?
-                  "bg-[#f7bf4d] text-kid-ink"
-                : "text-kid-ink/75 hover:bg-neutral-100",
-              )}
-              onClick={() => {
-                setPortal(kind);
-                setMessage("");
-                setInfo("");
-              }}
-            >
-              {kind === "student" ? "Student" : "Teacher"}
-            </button>
-          ))}
+  const bandChoice = learningBand ?? signupBand;
+  const studentHeading = studentMode === "sign_up" ? "Start learning" : "Welcome back";
+  const pathName = bandChoice ? learningBandLabel(bandChoice) : "Student";
+  return <div className={clsx(styles.panel,className)}>
+    <AuthRoleSelector active={portal} studentOnly={studentOnly} onSelect={kind=>{
+      setPortal(kind);setMessage("");setInfo("");
+    }}/>
+    {portal==="student"?<>
+      <AuthHeading title={studentHeading} artKind="student" badge={pathName} level={headingLevel}/>
+      <form onSubmit={onStudentSubmit} className={styles.form} data-login-ready={hydrated?"true":"false"} noValidate id="student-login-form">
+        <div className={styles.field}>
+          <label htmlFor="portal-username">Username</label>
+          <AuthInput kind="name"><input id="portal-username" type="text" required autoComplete="username" disabled={!hydrated||loading} value={username} onChange={e=>setUsername(e.target.value)} className={styles.input} placeholder="Enter your username"/></AuthInput>
         </div>
-      : null}
-
-      {portal === "teacher" ? (
-        <div className="grid grid-cols-2 gap-2" aria-label="Teacher account options">
-          {(["sign_up", "sign_in"] as const).map((mode) => (
-            <button key={mode} type="button" aria-pressed={teacherMode === mode}
-              onClick={() => { setTeacherMode(mode); setMessage(""); setInfo(""); }}
-              className={clsx("min-h-11 rounded-lg border-2 px-3 py-2 text-sm font-bold",
-                teacherMode === mode ? "border-teal-800 bg-teal-800 text-white" : "border-neutral-300 bg-white text-neutral-800")}
-            >{mode === "sign_up" ? "Teacher sign up" : "Teacher sign in"}</button>
-          ))}
+        <div className={styles.field}>
+          <label htmlFor="portal-pin">Secret code</label>
+          <AuthInput kind="password"><input id="portal-pin" type="password" required inputMode="numeric" autoComplete={studentMode==="sign_up"?"new-password":"current-password"} disabled={!hydrated||loading} pattern={studentMode==="sign_up"?"\\d{6}":"\\d{4,6}"} maxLength={6} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,6))} className={styles.input} placeholder={studentMode==="sign_up"?"6 numbers":"4–6 numbers"}/></AuthInput>
+          {studentMode==="sign_up"?<p className={styles.hint}>Choose a 6-number secret code.</p>:null}
         </div>
-      ) : null}
-
-      {portal === "student" ?
-        <>
-          {learningBand ?
-            <p className="text-center text-sm font-bold text-kid-ink">
-              Path: <span className="text-lg">{learningBandLabel(learningBand)}</span>
-            </p>
-          : null}
-
-          <div className="flex justify-center gap-2 text-sm font-bold">
-            <button
-              type="button"
-              className={clsx(
-                "rounded-lg border-2 px-3 py-1.5 [touch-action:manipulation]",
-                studentMode === "sign_in" ?
-                  "border-kid-ink bg-kid-panel"
-                : "border-transparent text-kid-ink/70 underline",
-              )}
-              onClick={() => setStudentMode("sign_in")}
-            >
-              I&apos;m back
-            </button>
-            {studentSelfRegistrationEnabled ?
-              <button
-                type="button"
-                className={clsx(
-                  "rounded-lg border-2 px-3 py-1.5 [touch-action:manipulation]",
-                  studentMode === "sign_up" ?
-                    "border-kid-ink bg-kid-panel"
-                  : "border-transparent text-kid-ink/70 underline",
-                )}
-                onClick={() => setStudentMode("sign_up")}
-              >
-                I&apos;m new
-              </button>
-            : null}
+        <div className={styles.path}><span className={styles.pathTitle}>Learning space</span>
+          <div className={styles.pathChoices} role="group" aria-label="Learning space">
+            {(["a1","a2"] as const).map(band=>learningBand?
+              learningBand===band?<span key={band} className={styles.pathChoice} data-active="true" aria-current="page">{learningBandLabel(band)}</span>:<Link key={band} className={styles.pathChoice} href={band==="a1"?"/primary/login":"/secondary/login"}>{learningBandLabel(band)}</Link>
+              :<button key={band} type="button" disabled={!hydrated||loading} className={styles.pathChoice} data-active={signupBand===band||undefined} aria-pressed={signupBand===band} onClick={()=>setSignupBand(band)}>{learningBandLabel(band)}</button>)}
           </div>
-
-          {!studentSelfRegistrationEnabled ?
-            <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-950">
-              {STUDENT_SELF_REGISTRATION_DISABLED_MESSAGE}
-            </p>
-          : null}
-
-          <form
-            onSubmit={onStudentSubmit}
-            className="space-y-3"
-            data-login-ready={hydrated ? "true" : "false"}
-            noValidate
-          >
-            {studentMode === "sign_up" && !learningBand ? (
-              <div>
-                <label className="block text-sm font-bold" htmlFor="signup-learning-space">Learning space</label>
-                <select id="signup-learning-space" value={signupBand ?? ""} disabled={!hydrated || loading}
-                  onChange={(event) => setSignupBand(event.target.value === "a1" || event.target.value === "a2" ? event.target.value : null)}
-                  className={inputClass}>
-                  <option value="">Choose Primary or Secondary</option>
-                  <option value="a1">Primary</option>
-                  <option value="a2">Secondary</option>
-                </select>
-              </div>
-            ) : null}
-            <div>
-              <label className="block text-sm font-bold" htmlFor="portal-username">
-                Username
-              </label>
-              <input
-                id="portal-username"
-                type="text"
-                required
-                autoComplete="username"
-                disabled={!hydrated || loading}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className={inputClass}
-                placeholder="e.g. mai_dragon"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold" htmlFor="portal-pin">
-                Secret code
-              </label>
-              <input
-                id="portal-pin"
-                type="password"
-                required
-                inputMode="numeric"
-                autoComplete={studentMode === "sign_up" ? "new-password" : "current-password"}
-                disabled={!hydrated || loading}
-                pattern={studentMode === "sign_up" ? "\\d{6}" : "\\d{4,6}"}
-                maxLength={6}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className={inputClass}
-                placeholder={studentMode === "sign_up" ? "6 numbers" : "4–6 numbers"}
-              />
-            </div>
-            {message ?
-              <p className="text-sm font-semibold text-red-700" role="alert">
-                {message}
-              </p>
-            : null}
-            <KidButton
-              type="submit"
-              variant="accent"
-              className="w-full"
-              disabled={!hydrated || loading}
-            >
-              {loading ?
-                "Please wait…"
-              : studentMode === "sign_up" ?
-                "Create account & go!"
-              : "Sign in"}
-            </KidButton>
-          </form>
-        </>
-      : teacherMode === "sign_up" ?
-        <TeacherSignupForm nextPath={nextPath} onCancel={() => setTeacherMode("sign_in")} />
-      : <form
-          onSubmit={onTeacherSubmit}
-          className="space-y-3"
-          data-login-ready={hydrated ? "true" : "false"}
-        >
-          <div>
-            <label className="block text-sm font-medium" htmlFor="portal-teacher-email">
-              Email
-            </label>
-            <input
-              id="portal-teacher-email"
-              type="email"
-              required
-              autoComplete="email"
-              disabled={!hydrated || loading}
-              value={teacherEmail}
-              onChange={(e) => setTeacherEmail(e.target.value)}
-              className="mt-1 w-full rounded border border-neutral-300 px-3 py-2"
-            />
+        </div>
+        {message?<p className={styles.message} role="alert">{message}</p>:null}
+        <button type="submit" className={styles.primary} disabled={!hydrated||loading}>{loading?"Please wait…":studentMode==="sign_up"?"Create account":"Sign in"}</button>
+      </form>
+      {studentSelfRegistrationEnabled?<div className={styles.switchRow}>
+        <button type="button" className={styles.secondary} disabled={loading} onClick={()=>{setStudentMode(studentMode==="sign_in"?"sign_up":"sign_in");setMessage("");setInfo("");}}>{studentMode==="sign_in"?"Create a student account":"Already registered? Sign in"}</button>
+      </div>:<p className={styles.notice}>{STUDENT_SELF_REGISTRATION_DISABLED_MESSAGE}</p>}
+    </>:teacherMode==="sign_up"?<TeacherSignupForm nextPath={nextPath} headingLevel={headingLevel} onCancel={()=>{setTeacherMode("sign_in");setMessage("");setInfo("");}}/>:<>
+      <AuthHeading title="Welcome back, teacher" artKind="teacher" level={headingLevel}/>
+      <form onSubmit={onTeacherSubmit} className={styles.form} data-login-ready={hydrated?"true":"false"}>
+        <div className={styles.field}>
+          <label htmlFor="portal-teacher-email">Email</label>
+          <AuthInput kind="mail"><input id="portal-teacher-email" type="email" required autoComplete="email" disabled={!hydrated||loading} value={teacherEmail} onChange={e=>setTeacherEmail(e.target.value)} className={styles.input} placeholder="Enter your email"/></AuthInput>
+        </div>
+        <div className={styles.field}>
+          <div className={styles.labelRow}><label htmlFor="portal-teacher-password">Password</label>
+            <button type="button" disabled={!hydrated||resetLoading||loading} onClick={e=>void sendTeacherReset(e)} className={styles.secondary}>{resetLoading?"Sending…":"Forgot password?"}</button>
           </div>
-          <div>
-            <label className="block text-sm font-medium" htmlFor="portal-teacher-password">
-              Password
-            </label>
-            <input
-              id="portal-teacher-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              disabled={!hydrated || loading}
-              value={teacherPassword}
-              onChange={(e) => setTeacherPassword(e.target.value)}
-              className="mt-1 w-full rounded border border-neutral-300 px-3 py-2"
-            />
-          </div>
-          {message ?
-            <p
-              className={`text-sm ${message.includes("updated") ? "text-green-800" : "text-red-600"}`}
-              role="alert"
-            >
-              {message}
-            </p>
-          : null}
-          {info ?
-            <p className="text-sm text-neutral-700" role="status">
-              {info}
-            </p>
-          : null}
-          <button
-            type="submit"
-            disabled={!hydrated || loading}
-            className="w-full rounded bg-neutral-900 py-2.5 font-semibold text-white [touch-action:manipulation] active:bg-neutral-950 disabled:opacity-60"
-          >
-            {loading ? "Signing in…" : "Teacher sign in"}
-          </button>
-          <div className="border-t border-neutral-200 pt-3">
-            <button
-              type="button"
-              disabled={resetLoading}
-              onClick={(e) => void sendTeacherReset(e)}
-              className="w-full rounded border border-neutral-300 bg-white py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
-            >
-              {resetLoading ? "Sending…" : "Forgot password (email reset)"}
-            </button>
-          </div>
-        </form>
-      }
-
-      {portal === "student" && !studentOnly ? (
-        <Link href="/teacher/signup" className="block rounded-lg border-2 border-teal-800 bg-teal-50 px-3 py-3 text-center text-sm font-bold text-teal-950">
-          Teacher sign up · automatic Beta access
-        </Link>
-      ) : null}
-      <p className="text-center text-xs text-kid-ink/70">
-        <Link href="/" className="font-semibold underline">
-          Back to path picker
-        </Link>
-      </p>
-    </div>
-  );
+          <AuthInput kind="password"><input id="portal-teacher-password" type="password" required autoComplete="current-password" disabled={!hydrated||loading} value={teacherPassword} onChange={e=>setTeacherPassword(e.target.value)} className={styles.input} placeholder="Enter your password"/></AuthInput>
+        </div>
+        {message?<p role="alert" className={styles.message}>{message}</p>:null}
+        {info?<p role="status" className={styles.status}>{info}</p>:null}
+        <button type="submit" disabled={!hydrated||loading} className={styles.primary}>{loading?"Signing in…":"Teacher sign in"}</button>
+      </form>
+      <div className={styles.switchRow}><span>New here?</span><button type="button" disabled={loading} className={styles.secondary} onClick={()=>{setTeacherMode("sign_up");setMessage("");setInfo("");}}>Create a free beta account</button></div>
+    </>}
+  </div>;
 }

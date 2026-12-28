@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { AuthInput } from "@/components/auth/AuthShell";
+import styles from "@/components/auth/Auth.module.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -46,76 +47,22 @@ export function ResetPasswordForm() {
     router.refresh();
   }
 
-  if (!ready) {
-    return (
-      <p className="text-sm text-neutral-600" role="status">
-        Checking your reset link…
-      </p>
-    );
-  }
-
-  if (!hasSession) {
-    return (
-      <div className="space-y-3 text-sm text-neutral-700">
-        <p>
-          No active reset session. Open the password reset link from your email again, or request a
-          new link from the sign-in page.
-        </p>
-        <p className="text-neutral-500">
-          Links expire quickly and only work once. Make sure your app URL in Supabase matches this
-          site (see README: Authentication → URL Configuration).
-        </p>
-        <Link href="/login?portal=teacher" className="font-semibold text-blue-700 underline">
-          Back to sign in
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={(e) => void onSubmit(e)} className="mt-6 space-y-4">
-      <div>
-        <label className="block text-sm font-medium" htmlFor="pw1">
-          New password
-        </label>
-        <input
-          id="pw1"
-          type="password"
-          required
-          autoComplete="new-password"
-          minLength={8}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 w-full rounded border border-neutral-300 px-3 py-2"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium" htmlFor="pw2">
-          Confirm password
-        </label>
-        <input
-          id="pw2"
-          type="password"
-          required
-          autoComplete="new-password"
-          minLength={8}
-          value={password2}
-          onChange={(e) => setPassword2(e.target.value)}
-          className="mt-1 w-full rounded border border-neutral-300 px-3 py-2"
-        />
-      </div>
-      {message ? (
-        <p className="text-sm text-red-600" role="alert">
-          {message}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded bg-neutral-900 py-2 font-semibold text-white [touch-action:manipulation] active:bg-neutral-950 disabled:opacity-60"
-      >
-        {loading ? "Updating…" : "Update password"}
-      </button>
-    </form>
-  );
+  if (!ready) return <p className={styles.notice} role="status">Checking your reset link…</p>;
+  if (!hasSession) return <div className={styles.infoBox} role="status">
+    <p>No active reset session. Open the password reset link from your email again, or request a new link from the sign-in page.</p>
+    <p>Links expire and only work once.</p>
+  </div>;
+  return <form onSubmit={e=>void onSubmit(e)} className={styles.form}>
+    <div className={styles.field}>
+      <label htmlFor="pw1">New password</label>
+      <AuthInput kind="password"><input id="pw1" type="password" required autoComplete="new-password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} className={styles.input} aria-describedby="reset-password-rule" placeholder="Enter a new password"/></AuthInput>
+      <p id="reset-password-rule" className={styles.hint}>At least 8 characters</p>
+    </div>
+    <div className={styles.field}>
+      <label htmlFor="pw2">Confirm password</label>
+      <AuthInput kind="password"><input id="pw2" type="password" required autoComplete="new-password" minLength={8} value={password2} onChange={e=>setPassword2(e.target.value)} className={styles.input} placeholder="Confirm your new password"/></AuthInput>
+    </div>
+    {message?<p className={styles.message} role="alert">{message}</p>:null}
+    <button type="submit" disabled={loading} className={styles.primary}>{loading?"Updating…":"Update password"}</button>
+  </form>;
 }

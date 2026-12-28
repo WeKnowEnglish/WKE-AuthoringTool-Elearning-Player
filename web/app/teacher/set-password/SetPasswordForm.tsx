@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthInput } from "@/components/auth/AuthShell";
+import styles from "@/components/auth/Auth.module.css";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { completeTeacherPasswordInduction } from "@/lib/actions/teacher-password";
@@ -24,11 +26,11 @@ function PasswordField({
   autoComplete: string;
 }) {
   return (
-    <div>
-      <label className="block text-sm font-medium" htmlFor={id}>
+    <div className={styles.field}>
+      <label htmlFor={id}>
         {label}
       </label>
-      <div className="mt-1 flex gap-2">
+      <AuthInput kind="password">
         <input
           id={id}
           type={visible ? "text" : "password"}
@@ -37,18 +39,18 @@ function PasswordField({
           minLength={12}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded border border-neutral-300 px-3 py-2"
+          className={styles.input} aria-describedby="induction-password-rule"
         />
         <button
           type="button"
           onClick={onToggleVisible}
-          className="shrink-0 rounded border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+          className={styles.secondary}
           aria-pressed={visible}
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
         >
           {visible ? "Hide" : "Show"}
         </button>
-      </div>
+      </AuthInput>
     </div>
   );
 }
@@ -86,7 +88,7 @@ export function SetPasswordForm() {
   }
 
   return (
-    <form onSubmit={(e) => void onSubmit(e)} className="mt-6 space-y-4">
+    <form onSubmit={(e) => void onSubmit(e)} className={styles.form}>
       <PasswordField
         id="new-password"
         label="New password"
@@ -105,16 +107,16 @@ export function SetPasswordForm() {
         onToggleVisible={() => setShowConfirm((v) => !v)}
         autoComplete="new-password"
       />
-      <p className="text-xs text-neutral-500">Use at least 12 characters. A memorable passphrase works well.</p>
+      <p id="induction-password-rule" className={styles.hint}>Use at least 12 characters. A memorable passphrase works well.</p>
       {message ? (
-        <p className="text-sm text-red-600" role="alert">
+        <p className={styles.message} role="alert">
           {message}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded bg-neutral-900 py-2 font-semibold text-white [touch-action:manipulation] active:bg-neutral-950 disabled:opacity-60"
+        className={styles.primary}
       >
         {loading ? "Saving…" : "Save password and continue"}
       </button>

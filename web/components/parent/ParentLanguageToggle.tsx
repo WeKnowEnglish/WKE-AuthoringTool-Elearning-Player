@@ -1,5 +1,6 @@
 "use client";
 
+import authStyles from "@/components/auth/Auth.module.css";
 import { useParentI18n } from "@/components/parent/ParentI18nProvider";
 import { updateParentPreferredLanguage } from "@/lib/actions/parent-notifications";
 import type { ParentLocale } from "@/lib/parent/i18n";
@@ -7,7 +8,7 @@ import type { ParentLocale } from "@/lib/parent/i18n";
 type Props = {
   className?: string;
   /** full = login label + buttons; compact = header EN | VI chip */
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "auth";
   /** When true (signed-in portal), also save preferred_language on the account. */
   persistAccount?: boolean;
 };
@@ -27,6 +28,12 @@ export function ParentLanguageToggle({
     }
   }
 
+  if (variant === "auth") {
+    return <div className={authStyles.language} role="group" aria-label={t("login.language")}><div className={authStyles.languageChoices}>
+      <button type="button" aria-pressed={locale==="en"} title={t("login.languageEn")} onClick={()=>select("en")}>EN</button>
+      <button type="button" aria-pressed={locale==="vi"} title={t("login.languageVi")} onClick={()=>select("vi")}>VI</button>
+    </div></div>;
+  }
   if (variant === "compact") {
     return (
       <div

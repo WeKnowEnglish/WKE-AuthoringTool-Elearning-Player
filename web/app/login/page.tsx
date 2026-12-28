@@ -1,3 +1,4 @@
+import { AuthShell } from "@/components/auth/AuthShell";
 import { redirect } from "next/navigation";
 import { PortalLoginPanel, type PortalKind } from "@/components/auth/PortalLoginPanel";
 import { resolvePostLoginPath } from "@/lib/auth/post-login-path";
@@ -63,13 +64,8 @@ export default async function LoginPage({ searchParams }: Props) {
   const initialMessage = firstParam(sp.message) || undefined;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
-      <div className="rounded-2xl border-4 border-kid-ink bg-[#fff8eb] p-6 shadow-lg">
-        <h1 className="text-2xl font-extrabold text-kid-ink">WeKnow English</h1>
-        <p className="mt-2 text-sm font-semibold text-kid-ink/85">
-          Teachers can sign up for Beta access or sign in. Students can open their learning space.
-        </p>
-        <PortalLoginPanel
+    <AuthShell>
+      <PortalLoginPanel
           learningBand={resolveStudentDoorBand({
             bandParam: firstParam(sp.band) || null,
             nextPath: firstParam(sp.next) || null,
@@ -79,9 +75,7 @@ export default async function LoginPage({ searchParams }: Props) {
           nextPath={firstParam(sp.next) || undefined}
           initialError={firstParam(sp.error) || undefined}
           initialMessage={initialMessage}
-          className="mt-4"
         />
-      </div>
-    </div>
+    </AuthShell>
   );
 }

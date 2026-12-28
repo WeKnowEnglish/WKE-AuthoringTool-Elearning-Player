@@ -484,7 +484,8 @@ export function VirtualClassroomSessionView({
           </p>
           <p className="text-slate-600">
             Presence: {shadowHealth.participants.length} · Live room: {memberEntries.length}
-          </p>        </div>
+          </p>
+        </div>
       ) : null}
 
       <DailyVideoDock
@@ -545,7 +546,8 @@ export function VirtualClassroomSessionView({
             learnPresentation={learnPresentation}
             onSetStage={setLearnStage}
             onSetActivity={setLearnActivity}
-            onSetPresentation={setLearnPresentation}            members={presenceAttendanceMembers?.length ? presenceAttendanceMembers : memberEntries}
+            onSetPresentation={setLearnPresentation}
+            members={presenceAttendanceMembers?.length ? presenceAttendanceMembers : memberEntries}
             activeActivity={activeActivity ?? null}
           />
 

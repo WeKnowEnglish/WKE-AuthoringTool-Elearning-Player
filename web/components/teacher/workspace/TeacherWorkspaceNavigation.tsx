@@ -29,7 +29,8 @@ export function TeacherWorkspaceNavigation({ teacherTier = "plus", isBeta = fals
       const links = group.links.map(link => <Link key={link.href} href={link.href}
         prefetch={link.href === "/teacher/activities" ? false : undefined}
         aria-current={link.href === active ? "page" : undefined}
-        onClick={event => {          event.currentTarget.closest<HTMLDetailsElement>("[data-mobile-teacher-menu]")?.removeAttribute("open");
+        onClick={event => {
+          event.currentTarget.closest<HTMLDetailsElement>("[data-mobile-teacher-menu]")?.removeAttribute("open");
         }}>{group.links.length === 1 ? <Icon size={19} aria-hidden="true" /> : null}{link.label}</Link>);
       return group.links.length === 1 ? <div key={group.label}>{links}</div> :
         <div key={group.label} className={styles.navigationGroup}>

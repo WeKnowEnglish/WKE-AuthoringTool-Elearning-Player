@@ -495,7 +495,8 @@ export function VirtualClassroomNativeSessionView(props: Props) {
               isolatedDocumentProvider
               onSetStage={setLearnStage}
               onSetActivity={setLearnActivity}
-              onSetPresentation={setLearnPresentation}              members={members}
+              onSetPresentation={setLearnPresentation}
+              members={members}
               activeActivity={runtime.activeActivity}
             />
 

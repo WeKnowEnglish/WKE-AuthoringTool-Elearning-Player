@@ -194,7 +194,8 @@ export function VirtualClassroomLearnStage({
             role={role}
             presentation={learnPresentation}
             busy={busy}
-            onPresent={onSetPresentation}          />
+            onPresent={onSetPresentation}
+          />
         ) : learnActivity ? (
           <VirtualClassroomActivityEmbed
             sessionId={sessionId}
@@ -218,11 +219,13 @@ export function VirtualClassroomLearnStage({
       {isHost && pickerOpen ? <ClassroomActivityChooser roomId={sessionId} disabled={busy}
         onClose={() => setPickerOpen(false)} onWhiteboard={chooseWhiteboard}
         onSelectResource={async id => {
-          await nativeActivity.select(id);          onSetStage("activity");
+          await nativeActivity.select(id);
+          onSetStage("activity");
           setPickerOpen(false);
         }}
         moreTools={<>
-          <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("presentation")}>Present an image or PDF</button>          {activeActivity?.kind === "document" ? <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("resume-writing")}>Resume existing writing task</button> : null}
+          <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("presentation")}>Present an image or PDF</button>
+          {activeActivity?.kind === "document" ? <button type="button" className={moreButton} disabled={busy} onClick={() => chooseAdditionalTool("resume-writing")}>Resume existing writing task</button> : null}
           <a href="/teacher/activity-builder/tracks" target="_blank" rel="noreferrer" className={moreButton}>Start new track</a>
         </>}>
         <div className="space-y-3">

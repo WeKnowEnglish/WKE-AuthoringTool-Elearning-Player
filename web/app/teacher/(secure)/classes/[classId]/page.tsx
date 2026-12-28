@@ -46,13 +46,15 @@ export default async function TeacherClassDetailPage({ params }: Props) {
   const [
     roster,
     masteryOverview,
-    pendingSentences,    whiteboardHistory,
+    pendingSentences,
+    whiteboardHistory,
     activeVc,
     vcSessionHistory,
     wordPacks,
     lessons,
     studioActivities,
-    trackDrafts,    homework,
+    trackDrafts,
+    homework,
     activityCards,
     homeworkCompletions,
     classPosts,
@@ -63,13 +65,15 @@ export default async function TeacherClassDetailPage({ params }: Props) {
   ] = await Promise.all([
     getClassRoster(classId),
     getClassMasteryOverview(classId),
-    getPendingSentenceCountsForClass(classId),    listClassWhiteboardHistory(classId),
+    getPendingSentenceCountsForClass(classId),
+    listClassWhiteboardHistory(classId),
     getActiveVirtualClassroomForClass(classId),
     listVirtualClassroomSessionHistoryForClass(classId).catch(() => []),
     listTeacherWordPacksForClass(classId),
     listClassLessonsWithStepsForClass(classId),
     listMyStudioActivities(),
-    user?.id ? listActivityTrackDraftsForTeacher(user.id).catch(() => []) : Promise.resolve([]),    listClassHomeworkForClass(classId),
+    user?.id ? listActivityTrackDraftsForTeacher(user.id).catch(() => []) : Promise.resolve([]),
+    listClassHomeworkForClass(classId),
     listAssignableActivitiesForClass(classId),
     listClassHomeworkCompletionsForClass(classId).catch(() => []),
     listClassPostsForClass(classId).catch(() => []),
@@ -175,7 +179,8 @@ export default async function TeacherClassDetailPage({ params }: Props) {
         roster={roster}
         masteryByStudentId={masteryByStudentId}
         pendingSentencesByStudentId={pendingSentences.byStudentId}
-        wordPacks={wordPacks}        whiteboardHistory={whiteboardHistory}
+        wordPacks={wordPacks}
+        whiteboardHistory={whiteboardHistory}
         vcSessionHistory={vcSessionHistory}
         lessons={lessons}
         studioActivities={studioActivityOptions}

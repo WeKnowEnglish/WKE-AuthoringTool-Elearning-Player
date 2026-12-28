@@ -35,7 +35,8 @@ export function BoardGameSetup({
   onEditMap,
   mapLibraryKey = 0,
   onMapLibraryChange,
-}: Props) {  const [customMaps, setCustomMaps] = useState<CustomMapRecord[]>([]);
+}: Props) {
+  const [customMaps, setCustomMaps] = useState<CustomMapRecord[]>([]);
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const namedPlayers = setup.players.filter((player) => player.name.trim().length > 0);

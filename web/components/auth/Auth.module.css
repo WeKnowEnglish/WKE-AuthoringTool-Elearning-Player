@@ -57,3 +57,15 @@
 .card :is(button,a):focus-visible,.modalCard :is(button,a):focus-visible {outline:2px solid #365b74;outline-offset:2px}
 @media(max-width:430px){.screen{padding:9px 8px;align-items:flex-start}.card{padding:10px 15px 15px;gap:8px}.panel{gap:10px}.form{gap:11px}.illustration{width:128px}.brand{font-size:17px}.brandMark{width:27px;height:27px}.header{gap:3px}.heading h1,.heading h2{font-size:25px}.role{min-height:44px}.pathChoice{min-height:44px}.languageChoices button{min-height:44px}.modalCard{padding:10px 15px 15px}}
 @media(max-width:345px){.card{padding-inline:11px}.brand{font-size:15px;gap:4px}.brandMark{width:24px;height:24px}.header{grid-template-columns:auto 1fr auto}.brand{justify-self:center}.spacer{width:25px}.back{font-size:12px}.path{gap:3px}.pathChoice{padding-inline:8px}.role{font-size:13px}.heading h1,.heading h2{font-size:24px}.illustration{width:116px}}
+.studentDoor {gap:12px}
+.studentDoor .heading {gap:8px;padding:4px 0 7px}
+.studentDoor .heading h1 {font-size:clamp(28px,7vw,35px)}
+.studentDoor .heading p {font-size:14px;max-width:280px}
+.studentDoor .illustration {width:180px;object-fit:contain}
+.studentDoor .inputWrap {border-radius:12px;min-height:50px}
+.studentDoor .primary {border-radius:12px;min-height:50px}
+.reveal {display:grid;place-items:center;flex:none;width:44px;min-height:44px;margin-right:-7px;color:#365b74;cursor:pointer;border-radius:8px}
+.studentHelp {display:grid;gap:1px;border-top:1px solid #d8d3c7;padding-top:3px;text-align:center}
+.studentHelp .secondary {justify-self:center}
+@media(max-width:430px){.studentDoor{gap:10px}.studentDoor .illustration{width:148px}}
+@media(max-width:345px){.studentDoor .illustration{width:128px}.studentDoor .heading p{font-size:13px}}

@@ -34,6 +34,32 @@ beforeEach(()=>{vi.clearAllMocks();state.enabled=false;Object.assign(globalThis,
  state.reset.mockResolvedValue({error:null});state.teacherSignup.mockResolvedValue({ok:true,signedIn:false});state.register.mockResolvedValue({ok:false,error:"Synthetic unavailable"});state.signUp.mockResolvedValue({data:{session:null},error:null});state.getSession.mockResolvedValue({data:{session:null}});state.signIn.mockResolvedValue({error:{message:"Synthetic invalid credentials"}});
 });
 afterEach(async()=>{await act(async()=>root.unmount());container.remove();vi.unstubAllGlobals();});
+describe("single student doorway",()=>{
+ it("keeps credentials, reveal, join and help but removes band and role gates on returning sign-in",async()=>{
+  await render(createElement(PortalLoginPanel,{studentOnly:true,simpleStudentDoor:true}));
+  expect(container.querySelector('[aria-label="Account type"]')).toBeNull();
+  expect(container.querySelector('[aria-label="Learning space"]')).toBeNull();
+  expect(container.querySelector('a[href="/join-class"]')).toBeTruthy();
+  expect(container.textContent).toContain("Forgot your secret code?");
+  expect(container.textContent).not.toContain("Create a student account");
+  expect(input("portal-pin").type).toBe("password");
+  await fill("portal-pin","1234");
+  await act(async()=>container.querySelector<HTMLButtonElement>('[aria-label="Show secret code"]')!.click());
+  expect(input("portal-pin").type).toBe("text");
+  expect(input("portal-pin").value).toBe("1234");
+  await act(async()=>container.querySelector<HTMLButtonElement>('[aria-label="Hide secret code"]')!.click());
+  expect(input("portal-pin").type).toBe("password");
+ });
+ it("allows band selection only in existing authorized self-registration mode",async()=>{
+  state.enabled=true;
+  await render(createElement(PortalLoginPanel,{studentOnly:true,simpleStudentDoor:true}));
+  expect(container.querySelector('[aria-label="Learning space"]')).toBeNull();
+  await click("Create a student account");expect(container.querySelector('[aria-label="Learning space"]')).toBeTruthy();
+  await click("Secondary");await fill("portal-username","demo_student");await fill("portal-pin","123456");await submit();
+  expect(state.register).toHaveBeenCalledWith({username:"demo_student",pin:"123456",learningBand:"a2"});
+  await click("Already registered? Sign in");expect(container.querySelector('[aria-label="Learning space"]')).toBeNull();
+ });
+});
 describe("shared auth presentation — synthetic boundaries",()=>{
  it("retains disabled student signup gate, exact username and PIN sign-in validation",async()=>{
   await render(createElement(PortalLoginPanel,{learningBand:"a1",studentOnly:true}));

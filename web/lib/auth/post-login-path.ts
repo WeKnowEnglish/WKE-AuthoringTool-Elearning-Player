@@ -15,7 +15,7 @@ import { isSecondaryEligibleBand } from "@/lib/auth/student-bands";
 export const STUDENT_SECONDARY_DEFAULT_PATH = "/secondary";
 
 function safeInternalPath(path: string | null | undefined, fallback: string): string {
-  if (!path || !path.startsWith("/") || path.startsWith("//")) return fallback;
+  if (!path || !path.startsWith("/") || path.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(path)) return fallback;
   if (path.startsWith(LOGIN_PATH) || isStudentLoginPath(path)) return fallback;
   return path;
 }

@@ -3,6 +3,8 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useState } from "react";
+import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { studentLoginPath } from "@/lib/auth/student-login";
 import { AuthHeading, AuthInput, AuthRoleSelector } from "@/components/auth/AuthShell";
 import styles from "./Auth.module.css";
 import { registerStudentAccount, updateStudentLearningBand } from "@/lib/actions/student-auth";
@@ -42,6 +44,8 @@ type Props = {
   learningBand?: LearningBand | null;
   /** When true, hide teacher tab (Secondary student portal). */
   studentOnly?: boolean;
+  /** Single public student door: band choice only for registration or legacy setup. */
+  simpleStudentDoor?: boolean;
   defaultPortal?: PortalKind;
   initialTeacherMode?: "sign_in" | "sign_up";
   nextPath?: string;
@@ -63,6 +67,7 @@ function formatAuthError(code: string | undefined): string {
 export function PortalLoginPanel({
   learningBand,
   studentOnly = false,
+  simpleStudentDoor = false,
   defaultPortal = "student",
   initialTeacherMode,
   nextPath,
@@ -79,6 +84,8 @@ export function PortalLoginPanel({
 
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [needsBandHelp, setNeedsBandHelp] = useState(false);
   const [teacherEmail, setTeacherEmail] = useState("");
   const [teacherPassword, setTeacherPassword] = useState("");
 
@@ -128,6 +135,7 @@ export function PortalLoginPanel({
     e.preventDefault();
     setMessage("");
     setInfo("");
+    setNeedsBandHelp(false);
 
     if (!username.trim()) {
       setMessage("Enter your username.");
@@ -194,7 +202,7 @@ export function PortalLoginPanel({
       const role = getAppRole(user);
       if (role === "teacher") {
         await supabase.auth.signOut();
-        setMessage("Use the Teacher tab to sign in with your email.");
+        setMessage(simpleStudentDoor ? "Teachers sign in with their email on the teacher sign-in page." : "Use the Teacher tab to sign in with your email.");
         return;
       }
       if (role !== "student") {
@@ -241,7 +249,10 @@ export function PortalLoginPanel({
         return;
       }
 
-      setMessage("Pick Primary or Secondary on the home screen first.");
+      setMessage(simpleStudentDoor
+        ? "Your account has no learning space yet. Ask your teacher which space to use."
+        : "Pick Primary or Secondary on the home screen first.");
+      if (simpleStudentDoor) setNeedsBandHelp(true);
       await supabase.auth.signOut();
     } catch {
       recordAppDiagnostic("student", "authentication", "login_failed", {
@@ -343,12 +354,17 @@ export function PortalLoginPanel({
   const bandChoice = learningBand ?? signupBand;
   const studentHeading = studentMode === "sign_up" ? "Start learning" : "Welcome back";
   const pathName = bandChoice ? learningBandLabel(bandChoice) : "Student";
-  return <div className={clsx(styles.panel,className)}>
-    <AuthRoleSelector active={portal} studentOnly={studentOnly} onSelect={kind=>{
+  return <div className={clsx(styles.panel,simpleStudentDoor && styles.studentDoor,className)}>
+    {!simpleStudentDoor ? <AuthRoleSelector active={portal} studentOnly={studentOnly} onSelect={kind=>{
       setPortal(kind);setMessage("");setInfo("");
-    }}/>
+    }}/> : null}
     {portal==="student"?<>
-      <AuthHeading title={studentHeading} artKind="student" badge={pathName} level={headingLevel}/>
+      <AuthHeading title={studentHeading} artKind="student"
+        badge={simpleStudentDoor ? undefined : pathName}
+        subtitle={simpleStudentDoor ? (studentMode==="sign_up"
+          ? "Choose your learning space and create your account."
+          : "Sign in to continue learning with We Know English.") : undefined}
+        level={headingLevel}/>
       <form onSubmit={onStudentSubmit} className={styles.form} data-login-ready={hydrated ? "true" : "false"} noValidate id="student-login-form">
         <div className={styles.field}>
           <label htmlFor="portal-username">Username</label>
@@ -356,22 +372,33 @@ export function PortalLoginPanel({
         </div>
         <div className={styles.field}>
           <label htmlFor="portal-pin">Secret code</label>
-          <AuthInput kind="password"><input id="portal-pin" type="password" required inputMode="numeric" autoComplete={studentMode==="sign_up"?"new-password":"current-password"} disabled={!hydrated || loading} pattern={studentMode==="sign_up"?"\\d{6}":"\\d{4,6}"} maxLength={6} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,6))} className={styles.input} placeholder={studentMode==="sign_up"?"6 numbers":"4–6 numbers"}/></AuthInput>
+          <AuthInput kind="password"><input id="portal-pin" type={showPin ? "text" : "password"} required inputMode="numeric" autoComplete={studentMode==="sign_up"?"new-password":"current-password"} disabled={!hydrated || loading} pattern={studentMode==="sign_up"?"\\d{6}":"\\d{4,6}"} maxLength={6} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,6))} className={styles.input} placeholder={studentMode==="sign_up"?"6 numbers":"4–6 numbers"}/>{simpleStudentDoor ? <button type="button" className={styles.reveal} aria-label={showPin ? "Hide secret code" : "Show secret code"} aria-pressed={showPin} disabled={!hydrated || loading} onClick={()=>setShowPin(value=>!value)}>{showPin ? <EyeOff size={20} aria-hidden/> : <Eye size={20} aria-hidden/>}</button> : null}</AuthInput>
           {studentMode==="sign_up"?<p className={styles.hint}>Choose a 6-number secret code.</p>:null}
         </div>
-        <div className={styles.path}><span className={styles.pathTitle}>Learning space</span>
+        {(!simpleStudentDoor || studentMode==="sign_up") ? <div className={styles.path}><span className={styles.pathTitle}>Learning space</span>
           <div className={styles.pathChoices} role="group" aria-label="Learning space">
             {(["a1","a2"] as const).map(band=>learningBand?
               learningBand===band?<span key={band} className={styles.pathChoice} data-active="true" aria-current="page">{learningBandLabel(band)}</span>:<Link key={band} className={styles.pathChoice} href={band==="a1"?"/primary/login":"/secondary/login"}>{learningBandLabel(band)}</Link>
               :<button key={band} type="button" disabled={!hydrated || loading} className={styles.pathChoice} data-active={signupBand===band||undefined} aria-pressed={signupBand===band} onClick={()=>setSignupBand(band)}>{learningBandLabel(band)}</button>)}
           </div>
-        </div>
+        </div> : null}
         {message?<p className={styles.message} role="alert">{message}</p>:null}
+        {info?<p role="status" className={styles.status}>{info}</p>:null}
+        {needsBandHelp && simpleStudentDoor ? (
+          <div className={styles.pathChoices} role="group" aria-label="Choose the learning space your teacher gave you">
+            <Link className={styles.pathChoice} href={studentLoginPath("a1", nextPath)}>Primary</Link>
+            <Link className={styles.pathChoice} href={studentLoginPath("a2", nextPath)}>Secondary</Link>
+          </div>
+        ) : null}
         <button type="submit" className={styles.primary} disabled={!hydrated || loading}>{loading?"Please wait…":studentMode==="sign_up"?"Create account":"Sign in"}</button>
       </form>
       {studentSelfRegistrationEnabled?<div className={styles.switchRow}>
-        <button type="button" className={styles.secondary} disabled={loading} onClick={()=>{setStudentMode(studentMode==="sign_in"?"sign_up":"sign_in");setMessage("");setInfo("");}}>{studentMode==="sign_in"?"Create a student account":"Already registered? Sign in"}</button>
+        <button type="button" className={styles.secondary} disabled={loading} onClick={()=>{setStudentMode(studentMode==="sign_in"?"sign_up":"sign_in");if(simpleStudentDoor && studentMode==="sign_up")setSignupBand(learningBand ?? null);setShowPin(false);setNeedsBandHelp(false);setMessage("");setInfo("");}}>{studentMode==="sign_in"?"Create a student account":"Already registered? Sign in"}</button>
       </div>:<p className={styles.notice}>{STUDENT_SELF_REGISTRATION_DISABLED_MESSAGE}</p>}
+      {simpleStudentDoor ? <div className={styles.studentHelp}>
+        <Link href="/join-class" className={styles.secondary}><KeyRound size={16} aria-hidden/>Have a class code? Join a class</Link>
+        <p className={styles.notice}>Forgot your secret code? Ask your teacher or parent to help you reset it.</p>
+      </div> : null}
     </>:teacherMode==="sign_up"?<TeacherSignupForm nextPath={nextPath} headingLevel={headingLevel} onCancel={()=>{setTeacherMode("sign_in");setMessage("");setInfo("");}}/>:<>
       <AuthHeading title="Welcome back, teacher" artKind="teacher" level={headingLevel}/>
       <form onSubmit={onTeacherSubmit} className={styles.form} data-login-ready={hydrated ? "true" : "false"}>

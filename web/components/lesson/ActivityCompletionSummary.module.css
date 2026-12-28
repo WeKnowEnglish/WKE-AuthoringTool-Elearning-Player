@@ -1,0 +1,35 @@
+.card {
+  --completion-paper: #fffbf2;
+  --completion-ink: #173a51;
+  --completion-blue: #365b74;
+  --completion-line: #d8d3c7;
+  --completion-sage: #e4ead3;
+  display: grid;
+  gap: 8px;
+  max-width: 405px;
+  width: 100%;
+  margin: 16px auto;
+  padding: 16px clamp(16px,4vw,26px) 14px;
+  border: 1px solid var(--completion-line);
+  border-radius: 22px;
+  background: var(--completion-paper);
+  color: var(--completion-ink);
+  text-align: center;
+  box-shadow: 0 8px 24px #20323314;
+  min-width: 0;
+}
+.art {display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;max-width:100%;overflow:hidden}
+.check {display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:50%;color:#416947;background:var(--completion-sage)}
+.heading {font-size:clamp(26px,7vw,34px);line-height:1.1;font-weight:850;letter-spacing:-.02em;overflow-wrap:anywhere}
+.heading:focus {outline:none}
+.title {font-size:16px;line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+.detail {font-size:13px;line-height:1.45;color:#526879;overflow-wrap:anywhere}
+.status {display:flex;align-items:center;justify-content:center;gap:6px;justify-self:center;color:#315838;background:var(--completion-sage);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:750}
+.actions {display:grid;gap:2px;margin-top:5px}
+.done,.practice {display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;border-radius:12px;font-weight:800;line-height:1.3}
+.done {background:var(--completion-blue);border:1px solid #254c67;color:white;text-decoration:none;font-size:17px}
+.done:hover {background:#244860}
+.practice {background:transparent;color:#204e77;text-decoration:underline;text-underline-offset:3px;font-size:14px;cursor:pointer;min-height:44px}
+.card :is(a,button):focus-visible {outline:3px solid var(--completion-blue);outline-offset:2px}
+@media(max-width:345px){.card{padding-inline:12px;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.card :is(a,button){transition:none}}

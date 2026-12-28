@@ -18,6 +18,7 @@ import {
   kidLinkSecondaryClassName,
 } from "@/components/kid-ui/KidButton";
 import { KidConfetti } from "@/components/kid-ui/KidConfetti";
+import { ActivityCompletionSummary } from "@/components/lesson/ActivityCompletionSummary";
 import {
   InteractionFeedbackShell,
   type InteractionFeedbackKind,
@@ -30,11 +31,9 @@ import { speakText, stopSpeaking } from "@/lib/audio/tts";
 import type { LessonScreenRow } from "@/lib/lesson/types";
 import { getQuizProgressForLessonIndex } from "@/lib/lesson-activity-taxonomy";
 import { VOCAB_PLAYER_LESSON_ID_PREFIX } from "@/lib/pilots/compile-vocab-player-run";
-import { PlayerCharacter } from "@/components/avatar/PlayerCharacter";
-import { PetCompanion } from "@/components/worlds/PetCompanion";
+import { AnimatedPet } from "@/components/pet/AnimatedPet";
 import {
   ensurePetDog,
-  getPlayerAppearanceId,
   getProgressSnapshot,
   markLessonComplete,
   setResumeScreen,
@@ -283,6 +282,8 @@ function RewardScreen({
   isPreview,
   completionPlayground,
   onEconomyRefresh,
+  doneHref,
+  doneLabel,
 }: {
   lessonTitle: string;
   onPlayAgain: () => void;
@@ -291,9 +292,9 @@ function RewardScreen({
   isPreview: boolean;
   completionPlayground?: CompletionPlayground | null;
   onEconomyRefresh: () => void;
+  doneHref: string;
+  doneLabel?: string;
 }) {
-  const playerAppearanceId = getPlayerAppearanceId();
-
   useEffect(() => {
     ensurePetDog();
   }, []);
@@ -336,53 +337,40 @@ function RewardScreen({
   );
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
-      <KidConfetti active />
-      <KidPanel className="relative text-center">
-        {completionStoryPayload ? (
-          <div className="mb-6 text-left">
-            <StoryBookView
-              key="completion-playground"
-              screenId={`${lessonId}-completion-playground`}
-              payload={completionStoryPayload}
-              muted={muted}
-              compactPreview={isPreview}
-              canvasEdit={false}
-              lessonBackDisabled
-              embedMode="bookend"
-              bookendHideNav
-              bookendTapRewardByItemId={completionTapRewards}
-              onBookendTapReward={onBookendTapReward}
-              onNextScreen={() => {}}
-              onBackScreen={() => {}}
-            />
-          </div>
-        ) : null}
-        <p className="text-3xl font-extrabold text-kid-ink">Great job!</p>
-        <div className="relative mx-auto mt-4 flex max-w-[11rem] justify-center">
-          <PlayerCharacter appearanceId={playerAppearanceId} size="lg" />
-          <PetCompanion mood="excited" size="sm" />
-        </div>
-        <p className="mt-3 text-xl text-kid-ink">You finished {lessonTitle}!</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <KidButton
-            type="button"
-            onClick={() => {
-              playSfx("tap", muted);
-              onPlayAgain();
-            }}
-          >
-            Play again
-          </KidButton>
-          <Link href="/learn" className={kidLinkSecondaryClassName}>
-            Finish
-          </Link>
-        </div>
-      </KidPanel>
+    <div className="relative">
+      <div className="motion-reduce:hidden"><KidConfetti active /></div>
+      {completionStoryPayload ? (
+        <KidPanel className="mb-3 text-left">
+          <StoryBookView
+            key="completion-playground"
+            screenId={lessonId + "-completion-playground"}
+            payload={completionStoryPayload}
+            muted={muted}
+            compactPreview={isPreview}
+            canvasEdit={false}
+            lessonBackDisabled
+            embedMode="bookend"
+            bookendHideNav
+            bookendTapRewardByItemId={completionTapRewards}
+            onBookendTapReward={onBookendTapReward}
+            onNextScreen={() => {}}
+            onBackScreen={() => {}}
+          />
+        </KidPanel>
+      ) : null}
+      <ActivityCompletionSummary
+        activityTitle={lessonTitle}
+        doneHref={doneHref}
+        doneLabel={doneLabel}
+        art={<AnimatedPet mood="excited" size="sm" displayScale={1.2} playing={false} />}
+        onPracticeAgain={() => {
+          playSfx("tap", muted);
+          onPlayAgain();
+        }}
+      />
     </div>
   );
 }
-
 export type LessonPlayerMode = "student" | "preview";
 
 type Props = {
@@ -454,6 +442,9 @@ type Props = {
    * (e.g. homework freeze play that records completion outside LessonPlayer).
    */
   onPreviewComplete?: (result: GradedActivityRunResult) => void;
+  /** Contextual exit for voluntary student completion; never a homework save action. */
+  studentCompletionHref?: string;
+  studentCompletionLabel?: string;
   /** Fired once after a real student run reaches completion. */
   onStudentComplete?: (result: GradedActivityRunResult) => void;
 };
@@ -490,6 +481,8 @@ export function LessonPlayer({
   onScreenIndexChange,
   onActivityAttempt,
   onPreviewComplete,
+  studentCompletionHref = "/learn",
+  studentCompletionLabel = "Done",
   onStudentComplete,
 }: Props) {
   const [index, setIndex] = useState(() =>
@@ -1167,6 +1160,14 @@ export function LessonPlayer({
         visualEdit?.onScreenIndexChange?.(0);
       };
 
+      if (previewAudience === "published" && previewFinishHref && !onPreviewComplete) {
+        return <ActivityCompletionSummary
+          activityTitle={lessonTitle}
+          doneHref={previewFinishHref}
+          doneLabel={previewFinishLabel ?? "Done"}
+          onPracticeAgain={restartPreview}
+        />;
+      }
       if (previewAudience === "published") {
         return (
           <div
@@ -1251,6 +1252,8 @@ export function LessonPlayer({
         isPreview={isPreview}
         completionPlayground={completionPlayground}
         onEconomyRefresh={refreshEconomy}
+        doneHref={studentCompletionHref}
+        doneLabel={studentCompletionLabel}
         onPlayAgain={() => {
           resetRunScreenOutcomes();
           setDone(false);

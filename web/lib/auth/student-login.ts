@@ -9,12 +9,13 @@ function firstPathSegment(path: string): string {
 }
 
 function isSafeNextPath(path: string): boolean {
-  return path.startsWith("/") && !path.startsWith("//");
+  return path.startsWith("/") && !path.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(path);
 }
 
 export function isStudentLoginPath(path: string | null | undefined): boolean {
   const pathname = firstPathSegment(path?.trim() ?? "");
   return (
+    pathname === "/students" ||
     pathname === STUDENT_PRIMARY_LOGIN_PATH ||
     pathname === STUDENT_SECONDARY_LOGIN_PATH
   );

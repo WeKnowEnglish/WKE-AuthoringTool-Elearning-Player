@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+
 import { TeacherViewSwitch } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import { ClassRosterTable } from "@/components/teacher/ClassRosterTable";
 import {
@@ -31,6 +31,9 @@ type FlashcardSetOption = {
 type Props = {
   classId: string;
   archived: boolean;
+  view: "roster" | "homework";
+  onViewChange: (view: "roster" | "homework") => void;
+  inviteStudents?: () => void;
   teacherTier: TeacherTier;
   roster: ClassRosterStudent[];
   masteryByStudentId: Record<string, TeacherClassStudentMasteryPreview>;
@@ -49,6 +52,9 @@ export function StudentsHomeworkTab({
   classId,
   archived,
   teacherTier,
+  view,
+  onViewChange,
+  inviteStudents,
   roster,
   masteryByStudentId,
   pendingSentencesByStudentId,
@@ -62,13 +68,13 @@ export function StudentsHomeworkTab({
   homeworkCompletions,
 }: Props) {
   const isLight = teacherTier === "light";
-  const [view, setView] = useState<"roster" | "homework">("roster");
+  const chooseView = onViewChange;
 
   return (
     <div className="space-y-4">
       <TeacherViewSwitch label="Students and homework" items={[
-        { id: "roster", label: "Roster", selected: view === "roster", onSelect: () => setView("roster") },
-        { id: "homework", label: "Homework", selected: view === "homework", onSelect: () => setView("homework") },
+        { id: "roster", label: "Roster", selected: view === "roster", onSelect: () => chooseView("roster") },
+        { id: "homework", label: "Homework", selected: view === "homework", onSelect: () => chooseView("homework") },
       ]} />
       <section aria-label="Class roster" hidden={view !== "roster"} className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -80,8 +86,10 @@ export function StudentsHomeworkTab({
             </p>
           ) : null}
         </div>
+        {!archived && roster.length === 0 && inviteStudents ? <button type="button" onClick={inviteStudents} className="min-h-11 rounded-lg border border-teal-300 bg-teal-50 px-3 text-sm font-semibold text-teal-900">Copy class invitation</button> : null}
         <ClassRosterTable
           classId={classId}
+          archived={archived}
           students={roster}
           masteryByStudentId={masteryByStudentId}
           pendingSentencesByStudentId={isLight ? {} : pendingSentencesByStudentId}

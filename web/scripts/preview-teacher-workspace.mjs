@@ -5,11 +5,9 @@ import ts from "typescript";
 import fs from "node:fs/promises";
 import path from "node:path";
 import http from "node:http";
-import { createRequire } from "node:module";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
 
-const require = createRequire(import.meta.url);
 const web = path.resolve(import.meta.dirname, "..");
 const out = path.resolve(web, "../output/teacher-workspace-qa");
 await fs.mkdir(out, { recursive: true });
@@ -24,12 +22,36 @@ import {AdminSubnav} from '${web.replaceAll("\\", "/")}/components/teacher/admin
 import {StartBetaLive} from '${web.replaceAll("\\", "/")}/components/beta-live/StartBetaLive';
 import {TeacherPageHeader,TeacherPanel} from '${web.replaceAll("\\", "/")}/components/teacher/workspace/TeacherWorkspaceUI';
 const q=new URLSearchParams(location.search), role=q.get('role')||'beta';
-const cls={id:'synthetic-class',title:'English Explorers',join_code:'DEMO01',archived_at:null,enrollmentCount:3,class_kind:'regular'};
+const cls={id:'synthetic-class',title:'English Explorers',join_code:'DEMO01',archived_at:q.get('archived')==='1'?'2026-12-27T00:00:00Z':null,enrollmentCount:3,class_kind:q.get('trial')==='1'?'trial':'regular'};
 const now='2026-12-27T00:00:00Z';
-const lesson={id:'synthetic-lesson',classId:cls.id,teacherId:'synthetic-teacher',title:'At the market',status:'draft',objective:'Ask for items and prices.',durationMinutes:25,targetLanguage:'How much is it?',successCheck:'Learners ask and answer a price question.',notes:'',publishedAt:null,createdAt:now,updatedAt:now,steps:[{id:'step1',position:0,kind:'custom',title:'Market role-play',phase:'communicative_practice',durationMinutes:10,teacherAction:'Model a price question.',studentAction:'Practise with a partner.',config:{materialNote:'Use classroom objects.'}}]};
-const roster=['Alex','Sam','Jamie'].map((name,i)=>({studentId:'synthetic-'+i,username:'demo'+i,displayName:name,learningBand:'a1',enrolledAt:now}));
-const props={classId:cls.id,title:cls.title,joinCode:cls.join_code,archived:false,teacherTier:role==='plus'||role==='admin'?'plus':'light',betaMode:role==='beta',studentCount:3,pendingSentenceTotal:0,activeSession:null,roster,masteryByStudentId:{},pendingSentencesByStudentId:{},wordPacks:[],liveGameProject:{},whiteboardHistory:[],vcSessionHistory:[],lessons:[lesson],studioActivities:[],homeworkTrackDrafts:[],vocabularyLists:[],liveGameSets:[],homework:[],homeworkCompletions:[],classPosts:[],meetingSlots:[],scheduleGroupingBoard:{preferenceCollectionOpen:false,windows:[],preferences:[],firstChoiceCounts:{}},packQuizzes:[],packFlashcardSets:[],spaceItems:[],studentTabSettings:{},classKind:'regular',trialDiscovery:null,liveAction:role==='beta'?<StartBetaLive classId={cls.id} compact/>:undefined};
-window.fetch=async()=>new Response(JSON.stringify({phase:'idle',classPhase:'idle',kind:'scheduled'}),{status:200,headers:{'content-type':'application/json'}});
+const lesson={id:'synthetic-lesson',classId:cls.id,teacherId:'synthetic-teacher',title:'At the market',status:'ready',objective:'Ask for items and prices.',durationMinutes:25,targetLanguage:'How much is it?',successCheck:'Learners ask and answer a price question.',notes:'',publishedAt:null,createdAt:now,updatedAt:now,steps:[{id:'step1',position:0,kind:'custom',title:'Market role-play',phase:'communicative_practice',durationMinutes:10,teacherAction:'Model a price question.',studentAction:'Practise with a partner.',config:{materialNote:'Use classroom objects.'}}]};
+const roster=(q.get('empty')==='1'?[]:['Alex','Sam','Jamie']).map((name,i)=>({studentId:'synthetic-'+i,username:'demo'+i,displayName:name,learningBand:'a1',enrolledAt:now}));
+const homework={id:'synthetic-homework',classId:cls.id,teacherId:'synthetic-teacher',title:'Practice at the market',instructions:'Read your notes.',dueAt:null,status:'draft',payload:{type:'external_note',body:'Draw three items.'},assignedAt:null,createdAt:now,updatedAt:now,targetStudentIds:null};
+const props={classId:cls.id,title:cls.title,joinCode:cls.join_code,archived:Boolean(cls.archived_at),teacherTier:role==='plus'||role==='admin'?'plus':'light',betaMode:role==='beta',studentCount:roster.length,pendingSentenceTotal:0,activeSession:null,roster,masteryByStudentId:{},pendingSentencesByStudentId:{},wordPacks:[],liveGameProject:{project:null,recentRounds:[]},whiteboardHistory:[],vcSessionHistory:[],lessons:[lesson],studioActivities:[],homeworkTrackDrafts:[],vocabularyLists:[],liveGameSets:[],homework:[homework],homeworkCompletions:[],classPosts:[],meetingSlots:[],scheduleGroupingBoard:{preferenceCollectionOpen:false,windows:[],preferences:[],firstChoiceCounts:{}},packQuizzes:[],packFlashcardSets:[],spaceItems:[],studentTabSettings:{schedule:false,noticeboard:false,materials:false},classKind:cls.class_kind,trialDiscovery:null,liveAction:role==='beta'&&!cls.archived_at?<StartBetaLive classId={cls.id} compact/>:undefined};
+const initialState=q.get('state')||'none';
+const baseState={phase:'none',kind:null,occurrenceStartsAt:null,occurrenceEndsAt:null,occurrenceLabel:null,meetingSlotId:null,sessionId:null,joinCode:null,sessionTitle:null,classPhase:null,canStudentEnterWaiting:false,canStudentEnterLive:false,canTeacherOpenEarly:false,canTeacherJoinVideo:false,canTeacherStartNow:false,autoLiveAt:null,waitingOpensAt:null};
+const scheduled={kind:'scheduled',occurrenceLabel:'Monday · 9:00 AM',occurrenceStartsAt:now,waitingOpensAt:now,autoLiveAt:now};
+const room={sessionId:'vcs_synthetic',joinCode:'TEMP01',sessionTitle:'Synthetic classroom',canTeacherJoinVideo:true};
+let state={...baseState};
+if(initialState==='early'||initialState==='too-early') state={...state,...scheduled,phase:'idle',canTeacherStartNow:initialState==='early',canTeacherOpenEarly:initialState==='early'};
+if(initialState==='prep') state={...state,...scheduled,...room,phase:'idle',classPhase:'prep',canTeacherOpenEarly:true,canTeacherStartNow:true};
+if(initialState==='waiting') state={...state,...scheduled,...room,phase:'waiting',classPhase:'waiting',canStudentEnterWaiting:true,canTeacherStartNow:true};
+if(initialState==='live'||initialState==='temporary') state={...state,...room,kind:initialState==='temporary'?'extra':'scheduled',phase:'live',classPhase:'live',canStudentEnterLive:true};
+if(initialState==='beta-mapped') state={...state,...room,sessionId:'20000000-0000-4000-8000-000000000001',joinCode:null,kind:'extra',phase:'live',classPhase:'live',canStudentEnterLive:true};
+window.__fixtureCalls=[]; let stateReads=0;
+window.fetch=async(input,options={})=>{
+  const path=String(input); const body=options.body?JSON.parse(options.body):null; window.__fixtureCalls.push({path,method:options.method||'GET',body});
+  const result=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});
+  if(path.endsWith('/live-state')){stateReads++;if(initialState==='race'&&stateReads>1)state={...state,...room,kind:'extra',phase:'live',classPhase:'live',canStudentEnterLive:true};return initialState==='error'?result({error:'Synthetic status check failed'},503):result(state)}
+  if(path.endsWith('/host')){
+    if(initialState==='error')return result({error:'Synthetic status check failed'},503);
+    state={...state,...room,phase:body.mode==='early'?'idle':'live',classPhase:body.mode==='early'?'prep':'live',kind:body.mode==='extra'?'extra':'scheduled',canStudentEnterLive:body.mode!=='early'};
+    return result({sessionId:state.sessionId,joinCode:state.joinCode,roomId:'synthetic-media',userId:'synthetic-teacher',classId:cls.id,classLessonId:body.classLessonId,classPhase:state.classPhase});
+  }
+  if(path.endsWith('/restore'))return result({sessionId:state.sessionId,joinCode:state.joinCode,roomId:'synthetic-media',userId:'synthetic-teacher',classId:cls.id});
+  if(path==='/api/beta-live')return result({session:{id:'20000000-0000-4000-8000-000000000001'}});
+  return result({error:'Local fixture: no hosted API access.'},403);
+};
 const isDetail=location.pathname.includes('synthetic-class');
 createRoot(document.getElementById('root')).render(<TeacherSecureShell userEmail="synthetic@example.invalid" teacherTier={props.teacherTier} teacherBeta={role==='beta'} isAdmin={role==='admin'}>
 {location.pathname.includes('/admin')?<><TeacherPageHeader title="Admin" description="Manage access, communications and platform health."/><AdminSubnav active="hub"/><TeacherPanel><h2>Local synthetic admin preview</h2><p>No account or learner data is loaded.</p></TeacherPanel></>:isDetail?<TeacherClassHubClient {...props}/>:<TeacherClassesWorkspace classes={[cls]}/>}</TeacherSecureShell>);
@@ -45,10 +67,15 @@ const result = await build({
     b.onResolve({ filter: /^next\/navigation$/ }, () => ({ path: "navigation", namespace: "fixture" }));
     b.onResolve({ filter: /^@\/components\/classroom-tools\/TeacherToolkitFloat$/ }, () => ({ path: "toolkit", namespace: "fixture" }));
     b.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path: name }) => ({ loader: "jsx", resolveDir: web, contents:
-      name === "link" ? `import React from 'react'; export default function Link({children,prefetch,scroll,...props}){return <a {...props}>{children}</a>}` :
+      name === "link" ? `import React from 'react'; export default function Link({children,prefetch,scroll,href,...props}){const url=new URL(href,location.href);if(url.origin===location.origin&&url.pathname.startsWith('/teacher/')){for(const key of ['role','state','archived','trial','empty']){const value=new URLSearchParams(location.search).get(key);if(value&&!url.searchParams.has(key))url.searchParams.set(key,value)}}const onClick=event=>{props.onClick?.(event);if(!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&props.target!=='_blank'&&url.origin===location.origin&&url.pathname===location.pathname){event.preventDefault();history.pushState(null,'',url)}};return <a {...props} href={url.origin===location.origin?url.pathname+url.search+url.hash:url.href} onClick={onClick}>{children}</a>}` :
       name === "toolkit" ? `export function TeacherToolkitFloat(){return null}` :
-      `export function usePathname(){return location.pathname} export function useSearchParams(){return new URLSearchParams(location.search)} export function useRouter(){return {push:u=>location.assign(u),replace:u=>location.assign(u),refresh:()=>{}}} export function redirect(){} export function notFound(){}`
-    }));
+      `import {useSyncExternalStore} from 'react';
+      for(const method of ['pushState','replaceState']){const original=history[method].bind(history);history[method]=(...args)=>{original(...args);dispatchEvent(new PopStateEvent('popstate'))}}
+      const subscribe=f=>{addEventListener('popstate',f);return()=>removeEventListener('popstate',f)};
+      export function usePathname(){return useSyncExternalStore(subscribe,()=>location.pathname)}
+      export function useSearchParams(){return new URLSearchParams(useSyncExternalStore(subscribe,()=>location.search))}
+      function go(u,method){const url=new URL(u,location.href);for(const key of ['role','state','archived','trial','empty']){const value=new URLSearchParams(location.search).get(key);if(value&&!url.searchParams.has(key))url.searchParams.set(key,value)}if(url.pathname===location.pathname)history[method](null,'',url);else location.assign(url)}
+      export function useRouter(){return {push:u=>go(u,'pushState'),replace:u=>go(u,'replaceState'),refresh:()=>{}}} export function redirect(){} export function notFound(){}`    }));
     b.onLoad({ filter: /[\\/]lib[\\/]actions[\\/].*\.ts$/ }, async ({ path: file }) => {
       const source=ts.createSourceFile(file, await fs.readFile(file,"utf8"), ts.ScriptTarget.Latest, true);
       const names=[];
@@ -75,4 +102,4 @@ if (!process.argv.includes("--build-only")) http.createServer(async(req,res)=>{
   res.setHeader("Content-Type",file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');
   res.setHeader("Content-Security-Policy","connect-src 'self'; frame-src 'none'");
   try{res.end(await fs.readFile(path.join(out,file)))}catch{res.statusCode=404;res.end('Not found')}
-}).listen(4319,"127.0.0.1",()=>console.log("Local preview: http://127.0.0.1:4319/teacher/classes?role=beta"));
+}).listen(Number(process.env.PORT || 4319),"127.0.0.1",()=>console.log("Local preview: http://127.0.0.1:"+(process.env.PORT || 4319)+"/teacher/classes?role=beta"));

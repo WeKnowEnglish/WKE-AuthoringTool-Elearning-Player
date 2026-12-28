@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { TeacherPanel } from '@/components/teacher/workspace/TeacherWorkspaceUI';
 import styles from '@/components/teacher/workspace/TeacherWorkspace.module.css';
 import { useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ export function StartBetaLive({ classId, classes = [], compact = false }: {
   const router = useRouter();
   const [selectedClassId, setSelectedClassId] = useState(classId ?? '');
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [error, setError] = useState('');
   const [opened, setOpened] = useState(false);
   return <TeacherPanel className={compact ? "!border-0 !bg-transparent !p-0 !shadow-none" : ""}>
@@ -24,15 +25,17 @@ export function StartBetaLive({ classId, classes = [], compact = false }: {
         {classes.map((classroom) => <option key={classroom.id} value={classroom.id}>{classroom.title}</option>)}
       </select>
     </label> : null}
-    <button className={styles.primaryAction} disabled={busy} onClick={async () => {
+    <button type="button" className={styles.primaryAction} disabled={busy} onClick={async () => {
+      if (busyRef.current) return;
+      busyRef.current = true;
       const roomWindow = reserveTeacherClassroomWindow(selectedClassId || 'beta-general');
       setBusy(true); setError(''); setOpened(false);
       try {
         const { session } = await betaLiveRequest<{ session: BetaLiveSession }>({ action: 'create', ...(selectedClassId ? { classId: selectedClassId } : {}) });
         setOpened(roomWindow.open(`/beta-live/${session.id}`, href => router.push(href)));
       } catch (e) { roomWindow.cancel(); setError((e as Error).message); }
-      finally { setBusy(false); }
-    }}>{busy ? 'Opening…' : compact ? 'Go live' : selectedClassId ? 'Start or resume video lesson' : 'Start or resume live session'}</button>
+      finally { busyRef.current = false; setBusy(false); }
+    }}>{busy ? 'Opening…' : compact ? 'Start or resume class' : selectedClassId ? 'Start or resume video lesson' : 'Start or resume live session'}</button>
     {error && <p role="alert" className="mt-3 text-red-800">{error}</p>}
     {opened ? <p role="status" className="mt-2 text-sm">Classroom opened in its own window. Keep working here.</p> : null}
   </TeacherPanel>;

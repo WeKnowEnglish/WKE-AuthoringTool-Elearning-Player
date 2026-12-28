@@ -11,6 +11,7 @@ import type { WhiteboardRoundHistoryItem } from "@/lib/whiteboard/server/history
 type Props = {
   classId: string;
   archived: boolean;
+  canHostLive?: boolean;
   liveGameProject: LiveGameClassProjectOverview;
   whiteboardHistory: WhiteboardRoundHistoryItem[];
   vcSessionHistory: VirtualClassroomSessionHistoryItem[];
@@ -21,6 +22,7 @@ type Props = {
 export function ClassHubHistoryOverlay({
   classId,
   archived,
+  canHostLive = true,
   liveGameProject,
   whiteboardHistory,
   vcSessionHistory,
@@ -86,7 +88,7 @@ export function ClassHubHistoryOverlay({
           <VirtualClassroomSessionHistory sessions={vcSessionHistory} />
           <LiveGameClassProjectPanel
             classId={classId}
-            archived={archived}
+            archived={archived || !canHostLive}
             overview={liveGameProject}
           />
           <WhiteboardClassHistory classId={classId} rounds={whiteboardHistory} />

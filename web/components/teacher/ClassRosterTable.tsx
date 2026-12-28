@@ -10,6 +10,7 @@ import type { TeacherClassStudentMasteryPreview } from "@/lib/mastery/teacher-ma
 
 type Props = {
   classId: string;
+  archived?: boolean;
   students: ClassRosterStudent[];
   masteryByStudentId: Record<string, TeacherClassStudentMasteryPreview>;
   pendingSentencesByStudentId: Record<string, number>;
@@ -27,6 +28,7 @@ function formatDate(iso: string): string {
 
 export function ClassRosterTable({
   classId,
+  archived = false,
   students,
   masteryByStudentId,
   pendingSentencesByStudentId,
@@ -152,7 +154,7 @@ export function ClassRosterTable({
                   <td className="px-4 py-3">
                     <button
                       type="button"
-                      disabled={isPending}
+                      disabled={isPending || archived}
                       onClick={() => setPendingRemoval({ studentId: student.studentId, displayName: student.displayName })}
                       className="text-sm font-semibold text-red-700 underline disabled:opacity-50"
                     >

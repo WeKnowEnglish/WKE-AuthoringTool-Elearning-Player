@@ -10,6 +10,8 @@ export const CLASS_HUB_TABS = [
 ] as const;
 
 export type ClassHubTab = (typeof CLASS_HUB_TABS)[number];
+export type ClassHubDestination = "overview" | ClassHubTab;
+export type ClassStudentsView = "roster" | "homework";
 
 const LIGHT_CLASS_HUB_TABS: readonly ClassHubTab[] = [
   "lesson",
@@ -25,15 +27,15 @@ export function classHubTabsForTier(tier: TeacherTier, betaMode = false): readon
   return tier === "light" ? LIGHT_CLASS_HUB_TABS : CLASS_HUB_TABS;
 }
 
-export function defaultClassHubTab(tier: TeacherTier): ClassHubTab {
-  return tier === "light" ? "students" : "teach";
+export function defaultClassHubTab(): ClassHubDestination {
+  return "overview";
 }
 
 export function parseClassHubTab(
   value: string | null | undefined,
   tier: TeacherTier = "plus",
   betaMode = false,
-): ClassHubTab {
+): ClassHubDestination {
   const allowed = classHubTabsForTier(tier, betaMode);
   if (
     value === "lesson" ||
@@ -45,15 +47,34 @@ export function parseClassHubTab(
   ) {
     if (allowed.includes(value)) return value;
   }
-  return defaultClassHubTab(tier);
+  return defaultClassHubTab();
 }
 
 export function classHubTabHref(
   classId: string,
-  tab: ClassHubTab,
-  tier: TeacherTier = "plus",
+  tab: ClassHubDestination,
+  view?: ClassStudentsView,
 ): string {
-  const base = `/teacher/classes/${classId}`;
-  const defaultTab = defaultClassHubTab(tier);
-  return tab === defaultTab ? base : `${base}?tab=${tab}`;
+  const base = `/teacher/classes/${encodeURIComponent(classId)}`;
+  if (tab === "overview") return base;
+  const query = new URLSearchParams({ tab });
+  if (tab === "students" && view) query.set("view", view);
+  return `${base}?${query}`;
+}
+
+export function parseClassStudentsView(value: string | null | undefined): ClassStudentsView {
+  return value === "homework" ? "homework" : "roster";
+}
+
+export function classHubOverview(tier: TeacherTier, betaMode = false) {
+  const allowed = classHubTabsForTier(tier, betaMode);
+  return {
+    canTeach: allowed.includes("teach"),
+    betaLaunch: tier === "light" && betaMode,
+    lessons: allowed.includes("lesson"),
+    schedule: allowed.includes("schedule"),
+    students: allowed.includes("students"),
+    updates: allowed.includes("stream"),
+    settings: allowed.includes("settings"),
+  };
 }

@@ -1,356 +1,226 @@
 "use client";
 
+import Link from "next/link";
+import { CalendarDays, Laptop, Radio, RotateCw } from "lucide-react";
 import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ConfirmDialog } from "@/components/teacher/ConfirmDialog";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { diagnosticFetch } from "@/lib/collab-diagnostics/client";
 import type { ClassLesson } from "@/lib/class-lessons/types";
 import type { ClassLiveState } from "@/lib/class-schedule/live-state-types";
 import { reserveTeacherClassroomWindow } from "@/lib/virtual-classroom/teacher-window";
 import { setVirtualClassroomContext } from "@/lib/virtual-classroom/client-context";
+import { classLaunchPresentation, type ClassLaunchAction } from "@/lib/teacher/class-launch-presentation";
+import { classHubTabHref } from "@/lib/teacher/class-hub-tabs";
 
 type Props = {
   classId: string;
   archived: boolean;
-  activeSession?: {
-    sessionId: string;
-    joinCode: string;
-    classLessonId?: string | null;
-  } | null;
+  activeSession?: { sessionId: string; joinCode: string; classLessonId?: string | null } | null;
   readyLessons?: ClassLesson[];
 };
-
 type HostMode = "early" | "live" | "extra";
+type RoomWindow = ReturnType<typeof reserveTeacherClassroomWindow>;
+const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-900 disabled:opacity-50";
+const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal-700 bg-white px-4 py-2.5 text-sm font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50";
 
-export function VirtualClassroomClassPanel({
-  classId,
-  archived,
-  activeSession,
-  readyLessons = [],
-}: Props) {
+export function VirtualClassroomClassPanel({ classId, archived, activeSession, readyLessons = [] }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
   const [liveState, setLiveState] = useState<ClassLiveState | null>(null);
-  const defaultLessonId = readyLessons[0]?.id ?? "";
-  const [selectedLessonId, setSelectedLessonId] = useState(defaultLessonId);
+  const [checking, setChecking] = useState(false);
+  const [confirmExtra, setConfirmExtra] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [selectedLessonId, setSelectedLessonId] = useState("");
+  const checkVersion = useRef(0);
 
-  const refreshLiveState = useCallback(async () => {
-    try {
-      const res = await fetch(
-        `/api/virtual-classroom/class/${encodeURIComponent(classId)}/live-state`,
-      );
-      if (!res.ok) {
-        const payload = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(payload.error ?? "Could not check the scheduled classroom.");
-        return;
-      }
-      setLiveState((await res.json()) as ClassLiveState);
-    } catch {
-      // ignore
+  const readLiveState = useCallback(async () => {
+    const res = await fetch(`/api/virtual-classroom/class/${encodeURIComponent(classId)}/live-state`, { cache: "no-store" });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok || !["none", "idle", "waiting", "live", "ended"].includes(payload.phase)) {
+      throw new Error(payload.error ?? "Could not check the scheduled classroom.");
     }
+    return payload as ClassLiveState;
   }, [classId]);
 
-  useEffect(() => {
-    void refreshLiveState();
-    const id = window.setInterval(() => void refreshLiveState(), 30_000);
-    return () => window.clearInterval(id);
-  }, [refreshLiveState]);
-
-  const boundLessonTitle = useMemo(() => {
-    const lessonId = activeSession?.classLessonId;
-    if (!lessonId) return null;
-    return (
-      readyLessons.find((lesson) => lesson.id === lessonId)?.title ?? "Staged lesson"
-    );
-  }, [activeSession?.classLessonId, readyLessons]);
-
-  const host = async (mode: HostMode) => {
-    const roomWindow = reserveTeacherClassroomWindow(classId);
-    setBusy(true);
-    setError(null);
+  const refreshLiveState = useCallback(async () => {
+    if (archived) return;
+    const version = ++checkVersion.current;
+    setChecking(true);
     try {
-      const classLessonId = selectedLessonId.trim() || null;
-      const response = await diagnosticFetch(
-        `/api/virtual-classroom/class/${classId}/host`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: "Virtual Classroom",
-            classLessonId,
-            mode,
-          }),
-        },
-        {
-          phase: "classroom",
-          name: "vc.class_host",
-          detail: { activity: "classroom", commandType: "CLASS_HOST", mode },
-        },
-      );
-      const payload = (await response.json()) as {
-        error?: string;
-        sessionId?: string;
-        joinCode?: string;
-        roomId?: string;
-        classId?: string;
-        classLessonId?: string | null;
-        userId?: string;
-        displayName?: string;
-        classPhase?: string;
-        runtime?: "beta";
-      };
-      if (response.ok && payload.runtime === "beta" && payload.sessionId) {
-        roomWindow.open(`/beta-live/${encodeURIComponent(payload.sessionId)}`, href => router.push(href));
-        router.refresh();
-        return;
-      }
-      if (
-        !response.ok ||
-        !payload.sessionId ||
-        !payload.joinCode ||
-        !payload.roomId ||
-        !payload.userId
-      ) {
-        throw new Error(payload.error ?? "Could not start Virtual Classroom.");
-      }
-      setVirtualClassroomContext({
-        sessionId: payload.sessionId,
-        joinCode: payload.joinCode,
-        roomId: payload.roomId,
-        classId: payload.classId ?? classId,
-        classLessonId: payload.classLessonId ?? classLessonId,
-        role: "host",
-        userId: payload.userId,
-        displayName: payload.displayName ?? "Teacher",
-        returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
-      });
-      const path =
-        payload.classPhase === "waiting" || payload.classPhase === "prep"
-          ? `/teacher/virtual-classroom/${payload.sessionId}`
-          : `/teacher/virtual-classroom/${payload.sessionId}`;
-      roomWindow.open(path, href => router.push(href));
-      router.refresh();
-    } catch (err) {
-      roomWindow.cancel();
-      setError(err instanceof Error ? err.message : "Failed.");
+      const state = await readLiveState();
+      if (version === checkVersion.current) { setLiveState(state); setCheckError(null); }
+    } catch (cause) {
+      if (version === checkVersion.current) setCheckError((cause as Error).message);
     } finally {
-      setBusy(false);
+      if (version === checkVersion.current) setChecking(false);
     }
-  };
+  }, [archived, readLiveState]);
 
-  const reopen = async () => {
-    const sessionId = liveState?.sessionId ?? activeSession?.sessionId;
-    if (!sessionId) return;
-    const roomWindow = reserveTeacherClassroomWindow(classId);
+  const invalidateCheck = useCallback(() => { ++checkVersion.current; }, []);
+  useEffect(() => {
+    if (archived) return;
+    const initial = window.setTimeout(() => void refreshLiveState(), 0);
+    const timer = window.setInterval(() => { if (!busyRef.current) void refreshLiveState(); }, 30_000);
+    return () => { window.clearTimeout(initial); window.clearInterval(timer); invalidateCheck(); };
+  }, [archived, refreshLiveState, invalidateCheck]);
+
+  const reopen = async (sessionId: string, roomWindow: RoomWindow) => {
     if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(sessionId)) {
-      roomWindow.open(`/beta-live/${encodeURIComponent(sessionId)}`, href => router.push(href));
+      setOpened(roomWindow.open(`/beta-live/${encodeURIComponent(sessionId)}`, href => router.push(href)));
       return;
     }
-    setBusy(true);
-    setError(null);
+    const response = await fetch(`/api/virtual-classroom/${sessionId}/restore`, { method: "POST" });
+    const payload = (await response.json()) as {
+      error?: string; sessionId?: string; joinCode?: string; roomId?: string; classId?: string;
+      classLessonId?: string | null; userId?: string; displayName?: string;
+    };
+    if (!response.ok || !payload.sessionId || !payload.joinCode || !payload.roomId || !payload.userId) {
+      throw new Error(payload.error ?? "Could not reopen session.");
+    }
+    setVirtualClassroomContext({
+      sessionId: payload.sessionId, joinCode: payload.joinCode, roomId: payload.roomId,
+      classId: payload.classId ?? classId,
+      classLessonId: payload.classLessonId ?? (activeSession?.sessionId === sessionId ? activeSession.classLessonId : null) ?? null,
+      role: "host", userId: payload.userId, displayName: payload.displayName ?? "Teacher",
+      returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
+    });
+    setOpened(roomWindow.open(`/teacher/virtual-classroom/${payload.sessionId}`, href => router.push(href)));
+  };
+
+  const run = async (intent: HostMode | "resume") => {
+    if (busyRef.current || archived || !liveState || checkError || checking) return;
+    // Preserve popup reservation within the teacher's click, before network I/O.
+    const roomWindow = reserveTeacherClassroomWindow(classId);
+    busyRef.current = true; setBusy(true); setError(null); setOpened(false);
+    // An earlier poll must not replace the preflight state with stale data.
+    ++checkVersion.current; setChecking(false);
     try {
-      const response = await fetch(
-        `/api/virtual-classroom/${sessionId}/restore`,
-        { method: "POST" },
+      let fresh: ClassLiveState;
+      try {
+        fresh = await readLiveState();
+        setLiveState(fresh); setCheckError(null);
+      } catch (cause) {
+        setCheckError((cause as Error).message); throw cause;
+      }
+      const presentation = classLaunchPresentation(fresh);
+      if (presentation.active) {
+        if (!fresh.sessionId || !fresh.canTeacherJoinVideo) throw new Error("Classroom changed. Retry the status before starting another room.");
+        // A second tab may have opened this room during the last poll. Only
+        // promote an existing scheduled prep/waiting room; otherwise resume it.
+        const promote = intent === "live" && fresh.kind === "scheduled" && fresh.canTeacherStartNow &&
+          (fresh.classPhase === "prep" || fresh.classPhase === "waiting") && fresh.phase !== "live";
+        if (!promote) { await reopen(fresh.sessionId, roomWindow); return; }
+      } else if (intent === "resume") {
+        throw new Error("This room is no longer available. Choose the updated class action.");
+      }
+      if (intent === "early" && !fresh.canTeacherOpenEarly ||
+          intent === "live" && (!fresh.canTeacherStartNow || fresh.kind !== "scheduled")) {
+        throw new Error("Class times have changed. Choose the updated class action.");
+      }
+      const classLessonId = readyLessons.some(lesson => lesson.id === selectedLessonId) ? selectedLessonId : null;
+      const response = await diagnosticFetch(
+        `/api/virtual-classroom/class/${classId}/host`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Virtual Classroom", classLessonId, mode: intent }) },
+        { phase: "classroom", name: "vc.class_host", detail: { activity: "classroom", commandType: "CLASS_HOST", mode: intent } },
       );
       const payload = (await response.json()) as {
-        error?: string;
-        sessionId?: string;
-        joinCode?: string;
-        roomId?: string;
-        classId?: string;
-        classLessonId?: string | null;
-        userId?: string;
-        displayName?: string;
+        error?: string; sessionId?: string; joinCode?: string; roomId?: string; classId?: string;
+        classLessonId?: string | null; userId?: string; displayName?: string; classPhase?: string; runtime?: "beta";
       };
-      if (
-        !response.ok ||
-        !payload.sessionId ||
-        !payload.joinCode ||
-        !payload.roomId ||
-        !payload.userId
-      ) {
-        throw new Error(payload.error ?? "Could not reopen session.");
+      if (response.ok && payload.runtime === "beta" && payload.sessionId) {
+        setOpened(roomWindow.open(`/beta-live/${encodeURIComponent(payload.sessionId)}`, href => router.push(href)));
+      } else {
+        if (!response.ok || !payload.sessionId || !payload.joinCode || !payload.roomId || !payload.userId) {
+          throw new Error(payload.error ?? "Could not start Virtual Classroom.");
+        }
+        setVirtualClassroomContext({
+          sessionId: payload.sessionId, joinCode: payload.joinCode, roomId: payload.roomId,
+          classId: payload.classId ?? classId, classLessonId: payload.classLessonId ?? classLessonId,
+          role: "host", userId: payload.userId, displayName: payload.displayName ?? "Teacher",
+          returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
+        });
+        setOpened(roomWindow.open(`/teacher/virtual-classroom/${payload.sessionId}`, href => router.push(href)));
       }
-      setVirtualClassroomContext({
-        sessionId: payload.sessionId,
-        joinCode: payload.joinCode,
-        roomId: payload.roomId,
-        classId: payload.classId ?? classId,
-        classLessonId: payload.classLessonId ?? activeSession?.classLessonId ?? null,
-        role: "host",
-        userId: payload.userId,
-        displayName: payload.displayName ?? "Teacher",
-        returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
-      });
-      roomWindow.open(`/teacher/virtual-classroom/${payload.sessionId}`, href => router.push(href));
-    } catch (err) {
-      roomWindow.cancel();
-      setError(err instanceof Error ? err.message : "Failed.");
+      router.refresh();
+      await refreshLiveState();
+    } catch (cause) {
+      roomWindow.cancel(); setError((cause as Error).message ?? "Classroom could not open.");
     } finally {
-      setBusy(false);
+      setConfirmExtra(false); busyRef.current = false; setBusy(false);
     }
   };
 
-  const phaseLabel =
-    liveState?.phase === "waiting"
-      ? "Waiting room open"
-      : liveState?.phase === "live"
-        ? liveState.kind === "extra"
-          ? "Temporary class live"
-          : "Class live"
-        : liveState?.phase === "idle"
-          ? "Scheduled — not open yet"
-          : liveState?.phase === "ended"
-            ? "Occurrence ended"
-            : "No upcoming slot";
-
-  const joinCode = liveState?.joinCode ?? activeSession?.joinCode;
+  const model = classLaunchPresentation(liveState, Boolean(checkError), archived);
+  const launch = (action: ClassLaunchAction) => {
+    if (action.action === "retry") { setError(null); void refreshLiveState(); }
+    else if (action.action === "extra") setConfirmExtra(true);
+    else void run(action.action);
+  };
+  const boundLessonTitle = activeSession?.sessionId === liveState?.sessionId && activeSession?.classLessonId
+    ? readyLessons.find(lesson => lesson.id === activeSession.classLessonId)?.title ?? "Staged lesson" : null;
 
   return (
-    <TeacherPanel className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Virtual Classroom</h2>
-        <p className="text-sm text-slate-600">
-          Choose a lesson, then go live for students. Use teacher-only preparation when you
-          need to check the room first. Scheduled classes open a waiting room 15 minutes
-          before class.
-        </p>
-      </div>
-
-      {liveState ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-          <p>
-            <span className="font-bold">{phaseLabel}</span>
-            {liveState.occurrenceLabel ? (
-              <> · {liveState.occurrenceLabel}</>
-            ) : null}
-            {liveState.kind === "extra" ? (
-              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
-                Temporary
-              </span>
-            ) : null}
-            {liveState.kind === "scheduled" ? (
-              <span className="ml-2 rounded bg-teal-100 px-1.5 py-0.5 text-xs font-bold text-teal-900">
-                Scheduled
-              </span>
-            ) : null}
-          </p>
-          {liveState.canStudentEnterWaiting || liveState.canStudentEnterLive ? (
-            <p className="mt-1 text-xs font-bold text-emerald-700">
-              Students can see this class and join now.
-            </p>
-          ) : liveState.classPhase === "prep" ? (
-            <p className="mt-1 text-xs font-bold text-amber-700">
-              Teacher preparation only — students cannot see or join yet.
-            </p>
-          ) : liveState.phase === "idle" && liveState.waitingOpensAt ? (
-            <p className="mt-1 text-xs text-slate-500">
-              Waiting opens{" "}
-              {new Date(liveState.waitingOpensAt).toLocaleString()} · Auto-live{" "}
-              {liveState.autoLiveAt
-                ? new Date(liveState.autoLiveAt).toLocaleString()
-                : "—"}
-            </p>
-          ) : null}
+    <TeacherPanel className="!p-5 sm:!p-7">
+      <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-5">
+        <div aria-hidden className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-800 sm:flex">
+          <Laptop size={36} strokeWidth={2.1} />
         </div>
-      ) : null}
-
-      {archived ? (
-        <p className="text-sm text-amber-800">Unarchive the class to start a session.</p>
-      ) : (
-        <>
-          <label className="block text-sm font-semibold text-slate-800">
-            Today’s lesson (optional)
-            <select
-              value={selectedLessonId}
-              disabled={busy}
-              onChange={(event) => setSelectedLessonId(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900"
-            >
-              <option value="">No staged lesson</option>
-              {readyLessons.map((lesson) => (
-                <option key={lesson.id} value={lesson.id}>
-                  {lesson.title} ({lesson.steps.length} step
-                  {lesson.steps.length === 1 ? "" : "s"})
-                </option>
-              ))}
-            </select>
-          </label>
-
-
-          {joinCode ? (
-            <p className="text-sm text-slate-700">
-              Session code{" "}
-              <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-white">
-                {joinCode}
-              </span>
-              {boundLessonTitle ? (
-                <>
-                  {" "}
-                  · Lesson <span className="font-semibold">{boundLessonTitle}</span>
-                </>
-              ) : null}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap gap-2">
-            {joinCode ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void reopen()}
-                className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-              >
-                {busy
-                  ? "Opening…"
-                  : liveState?.classPhase === "live"
-                    ? "Re-enter live class"
-                    : "Open teacher room"}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              disabled={busy || archived}
-              onClick={() => void host("early")}
-              className="rounded-lg border border-teal-700 px-4 py-2 text-sm font-bold text-teal-900 disabled:opacity-50"
-            >
-              {busy ? "…" : "Prepare room (teacher only)"}
-            </button>
-            <button
-              type="button"
-              disabled={busy || archived}
-              onClick={() => void host("live")}
-              className="rounded-lg bg-teal-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-            >
-              {busy ? "…" : "Go live for students"}
-            </button>
+        <div className="min-w-0 flex-1 space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{archived ? "Past class" : "Ready to teach?"}</h2>
+            <span role="status" className="inline-flex max-w-full items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
+              <CalendarDays size={16} aria-hidden className="shrink-0" />{model.label}
+            </span>
           </div>
-          <p className="text-xs text-slate-500">
-            Preparation and live start follow the class schedule.
-          </p>
-
-          <details className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-3">
-            <summary className="cursor-pointer text-sm font-bold text-amber-950">
-              Need an unscheduled class?
-            </summary>
-            <p className="mt-1 text-xs text-amber-900">
-              Start a live class without a schedule slot. Enrolled students will see it
-              automatically on their home and classroom screens.
-            </p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void host("extra")}
-              className="mt-2 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600 disabled:opacity-50"
-            >
-              {busy ? "Starting…" : "Go live without a schedule"}
-            </button>
-          </details>
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        </>
-      )}
+          {archived ? <p className="text-sm text-slate-600">View past work or restore the class in Options before teaching again.</p> : <>
+            {liveState?.occurrenceLabel ? <p className="text-sm text-slate-700">{liveState.occurrenceLabel}</p> : null}
+            {liveState?.classPhase === "prep" && !checkError ? <p className="text-sm font-medium text-amber-800">Teacher preparation only. Students cannot join yet.</p>
+              : !checkError && (liveState?.canStudentEnterWaiting || liveState?.canStudentEnterLive) ? <p className="text-sm font-medium text-teal-800">Students can see this class and join now.</p>
+              : liveState?.phase === "idle" && liveState.waitingOpensAt && !checkError ? <p className="text-sm text-slate-600">
+                  Waiting opens {new Date(liveState.waitingOpensAt).toLocaleString()}
+                  {liveState.autoLiveAt ? ` · Auto-live ${new Date(liveState.autoLiveAt).toLocaleString()}` : ""}
+                </p> : null}
+            {!checkError && model.active && liveState?.joinCode ? <p className="text-sm text-slate-700">
+              Live session code <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold">{liveState.joinCode}</span>
+              {boundLessonTitle ? <> · Lesson <span className="font-semibold">{boundLessonTitle}</span></> : null}
+            </p> : null}
+            {checkError ? <p role="alert" className="text-sm text-red-700">{checkError} No new room has been started.</p> : null}
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+              {!model.active && liveState && !checkError ? <label className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
+                Today&apos;s lesson (optional)
+                <select value={selectedLessonId} disabled={busy || checking} onChange={event => setSelectedLessonId(event.target.value)}
+                  className="mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900">
+                  <option value="">No lesson selected</option>
+                  {readyLessons.map(lesson => <option key={lesson.id} value={lesson.id}>{lesson.title} ({lesson.steps.length} step{lesson.steps.length === 1 ? "" : "s"})</option>)}
+                </select>
+              </label> : null}
+              <div className="flex flex-wrap gap-2">
+                {model.primary ? <button type="button" disabled={busy || checking} className={primary} onClick={() => launch(model.primary!)}>
+                  {model.primary.action === "retry" ? <RotateCw size={17} aria-hidden /> : <Radio size={19} aria-hidden />}
+                  {busy ? "Opening…" : checking ? "Checking…" : model.primary.label}
+                </button> : null}
+                {model.secondary ? <button type="button" disabled={busy || checking} className={secondary} onClick={() => launch(model.secondary!)}>
+                  <Laptop size={18} aria-hidden />{model.secondary.label}
+                </button> : null}
+              </div>
+            </div>
+            {model.secondary?.action === "early" && liveState?.phase === "idle" ? <p className="text-xs text-slate-600">Prepare room is for the teacher only until the scheduled waiting window.</p> : null}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href={classHubTabHref(classId, "schedule")} className="text-sm font-semibold text-teal-800 underline underline-offset-4">Schedule a class</Link>
+              {!model.active && model.primary?.action === "live" ? <button type="button" disabled={busy || checking} onClick={() => setConfirmExtra(true)} className="text-sm font-medium text-slate-600 underline">Start an unscheduled class instead</button> : null}
+            </div>
+            {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+            {opened ? <p role="status" className="text-sm text-teal-800">Classroom opened in its own window. Keep working here.</p> : null}
+          </>}
+        </div>
+      </div>
+      <ConfirmDialog open={confirmExtra} title="Start an unscheduled class?" message="This starts a temporary live classroom without a schedule slot. Enrolled students can see it and join from their classroom. If your class is already open, we will resume that room instead."
+        confirmLabel="Start unscheduled class" busy={busy || checking} onConfirm={() => { if (!checking && !checkError) void run("extra"); else setConfirmExtra(false); }} onCancel={() => setConfirmExtra(false)} />
     </TeacherPanel>
   );
 }

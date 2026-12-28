@@ -1,10 +1,11 @@
 "use client";
-import { TeacherClassroomLink } from "@/components/teacher/TeacherClassroomLink";
+import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, ClipboardList, FileText, GraduationCap, Laptop, Link2, MoreHorizontal, UsersRound } from "lucide-react";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { TeacherOptionsMenu, TeacherPageHeader, TeacherSectionLinks } from "@/components/teacher/workspace/TeacherWorkspaceUI";
+import { useSearchParams } from "next/navigation";
+import { TeacherPanel } from "@/components/teacher/workspace/TeacherWorkspaceUI";
+import styles from "./ClassHub.module.css";
 import { ArchiveClassButton } from "@/components/teacher/ArchiveClassButton";
 import { RenameClassButton } from "@/components/teacher/class-hub/RenameClassButton";
 import { ClassHubHistoryOverlay } from "@/components/teacher/class-hub/ClassHubHistoryOverlay";
@@ -36,6 +37,8 @@ import type { TeacherClassStudentMasteryPreview } from "@/lib/mastery/teacher-ma
 import {
   classHubTabHref,
   classHubTabsForTier,
+  classHubOverview,
+  parseClassStudentsView,
   parseClassHubTab,
   type ClassHubTab,
 } from "@/lib/teacher/class-hub-tabs";
@@ -45,11 +48,11 @@ import type { WhiteboardRoundHistoryItem } from "@/lib/whiteboard/server/history
 
 const TAB_LABELS: Record<ClassHubTab, string> = {
   teach: "Teach",
-  lesson: "Plan Lesson",
-  stream: "Stream",
+  lesson: "Lessons",
+  stream: "Class updates",
   schedule: "Schedule",
-  students: "Students & Homework",
-  settings: "Settings",
+  students: "Students",
+  settings: "Student classroom settings",
 };
 
 export type TeacherClassHubClientProps = {
@@ -137,152 +140,181 @@ export function TeacherClassHubClient({
   classKind,
   trialDiscovery,
 }: TeacherClassHubClientProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const tabs = classHubTabsForTier(teacherTier, betaMode);
+  const permissions = classHubOverview(teacherTier, betaMode);
   const isLight = teacherTier === "light";
   const activeTab = parseClassHubTab(searchParams.get("tab"), teacherTier, betaMode);
+  const overview = activeTab === "overview" || activeTab === "teach";
   const lessonId = searchParams.get("lessonId");
+  const studentsView = parseClassStudentsView(searchParams.get("view"));
+  const classHref = classHubTabHref(classId, "overview");
 
-  const setTab = (tab: ClassHubTab) => {
-    router.replace(classHubTabHref(classId, tab, teacherTier), { scroll: false });
-  };
+  // Keep opened preparation panels mounted across in-class navigation.
+  // In particular, moving from an unsaved homework draft to Roster is a
+  // presentation change, not an editor reset. The live panel is not kept
+  // polling while teachers work inside another subview.
+  const [visited, setVisited] = useState<ClassHubTab[]>([]);
+  if (!overview && !visited.includes(activeTab as ClassHubTab)) setVisited([...visited, activeTab as ClassHubTab]);
+  const [rememberedLessonId, setRememberedLessonId] = useState<string | null>(activeTab === "lesson" ? lessonId : null);
+  if (activeTab === "lesson" && rememberedLessonId !== lessonId) setRememberedLessonId(lessonId);
+  const [rememberedStudentsView, setRememberedStudentsView] = useState(studentsView);
+  if (activeTab === "students" && rememberedStudentsView !== studentsView) setRememberedStudentsView(studentsView);
+  const mounted = (tab: ClassHubTab) => tabs.includes(tab) && (activeTab === tab || visited.includes(tab));
+  const lessonHref = rememberedLessonId ? `${classHubTabHref(classId, "lesson")}&lessonId=${encodeURIComponent(rememberedLessonId)}` : classHubTabHref(classId, "lesson");
+
   const [historyOpen, setHistoryOpen] = useState(false);
   const closeHistory = useCallback(() => setHistoryOpen(false), []);
   const [codeCopied, setCodeCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const copyResetTimer = useRef<number | null>(null);
+  const optionsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     return () => {
       if (copyResetTimer.current != null) window.clearTimeout(copyResetTimer.current);
     };
   }, []);
+  useEffect(() => { if (optionsRef.current) optionsRef.current.open = false; }, [activeTab, lessonId]);
 
   const copyJoinLink = useCallback(async () => {
-    const origin = window.location.origin;
-    const link = `${origin}/join-class?code=${encodeURIComponent(joinCode)}`;
+    if (archived) return;
+    const link = `${window.location.origin}/join-class?code=${encodeURIComponent(joinCode)}`;
     try {
       await navigator.clipboard.writeText(link);
-      setCodeCopied(true);
+      setCodeCopied(true); setCopyError(null);
       if (copyResetTimer.current != null) window.clearTimeout(copyResetTimer.current);
       copyResetTimer.current = window.setTimeout(() => setCodeCopied(false), 2000);
     } catch {
-      // Fallback: leave badge as-is if clipboard is blocked.
+      setCopyError(link); setCodeCopied(false);
     }
-  }, [joinCode]);
+  }, [joinCode, archived]);
+
+  const chooseStudentsView = (view: "roster" | "homework") => {
+    // Native history preserves the mounted homework editor. App Router
+    // synchronizes useSearchParams with same-document history updates.
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "students"); url.searchParams.set("view", view);
+    window.history.pushState(null, "", url);
+    setRememberedStudentsView(view);
+  };
 
   return (
-    <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden">
-      <TeacherPageHeader title={title}
-        eyebrow={<Link href="/teacher/classes">Classes /</Link>}
-        description={<div className="flex flex-wrap items-center gap-3">
-          <span>{studentCount} student{studentCount === 1 ? "" : "s"} · {classKind === "trial" ? "Trial" : "Regular"}{archived ? " · Archived" : ""}</span>
-          {!isLight && pendingSentenceTotal > 0 ? <button type="button" className="text-amber-800 underline" onClick={() => setTab("students")}>{pendingSentenceTotal} sentence{pendingSentenceTotal === 1 ? "" : "s"} waiting for review</button> : null}
-          {!isLight && activeSession ? <TeacherClassroomLink href={`/teacher/virtual-classroom/${activeSession.sessionId}`} className="font-semibold text-teal-800 underline">Classroom live</TeacherClassroomLink> : null}
-        </div>}
-        actions={<>
-          {liveAction}
-          {!isLight && !liveAction && !archived ? <Link href={classHubTabHref(classId, "teach", teacherTier)} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 text-sm font-semibold text-white">{activeSession ? "Open live class" : "Go live"}</Link> : null}
-          <button type="button" onClick={() => void copyJoinLink()} title="Copy join link"
-            aria-label={codeCopied ? "Join link copied" : `Copy join link for class code ${joinCode}`}
-            className="min-h-11 rounded-lg border border-teal-300 bg-teal-50 px-4 text-sm font-semibold text-teal-900">
-            {codeCopied ? "Copied!" : "Copy class invitation"}
+    <div className={styles.hub}>
+      <header className={styles.header}>
+        <div className={styles.identity}>
+          <Link href={overview ? "/teacher/classes" : classHref} className={styles.backLink}>
+            <ArrowLeft size={19} aria-hidden />{overview ? "Classes" : "Back to class"}
+          </Link>
+          <div className={styles.titleGroup}>
+            <span className={styles.classIcon} aria-hidden><GraduationCap size={27} strokeWidth={2} /></span>
+            <h1 className={styles.title}>{title}</h1>
+          </div>
+          <div className={styles.meta}>
+            <span>{studentCount} student{studentCount === 1 ? "" : "s"}</span>
+            {classKind === "trial" ? <span className={styles.badge}>Trial</span> : null}
+            {archived ? <span className={styles.archiveBadge}>Archived</span> : null}
+            {!archived && activeSession && (permissions.canTeach || permissions.betaLaunch) ? <span className={styles.liveBadge}>Room available</span> : null}
+            {!isLight && pendingSentenceTotal > 0 ? <Link href={classHubTabHref(classId, "students", "roster")}
+              className={styles.pending}>{pendingSentenceTotal} sentence{pendingSentenceTotal === 1 ? "" : "s"} waiting for review</Link> : null}
+          </div>
+        </div>
+        <div className={styles.headerActions}>
+          <button type="button" onClick={() => void copyJoinLink()} title={archived ? "Restore this class before inviting students" : "Copy class enrollment link"}
+            disabled={archived} aria-label={codeCopied ? "Join link copied" : `Copy join link for class code ${joinCode}`}
+            className={styles.invite}>
+            <Link2 size={20} aria-hidden />{codeCopied ? "Copied!" : "Invite link"}
           </button>
-          <TeacherOptionsMenu label="Class options">
-              <p className="text-xs">Class code <span className="font-mono font-bold">{joinCode}</span></p>
+          <details className={styles.options} ref={optionsRef}>
+            <summary aria-label="Class options"><MoreHorizontal size={22} aria-hidden /> Options</summary>
+            <div className={styles.optionsPanel}>
+              <p className="text-xs text-slate-600">Class enrollment code <span className="font-mono font-bold">{joinCode}</span></p>
+              {permissions.settings ? <Link href={classHubTabHref(classId, "settings")} className={styles.optionsLink}>Student classroom settings</Link> : null}
               <RenameClassButton classId={classId} title={title} disabled={archived} />
-              <button type="button" onClick={() => setHistoryOpen(true)} className="min-h-11 rounded border px-3 text-sm font-semibold">Class history</button>
+              <button type="button" onClick={() => { if (optionsRef.current) optionsRef.current.open = false; setHistoryOpen(true); }} className={styles.optionsLink}>Class history</button>
               <ArchiveClassButton classId={classId} archived={archived} />
-          </TeacherOptionsMenu>
-        </>}
-      />
-
+            </div>
+          </details>
+        </div>
+        {copyError ? <div role="alert" className={styles.copyError}>
+          <p>Clipboard access was blocked. Copy the enrollment link manually.</p>
+          <input aria-label="Class enrollment link" readOnly value={copyError} onFocus={event => event.target.select()} className="min-w-0 w-full rounded border p-2 text-sm" />
+        </div> : null}
+        <span className="sr-only" role="status">{codeCopied ? "Class enrollment invitation copied" : ""}</span>
+      </header>
       <ClassHubHistoryOverlay
-        classId={classId}
-        archived={archived}
-        liveGameProject={liveGameProject}
-        whiteboardHistory={whiteboardHistory}
-        vcSessionHistory={vcSessionHistory}
-        open={historyOpen}
-        onClose={closeHistory}
+        classId={classId} archived={archived} canHostLive={permissions.canTeach} liveGameProject={liveGameProject} whiteboardHistory={whiteboardHistory}
+        vcSessionHistory={vcSessionHistory} open={historyOpen} onClose={closeHistory}
       />
 
-      {classKind === "trial" ? (
-        <TeacherTrialDiscoveryCard key={classId} discovery={trialDiscovery} />
-      ) : null}
+      {overview ? <>
+        {archived ? <TeacherPanel className="!p-5">
+          <h2 className="text-xl font-bold text-slate-900">Archived class</h2>
+          <p className="mt-1 text-sm text-slate-600">View past class work. Restore the class in Options when you are ready to teach or invite students again.</p>
+        </TeacherPanel> : permissions.betaLaunch && liveAction ? <TeacherPanel className="!p-5 sm:!p-7">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
+            <span className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-800 sm:flex" aria-hidden><Laptop size={36} strokeWidth={2.1} /></span>
+            <div className="min-w-0 flex-1 space-y-3">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Ready to teach?</h2>
+              <p className="text-sm text-slate-600">Up to three enrolled students can join. Open or resume your class, then choose an activity together.</p>
+              {liveAction}
+            </div>
+          </div>
+        </TeacherPanel> : permissions.canTeach ? <TeachTab
+          classId={classId} archived={archived} activeSession={activeSession}
+          readyLessons={lessons.filter(lesson => lesson.status === "ready" && lesson.steps.length > 0)}
+        /> : null}
+        <div className={styles.groups}>
+          <section aria-labelledby="plan-heading" className={styles.group}>
+            <div className={styles.groupHeader}><FileText size={26} aria-hidden /><h2 id="plan-heading">Plan</h2></div>
+            <div className={styles.tiles}>
+              {permissions.lessons ? <Link href={lessonHref} className={styles.tile}><BookOpen size={28} aria-hidden /><span>{permissions.betaLaunch ? "Activities" : "Lessons"}</span></Link> : null}
+              {permissions.schedule ? <Link href={classHubTabHref(classId, "schedule")} className={styles.tile}><CalendarDays size={28} aria-hidden /><span>Schedule</span></Link> : null}
+            </div>
+          </section>
+          <section aria-labelledby="students-heading" className={styles.group}>
+            <div className={styles.groupHeader}><UsersRound size={27} aria-hidden /><h2 id="students-heading">Students</h2>
+              {permissions.updates ? <Link href={classHubTabHref(classId, "stream")} className={styles.updates}>Class updates <ChevronRight size={15} aria-hidden /></Link> : null}
+            </div>
+            <div className={styles.tiles}>
+              {permissions.students ? <>
+                <Link href={classHubTabHref(classId, "students", "roster")} className={styles.tile}><UsersRound size={28} aria-hidden /><span>Roster</span></Link>
+                <Link href={classHubTabHref(classId, "students", "homework")} className={styles.tile}><ClipboardList size={28} aria-hidden /><span>Homework</span></Link>
+              </> : null}
+            </div>
+          </section>
+        </div>
+        {classKind === "trial" ? <TeacherTrialDiscoveryCard key={classId} discovery={trialDiscovery} /> : null}
+      </> : <div className={styles.subviewHeading}>
+        <h2>{activeTab === "lesson" && permissions.betaLaunch ? "Activities" : activeTab === "students" && permissions.betaLaunch ? "Students & Results" : TAB_LABELS[activeTab]}</h2>
+      </div>}
 
-      {tabs.length > 1 ? <TeacherSectionLinks label="Class sections" items={tabs.map(tab => ({
-        id: tab, href: classHubTabHref(classId, tab, teacherTier), selected: activeTab === tab,
-        label: betaMode ? tab === "students" ? "Students & Results" : tab === "lesson" ? "Activities" : "Class settings" : TAB_LABELS[tab],
-      }))} /> : null}
-
-      {activeTab === "teach" ? (
-        <TeachTab
-          classId={classId}
-          archived={archived}
-          activeSession={activeSession}
-          readyLessons={lessons.filter((lesson) => lesson.status === "ready")}
-        />
-      ) : null}
-
-      {activeTab === "lesson" ? (
+      {mounted("lesson") ? <div hidden={activeTab !== "lesson"}>
         <CreateLessonTab
-          classId={classId}
-          archived={archived}
-          lessons={lessons}
-          studioActivities={studioActivities}
-          liveGameSets={liveGameSets}
-          vocabularyLists={vocabularyLists}
-          initialLessonId={lessonId}
+          classId={classId} archived={archived} lessons={lessons} studioActivities={studioActivities}
+          liveGameSets={liveGameSets} vocabularyLists={vocabularyLists} initialLessonId={activeTab === "lesson" ? lessonId : rememberedLessonId}
         />
-      ) : null}
-
-      {activeTab === "stream" ? (
-        <ClassStreamTab
-          classId={classId}
-          archived={archived}
-          classPosts={classPosts}
-          homework={homework}
-          spaceItems={spaceItems}
-        />
-      ) : null}
-
-      {activeTab === "schedule" ? (
-        <ClassScheduleTab
-          classId={classId}
-          archived={archived}
-          roster={roster}
-          meetingSlots={meetingSlots}
-          scheduleGroupingBoard={scheduleGroupingBoard}
-        />
-      ) : null}
-
-      {activeTab === "students" ? (
+      </div> : null}
+      {mounted("stream") ? <div hidden={activeTab !== "stream"}>
+        <ClassStreamTab classId={classId} archived={archived} classPosts={classPosts} homework={homework} spaceItems={spaceItems} />
+      </div> : null}
+      {mounted("schedule") ? <div hidden={activeTab !== "schedule"}>
+        <ClassScheduleTab classId={classId} archived={archived} roster={roster} meetingSlots={meetingSlots} scheduleGroupingBoard={scheduleGroupingBoard} />
+      </div> : null}
+      {mounted("students") ? <div hidden={activeTab !== "students"}>
         <StudentsHomeworkTab
-          classId={classId}
-          archived={archived}
-          teacherTier={teacherTier}
-          roster={roster}
-          masteryByStudentId={masteryByStudentId}
-          pendingSentencesByStudentId={pendingSentencesByStudentId}
-          pendingSentenceTotal={pendingSentenceTotal}
-          wordPacks={wordPacks}
-          homework={homework}
-          homeworkCompletions={homeworkCompletions}
-          packQuizzes={packQuizzes}
-          packFlashcardSets={packFlashcardSets}
-          studioActivities={studioActivities}
-          homeworkTrackDrafts={homeworkTrackDrafts}
+          classId={classId} archived={archived} teacherTier={teacherTier}
+          view={activeTab === "students" ? studentsView : rememberedStudentsView} onViewChange={chooseStudentsView}
+          roster={roster} masteryByStudentId={masteryByStudentId} pendingSentencesByStudentId={pendingSentencesByStudentId}
+          pendingSentenceTotal={pendingSentenceTotal} wordPacks={wordPacks} homework={homework}
+          homeworkCompletions={homeworkCompletions} packQuizzes={packQuizzes} packFlashcardSets={packFlashcardSets}
+          studioActivities={studioActivities} homeworkTrackDrafts={homeworkTrackDrafts}
+          inviteStudents={() => void copyJoinLink()}
         />
-      ) : null}
-
-      {activeTab === "settings" ? (
-        <ClassSettingsTab
-          classId={classId}
-          archived={archived}
-          initialSettings={studentTabSettings}
-        />
-      ) : null}
+      </div> : null}
+      {mounted("settings") ? <div hidden={activeTab !== "settings"}>
+        <ClassSettingsTab classId={classId} archived={archived} initialSettings={studentTabSettings} />
+      </div> : null}
     </div>
   );
 }

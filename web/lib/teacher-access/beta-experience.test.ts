@@ -23,8 +23,8 @@ describe("teacher beta experience", () => {
   });
   it("shows focused beta class sections without removing legacy Light tools", () => {
     expect(classHubTabsForTier("light", true)).toEqual(["lesson", "students", "settings"]);
-    expect(parseClassHubTab("schedule", "light", true)).toBe("students");
-    expect(parseClassHubTab("stream", "light", true)).toBe("students");
+    expect(parseClassHubTab("schedule", "light", true)).toBe("overview");
+    expect(parseClassHubTab("stream", "light", true)).toBe("overview");
     expect(classHubTabsForTier("light")).toContain("schedule");
     expect(classHubTabsForTier("plus", true)).toContain("teach");
   });

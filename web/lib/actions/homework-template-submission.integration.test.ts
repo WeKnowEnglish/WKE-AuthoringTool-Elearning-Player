@@ -6,6 +6,9 @@ vi.mock("@/lib/auth/student-action-auth-server",()=>({resolveStudentActionSessio
 import { saveHomeworkTemplatePart, finalizeHomeworkTemplateSubmission } from "./homework-template-submission";
 import { seedGradedFromTemplate } from "@/lib/activity-tracks/seed-graded";
 import { buildGradedTrackFreezeDocument } from "@/lib/class-homework/freeze-graded-track";
+import { HOMEWORK_TEMPLATE_ONE } from "@/lib/homework-templates/homework-template-one";
+import { SECONDARY_HOMEWORK_ONE } from "@/lib/homework-templates/secondary-homework-one";
+import { getHomeworkTemplateDefinition, type HomeworkTemplateId } from "@/lib/homework-templates/registry";
 
 function fixture() {
   const track=seedGradedFromTemplate({trackId:"two-parts",title:"Template reliability",templateId:"homework-template-one"});
@@ -28,7 +31,25 @@ function fixture() {
   });
   const rpc=vi.fn(async(name:string)=>name==="student_class_memberships"?{data:[{class_id:"class"}],error:null}:{data:null,error:{message:"Unexpected finalization"}});
   mocks.session.mockResolvedValue({ok:true,user:{id:"learner",app_metadata:{role:"student"}},supabase:{from,rpc}});
-  return {ids,first,existing,updates,filters,rpc};
+  return {ids,first,existing,homework,updates,filters,rpc};
+}
+
+function standaloneFixture(templateId: HomeworkTemplateId) {
+  const f = fixture();
+  const definition = getHomeworkTemplateDefinition(templateId)!;
+  Object.assign(f.homework, { payload: { type: "homework_template", templateId,
+    title: definition.title, sectionCount: definition.sectionCount,
+    document: templateId === "homework-template-one" ? HOMEWORK_TEMPLATE_ONE : SECONDARY_HOMEWORK_ONE,
+    frozenAt: "2026-12-28T00:00:00Z" } });
+  f.existing.content.parts = {};
+  const last = definition.parts.at(-1)!;
+  const snapshot = { answers: { response: "saved response or recording" }, correct: null, total: 1 };
+  f.rpc.mockImplementation(async (name: string) => name === "student_class_memberships"
+    ? { data: [{ class_id: "class" }], error: null }
+    : { data: { receipt: { homeworkId: "assignment", format: "homework_template", status: "submitted",
+      submittedAt: "2026-12-28T00:00:01Z", completedAt: "2026-12-28T00:00:01Z",
+      duplicate: false, reconciled: false, rewardReceipt: null } }, error: null } as never);
+  return { ...f, definition, last, snapshot };
 }
 
 describe("template save recovery and finalization guard",()=>{
@@ -48,5 +69,41 @@ describe("template save recovery and finalization guard",()=>{
   it("does not finalize a template-only graded track with a missing saved segment",async()=>{
     const f=fixture();expect(await finalizeHomeworkTemplateSubmission({homeworkId:"assignment"})).toMatchObject({ok:false,error:expect.stringContaining("Save this activity before submitting")});
     expect(f.rpc.mock.calls.filter(([name])=>name==="finalize_homework_template_submission")).toHaveLength(0);
+  });
+  for (const templateId of ["homework-template-one", "secondary-homework-template-one"] as const) {
+    it(`${templateId}: jumping to the last part cannot submit missing earlier responses`, async () => {
+      const f = standaloneFixture(templateId);
+      const result = await saveHomeworkTemplatePart({ homeworkId: "assignment", partId: f.last.id,
+        snapshot: f.snapshot, expectedPart: null, submit: true });
+      expect(result).toMatchObject({ ok: false, error: expect.stringContaining("Save this activity before submitting") });
+      expect(f.rpc.mock.calls.filter(([name]) => name === "finalize_homework_template_submission")).toHaveLength(0);
+    });
+    it(`${templateId}: direct finalization also requires every saved part`, async () => {
+      const f = standaloneFixture(templateId);
+      f.existing.content.parts[f.last.id] = { answers: { response: "saved" }, correct: 1, total: 1 };
+      expect(await finalizeHomeworkTemplateSubmission({ homeworkId: "assignment" })).toMatchObject({
+        ok: false, error: expect.stringContaining("Save this activity before submitting"),
+      });
+      expect(f.rpc.mock.calls.filter(([name]) => name === "finalize_homework_template_submission")).toHaveLength(0);
+    });
+    it(`${templateId}: allows complete evidence and a submitted retry`, async () => {
+      const f = standaloneFixture(templateId);
+      for (const part of f.definition.parts) f.existing.content.parts[part.id] = {
+        answers: { response: "saved" }, correct: 1, total: part.id === "community-speaking" ? 8 : 1,
+      };
+      expect(await finalizeHomeworkTemplateSubmission({ homeworkId: "assignment" })).toMatchObject({ ok: true });
+      f.existing.status = "submitted";
+      // Historical receipts may predate completeness checks. Let the existing
+      // idempotent finalizer return their receipt without rewriting answers.
+      f.existing.content.parts = {};
+      expect(await finalizeHomeworkTemplateSubmission({ homeworkId: "assignment" })).toMatchObject({ ok: true });
+    });
+  }
+  it("requires only the sections in a shortened frozen Primary template", async () => {
+    const f = standaloneFixture("homework-template-one");
+    const section = HOMEWORK_TEMPLATE_ONE.sections.at(-1)!;
+    Object.assign(f.homework.payload, { document: { ...HOMEWORK_TEMPLATE_ONE, sections: [{ ...section, order: 1 }] }, sectionCount: 1 });
+    expect(await saveHomeworkTemplatePart({ homeworkId: "assignment", partId: section.id,
+      snapshot: f.snapshot, expectedPart: null, submit: true })).toMatchObject({ ok: true });
   });
 });

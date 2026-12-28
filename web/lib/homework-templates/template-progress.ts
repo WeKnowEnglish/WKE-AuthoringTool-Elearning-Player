@@ -2,6 +2,8 @@ import { scopedLocalStorageKey } from "@/lib/auth/scoped-local-storage";
 import type { GradedTrackFreezeDocument } from "@/lib/class-homework/freeze-graded-track";
 import { readCollectionDraft, restoreCollectionDraft } from "@/lib/homework-collections/draft-storage";
 import type { HomeworkTemplatePartSnapshot } from "./homework-template-submission";
+import { getHomeworkTemplateDefinition, type HomeworkTemplateId } from "./registry";
+import { parseFrozenPrimaryHomeworkTemplateDocument } from "@/lib/class-homework/freeze-homework-template";
 
 const PRIMARY_PROGRESS_KEY = "wke-pilot-homework-template-one:v4";
 
@@ -27,6 +29,21 @@ export function completedPrimarySections(
   sectionIds: Iterable<string>, snapshots: Record<string, HomeworkTemplatePartSnapshot>,
 ): Set<string> {
   return new Set([...sectionIds].filter((id) => hasSavedTemplatePart(snapshots[id])));
+}
+
+/** Direct templates must meet the same saved-evidence rule as graded tracks.
+ * A frozen Primary document can intentionally contain fewer than six sections.
+ */
+export function unfinishedHomeworkTemplateParts(
+  templateId: HomeworkTemplateId, document: unknown,
+  snapshots: Record<string, HomeworkTemplatePartSnapshot>,
+) {
+  const frozen = templateId === "homework-template-one"
+    ? parseFrozenPrimaryHomeworkTemplateDocument(document) : null;
+  const parts = frozen
+    ? frozen.sections.map(section => ({ id: section.id, label: section.title }))
+    : getHomeworkTemplateDefinition(templateId)!.parts;
+  return parts.filter(part => !hasSavedTemplatePart(snapshots[part.id], part.id === "community-speaking"));
 }
 
 /** Frozen graded tracks may store Primary section IDs or unique Secondary part IDs. */

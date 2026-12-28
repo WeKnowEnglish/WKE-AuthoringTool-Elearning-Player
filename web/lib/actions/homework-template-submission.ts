@@ -10,7 +10,7 @@ import {
 } from "@/lib/auth/student-homework-access";
 import { normalizeHomeworkPayload } from "@/lib/class-homework/normalize";
 import { emptyHomeworkTemplateSubmissionContent, normalizeHomeworkTemplatePartSnapshot, normalizeHomeworkTemplateSubmissionContent } from "@/lib/homework-templates/homework-template-submission";
-import { unfinishedGradedTemplateParts } from "@/lib/homework-templates/template-progress";
+import { unfinishedGradedTemplateParts, unfinishedHomeworkTemplateParts } from "@/lib/homework-templates/template-progress";
 import { isHomeworkTemplatePartId } from "@/lib/homework-templates/registry";
 import { parseGradedTrackFreezeDocument } from "@/lib/class-homework/freeze-graded-track";
 import {
@@ -80,8 +80,10 @@ export async function saveHomeworkTemplatePart(input: { homeworkId: string; part
     if (input.expectedPart !== undefined && existing?.status !== "submitted" && canonicalPart(normalizeHomeworkTemplatePartSnapshot(input.expectedPart)) !== canonicalPart(content.parts[partId] ?? null)) return { ok: false, error: "This activity was saved elsewhere. Reopen the assignment to recover the newest answers." };
     content.parts[partId] = snapshot;
     if (input.submit) {
-      if (gradedFreeze && existing?.status !== "submitted") {
-        const missing = unfinishedGradedTemplateParts(gradedFreeze, content.parts)[0];
+      if (existing?.status !== "submitted") {
+        const missing = isTemplate
+          ? unfinishedHomeworkTemplateParts(payload.templateId, payload.document, content.parts)[0]
+          : gradedFreeze ? unfinishedGradedTemplateParts(gradedFreeze, content.parts)[0] : null;
         if (missing) return { ok: false, error: "Save this activity before submitting: " + missing.label };
       }
       const { data, error } = await supabase.rpc(
@@ -145,7 +147,9 @@ export async function finalizeHomeworkTemplateSubmission(input: {
       if (!homework) return studentHomeworkUnavailableFailure();
       const payload = normalizeHomeworkPayload(homework.payload);
       const freeze = payload?.type === "graded_track" ? parseGradedTrackFreezeDocument(payload.document) : null;
-      const missing = freeze ? unfinishedGradedTemplateParts(freeze, content.parts)[0] : null;
+      const missing = payload?.type === "homework_template"
+        ? unfinishedHomeworkTemplateParts(payload.templateId, payload.document, content.parts)[0]
+        : freeze ? unfinishedGradedTemplateParts(freeze, content.parts)[0] : null;
       if (missing) return { ok: false, error: "Save this activity before submitting: " + missing.label };
     }
     const { data, error } = await supabase.rpc(

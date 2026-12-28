@@ -37,6 +37,7 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
           await desk.getByRole('link',{name:'Finish assigning',exact:true}).click();await page.waitForURL(/view=homework/);await page.getByRole('link',{name:'Back',exact:true}).click();await desk.waitFor();
           await noOverflow();
         }
+        await open('role=plus&state=early');await desk.getByRole('button',{name:'Start class for students',exact:true}).waitFor();const pickerBounds=await desk.getByLabel("Today's lesson (optional)").boundingBox();assert.ok(pickerBounds.width>=128,JSON.stringify(pickerBounds));
         await open('role=plus&state=live');await desk.getByRole('button',{name:'Resume class',exact:true}).waitFor();
                 await page.getByRole('button',{name:'Settings',exact:true}).focus();await page.getByRole('button',{name:'Settings',exact:true}).press('Enter');
         await page.getByRole('group',{name:'Accent tint'}).getByRole('button',{name:'Blue',exact:true}).click();

@@ -192,7 +192,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
               {boundLessonTitle ? <> · Lesson <span className="font-semibold">{boundLessonTitle}</span></> : null}
             </p> : null}
             {checkError ? <p role="alert" className={`text-sm ${hubStyles.errorText}`}>{checkError} No new room has been started.</p> : null}
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+            <div className={`flex flex-col gap-3 ${compact ? "" : "lg:flex-row lg:items-end"}`}>
               {!model.active && liveState && !checkError ? <label className={`min-w-0 flex-1 text-sm font-semibold ${hubStyles.foreground}`}>
                 Today&apos;s lesson (optional)
                 <select value={selectedLessonId} disabled={busy || checking} onChange={event => setSelectedLessonId(event.target.value)}

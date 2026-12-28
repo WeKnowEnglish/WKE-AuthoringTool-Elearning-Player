@@ -74,20 +74,19 @@
       "journeys": [
         "classroom-recovery"
       ],
-      "owner": "Document activity lifecycle",
+      "owner": "Historical document activity lifecycle",
       "sensitivity": "private classroom activity configuration",
-      "authority": "server-authenticated classroom host",
+      "authority": "Archived round creator and current class owner or enrolled learner with matching evidence",
       "migration": "supabase/migrations/052_document_rounds.sql",
       "relationships": [
         "session_id -> class_sessions.id",
-        "application updates match recorded round, session, room and creator; only launch inserts"
+        "historical launch matched recorded round, session, room and creator; active launch retired"
       ],
-      "access": "service role only; current classroom access gates entry and commands; completed recovery is current-host only",
+      "access": "Existing service-role data; retired live command endpoint returns 410; archive checks current Auth and ownership/enrollment.",
       "usage": "confirmed",
       "callSites": [
         "lib/document-activity/server/persistence.ts",
-        "lib/document-activity/server/launch.ts",
-        "app/api/document/[roundId]/commands/route.ts"
+        "lib/legacy-activity/archive.ts"
       ]
     },
     {
@@ -96,19 +95,19 @@
       "journeys": [
         "classroom-recovery"
       ],
-      "owner": "Document learning evidence",
+      "owner": "Archived document learning evidence",
       "sensitivity": "student writing and contributor credit",
-      "authority": "current classroom command; initial contributor authority still needs SQL binding",
+      "authority": "Read-only archive: current authorized teacher or student owner/contributor",
       "migration": "supabase/migrations/053_document_submissions.sql",
       "relationships": [
         "round_id -> document_rounds.id",
         "round/document/revision unique; application retries preserve recorded revisions"
       ],
-      "access": "service role only; encrypted retry snapshots do not establish initial ownership from editable provider records",
+      "access": "Service role only; archived student projections are filtered to own/contributed rows. Historical contributor provenance was not SQL-bound at initial creation.",
       "usage": "confirmed",
       "callSites": [
         "lib/document-activity/server/submissions.ts",
-        "lib/document-activity/server/commands.ts"
+        "lib/legacy-activity/archive.ts"
       ]
     },
     {
@@ -117,20 +116,19 @@
       "journeys": [
         "classroom-recovery"
       ],
-      "owner": "Vocabulary activity lifecycle",
+      "owner": "Historical vocabulary activity lifecycle",
       "sensitivity": "private classroom activity configuration",
-      "authority": "server-authenticated classroom host",
+      "authority": "Archived round creator and current class owner or enrolled learner with matching evidence",
       "migration": "supabase/migrations/054_word_card_rounds.sql",
       "relationships": [
         "session_id -> class_sessions.id",
-        "application updates match recorded round, session, room, join code and creator; only launch inserts"
+        "historical launch matched recorded round, session, room, join code and creator; active launch retired"
       ],
-      "access": "service role only; current classroom access gates entry and commands; completed recovery is current-host only",
+      "access": "Existing service-role data; retired live command endpoint returns 410; archive checks current Auth and ownership/enrollment.",
       "usage": "confirmed",
       "callSites": [
         "lib/word-cards/server/persistence.ts",
-        "lib/word-cards/server/launch.ts",
-        "app/api/word-cards/[joinCode]/commands/route.ts"
+        "lib/legacy-activity/archive.ts"
       ]
     },
     {
@@ -139,19 +137,19 @@
       "journeys": [
         "classroom-recovery"
       ],
-      "owner": "Vocabulary learning evidence",
+      "owner": "Archived vocabulary learning evidence",
       "sensitivity": "student definitions, examples, drawings and ownership",
-      "authority": "current classroom command; initial item authority still needs SQL binding",
+      "authority": "Read-only archive: current authorized teacher or student owner",
       "migration": "supabase/migrations/055_word_card_submissions.sql",
       "relationships": [
         "round_id -> word_card_rounds.id",
         "round/card/revision unique; application retries preserve recorded revisions"
       ],
-      "access": "service role only; encrypted retry snapshots do not establish initial ownership from editable provider records",
+      "access": "Service role only; archived student projections restricted to own rows. Historical item provenance was not SQL-bound at initial creation.",
       "usage": "confirmed",
       "callSites": [
         "lib/word-cards/server/persistence.ts",
-        "lib/word-cards/server/commands.ts"
+        "lib/legacy-activity/archive.ts"
       ]
     },
     {
@@ -1504,24 +1502,24 @@
         "classroom-recovery",
         "learning-progress"
       ],
-      "owner": "Whiteboard learning evidence",
+      "owner": "Historical whiteboard learning evidence",
       "sensitivity": "student work and participant identity",
-      "authority": "canonical round owner, current enrollment and server-established board membership",
+      "authority": "Archive checks current teacher ownership or student enrollment and evidence; retention/history paths retained",
       "migration": "supabase/migrations/047_whiteboard_p1.sql",
       "relationships": [
         "host_user_id -> auth.users.id (logical)",
         "class_id -> teacher_classes.id"
       ],
-      "access": "teacher-owned and enrolled student reads; trusted server controls",
+      "access": "Legacy commands retired; authorized archive and history consumers retained.",
       "usage": "confirmed",
       "callSites": [
-        "lib/whiteboard/server/commands.ts",
-        "lib/whiteboard/server/persistence.ts"
+        "lib/whiteboard/server/persistence.ts",
+        "lib/whiteboard/server/legacy-round-access.ts",
+        "lib/legacy-activity/archive.ts",
+        "lib/whiteboard/server/history.ts",
+        "lib/virtual-classroom/server/session.ts"
       ],
-      "pendingCallSites": [
-        "lib/whiteboard/server/submission-authority.ts"
-      ],
-      "rollout": "Application consumers retained in the preserved onboarding/feature checkout; not deployed by this maintenance branch."
+      "rollout": "Legacy live launch retired; native classroom uses separate resources and runtime paths."
     },
     {
       "name": "public.whiteboard_submissions",
@@ -1530,23 +1528,22 @@
         "classroom-recovery",
         "learning-progress"
       ],
-      "owner": "Whiteboard learning evidence",
+      "owner": "Archived whiteboard learning evidence",
       "sensitivity": "student work and participant identity",
-      "authority": "canonical round owner, current enrollment and server-established board membership",
+      "authority": "Read-only archive: current authorized teacher or student owner/contributor",
       "migration": "supabase/migrations/047_whiteboard_p1.sql",
       "relationships": [
         "round_id -> whiteboard_rounds.id"
       ],
-      "access": "teacher-owned and student own/contributor reads; trusted server saves",
+      "access": "Existing saved submissions remain available through authorized archive, history and preview paths.",
       "usage": "confirmed",
       "callSites": [
-        "lib/whiteboard/server/commands.ts",
-        "lib/whiteboard/server/persistence.ts"
+        "lib/whiteboard/server/persistence.ts",
+        "lib/legacy-activity/archive.ts",
+        "lib/whiteboard/server/history.ts",
+        "app/api/whiteboard/preview/route.ts"
       ],
-      "pendingCallSites": [
-        "lib/whiteboard/server/submission-authority.ts"
-      ],
-      "rollout": "Application consumers retained in the preserved onboarding/feature checkout; not deployed by this maintenance branch."
+      "rollout": "Legacy live launch retired; native classroom uses separate resources and runtime paths."
     },
     {
       "name": "public.whiteboard_round_participants",

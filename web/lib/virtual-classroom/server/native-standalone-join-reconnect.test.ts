@@ -111,6 +111,7 @@ const restoreRoom=()=>restore(new Request("https://preview.test/restore",{method
 const readRuntime=()=>runtime(new Request("https://preview.test/runtime?readiness=1"),{params:Promise.resolve({sessionId:fx.room!.id})});
 const daily=()=>resolveDailyIdentity({...fx.room!,dailyRoomName:null,dailyRoomUrl:null,dailyRoomCreatedAt:null,dailyRoomExpiresAt:null,recordingEnabled:false,transcriptionEnabled:false});
 it("creates, joins, refreshes without cookies, reconnects video and ends on native state",async()=>{
+  fx.ready=false; // Scope the pilot to new standalone rooms even with class rollout flags off.
   const hosted=await open();
   expect(fx.room?.standaloneNativeRealtime).toBe(true);
   expect((await restoreRoom()).status).toBe(200);
@@ -151,7 +152,10 @@ it("never falls back when native recovery is unavailable or rollout gates change
   fx.snapshot=null;
   expect((await restoreRoom()).status).toBe(503);expect((await readRuntime()).status).toBe(503);
   fx.ready=false;
+  // Missing state fails closed independently of the general classroom flags.
   expect((await sendJoin(host.joinCode)).status).toBe(503);expect((await readRuntime()).status).toBe(503);
+  fx.snapshot={status:"active",stateVersion:2};
+  expect((await restoreRoom()).status).toBe(200);expect((await readRuntime()).status).toBe(200);
   expect(fx.legacy).not.toHaveBeenCalled();expect(fx.legacyAssert).not.toHaveBeenCalled();
 });
 it("refuses anonymous join and leaves legacy rooms unmodified when the pilot is off",async()=>{

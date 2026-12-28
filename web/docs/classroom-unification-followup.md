@@ -96,3 +96,14 @@ Before staged rollout:
    network interruption/reconnection, unauthorized account, revoked/expired
    member, media resume and teacher End. Confirm no outer Liveblocks calls;
    only retire legacy dependencies after remaining child tools migrate.
+## Preview pilot scope adjustment
+
+The preview host does not have the global native-shell and authority switches
+configured. Enabling those would change class-linked rooms as well. The
+standalone creation switch is now intentionally independent: new opt-in
+standalone rooms persist their own provider choice and use the native
+snapshot, private channel and server-authorized tools. The global class
+rollout and compatibility paths stay as they are. Disabling the standalone
+creation switch prevents new native rooms, but existing marked rooms retain
+their provider so they can recover and end normally. Backend roster commands
+recheck durable membership before using attendance records.

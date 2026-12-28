@@ -63,10 +63,7 @@ export async function POST(_request: Request, context: RouteContext) {
   }
 
   const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-  if (session.standaloneNativeRealtime && !nativeReady) {
-    return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
-  }
-  const nativeSupabaseShell = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
+  const nativeSupabaseShell = session.standaloneNativeRealtime === true || (Boolean(session.classId) && nativeReady);
   if (nativeSupabaseShell) {
     const snapshot = await getClassroomRuntimeSnapshot(session.id).catch(() => null);
     if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });

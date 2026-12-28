@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const fake = vi.hoisted(() => ({native:true, legacyAdapterLoads:0, mirrorAdapterLoads:0, apply:vi.fn(), legacy:vi.fn(), mirror:vi.fn(), roster:vi.fn(), after:[] as Promise<unknown>[]}));
+const fake = vi.hoisted(() => ({native:true, standalone:false, memberCheck:vi.fn(), legacyAdapterLoads:0, mirrorAdapterLoads:0, apply:vi.fn(), legacy:vi.fn(), mirror:vi.fn(), roster:vi.fn(), after:[] as Promise<unknown>[]}));
 vi.mock("next/headers",()=>({cookies:async()=>({get:()=>undefined})}));
 vi.mock("next/server",async load=>({...await load<typeof import("next/server")>(),after:(fn:()=>Promise<unknown>)=>fake.after.push(fn())}));
 vi.mock("@/lib/virtual-classroom/session-cookie",()=>({vcHostMatchesJoinCode:()=>true,decodeVcMemberToken:()=>({role:"host",sessionId:"vcs_TEST",joinCode:"TEST",userId:"teacher"}),VC_HOST_COOKIE:"host",VC_MEMBER_COOKIE:"member"}));
 vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({authorizeVirtualClassroomRuntimeReader:async()=>({role:"host",userId:"teacher"})}));
-vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:"class-a",joinCode:"TEST",liveblocksRoomId:"old-room"})}));
+vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:fake.standalone?null:"class-a",standaloneNativeRealtime:fake.standalone,joinCode:"TEST",liveblocksRoomId:"old-room"})}));
 vi.mock("@/lib/virtual-classroom/server/tools",()=>{fake.legacyAdapterLoads++;return {applyVcToolCommand:fake.legacy};});
 vi.mock("@/lib/virtual-classroom/server/runtime-mirror",()=>{fake.mirrorAdapterLoads++;return {mirrorVcRuntimePatchToLiveblocks:fake.mirror};});
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({
@@ -15,15 +15,16 @@ vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({
 }));
 vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({
   classroomRealtimeNativeShellPilotEnabled:()=>fake.native,classroomRealtimeNativeShellAuthorityReady:()=>fake.native,
-  classroomRealtimeParticipantRegistryPilotEnabled:()=>true,classroomRealtimeAuthorityPilotEnabled:()=>true,
-  classroomRealtimeToolAuthorityPilotEnabled:()=>true,classroomRealtimeStatusPilotEnabled:()=>true,
+  classroomRealtimeParticipantRegistryPilotEnabled:()=>!fake.standalone,classroomRealtimeAuthorityPilotEnabled:()=>!fake.standalone,
+  classroomRealtimeToolAuthorityPilotEnabled:()=>!fake.standalone,classroomRealtimeStatusPilotEnabled:()=>!fake.standalone,
 }));
 vi.mock("@/lib/virtual-classroom/server/participant-registry",()=>({listActiveClassroomStudentIds:fake.roster}));
+vi.mock("@/lib/virtual-classroom/server/standalone-membership",()=>({hasNativeStandaloneMember:fake.memberCheck}));
 vi.mock("@/lib/classroom-realtime/server/broadcast",()=>({broadcastClassroomRealtimeEvent:async()=>true,broadcastClassroomRuntimeUpdate:async()=>true}));
 vi.mock("@/lib/classroom-realtime/events",()=>({snapshotEvent:()=>({})}));
 import { POST } from "@/app/api/virtual-classroom/[sessionId]/tools/route";
 const send=(type="SET_TIMER_VISIBLE")=>POST(new Request("https://example.test/api/test",{method:"POST",body:JSON.stringify({type})}),{params:Promise.resolve({sessionId:"vcs_TEST"})});
-beforeEach(()=>{vi.resetAllMocks();fake.native=true;fake.after=[];fake.roster.mockResolvedValue([]);fake.apply.mockResolvedValue({handled:true,ok:true,patch:{},changed:[],snapshot:{stateVersion:1}});});
+beforeEach(()=>{vi.resetAllMocks();fake.native=true;fake.standalone=false;fake.after=[];fake.roster.mockResolvedValue([]);fake.apply.mockResolvedValue({handled:true,ok:true,patch:{},changed:[],snapshot:{stateVersion:1}});});
 it("commits native tools without writing or mirroring the old provider",async()=>{
   const response=await send();await Promise.all(fake.after);
   expect(response.status).toBe(200);expect(await response.json()).toMatchObject({compatibilityMirror:"disabled"});
@@ -49,4 +50,13 @@ it("loads the legacy adapter only for a deliberate compatibility command",async(
   fake.native=false;fake.apply.mockResolvedValue({handled:false});fake.legacy.mockResolvedValue({ok:true});
   expect((await send()).status).toBe(200);await Promise.all(fake.after);
   expect(fake.legacyAdapterLoads).toBe(1);expect(fake.legacy).toHaveBeenCalledOnce();
+});
+it("uses native standalone tools and a membership-filtered roster without class rollout flags",async()=>{
+  fake.native=false;fake.standalone=true;fake.roster.mockResolvedValue(["admitted","revoked"]);
+  fake.memberCheck.mockImplementation(async (_session:string,user:string)=>user==="admitted");
+  const response=await send("PICK");await Promise.all(fake.after);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({authority:"supabase",compatibilityMirror:"disabled"});
+  expect(fake.apply).toHaveBeenCalledWith(expect.objectContaining({activeStudentIds:["admitted"]}));
+  expect(fake.legacy).not.toHaveBeenCalled();expect(fake.mirror).not.toHaveBeenCalled();
 });

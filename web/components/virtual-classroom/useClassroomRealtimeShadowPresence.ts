@@ -50,7 +50,7 @@ export type ClassroomRealtimeShadowHealth = {
 export function useClassroomRealtimeShadowPresence(
   input: Input,
 ): ClassroomRealtimeShadowHealth {
-  const enabled = classroomRealtimeShadowModeEnabled() && (input.nativeShell === true || Boolean(input.classId.trim()));
+  const enabled = input.nativeShell === true || (classroomRealtimeShadowModeEnabled() && Boolean(input.classId.trim()));
   const initialSnapshot = input.initialSnapshot ?? null;
   const [health, setHealth] = useState<ClassroomRealtimeShadowHealth>({
     enabled,

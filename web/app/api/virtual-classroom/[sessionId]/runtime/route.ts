@@ -7,7 +7,7 @@ import {
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
-import { classroomRealtimeNativeShellAuthorityReady, classroomRealtimeNativeShellPilotEnabled } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomRealtimeNativeShellAuthorityReady } from "@/lib/classroom-realtime/shadow-mode";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 
 /**
@@ -37,12 +37,8 @@ export async function GET(
   });
   if (!reader) return NextResponse.json({ error: "Not authorized for this classroom." }, { status: 403 });
 
-  const nativeAuthorityReady = (Boolean(session.classId) || session.standaloneNativeRealtime === true) &&
-    classroomRealtimeNativeShellAuthorityReady();
-  if (session.standaloneNativeRealtime && (!nativeAuthorityReady || !classroomRealtimeNativeShellPilotEnabled())) {
-    return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." },
-      { status: 503, headers: { "Cache-Control": "private, no-store" } });
-  }
+  const nativeAuthorityReady = session.standaloneNativeRealtime === true ||
+    (Boolean(session.classId) && classroomRealtimeNativeShellAuthorityReady());
   const readinessOnly = new URL(request.url).searchParams.get("readiness") === "1";
 
   if (readinessOnly && !nativeAuthorityReady) {

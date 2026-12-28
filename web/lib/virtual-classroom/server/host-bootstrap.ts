@@ -65,11 +65,10 @@ export async function bootstrapVirtualClassroomHost(input: {
     process.env.CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT === "true";
   const authorityReady = classroomRealtimeNativeShellPilotEnabled() &&
     classroomRealtimeNativeShellAuthorityReady();
-  if (standaloneNativeRealtime && !authorityReady) {
-    throw new Error("Native classroom recovery is unavailable. Please retry.");
-  }
+  // This opt-in is for new standalone rooms only. Existing class-linked rooms
+  // keep their independently staged rollout switches.
   const nativeSupabaseShellRequested =
-    (Boolean(input.classId) || standaloneNativeRealtime) && authorityReady;
+    standaloneNativeRealtime || (Boolean(input.classId) && authorityReady);
   if (!nativeSupabaseShellRequested) {
     const legacy = await import("./legacy-host-room");
     legacy.assertLegacyClassroomConfigured();

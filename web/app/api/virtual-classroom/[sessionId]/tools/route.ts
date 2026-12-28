@@ -104,18 +104,23 @@ export async function POST(request: Request, context: RouteContext) {
 
   let activeStudentIds: string[] | undefined;
   const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-  if (session.standaloneNativeRealtime && !nativeReady) return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
-  const native = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
+  const standaloneNative = session.standaloneNativeRealtime === true;
+  const native = standaloneNative || (Boolean(session.classId) && nativeReady);
   if (
-    classroomRealtimeParticipantRegistryPilotEnabled() &&
+    (standaloneNative || classroomRealtimeParticipantRegistryPilotEnabled()) &&
     (session.classId || session.standaloneNativeRealtime) &&
     !VC_MEMBER_TOOL_TYPES.has(command.type) &&
     classroomRuntimeCommandRequiresRoster(command)
   ) {
     try {
-      const ids = await timer.measure("participant_roster", () =>
+      let ids = await timer.measure("participant_roster", () =>
         listActiveClassroomStudentIds(session.id),
       );
+      if (standaloneNative) {
+        const { hasNativeStandaloneMember } = await import("@/lib/virtual-classroom/server/standalone-membership");
+        const current = await Promise.all(ids.map(async id => (await hasNativeStandaloneMember(session.id,id)) ? id : null));
+        ids = current.filter((id): id is string => id !== null);
+      }
       // Empty can mean a just-joined participant has not written attendance yet;
       // retain Liveblocks as the safe fallback until the registry is populated.
       if (ids.length || native) activeStudentIds = ids;
@@ -126,10 +131,10 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const authorityKind = classroomRuntimeCommandAuthorityKind(command);
-  const authorityEnabled = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && (
+  const authorityEnabled = (standaloneNative ? authorityKind !== null : Boolean(session.classId) && (
     (authorityKind === "control" && classroomRealtimeAuthorityPilotEnabled()) ||
     (authorityKind === "tool" && classroomRealtimeToolAuthorityPilotEnabled())
-  ) && (!classroomRuntimeCommandRequiresRoster(command) || activeStudentIds !== undefined);
+  )) && (!classroomRuntimeCommandRequiresRoster(command) || activeStudentIds !== undefined);
   const authorityResult = authorityEnabled
     ? await timer.measure("runtime_write", () =>
         applyClassroomRuntimeCommand({

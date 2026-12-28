@@ -33,10 +33,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
   try {
     const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-    if (session.standaloneNativeRealtime && !nativeReady) {
-      return NextResponse.json({ error: "Classroom recovery is unavailable. Please retry." }, { status: 503 });
-    }
-    const native = (Boolean(session.classId) || session.standaloneNativeRealtime === true) && nativeReady;
+    const native = session.standaloneNativeRealtime === true || (Boolean(session.classId) && nativeReady);
     let learnActivity;
     if (native) {
       // The native room commits Learn navigation to the durable snapshot.

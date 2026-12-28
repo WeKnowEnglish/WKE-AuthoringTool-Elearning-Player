@@ -7,7 +7,7 @@ import type { ClassroomRuntimeSnapshot } from "@/lib/classroom-realtime/types";
 const fake = vi.hoisted(() => ({ fetch:vi.fn(), remove:vi.fn(), track:vi.fn(),
   handlers: new Map<string,(event:unknown)=>void>() }));
 vi.mock("@/lib/app-diagnostics/client",()=>({diagnosticFetch:fake.fetch,recordAppDiagnostic:vi.fn()}));
-vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({classroomRealtimeShadowModeEnabled:()=>true}));
+vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({classroomRealtimeShadowModeEnabled:()=>false}));
 vi.mock("@/lib/supabase/client",()=>({createClient:()=>({
   channel:()=>({
     on(_event:string, filter:{event:string}, callback:(data:unknown)=>void) { fake.handlers.set(filter.event,callback);return this; },

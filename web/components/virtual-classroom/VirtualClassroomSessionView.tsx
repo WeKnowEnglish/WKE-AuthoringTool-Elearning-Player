@@ -44,7 +44,6 @@ import {
   classroomRealtimeAnnouncementPilotEnabled,
   classroomRealtimeLearnNavigationPilotEnabled,
   classroomRealtimeLifecyclePilotEnabled,
-  classroomRealtimeNativeShellPilotEnabled,
   classroomRealtimePointsPilotEnabled,
   classroomRealtimePickerGroupsPilotEnabled,
   classroomRealtimePresenceRosterPilotEnabled,
@@ -621,7 +620,7 @@ function VirtualClassroomCompatibilityShell({ ctx }: { ctx: ClientContext }) {
 }
 
 function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
-  const nativeRequested = ctx.standaloneNativeRealtime === true || (Boolean(ctx.classId) && classroomRealtimeNativeShellPilotEnabled());
+  const nativeRequested = ctx.standaloneNativeRealtime === true || ctx.classLinkedNativeRealtime === true;
   const [nativeAttempt, setNativeAttempt] = useState(0);
   const [nativeBootstrap, setNativeBootstrap] = useState<{
     ready: boolean;
@@ -650,7 +649,7 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
           nativeShellReady?: boolean;
           snapshot?: ClassroomRuntimeSnapshot;
         } | null;
-        if (ctx.standaloneNativeRealtime && payload?.nativeShellReady !== true) throw new Error("Native classroom is unavailable.");
+        if (nativeRequested && payload?.nativeShellReady !== true) throw new Error("Native classroom is unavailable.");
         setNativeBootstrap({
           ready: response.ok && payload?.nativeShellReady === true,
           snapshot: response.ok ? payload?.snapshot ?? null : null,
@@ -662,7 +661,7 @@ function VirtualClassroomResolvedSessionShell({ ctx }: { ctx: ClientContext }) {
         }
       });
     return () => controller.abort();
-  }, [ctx.sessionId, ctx.standaloneNativeRealtime, nativeRequested, nativeAttempt]);
+  }, [ctx.sessionId, nativeRequested, nativeAttempt]);
 
   if (nativeBootstrap?.failed) return <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-slate-100 p-6 text-slate-700">
     <p role="alert">Couldn’t reconnect to this classroom. Retry to continue.</p>
@@ -708,7 +707,7 @@ export function VirtualClassroomSessionGate({ currentUserId }: { currentUserId?:
     const match = path.match(/virtual-classroom\/([^/]+)/i);
     const sessionIdFromPath = match?.[1] ? decodeURIComponent(match[1]) : "";
     const stored = getVirtualClassroomContext();
-    if (stored?.sessionId === sessionIdFromPath && !stored.standaloneNativeRealtime && (!currentUserId || stored.userId === currentUserId)) {
+    if (stored?.sessionId === sessionIdFromPath && !stored.standaloneNativeRealtime && !stored.classLinkedNativeRealtime && (!stored.classId || stored.classLinkedNativeRealtime === false) && (!currentUserId || stored.userId === currentUserId)) {
       setCtx(stored);
       setBootstrapped(true);
       return;
@@ -736,7 +735,9 @@ export function VirtualClassroomSessionGate({ currentUserId }: { currentUserId?:
           }
           throw new Error(payload.error ?? "Classroom connection is temporarily unavailable.");
         }
-        const restored = { ...payload, classId: payload.classId ?? "" } as ClientContext;
+        const restored = { ...payload, classId: payload.classId ?? "",
+          returnHref: stored?.sessionId === sessionIdFromPath && stored.userId === payload.userId ? stored.returnHref : undefined,
+        } as ClientContext;
         if (restored.sessionId !== sessionIdFromPath || !restored.userId || !["host", "member"].includes(restored.role)) throw new Error("Could not restore classroom identity.");
         setVirtualClassroomContext(restored);
         finished = true;

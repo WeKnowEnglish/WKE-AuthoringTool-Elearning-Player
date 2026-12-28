@@ -12,10 +12,7 @@ import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/serv
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
 import { authorizeNativeStandaloneMember, authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
-import {
-  classroomRealtimeNativeShellAuthorityReady,
-  classroomRealtimeNativeShellPilotEnabled,
-} from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 
@@ -62,8 +59,7 @@ export async function POST(_request: Request, context: RouteContext) {
     }
   }
 
-  const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-  const nativeSupabaseShell = session.standaloneNativeRealtime === true || (Boolean(session.classId) && nativeReady);
+  const nativeSupabaseShell = classroomSessionUsesNativeRealtime(session);
   if (nativeSupabaseShell) {
     const snapshot = await getClassroomRuntimeSnapshot(session.id).catch(() => null);
     if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
@@ -112,6 +108,7 @@ export async function POST(_request: Request, context: RouteContext) {
     roomId: session.liveblocksRoomId,
     classId: session.classId,
     standaloneNativeRealtime: session.standaloneNativeRealtime === true,
+    classLinkedNativeRealtime: session.classLinkedNativeRealtime === true,
     classLessonId: session.classLessonId,
     title: session.title,
     userId: participant.userId,

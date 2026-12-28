@@ -7,23 +7,22 @@ import {
   listWhiteboardRoomsForClassSession,
 } from "@/lib/virtual-classroom/server/session";
 import { endClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
-import { classroomRealtimeLifecycleAuthorityPilotEnabled, classroomRealtimeNativeShellAuthorityReady, classroomRealtimeNativeShellPilotEnabled } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomRealtimeLifecycleAuthorityPilotEnabled } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 
 /** End durable room state and Daily; retain cleanup for unmigrated learning tools. */
 export async function finalizeVirtualClassroomSessionClose(
   session: Pick<
     VirtualClassroomSessionRecord,
-    "id" | "status" | "liveblocksRoomId" | "classId" | "standaloneNativeRealtime"
+    "id" | "status" | "liveblocksRoomId" | "classId" | "standaloneNativeRealtime" | "classLinkedNativeRealtime"
   >,
   actorUserId: string,
 ): Promise<void> {
   if (session.status === "ended") return;
 
   // A persistent native room must still be terminable if rollout flags change.
-  const lifecycleAuthority = session.standaloneNativeRealtime === true ||
-    (Boolean(session.classId) && classroomRealtimeLifecycleAuthorityPilotEnabled());
-  const native = session.standaloneNativeRealtime === true ||
-    (Boolean(session.classId) && classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady());
+  const native = classroomSessionUsesNativeRealtime(session);
+  const lifecycleAuthority = native || (Boolean(session.classId) && classroomRealtimeLifecycleAuthorityPilotEnabled());
   if (lifecycleAuthority) {
     const endedSnapshot = await endClassroomRuntimeSnapshot({
       sessionId: session.id,

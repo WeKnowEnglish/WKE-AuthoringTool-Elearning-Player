@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m=vi.hoisted(()=>({native:true,session:{id:"vcs_TEST",classId:"class-a",liveblocksRoomId:"old-room"}, reader:vi.fn(),snapshot:vi.fn(),storage:vi.fn(),activity:vi.fn()}));
 vi.mock("next/headers",()=>({cookies:async()=>({get:()=>undefined})}));
-vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>m.session}));
+vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({...m.session,classLinkedNativeRealtime:m.native})}));
 vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({authorizeVirtualClassroomRuntimeReader:m.reader}));
 vi.mock("@/lib/classroom-realtime/shadow-mode",()=>({classroomRealtimeNativeShellPilotEnabled:()=>m.native,classroomRealtimeNativeShellAuthorityReady:()=>m.native}));
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({getClassroomRuntimeSnapshot:m.snapshot}));

@@ -3,6 +3,7 @@ import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 import { ensureClassSessionForClock } from "@/lib/class-schedule/ensure-session";
 import { getReadyClassLessonForClass } from "@/lib/data/class-lessons";
 import { requireWhiteboardTeacher } from "@/lib/whiteboard/product/access";
+import { classLinkedNativeCreationEnabled } from "@/lib/virtual-classroom/server/class-linked-pilot";
 import { mintHostCookiesForSession } from "@/lib/virtual-classroom/server/mint-host-cookies";
 import {
   VC_HOST_COOKIE,
@@ -14,6 +15,7 @@ type RouteContext = { params: Promise<{ classId: string }> };
 type Body = {
   title?: string;
   classLessonId?: string | null;
+  nativeClassLinkedSupported?: boolean;
   /** auto = clock; early = teacher prep; live = start now; extra = unscheduled */
   mode?: "auto" | "early" | "live" | "extra";
 };
@@ -42,6 +44,9 @@ export async function POST(request: Request, context: RouteContext) {
       body = await timer.measure("parseBody", () => request.json() as Promise<Body>);
     } catch {
       body = {};
+    }
+    if (classLinkedNativeCreationEnabled(classId) && body.nativeClassLinkedSupported !== true) {
+      return NextResponse.json({ error: "Refresh your classroom page before starting class." }, { status: 409 });
     }
     const mode = body.mode ?? "live";
 
@@ -102,6 +107,7 @@ export async function POST(request: Request, context: RouteContext) {
         joinCode: ensured.session.joinCode,
         roomId: ensured.session.liveblocksRoomId,
         classId: ensured.session.classId,
+        classLinkedNativeRealtime: ensured.session.classLinkedNativeRealtime === true,
         classLessonId: ensured.session.classLessonId,
         title: ensured.session.title,
         userId: teacher.userId,

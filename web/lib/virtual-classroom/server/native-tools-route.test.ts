@@ -4,7 +4,7 @@ vi.mock("next/headers",()=>({cookies:async()=>({get:()=>undefined})}));
 vi.mock("next/server",async load=>({...await load<typeof import("next/server")>(),after:(fn:()=>Promise<unknown>)=>fake.after.push(fn())}));
 vi.mock("@/lib/virtual-classroom/session-cookie",()=>({vcHostMatchesJoinCode:()=>true,decodeVcMemberToken:()=>({role:"host",sessionId:"vcs_TEST",joinCode:"TEST",userId:"teacher"}),VC_HOST_COOKIE:"host",VC_MEMBER_COOKIE:"member"}));
 vi.mock("@/lib/virtual-classroom/server/runtime-access",()=>({authorizeVirtualClassroomRuntimeReader:async()=>({role:"host",userId:"teacher"})}));
-vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:fake.standalone?null:"class-a",standaloneNativeRealtime:fake.standalone,joinCode:"TEST",liveblocksRoomId:"old-room"})}));
+vi.mock("@/lib/virtual-classroom/server/session",()=>({getVirtualClassroomSessionById:async()=>({id:"vcs_TEST",status:"active",classId:fake.standalone?null:"class-a",standaloneNativeRealtime:fake.standalone,classLinkedNativeRealtime:!fake.standalone&&fake.native,joinCode:"TEST",liveblocksRoomId:"old-room"})}));
 vi.mock("@/lib/virtual-classroom/server/tools",()=>{fake.legacyAdapterLoads++;return {applyVcToolCommand:fake.legacy};});
 vi.mock("@/lib/virtual-classroom/server/runtime-mirror",()=>{fake.mirrorAdapterLoads++;return {mirrorVcRuntimePatchToLiveblocks:fake.mirror};});
 vi.mock("@/lib/virtual-classroom/server/runtime-snapshot",()=>({

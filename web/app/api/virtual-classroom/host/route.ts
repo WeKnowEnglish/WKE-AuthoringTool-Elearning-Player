@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   requireVirtualClassroomTeacher,
 } from "@/lib/virtual-classroom/server/access";
+import { classLinkedNativeCreationEnabled } from "@/lib/virtual-classroom/server/class-linked-pilot";
 import { bootstrapVirtualClassroomHost } from "@/lib/virtual-classroom/server/host-bootstrap";
 import {
   VC_HOST_COOKIE,
@@ -18,6 +19,7 @@ type Body = {
   /** Omit or null for a one-off session (guest students allowed). */
   classId?: string | null;
   nativeStandaloneSupported?: boolean;
+  nativeClassLinkedSupported?: boolean;
   classLessonId?: string | null;
 };
 
@@ -66,6 +68,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Teacher login required." }, { status: 401 });
     }
 
+    if (classLinkedNativeCreationEnabled(classId) && body.nativeClassLinkedSupported !== true) {
+      return NextResponse.json({ error: "Refresh your classroom page before starting class." }, { status: 409 });
+    }
     let classLessonId: string | null = null;
     const requestedLessonId =
       typeof body.classLessonId === "string" ? body.classLessonId.trim() : "";
@@ -108,6 +113,7 @@ export async function POST(request: Request) {
         roomId: hosted.roomId,
         classId: hosted.classId,
         standaloneNativeRealtime: hosted.standaloneNativeRealtime === true,
+        classLinkedNativeRealtime: hosted.classLinkedNativeRealtime === true,
         classLessonId: hosted.classLessonId,
         title: hosted.title,
         userId: hosted.userId,

@@ -7,7 +7,7 @@ import {
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import { getVirtualClassroomSessionById } from "@/lib/virtual-classroom/server/session";
-import { classroomRealtimeNativeShellAuthorityReady } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 
 /**
@@ -37,8 +37,7 @@ export async function GET(
   });
   if (!reader) return NextResponse.json({ error: "Not authorized for this classroom." }, { status: 403 });
 
-  const nativeAuthorityReady = session.standaloneNativeRealtime === true ||
-    (Boolean(session.classId) && classroomRealtimeNativeShellAuthorityReady());
+  const nativeAuthorityReady = classroomSessionUsesNativeRealtime(session);
   const readinessOnly = new URL(request.url).searchParams.get("readiness") === "1";
 
   if (readinessOnly && !nativeAuthorityReady) {

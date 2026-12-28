@@ -25,7 +25,7 @@ async function joinLiveSession(session: StudentClassLiveSession, returnHref: str
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ joinCode: session.joinCode }),
+      body: JSON.stringify({ joinCode: session.joinCode, nativeClassLinkedSupported: true }),
     },
     {
       phase: "join",
@@ -45,6 +45,7 @@ async function joinLiveSession(session: StudentClassLiveSession, returnHref: str
     joinCode?: string;
     roomId?: string;
     classId?: string | null;
+    classLinkedNativeRealtime?: boolean;
     userId?: string;
     displayName?: string;
     landing?: "waiting" | "live";
@@ -65,6 +66,7 @@ async function joinLiveSession(session: StudentClassLiveSession, returnHref: str
     joinCode: payload.joinCode,
     roomId: payload.roomId,
     classId: payload.classId ?? session.classId,
+    classLinkedNativeRealtime: payload.classLinkedNativeRealtime,
     role: "member",
     userId: payload.userId,
     displayName: payload.displayName ?? "Student",

@@ -2,10 +2,7 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 import { generateJoinCode } from "@/lib/board-game/liveblocks/join-code";
-import {
-  classroomRealtimeNativeShellAuthorityReady,
-  classroomRealtimeNativeShellPilotEnabled,
-} from "@/lib/classroom-realtime/shadow-mode";
+import { classLinkedNativeCreationEnabled } from "./class-linked-pilot";
 import {
   classSessionIdFromJoinCode,
   toVirtualClassroomRoomId,
@@ -29,6 +26,7 @@ export type HostVirtualClassroomResult = {
   roomId: string;
   classId: string | null;
   standaloneNativeRealtime?: boolean;
+  classLinkedNativeRealtime?: boolean;
   classLessonId: string | null;
   title: string;
   userId: string;
@@ -63,12 +61,8 @@ export async function bootstrapVirtualClassroomHost(input: {
 }): Promise<HostVirtualClassroomResult> {
   const standaloneNativeRealtime = !input.classId && input.standaloneNativeRealtime === true &&
     process.env.CLASSROOM_REALTIME_STANDALONE_NATIVE_PILOT === "true";
-  const authorityReady = classroomRealtimeNativeShellPilotEnabled() &&
-    classroomRealtimeNativeShellAuthorityReady();
-  // This opt-in is for new standalone rooms only. Existing class-linked rooms
-  // keep their independently staged rollout switches.
-  const nativeSupabaseShellRequested =
-    standaloneNativeRealtime || (Boolean(input.classId) && authorityReady);
+  const classLinkedNativeRealtime = classLinkedNativeCreationEnabled(input.classId);
+  const nativeSupabaseShellRequested = standaloneNativeRealtime || classLinkedNativeRealtime;
   if (!nativeSupabaseShellRequested) {
     const legacy = await import("./legacy-host-room");
     legacy.assertLegacyClassroomConfigured();
@@ -90,6 +84,7 @@ export async function bootstrapVirtualClassroomHost(input: {
     id: sessionId,
     classId: input.classId,
     ...(standaloneNativeRealtime ? { standaloneNativeRealtime: true } : {}),
+    ...(classLinkedNativeRealtime ? { classLinkedNativeRealtime: true } : {}),
     classLessonId,
     joinCode,
     liveblocksRoomId: roomId,
@@ -155,6 +150,7 @@ export async function bootstrapVirtualClassroomHost(input: {
     roomId,
     classId: input.classId,
     standaloneNativeRealtime,
+    classLinkedNativeRealtime,
     classLessonId,
     title,
     userId: input.teacher.userId,

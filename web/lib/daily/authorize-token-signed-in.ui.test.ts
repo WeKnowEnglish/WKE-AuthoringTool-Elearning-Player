@@ -45,3 +45,12 @@ describe("standalone classroom signed-in Daily identity",()=>{
     expect(await resolveDailyIdentity({...session,classId:"class-a"})).toMatchObject({ok:false,status:403,code:"not_enrolled"});
   });
 });
+
+it("uses current native class enrollment and rejects prep/ended identities", async () => {
+  const native = {...session,classId:"class-a",classLinkedNativeRealtime:true,status:"active" as const,classPhase:"live" as const};
+  expect(await resolveDailyIdentity(native)).toMatchObject({ok:true,userId:"student-a",role:"student"});
+  expect(await resolveDailyIdentity({...native,classPhase:"prep"})).toMatchObject({ok:false,status:403});
+  expect(await resolveDailyIdentity({...native,status:"ended"})).toMatchObject({ok:false,status:403});
+  fake.student.mockRejectedValue(new Error("Enrollment removed"));
+  expect(await resolveDailyIdentity(native)).toMatchObject({ok:false,status:403});
+});

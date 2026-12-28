@@ -28,9 +28,8 @@ import {
   classroomRealtimeParticipantRegistryPilotEnabled,
   classroomRealtimeStatusPilotEnabled,
   classroomRealtimeToolAuthorityPilotEnabled,
-  classroomRealtimeNativeShellAuthorityReady,
-  classroomRealtimeNativeShellPilotEnabled,
 } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { listActiveClassroomStudentIds } from "@/lib/virtual-classroom/server/participant-registry";
 import { withCollabServerTiming } from "@/lib/collab-diagnostics/server-timing";
 
@@ -103,11 +102,10 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   let activeStudentIds: string[] | undefined;
-  const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
   const standaloneNative = session.standaloneNativeRealtime === true;
-  const native = standaloneNative || (Boolean(session.classId) && nativeReady);
+  const native = classroomSessionUsesNativeRealtime(session);
   if (
-    (standaloneNative || classroomRealtimeParticipantRegistryPilotEnabled()) &&
+    (native || classroomRealtimeParticipantRegistryPilotEnabled()) &&
     (session.classId || session.standaloneNativeRealtime) &&
     !VC_MEMBER_TOOL_TYPES.has(command.type) &&
     classroomRuntimeCommandRequiresRoster(command)
@@ -131,7 +129,7 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const authorityKind = classroomRuntimeCommandAuthorityKind(command);
-  const authorityEnabled = (standaloneNative ? authorityKind !== null : Boolean(session.classId) && (
+  const authorityEnabled = (native ? authorityKind !== null : Boolean(session.classId) && (
     (authorityKind === "control" && classroomRealtimeAuthorityPilotEnabled()) ||
     (authorityKind === "tool" && classroomRealtimeToolAuthorityPilotEnabled())
   )) && (!classroomRuntimeCommandRequiresRoster(command) || activeStudentIds !== undefined);

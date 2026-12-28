@@ -9,7 +9,7 @@ vi.mock("@/components/virtual-classroom/VirtualClassroomLiveProvider",()=>({Virt
 vi.mock("@/lib/app-diagnostics/client",()=>({diagnosticFetch:fake.fetch,recordAppDiagnostic:vi.fn()}));
 vi.mock("@/lib/classroom-realtime/shadow-mode",async load=>({...await load<typeof import("@/lib/classroom-realtime/shadow-mode")>(),classroomRealtimeNativeShellPilotEnabled:()=>true}));
 vi.mock("@/lib/virtual-classroom/client-context",()=>({
-  getVirtualClassroomContext:()=>({sessionId:"vcs_TEST",classId:fake.standalone?"":"class-a",standaloneNativeRealtime:fake.standalone,joinCode:"TEST",roomId:"old-room",role:"host",userId:"teacher",displayName:"Teacher"}),
+  getVirtualClassroomContext:()=>({sessionId:"vcs_TEST",classId:fake.standalone?"":"class-a",standaloneNativeRealtime:fake.standalone,classLinkedNativeRealtime:!fake.standalone,joinCode:"TEST",roomId:"old-room",role:"host",userId:"teacher",displayName:"Teacher"}),
   clearVirtualClassroomContext:vi.fn(),setVirtualClassroomContext:vi.fn(),
 }));
 import { VirtualClassroomSessionGate } from "@/components/virtual-classroom/VirtualClassroomSessionView";
@@ -17,6 +17,7 @@ afterEach(()=>{fake.standalone=false;vi.unstubAllGlobals();vi.clearAllMocks();})
 it("retries the same native classroom after recovery failure instead of silently rendering Liveblocks",async()=>{
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
   window.history.replaceState({},"","/virtual-classroom/vcs_TEST");
+  fake.fetch.mockResolvedValueOnce(Response.json({sessionId:"vcs_TEST",classId:"class-a",classLinkedNativeRealtime:true,joinCode:"TEST",roomId:"old-room",role:"host",userId:"teacher",displayName:"Teacher"}));
   fake.fetch.mockResolvedValueOnce(Response.json({error:"Temporarily unavailable"},{status:503}));
   const node=document.body.appendChild(document.createElement("div"));const root=createRoot(node);
   try{

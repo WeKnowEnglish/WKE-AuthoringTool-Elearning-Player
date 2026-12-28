@@ -31,11 +31,14 @@ import { bootstrapVirtualClassroomHost } from "./host-bootstrap";
 import { finalizeVirtualClassroomSessionClose } from "./close-session";
 import { mintHostCookiesForSession } from "./mint-host-cookies";
 import { POST as join } from "@/app/api/virtual-classroom/join/route";
+const selectedClassId = "10000000-0000-4000-8000-000000000010";
 const teacher = { userId: "synthetic-teacher", displayName: "Teacher" };
-const session = { id: "vcs_ABC234", classId: "class-a", liveblocksRoomId: "old-room", joinCode: "ABC234", status: "active" as const, classPhase: "live" };
+const session = { id: "vcs_ABC234", classId: selectedClassId, classLinkedNativeRealtime: true, liveblocksRoomId: "old-room", joinCode: "ABC234", status: "active" as const, classPhase: "live" };
 beforeEach(() => {
   vi.resetAllMocks(); fake.native = true;
   vi.stubEnv("VIRTUAL_CLASSROOM_COOKIE_SECRET", "synthetic-native-test-secret");
+  vi.stubEnv("CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT", "true");
+  vi.stubEnv("CLASSROOM_REALTIME_NATIVE_CLASS_IDS", selectedClassId);
   fake.seed.mockResolvedValue({ ok: true }); fake.snapshot.mockResolvedValue({ status: "active" });
   fake.phase.mockResolvedValue(null);
   fake.endSnapshot.mockResolvedValue({ status: "ended" }); fake.endSession.mockResolvedValue({ status: "ended" });
@@ -43,20 +46,20 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 it("starts and mints host recovery cookies without a Liveblocks configuration check or room", async () => {
-  await bootstrapVirtualClassroomHost({ teacher, classId: "class-a" });
+  await bootstrapVirtualClassroomHost({ teacher, classId: selectedClassId });
   await mintHostCookiesForSession({teacher,session:session as never});
   expect(fake.persist).toHaveBeenCalledOnce(); expect(fake.seed).toHaveBeenCalledOnce();
   expect(fake.legacyAssert).not.toHaveBeenCalled(); expect(fake.legacyHost).not.toHaveBeenCalled();
 });
 it("marks a failed native launch ended instead of creating a legacy fallback", async () => {
   fake.seed.mockResolvedValue({ok:false});
-  await expect(bootstrapVirtualClassroomHost({teacher,classId:"class-a"})).rejects.toThrow("recovery state");
+  await expect(bootstrapVirtualClassroomHost({teacher,classId:selectedClassId})).rejects.toThrow("recovery state");
   expect(fake.phase).toHaveBeenCalledWith(expect.any(String),"ended");
   expect(fake.legacyAssert).not.toHaveBeenCalled(); expect(fake.legacyHost).not.toHaveBeenCalled();
 });
 it("cleans up a launch if snapshot persistence throws", async () => {
   fake.seed.mockRejectedValue(new Error("Persistence unavailable"));
-  await expect(bootstrapVirtualClassroomHost({teacher,classId:"class-a"})).rejects.toThrow("Persistence unavailable");
+  await expect(bootstrapVirtualClassroomHost({teacher,classId:selectedClassId})).rejects.toThrow("Persistence unavailable");
   expect(fake.phase).toHaveBeenCalledWith(expect.any(String),"ended");
   expect(fake.legacyHost).not.toHaveBeenCalled();
 });
@@ -66,9 +69,9 @@ it("does not recreate a legacy room when host recovery state is missing", async 
   expect(fake.legacyHost).not.toHaveBeenCalled();
 });
 it("admits an enrolled learner without Liveblocks and fails closed on lost recovery", async () => {
-  const request = () => join(new Request("https://example.test/api/virtual-classroom/join",{method:"POST",body:JSON.stringify({joinCode:"ABC234"})}));
+  const request = () => join(new Request("https://example.test/api/virtual-classroom/join",{method:"POST",body:JSON.stringify({joinCode:"ABC234",nativeClassLinkedSupported:true})}));
   expect((await request()).status).toBe(200);
-  expect(fake.student).toHaveBeenCalledWith("class-a"); expect(fake.member).not.toHaveBeenCalled();
+  expect(fake.student).toHaveBeenCalledWith(selectedClassId); expect(fake.member).not.toHaveBeenCalled();
   fake.snapshot.mockResolvedValue(null);
   expect((await request()).status).toBe(503); expect(fake.member).not.toHaveBeenCalled();
 });
@@ -92,8 +95,31 @@ it("keeps optional older learning-tool cleanup from blocking native End", async 
 });
 it("keeps legacy hosting and teardown intact for rooms that have not migrated", async () => {
   fake.native = false;
-  await bootstrapVirtualClassroomHost({teacher,classId:"class-a"});
-  await finalizeVirtualClassroomSessionClose(session,teacher.userId);
+  vi.stubEnv("CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT", "false");
+  await bootstrapVirtualClassroomHost({teacher,classId:selectedClassId});
+  await finalizeVirtualClassroomSessionClose({...session,classLinkedNativeRealtime:false},teacher.userId);
   expect(fake.legacyAssert).toHaveBeenCalledOnce(); expect(fake.legacyHost).toHaveBeenCalledOnce(); expect(fake.mark).toHaveBeenCalledOnce();
   expect(fake.remove).toHaveBeenCalledWith(["old-room"]);
+});
+
+it("marks only newly created allowlisted full rooms and never changes a pre-existing room provider", async () => {
+  const created = await bootstrapVirtualClassroomHost({teacher,classId:selectedClassId});
+  expect(created.classLinkedNativeRealtime).toBe(true);
+  expect(fake.persist).toHaveBeenCalledWith(expect.objectContaining({classId:selectedClassId,classLinkedNativeRealtime:true}));
+  await mintHostCookiesForSession({teacher,session:{...session,classLinkedNativeRealtime:false} as never});
+  expect(fake.legacyHost).toHaveBeenCalledOnce();
+  fake.legacyHost.mockClear();
+  vi.stubEnv("CLASSROOM_REALTIME_CLASS_LINKED_NATIVE_PILOT","false");
+  fake.native = false;
+  await mintHostCookiesForSession({teacher,session:session as never});
+  await finalizeVirtualClassroomSessionClose(session,teacher.userId);
+  expect(fake.legacyHost).not.toHaveBeenCalled();
+  expect(fake.mark).not.toHaveBeenCalled();
+});
+it("rejects a stale class client and prevents unauthorized native membership", async () => {
+  const send = (body:object) => join(new Request("https://example.test/join",{method:"POST",body:JSON.stringify(body)}));
+  expect((await send({joinCode:"ABC234"})).status).toBe(409);
+  fake.student.mockRejectedValue(new Error("Not enrolled"));
+  expect((await send({joinCode:"ABC234",nativeClassLinkedSupported:true})).status).not.toBe(200);
+  expect(fake.member).not.toHaveBeenCalled();
 });

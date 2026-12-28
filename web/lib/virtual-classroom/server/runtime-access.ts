@@ -90,6 +90,8 @@ export async function authorizeVirtualClassroomRuntimeReader(input: {
       return { role: "host", userId: teacher.userId, displayName: teacher.displayName };
     }
     if (input.session.classId) {
+      if (input.session.classLinkedNativeRealtime && !input.allowEndedMetadata &&
+          input.session.classPhase !== "waiting" && input.session.classPhase !== "live") return null;
       const student = await requireWhiteboardStudent(input.session.classId);
       if (student.userId !== reader.userId) return null;
       return { role: "member", userId: student.userId, displayName: student.displayName };

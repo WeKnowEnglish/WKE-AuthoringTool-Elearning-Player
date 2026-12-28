@@ -37,7 +37,7 @@ it("shows an unscheduled class on the open student website and opens the authori
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     if (url.startsWith("/api/student/live-classes")) return GET(new Request(`https://example.test${url}`));
     expect(url).toBe("/api/virtual-classroom/join");
-    expect(JSON.parse(String(init?.body))).toEqual({ joinCode: "ABC234" });
+    expect(JSON.parse(String(init?.body))).toEqual({ joinCode: "ABC234", nativeClassLinkedSupported:true });
     return Response.json({
       sessionId: "vcs_EXTRA", joinCode: "ABC234", roomId: "fixture-room", userId: "fixture-student",
       displayName: "Fixture student", classId: "fixture-class", landing: "live",

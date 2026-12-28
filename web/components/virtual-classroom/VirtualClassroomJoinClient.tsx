@@ -26,6 +26,7 @@ export function VirtualClassroomJoinClient({ initialJoinCode = "" }: { initialJo
           body: JSON.stringify({
             joinCode: joinCode.trim().toUpperCase(),
             nativeStandaloneSupported: true,
+            nativeClassLinkedSupported: true,
           }),
         },
         {
@@ -45,6 +46,7 @@ export function VirtualClassroomJoinClient({ initialJoinCode = "" }: { initialJo
         roomId?: string;
         classId?: string | null;
         standaloneNativeRealtime?: boolean;
+        classLinkedNativeRealtime?: boolean;
         userId?: string;
         displayName?: string;
         role?: "host" | "member";
@@ -71,6 +73,7 @@ export function VirtualClassroomJoinClient({ initialJoinCode = "" }: { initialJo
         roomId: payload.roomId,
         classId: payload.classId ?? "",
         standaloneNativeRealtime: payload.standaloneNativeRealtime === true,
+        classLinkedNativeRealtime: payload.classLinkedNativeRealtime,
         role: "member",
         userId: payload.userId,
         displayName: payload.displayName ?? "Student",

@@ -27,6 +27,7 @@ export function VirtualClassroomHostClient() {
             title: title.trim() || "One-off Virtual Classroom",
             classId: null,
             nativeStandaloneSupported: true,
+            nativeClassLinkedSupported: true,
           }),
         },
         {
@@ -42,6 +43,7 @@ export function VirtualClassroomHostClient() {
         roomId?: string;
         classId?: string | null;
         standaloneNativeRealtime?: boolean;
+        classLinkedNativeRealtime?: boolean;
         userId?: string;
         displayName?: string;
       };
@@ -60,6 +62,7 @@ export function VirtualClassroomHostClient() {
         roomId: payload.roomId,
         classId: payload.classId ?? "",
         standaloneNativeRealtime: payload.standaloneNativeRealtime === true,
+        classLinkedNativeRealtime: payload.classLinkedNativeRealtime,
         role: "host",
         userId: payload.userId,
         displayName: payload.displayName ?? "Teacher",

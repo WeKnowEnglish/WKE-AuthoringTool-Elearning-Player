@@ -9,6 +9,7 @@ export type VirtualClassroomClientContext = {
   /** Empty string for one-off sessions. */
   classId: string;
   standaloneNativeRealtime?: boolean;
+  classLinkedNativeRealtime?: boolean;
   /** Staged lesson bound at host time (optional). */
   classLessonId?: string | null;
   role: "host" | "member";
@@ -48,6 +49,7 @@ export function getVirtualClassroomContext(): VirtualClassroomClientContext | nu
     return {
       ...parsed,
       standaloneNativeRealtime: parsed.standaloneNativeRealtime === true,
+      classLinkedNativeRealtime: typeof parsed.classLinkedNativeRealtime === "boolean" ? parsed.classLinkedNativeRealtime : undefined,
       classLessonId:
         typeof parsed.classLessonId === "string"
           ? parsed.classLessonId

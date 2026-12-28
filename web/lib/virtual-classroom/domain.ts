@@ -15,6 +15,7 @@ export type VirtualClassroomSessionRecord = {
   classId: string | null;
   /** Immutable opt-in for newly created signed-in standalone rooms. */
   standaloneNativeRealtime?: boolean;
+  classLinkedNativeRealtime?: boolean;
   /** Staged Create Lesson playlist bound for this live session (nullable). */
   classLessonId: string | null;
   /** Immutable reviewed lesson pinned when this session binds a plan. */

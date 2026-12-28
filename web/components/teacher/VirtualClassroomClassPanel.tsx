@@ -77,7 +77,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
     }
     const response = await fetch(`/api/virtual-classroom/${sessionId}/restore`, { method: "POST" });
     const payload = (await response.json()) as {
-      error?: string; sessionId?: string; joinCode?: string; roomId?: string; classId?: string;
+      error?: string; sessionId?: string; joinCode?: string; roomId?: string; classId?: string; classLinkedNativeRealtime?: boolean;
       classLessonId?: string | null; userId?: string; displayName?: string;
     };
     if (!response.ok || !payload.sessionId || !payload.joinCode || !payload.roomId || !payload.userId) {
@@ -85,7 +85,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
     }
     setVirtualClassroomContext({
       sessionId: payload.sessionId, joinCode: payload.joinCode, roomId: payload.roomId,
-      classId: payload.classId ?? classId,
+      classId: payload.classId ?? classId, classLinkedNativeRealtime: payload.classLinkedNativeRealtime,
       classLessonId: payload.classLessonId ?? (activeSession?.sessionId === sessionId ? activeSession.classLessonId : null) ?? null,
       role: "host", userId: payload.userId, displayName: payload.displayName ?? "Teacher",
       returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
@@ -126,11 +126,11 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
       const classLessonId = readyLessons.some(lesson => lesson.id === selectedLessonId) ? selectedLessonId : null;
       const response = await diagnosticFetch(
         `/api/virtual-classroom/class/${classId}/host`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Virtual Classroom", classLessonId, mode: intent }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Virtual Classroom", classLessonId, mode: intent, nativeClassLinkedSupported: true }) },
         { phase: "classroom", name: "vc.class_host", detail: { activity: "classroom", commandType: "CLASS_HOST", mode: intent } },
       );
       const payload = (await response.json()) as {
-        error?: string; sessionId?: string; joinCode?: string; roomId?: string; classId?: string;
+        error?: string; sessionId?: string; joinCode?: string; roomId?: string; classId?: string; classLinkedNativeRealtime?: boolean;
         classLessonId?: string | null; userId?: string; displayName?: string; classPhase?: string; runtime?: "beta";
       };
       if (response.ok && payload.runtime === "beta" && payload.sessionId) {
@@ -141,7 +141,7 @@ export function VirtualClassroomClassPanel({ classId, archived, activeSession, r
         }
         setVirtualClassroomContext({
           sessionId: payload.sessionId, joinCode: payload.joinCode, roomId: payload.roomId,
-          classId: payload.classId ?? classId, classLessonId: payload.classLessonId ?? classLessonId,
+          classId: payload.classId ?? classId, classLinkedNativeRealtime: payload.classLinkedNativeRealtime, classLessonId: payload.classLessonId ?? classLessonId,
           role: "host", userId: payload.userId, displayName: payload.displayName ?? "Teacher",
           returnHref: `/teacher/classes/${encodeURIComponent(classId)}`,
         });

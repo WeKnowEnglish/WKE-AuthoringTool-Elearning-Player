@@ -11,6 +11,7 @@ import {
   VC_MEMBER_COOKIE,
 } from "@/lib/virtual-classroom/session-cookie";
 import { getVirtualClassroomSessionById, getVirtualClassroomSessionByJoinCode } from "@/lib/virtual-classroom/server/session";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { joinCodeFromVirtualClassroomRoom } from "@/lib/virtual-classroom/room-id";
 import { parseDocumentRoomId } from "@/lib/document-activity/domain";
 import { getDocumentRoundById } from "@/lib/document-activity/server/persistence";
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
         const session = await timer.measure("vc_session_lookup", () =>
           getVirtualClassroomSessionByJoinCode(joinCode),
         );
-        if (session && !session.standaloneNativeRealtime && session.liveblocksRoomId === authRequest.room) {
+        if (session && !classroomSessionUsesNativeRealtime(session) && session.liveblocksRoomId === authRequest.room) {
           const reader = await authorizeVirtualClassroomRuntimeReader({ session, hostCookie, memberCookie });
           if (reader?.userId) {
             authorized = true;

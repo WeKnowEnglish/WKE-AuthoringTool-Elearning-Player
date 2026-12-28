@@ -15,6 +15,7 @@ import {
 } from "@/lib/virtual-classroom/session-cookie";
 import { requireVirtualClassroomSessionHost } from "@/lib/virtual-classroom/server/access";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 
 export type DailyTokenAuthSuccess = {
@@ -43,7 +44,7 @@ export async function resolveDailyIdentity(
   session: VirtualClassroomSessionWithDaily,
 ): Promise<IdentityResult> {
   const cookieStore = await cookies();
-  if (session.standaloneNativeRealtime) {
+  if (classroomSessionUsesNativeRealtime(session)) {
     const reader = await authorizeVirtualClassroomRuntimeReader({ session,
       hostCookie: cookieStore.get(VC_HOST_COOKIE)?.value,
       memberCookie: cookieStore.get(VC_MEMBER_COOKIE)?.value });

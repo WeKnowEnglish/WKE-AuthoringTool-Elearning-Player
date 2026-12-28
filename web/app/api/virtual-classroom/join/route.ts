@@ -9,16 +9,14 @@ import {
 } from "@/lib/virtual-classroom/session-cookie";
 import { getVirtualClassroomSessionByJoinCode } from "@/lib/virtual-classroom/server/session";
 import { requireWhiteboardStudent } from "@/lib/whiteboard/product/access";
-import {
-  classroomRealtimeNativeShellAuthorityReady,
-  classroomRealtimeNativeShellPilotEnabled,
-} from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import { admitNativeStandaloneMember } from "@/lib/virtual-classroom/server/standalone-membership";
 
 type Body = {
   joinCode?: string;
   nativeStandaloneSupported?: boolean;
+  nativeClassLinkedSupported?: boolean;
 };
 
 export async function POST(request: Request) {
@@ -81,11 +79,11 @@ export async function POST(request: Request) {
       roomId: session.liveblocksRoomId,
       classId: session.classId,
     });
-    if (session.standaloneNativeRealtime && body.nativeStandaloneSupported !== true) {
+    if ((session.standaloneNativeRealtime && body.nativeStandaloneSupported !== true) ||
+        (session.classLinkedNativeRealtime && body.nativeClassLinkedSupported !== true)) {
       return NextResponse.json({ error: "Refresh your classroom page before joining." }, { status: 409 });
     }
-    const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-    const nativeSupabaseShell = session.standaloneNativeRealtime === true || (Boolean(session.classId) && nativeReady);
+    const nativeSupabaseShell = classroomSessionUsesNativeRealtime(session);
     if (nativeSupabaseShell) {
       const snapshot = await getClassroomRuntimeSnapshot(session.id).catch(() => null);
       if (!snapshot) return NextResponse.json({ error: "Classroom recovery state is unavailable. Please retry." }, { status: 503 });
@@ -160,6 +158,7 @@ export async function POST(request: Request) {
       roomId: session.liveblocksRoomId,
       classId: session.classId,
       standaloneNativeRealtime: session.standaloneNativeRealtime === true,
+      classLinkedNativeRealtime: session.classLinkedNativeRealtime === true,
       title: session.title,
       userId,
       displayName,

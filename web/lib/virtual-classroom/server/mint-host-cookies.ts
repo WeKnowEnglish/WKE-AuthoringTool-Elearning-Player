@@ -1,10 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import {
-  classroomRealtimeNativeShellAuthorityReady,
-  classroomRealtimeNativeShellPilotEnabled,
-} from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import {
   encodeVcMemberToken,
   formatVcHostCookie,
@@ -18,8 +15,7 @@ export async function mintHostCookiesForSession(input: {
   session: VirtualClassroomSessionRecord;
   teacher: { userId: string; displayName: string };
 }): Promise<{ hostCookie: string; memberToken: string }> {
-  const ready = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-  const nativeSupabaseShell = input.session.standaloneNativeRealtime === true || (Boolean(input.session.classId) && ready);
+  const nativeSupabaseShell = classroomSessionUsesNativeRealtime(input.session);
   if (nativeSupabaseShell && !(await getClassroomRuntimeSnapshot(input.session.id))) {
     throw new Error("Classroom recovery state is unavailable. Please retry.");
   }

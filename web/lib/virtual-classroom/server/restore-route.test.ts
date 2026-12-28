@@ -60,6 +60,7 @@ describe("classroom restore endpoint", () => {
   });
   it.each(["host", "member"])("restores the native %s without creating or repairing a Liveblocks room", async role => {
     mocks.native = true;
+    mocks.session.mockResolvedValue({...session,classLinkedNativeRealtime:true});
     if (role === "host") mocks.host.mockResolvedValue({userId:"teacher-a",displayName:"Teacher"});
     expect((await restore()).status).toBe(200);
     expect(mocks.ensureHost).not.toHaveBeenCalled(); expect(mocks.ensureMember).not.toHaveBeenCalled();

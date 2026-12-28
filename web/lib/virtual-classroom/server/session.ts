@@ -24,6 +24,7 @@ function mapRow(row: Record<string, unknown>): VirtualClassroomSessionRecord {
     id: row.id as string,
     classId: (row.class_id as string | null) ?? null,
     standaloneNativeRealtime: row.standalone_native_realtime === true,
+    classLinkedNativeRealtime: row.class_linked_native_realtime === true,
     classLessonId: (row.class_lesson_id as string | null) ?? null,
     lessonReleaseId: (row.lesson_release_id as string | null) ?? null,
     joinCode: (row.join_code as string) ?? "",
@@ -85,6 +86,7 @@ export type CreateVirtualClassroomSessionInput = {
   id: string;
   classId: string | null;
   standaloneNativeRealtime?: boolean;
+  classLinkedNativeRealtime?: boolean;
   classLessonId?: string | null;
   joinCode: string;
   liveblocksRoomId: string;
@@ -108,10 +110,12 @@ export async function createVirtualClassroomSession(
     await endActiveOneOffSessionsForTeacher(input.createdBy);
   }
 
-  const { error } = await supabase.from("class_sessions").upsert({
+  // New room IDs must never overwrite a previous room or its fixed provider.
+  const { error } = await supabase.from("class_sessions").insert({
     id: input.id,
     class_id: input.classId,
     ...(input.standaloneNativeRealtime === true ? { standalone_native_realtime: true } : {}),
+    ...(input.classLinkedNativeRealtime === true ? { class_linked_native_realtime: true } : {}),
     class_lesson_id: input.classLessonId ?? null,
     join_code: input.joinCode,
     liveblocks_room_id: input.liveblocksRoomId,

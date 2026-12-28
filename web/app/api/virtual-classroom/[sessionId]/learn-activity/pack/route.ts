@@ -1,7 +1,7 @@
 import { authorizeVirtualClassroomRuntimeReader } from "@/lib/virtual-classroom/server/runtime-access";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { classroomRealtimeNativeShellPilotEnabled, classroomRealtimeNativeShellAuthorityReady } from "@/lib/classroom-realtime/shadow-mode";
+import { classroomSessionUsesNativeRealtime } from "@/lib/virtual-classroom/native-provider";
 import { getClassroomRuntimeSnapshot } from "@/lib/virtual-classroom/server/runtime-snapshot";
 import { getStudioActivityById } from "@/lib/studio-activities/load";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
@@ -32,8 +32,7 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!reader) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
 
   try {
-    const nativeReady = classroomRealtimeNativeShellPilotEnabled() && classroomRealtimeNativeShellAuthorityReady();
-    const native = session.standaloneNativeRealtime === true || (Boolean(session.classId) && nativeReady);
+    const native = classroomSessionUsesNativeRealtime(session);
     let learnActivity;
     if (native) {
       // The native room commits Learn navigation to the durable snapshot.

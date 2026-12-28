@@ -28,7 +28,22 @@ const ACCESS_LINKS = [
   { href: "/login?portal=teacher", label: "Teacher sign in" },
 ] as const;
 
-export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
+export function SiteFooter({ compact = false, condensed = false }: { compact?: boolean; condensed?: boolean } = {}) {
+  if (compact && condensed) return <footer className="border-t border-[#d8e0df] bg-[#faf8f4] text-[#36566a]">
+    <div className="mx-auto max-w-[1320px] px-4 py-2 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-base font-bold text-[#142e42]"><span aria-hidden="true" className="rounded-md bg-[#226784] px-2 py-1 font-sans text-xs font-extrabold text-white">WKE</span>{SITE_NAME}</Link>
+        <AnalyticsPreferences light />
+      </div>
+      <details className="border-t border-[#d8e0df]">
+        <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold">Site links &amp; policies</summary>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {[{heading:"Site information",links:FOOTER_LINKS},{heading:"Teaching guides",links:GUIDE_LINKS},{heading:"Account access",links:ACCESS_LINKS}].map(group => <nav key={group.heading} aria-label={group.heading} className="grid content-start"><p className="text-xs font-bold uppercase">{group.heading}</p>{group.links.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#236580]">{link.label}</Link>)}</nav>)}
+        </div>
+      </details>
+      <p className="text-xs text-[#526876]">© {new Date().getFullYear()} {SITE_NAME}</p>
+    </div>
+  </footer>;
   if (compact) {
     return (
       <footer className="border-t border-[#d8e0df] bg-[#faf8f4] text-[#36566a]">

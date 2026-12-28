@@ -1,33 +1,36 @@
-import { ArrowRight, BookOpen, House, Pencil, Video, ClipboardCheck, Users, CalendarCheck } from "lucide-react";
+import { ArrowRight, BookOpen, House, Pencil, Video, ClipboardCheck, Users, CalendarCheck, Gamepad2, Clock, GraduationCap, LibraryBig, LayoutGrid, MonitorPlay } from "lucide-react";
 import Link from "next/link";
 import { LANGUAGE_LEARNING_STATISTICS } from "@/lib/marketing/language-learning-statistics";
 import { TEACHER_PLATFORM_FEATURES, TEACHER_PLATFORM_PATH } from "@/lib/marketing/teacher-platform";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
 import { TeacherProductTour } from "./TeacherProductTour";
-import { AdultContactForm } from "@/components/marketing/AdultContactForm";
+import { HomepageLeadDialog } from "./HomepageLeadDialog";
 
 const featureIcons = { library: BookOpen, create: Pencil, live: Video, homework: ClipboardCheck, classes: Users, attendance: CalendarCheck };
 const featureLabels = {
   library: ["Teaching library", "Ready-made materials"],
-  create: ["Activity creation", "Make it your own"],
+  create: ["Create activities", "Make it your own"],
   live: ["Live teaching", "Up to 3 students in Beta"],
   homework: ["Homework", "Assign and review"],
-  classes: ["Class management", "Students and results"],
+  classes: ["Manage classes", "Students and results"],
   attendance: ["Attendance", "Main virtual classroom"],
 };
 const shell = "mx-auto max-w-[1320px] px-4 sm:px-8";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#236580]";
 const textLink = `${focus} inline-flex min-h-11 items-center gap-1 rounded-sm font-bold text-[#205b78] underline-offset-4 hover:underline`;
+const tile = `${focus} group flex min-h-[64px] min-w-0 items-center gap-2 rounded-xl border border-[#d8e0df] bg-white/75 px-2 py-2 text-[#205b78] hover:bg-white sm:min-h-[72px] sm:gap-3 sm:px-3`;
+const icon = "flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e6eff2] text-[#2e6a83] sm:size-10";
 const resources = [
-  { href: "/resources/daily-routines", title: "Daily Routines ESL lesson plans" },
-  { href: "/articles/no-prep-english-games", title: "No-prep English games" },
-  { href: "/teach-english-online", title: "How to teach English online to kids" },
+  { href: "/resources/daily-routines", title: "Daily routines", full: "Daily Routines ESL lesson plans", Icon: Clock },
+  { href: "/articles/no-prep-english-games", title: "No-prep games", full: "No-prep English games", Icon: Gamepad2 },
+  { href: "/teach-english-online", title: "Teach English online", full: "How to teach English online to kids", Icon: MonitorPlay },
+  { href: "/resources/daily-routines#daily-routines-quiz", title: "Picture quiz", full: "Play the free Daily Routines picture quiz", Icon: LayoutGrid, id: "daily-routines-quiz" },
 ] as const;
 
 export function TeacherHomepage() {
   return (
     <div className="bg-[#f7f5f0] text-[#17354a]">
-      <section aria-labelledby="home-heading" className={`${shell} pt-5 pb-3 sm:pt-12 sm:pb-7`}>
+      <section aria-labelledby="home-heading" className={`${shell} pt-4 pb-2 sm:pt-10 sm:pb-6`}>
         <div className="grid items-center gap-3 sm:gap-6 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-12">
           <div className="min-w-0">
             <h1 id="home-heading" className="font-serif text-[clamp(2rem,4.6vw,4.125rem)] leading-[1.07] font-bold tracking-tight text-[#142e42] sm:max-w-[17ch]">
@@ -36,25 +39,17 @@ export function TeacherHomepage() {
             <p className="mt-3 max-w-[39ch] text-[clamp(1rem,1.6vw,1.25rem)] leading-6 text-[#385367] sm:mt-4 sm:leading-relaxed">
               Connect live lessons, easy prep and homework in one collaborative learning space.
             </p>
-            <div className="mt-4 flex flex-col items-start sm:mt-7 sm:gap-1">
+            <div className="mt-4 flex flex-col items-start gap-2 sm:mt-6">
               <TrackedMarketingLink
                 href="/teacher/signup"
                 event="teacher_signup_start"
                 eventProps={{ cta: "homepage_beta", userRole: "teacher" }}
-                className={`${focus} inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#226784] px-5 py-3 text-center text-base leading-snug font-bold text-white shadow-sm hover:bg-[#19536c] sm:w-auto sm:px-6`}
+                className={`${focus} inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#226784] px-4 py-3 text-center text-base leading-snug font-bold text-white shadow-sm hover:bg-[#19536c] sm:w-auto sm:px-6`}
               >
-                Create a free teacher account
+                <GraduationCap aria-hidden="true" size={20} className="shrink-0" />Create a free teacher account
               </TrackedMarketingLink>
-              <p className="mt-2 text-xs leading-snug font-semibold text-[#526876]">Free Teacher Beta · live groups up to 3 students</p>
-              <TrackedMarketingLink
-                href="/resources"
-                event="audience_teacher_click"
-                eventProps={{ cta: "homepage_resources", userRole: "teacher" }}
-                className={`${textLink} text-sm sm:text-base`}
-              >
-                Explore free resources <ArrowRight aria-hidden="true" size={16} />
-              </TrackedMarketingLink>
-              <AdultContactForm purpose="teacher_beta" placement="homepage" />
+              <p className="flex items-center gap-1.5 text-xs leading-snug font-semibold text-[#526876]"><Users size={15} aria-hidden="true" className="shrink-0" />Free Teacher Beta · live groups up to 3 students</p>
+              <HomepageLeadDialog />
             </div>
           </div>
           <div id="starter-activities" className="min-w-0 scroll-mt-4">
@@ -64,73 +59,64 @@ export function TeacherHomepage() {
       </section>
 
       <section aria-label="Student and parent access" className={`${shell} py-2 sm:py-3`}>
-        <div className="grid divide-y divide-[#d8e0df] border-y border-[#d8e0df] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <TrackedMarketingLink
-            href="/students"
-            event="audience_student_click"
-            eventProps={{ cta: "homepage_student", userRole: "student" }}
-            className={`${focus} group flex min-h-14 items-center gap-2 px-1 py-2 sm:min-h-[72px] sm:gap-3 sm:px-5 sm:py-3`}
+            href="/students" event="audience_student_click" eventProps={{ cta: "homepage_student", userRole: "student" }}
+            aria-label="Students: start learning" className={tile}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e6eff2] text-[#2e6a83] sm:size-12"><BookOpen size={23} aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><span className="block font-serif text-lg leading-tight font-bold sm:text-xl">Students: start learning</span><span className="mt-0.5 hidden text-sm leading-snug text-[#526876] sm:block">Practise English or join your class.</span></span>
-            <ArrowRight aria-hidden="true" size={20} className="shrink-0 text-[#246580] group-hover:translate-x-0.5 motion-reduce:transform-none" />
+            <span className={icon}><BookOpen size={21} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm leading-tight font-bold sm:text-lg">Students</span><span className="block text-xs leading-tight text-[#526876]">Start learning</span></span>
+            <ArrowRight aria-hidden="true" size={14} className="hidden shrink-0 sm:block" />
           </TrackedMarketingLink>
           <TrackedMarketingLink
-            href="/parents"
-            event="audience_parent_click"
-            eventProps={{ cta: "homepage_parent", userRole: "parent" }}
-            className={`${focus} group flex min-h-14 items-center gap-2 px-1 py-2 sm:min-h-[72px] sm:gap-3 sm:px-5 sm:py-3`}
+            href="/parents" event="audience_parent_click" eventProps={{ cta: "homepage_parent", userRole: "parent" }}
+            aria-label="Parents: find English classes" className={tile}
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e9ede3] text-[#4a7053] sm:size-12"><House size={23} aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><span className="block font-serif text-lg leading-tight font-bold sm:text-xl">Parents: find English classes</span><span className="mt-0.5 hidden text-sm leading-snug text-[#526876] sm:block">Explore teacher-guided learning.</span></span>
-            <ArrowRight aria-hidden="true" size={20} className="shrink-0 text-[#246580] group-hover:translate-x-0.5 motion-reduce:transform-none" />
+            <span className={`${icon} bg-[#e9ede3] text-[#4a7053]`}><House size={21} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm leading-tight font-bold sm:text-lg">Parents</span><span className="block text-xs leading-tight text-[#526876]">Find classes</span></span>
+            <ArrowRight aria-hidden="true" size={14} className="hidden shrink-0 sm:block" />
           </TrackedMarketingLink>
         </div>
       </section>
 
-      <section aria-labelledby="resources-heading" className={`${shell} pt-4 pb-7`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 id="resources-heading" className="font-serif text-xl font-bold sm:text-2xl">Free ESL lesson plans and classroom games</h2>
-          <Link href="/resources" className={`${textLink} text-sm`}>Browse all resources <ArrowRight aria-hidden="true" size={15} /></Link>
+      <section aria-labelledby="resources-heading" className={`${shell} pt-3 pb-4 sm:pb-6`}>
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-8">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+              <h2 id="resources-heading" aria-label="Free ESL lesson plans and classroom games" className="font-serif text-xl font-bold sm:text-2xl">Free ESL resources</h2>
+              <TrackedMarketingLink href="/resources" event="audience_teacher_click" eventProps={{ cta: "homepage_resources", userRole: "teacher" }} aria-label="Explore free resources" className={`${textLink} text-xs sm:text-sm`}>Browse all <ArrowRight aria-hidden="true" size={15} /></TrackedMarketingLink>
+            </div>
+            <ul className="grid grid-cols-2 gap-2">
+              {resources.map(resource => {
+                const { href, title, full, Icon } = resource;
+                return <li key={href} id={"id" in resource ? resource.id : undefined} className="scroll-mt-4"><Link href={href} aria-label={full} className={tile}><span className={icon}><Icon size={20} aria-hidden="true" /></span><span className="min-w-0 text-[13px] leading-tight font-bold sm:text-sm">{title}</span></Link></li>;
+              })}
+            </ul>
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+              <h2 id="platform-heading" className="font-serif text-xl font-bold sm:text-2xl">Your teaching toolkit</h2>
+              <Link href={TEACHER_PLATFORM_PATH} aria-label="See the complete English teaching workflow" className={`${textLink} text-xs sm:text-sm`}>See all <ArrowRight aria-hidden="true" size={15} /></Link>
+            </div>
+            <ul data-homepage-features className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {TEACHER_PLATFORM_FEATURES.map(feature => {
+                const Icon = featureIcons[feature.id];
+                const [title, note] = featureLabels[feature.id];
+                return <li key={feature.id}>
+                  <Link href={`${TEACHER_PLATFORM_PATH}#${feature.id}`} className={tile}>
+                    <span className={icon}><Icon size={20} aria-hidden="true" /></span>
+                    <span className="min-w-0 text-[13px] leading-tight font-bold sm:text-sm">{title}<span className="sr-only">: {note}</span></span>
+                  </Link>
+                </li>;
+              })}
+            </ul>
+            <Link href="/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary" className={`${textLink} text-xs sm:text-sm`}><LibraryBig aria-hidden="true" size={16} />Open the WKE Library</Link>
+          </div>
         </div>
-        <ul className="grid gap-x-5 sm:grid-cols-3">
-          {resources.map(({ href, title }) => (
-            <li key={href}><Link href={href} className={`${textLink} text-sm leading-snug`}>{title} <ArrowRight aria-hidden="true" size={15} className="shrink-0" /></Link></li>
-          ))}
-        </ul>
-        {/* Retain old inbound hash targets without loading the interactive quiz in the hero. */}
-        <div id="daily-routines-quiz" className="scroll-mt-4">
-          <Link
-            href="/resources/daily-routines#daily-routines-quiz"
-            className={`${textLink} text-sm`}
-          >
-            Play the free Daily Routines picture quiz <ArrowRight aria-hidden="true" size={15} />
-          </Link>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 border-t border-[#d8e0df] pt-2">
-          <Link href={TEACHER_PLATFORM_PATH} className={`${textLink} text-sm`}>See the complete English teaching workflow <ArrowRight aria-hidden="true" size={15} /></Link>
-          <Link href="/login?portal=teacher&next=%2Fteacher%2Factivity-builder%2Flibrary" className={`${textLink} text-sm`}>Open the WKE Library <ArrowRight aria-hidden="true" size={15} /></Link>
-        </div>
-
-        <details className="mt-2 border-t border-[#d8e0df] py-2">
-          <summary className={`${focus} min-h-11 cursor-pointer py-2 text-sm font-bold text-[#36566a]`}>More about the teaching platform</summary>
-          <h2 id="platform-heading" className="font-serif text-xl font-bold">More of your teaching day, in one place</h2>
-          <p className="mt-2 text-sm text-[#526876]">Prepare, teach, assign and review, with one connected teaching workflow.</p>
-          <ul data-homepage-features className="mt-3 grid gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
-            {TEACHER_PLATFORM_FEATURES.map(feature => {
-              const Icon = featureIcons[feature.id];
-              const [title, note] = featureLabels[feature.id];
-              return <li key={feature.id}>
-                <Link href={`${TEACHER_PLATFORM_PATH}#${feature.id}`} className={`${focus} flex min-h-12 items-center gap-2 rounded-sm py-2 text-[#205b78] hover:underline`}>
-                  <Icon size={18} aria-hidden="true" className="shrink-0" />
-                  <span><span className="block text-sm font-bold">{title}</span><span className="block text-xs text-[#526876]">{note}</span></span>
-                </Link>
-              </li>;
-            })}
-          </ul>
-          <section aria-labelledby="language-learning-heading" data-language-learning-statistics className="mt-5 border-t border-[#d8e0df] pt-4">
+        <details className="mt-2 border-t border-[#d8e0df]">
+          <summary className={`${focus} flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-[#36566a]`}><BookOpen size={17} aria-hidden="true" />Why language learning matters</summary>
+          <section aria-labelledby="language-learning-heading" data-language-learning-statistics className="pb-3">
             <h2 id="language-learning-heading" className="font-serif text-xl font-bold">Language skills reach beyond the classroom</h2>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#526876]">Help students build the curiosity and confidence to keep using languages throughout their lives.</p>
             <dl className="mt-3 grid gap-3 sm:grid-cols-3">
               {LANGUAGE_LEARNING_STATISTICS.map(stat => <div key={stat.title} className="rounded-xl border border-[#d8e0df] bg-white p-3">
                 <dt className="text-sm font-bold">{stat.title}</dt>

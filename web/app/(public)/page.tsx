@@ -85,7 +85,7 @@ export default async function LevelLandingPage({ searchParams }: { searchParams?
         <main>
           <TeacherHomepage />
         </main>
-        <SiteFooter compact />
+        <SiteFooter compact condensed />
       </div>
     </>
   );

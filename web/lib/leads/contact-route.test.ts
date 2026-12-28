@@ -57,6 +57,15 @@ describe("adult contact capture", () => {
     expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ purpose: "parent_classes", environment: "qa" }), expect.anything());
   });
 
+  it.each(["free_resources", "connect_students", "learn_english"])("records exact homepage purpose %s only with explicit adult consent", async purpose => {
+    fake.attribution.mockResolvedValue({ utmSource: "marketing_qa", referrerHost: null });
+    expect((await POST(request({ ...body, purpose }))).status).toBe(200);
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ purpose, placement: "homepage", environment: "qa" }), expect.anything());
+    for (const placement of ["resources", "resource_unlock", "families"]) {
+      expect((await POST(request({ ...body, purpose, placement }))).status).toBe(400);
+    }
+    expect(fake.upsert).toHaveBeenCalledTimes(1);
+  });
   it.each([
     { ...body, consent: false },
     { email: "x@y.test", purpose: "teacher_beta", placement: "homepage" },

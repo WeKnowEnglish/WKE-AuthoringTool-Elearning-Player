@@ -1,7 +1,7 @@
 import type { AdminLeadListing, LeadEnvironment } from "@/lib/data/admin-contact-leads";
 import Link from "next/link";
 
-const purposeLabels = { teacher_beta: "Teacher Beta", parent_classes: "English classes" } as const;
+const purposeLabels = { teacher_beta: "Teacher Beta", parent_classes: "English classes", free_resources: "Receive free resources", connect_students: "Connect with students", learn_english: "Learn English" } as const;
 const placementLabels = { homepage: "Homepage", resources: "Resources", resource_unlock: "Resource unlock", families: "Families" } as const;
 const environments: LeadEnvironment[] = ["production", "preview", "qa", "legacy"];
 function when(value: string) {

@@ -24,6 +24,7 @@ type TrackedLinkProps = {
   event: MarketingEventName;
   eventProps?: MarketingEventProps;
   className?: string;
+  "aria-label"?: string;
   children: React.ReactNode;
 };
 
@@ -32,12 +33,14 @@ export function TrackedMarketingLink({
   event,
   eventProps,
   className,
+  "aria-label": ariaLabel,
   children,
 }: TrackedLinkProps) {
   return (
     <a
       href={href}
       className={className}
+      aria-label={ariaLabel}
       onClick={() => trackMarketingEvent(event, eventProps)}
     >
       {children}

@@ -13,7 +13,7 @@ const adultContactSchema = z.object({
   placement: z.enum(CONTACT_PLACEMENTS),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
-}).strict().refine(value => value.purpose === "parent_classes" ? value.placement === "families" : value.placement !== "families");
+}).strict().refine(value => value.purpose === "parent_classes" ? value.placement === "families" : value.purpose === "teacher_beta" ? value.placement !== "families" : value.placement === "homepage");
 
 export function isSameOriginLead(request: Request): boolean {
   const origin = request.headers.get("origin");

@@ -7,8 +7,8 @@ for (const width of [320, 1440]) {
     await page.route("**/api/traffic/arrival", route => route.fulfill({ status: 204 }));
     await page.goto("/?view=homepage&utm_source=marketing_qa");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("An online ESL classroom built for teachers.");
-    await page.getByText("More about the teaching platform", { exact: true }).click();
-    await expect(page.getByRole("heading", { name: "More of your teaching day, in one place" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your teaching toolkit" })).toBeVisible();
+    await page.getByText("Why language learning matters", { exact: true }).click();
     await expect(page.getByRole("link", { name: "WeKnow English home" })).toBeVisible();
     const features = page.locator("[data-homepage-features]");
     await expect(features.getByRole("link")).toHaveCount(6);

@@ -16,13 +16,14 @@ describe("admin lead fixture", () => {
         environment: "production",
         listing: {
           ok: true,
-          adult: { ok: true, capped: false, rows: [{ email: "opted@example.test", purpose: "teacher_beta", placement: "homepage", source_group: "direct", consented_at: "2026-12-28T22:00:00Z" }] },
+          adult: { ok: true, capped: false, rows: [{ email: "opted@example.test", purpose: "teacher_beta", placement: "homepage", source_group: "direct", consented_at: "2026-12-28T22:00:00Z" }, ...(["free_resources", "connect_students", "learn_english"] as const).map(purpose => ({ email: "opted@example.test", purpose, placement: "homepage" as const, source_group: "direct", consented_at: "2026-12-28T22:00:00Z" }))] },
           resource: { ok: true, capped: false, rows: [{ email: "download@example.test", page: "/resources/*", source: "facebook", createdAt: "2026-12-28T22:00:00Z" }] },
         },
       })));
       const adult = container.querySelector("[aria-labelledby='adult-contacts-heading']")!;
       const unlock = container.querySelector("[aria-labelledby='resource-contacts-heading']")!;
       expect(adult.textContent).toContain("opted@example.test");
+      for (const label of ["Receive free resources", "Connect with students", "Learn English"]) expect(adult.textContent).toContain(label);
       expect(adult.textContent).not.toContain("download@example.test");
       expect(unlock.textContent).toContain("download@example.test");
       expect(unlock.textContent).toContain("not proof of completed downloads or consent to contact");

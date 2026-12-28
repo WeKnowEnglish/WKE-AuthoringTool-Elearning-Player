@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, ClipboardList, FileText, Library, MessageCircle, PencilLine, Plus, UserRoundPlus, UsersRound, Video } from "lucide-react";
 import { TeacherPanel } from "./TeacherWorkspaceUI";
 import { ClassWorkspaceLink } from "./ClassWorkspaceLink";
-import { DeskDate, DeskClassPicker } from "./TeachingDeskControls";
+import { DeskDate, DeskClassPicker, DeskDisclosure } from "./TeachingDeskControls";
 import { StartBetaLive } from "@/components/beta-live/StartBetaLive";
 import { VirtualClassroomClassPanel } from "@/components/teacher/VirtualClassroomClassPanel";
 import type { TeacherClassSummary } from "@/lib/data/teacher-classes";
@@ -73,9 +73,10 @@ export function TeachingDesk({ classes, classesFailed, homework, hasAssignedWork
             {chosen ? <ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"lesson")} className={styles.actionTile}><span className={styles.icon}><CalendarDays size={22} aria-hidden/></span>Plan lesson <ArrowRight size={16} aria-hidden/></ClassWorkspaceLink> : <Link href="/teacher/plan" className={styles.actionTile}><span className={styles.icon}><CalendarDays size={22} aria-hidden/></span>Plan lesson <ArrowRight size={16} aria-hidden/></Link>}
             <Link href="/teacher/beta/create" className={styles.actionTile}><span className={styles.icon}><PencilLine size={22} aria-hidden/></span>Create activity <ArrowRight size={16} aria-hidden/></Link>
             <Link href="/teacher/activity-builder/library" className={styles.actionTile}><span className={styles.icon}><Library size={22} aria-hidden/></span>Browse resources <ArrowRight size={16} aria-hidden/></Link>
+            {canLaunch ? <Link href={generalHref} className={[styles.actionTile, styles.mobileAction].join(" ")}><span className={styles.icon}><Video size={22} aria-hidden/></span>Open live room <ArrowRight size={16} aria-hidden/></Link> : <Link href="/teacher/students" className={[styles.actionTile, styles.mobileAction].join(" ")}><span className={styles.icon}><UsersRound size={22} aria-hidden/></span>Students & work <ArrowRight size={16} aria-hidden/></Link>}
           </div>
         </section>
-        <section aria-labelledby="desk-recent" className={styles.actions}>
+        <DeskDisclosure icon="assignments" title="Recent assignments" subtitle={workFailed || classesFailed ? "Unavailable" : homework.length ? String(homework.length) + " recent" : "No recent work"} order={3}><section aria-labelledby="desk-recent" className={styles.actions}>
           <div className={styles.sectionHeader}><h2 id="desk-recent">Recent assignments</h2><Link href="/teacher/students" className={styles.actionLink}>All classes <ArrowRight size={14} aria-hidden/></Link></div>
           <TeacherPanel className={styles.listPanel}>
             {workFailed || classesFailed ? <p role="status" className={styles.empty}>Recent assignments could not be loaded. <Link href="/teacher/classes" className={styles.actionLink}>Open classes</Link></p> : homework.length ? <ul className={styles.rows}>
@@ -86,14 +87,14 @@ export function TeachingDesk({ classes, classesFailed, homework, hasAssignedWork
               </li>)}
             </ul> : <div className={styles.empty}><p>No recent assignments yet. Preview an activity and assign it to a class when ready.</p><Link href="/teacher/activities" className={styles.actionLink}>My activities</Link> · <Link href="/teacher/activity-builder/library" className={styles.actionLink}>Find an activity</Link></div>}
           </TeacherPanel>
-        </section>
-        <section className={styles.guidance} id="first-lesson-guide" aria-label="Optional teaching guidance">
+        </section></DeskDisclosure>
+        <DeskDisclosure icon="help" title={needsSetup ? "First lesson & help" : "Teaching help"} order={6}><section className={styles.guidance} id="first-lesson-guide" aria-label="Optional teaching guidance">
           <div className={styles.guidanceLinks}><strong>{needsSetup ? "First time?" : "Teaching help"}</strong><Link href="/teacher/beta/sample-class"><PlayIcon/>Sample class</Link><Link href="/teacher/beta/first-lesson"><BookOpen size={17} aria-hidden/>First lesson guide</Link><Link href="/teacher/beta/feedback"><MessageCircle size={17} aria-hidden/>Give feedback</Link></div>
           {needsSetup ? <details><summary>Optional setup checklist</summary><ul><li><Link href="/teacher/classes/new" className={styles.actionLink}>Create a class</Link></li><li>{chosen ? <ClassWorkspaceLink classId={chosen.id} href={classHubTabHref(chosen.id,"students","roster")} className={styles.actionLink}>Invite students</ClassWorkspaceLink> : "Invite students after creating a class"}</li><li><Link href="/teacher/activity-builder/library" className={styles.actionLink}>Preview and assign an activity</Link></li></ul></details> : null}
-        </section>
+        </section></DeskDisclosure>
       </div>
       <div className={styles.column}>
-        <TeacherPanel className={styles.listPanel}>
+        <DeskDisclosure icon="classes" title="Your classes" subtitle={classesFailed ? "Unavailable" : String(active.length) + " active"} order={2}><TeacherPanel className={styles.listPanel}>
           <div className={styles.panelHeader}><h2>Your classes</h2><div className={styles.headerButtons}><Link href="/teacher/classes/new" className={workspace.primaryAction}><Plus size={16} aria-hidden/>New class</Link><Link href="/teacher/classes" className={styles.secondaryButton}>All classes</Link></div></div>
           {classesFailed ? <p role="status" className={styles.empty}>Could not load classes. <Link href="/teacher/classes" className={styles.actionLink}>Open Classes</Link></p> : active.length ? <ul className={styles.rows}>
             {active.slice(0,4).map(row => { const meeting = meetings.find(item=>item.classId===row.id); return <li className={styles.classRow} key={row.id}>
@@ -103,13 +104,13 @@ export function TeachingDesk({ classes, classesFailed, homework, hasAssignedWork
               <ClassWorkspaceLink classId={row.id} href={classHubTabHref(row.id,"overview")} className={styles.secondaryButton}>Open<span className="sr-only"> {row.title}</span></ClassWorkspaceLink>
             </li> })}
           </ul> : <p className={styles.empty}>{classes.length ? "No active classes. Open All classes to find archived work." : "Your classes will appear here after you create one."}</p>}
-        </TeacherPanel>
-        {schedule !== "restricted" ? <TeacherPanel className={styles.listPanel}>
+        </TeacherPanel></DeskDisclosure>
+        {schedule !== "restricted" ? <DeskDisclosure icon="calendar" title="Your teaching week" subtitle={schedule === "unavailable" ? "Unavailable" : String(meetings.length) + " upcoming"} order={4}><TeacherPanel className={styles.listPanel}>
           <div className={styles.panelHeader}><h2>Your teaching week</h2><Link href="/teacher/plan" className={styles.actionLink}>View schedule <ArrowRight size={14} aria-hidden/></Link></div>
           {schedule === "unavailable" ? <p role="status" className={styles.empty}>Schedule unavailable. Open Plan to check existing class times.</p> : meetings.length ? <><p className={styles.weekCaption}>Upcoming 7 days · times in each class time zone</p><ul className={styles.rows}>{meetings.slice(0,6).map(meeting=><li className={styles.meetingRow} key={`${meeting.kind}-${meeting.id}`}><CalendarDays size={19} aria-hidden className={styles.rowIcon}/><div className={styles.rowTitle}><strong>{byId.get(meeting.classId)?.title}</strong><small>{deskMeetingLabel(meeting)}{meeting.kind === "trial" ? " · Trial" : ""}</small></div><ClassWorkspaceLink classId={meeting.classId} href={classHubTabHref(meeting.classId,meeting.kind === "trial" ? "overview" : "schedule")} className={styles.actionLink}>Open <span className="sr-only">{byId.get(meeting.classId)?.title}</span><ArrowRight size={14} aria-hidden/></ClassWorkspaceLink></li>)}</ul>{meetings.length>6 ? <p className={styles.weekCaption}>Showing the next 6 meetings.</p> : null}</> : <p className={styles.empty}>No scheduled meetings in the next 7 days. Open Plan to set a class time.</p>}
           <div className={styles.panelFooter}><Link href="/teacher/availability" className={styles.actionLink}><CalendarDays size={18} aria-hidden/>Trial availability <ArrowRight size={15} aria-hidden/></Link></div>
-        </TeacherPanel> : null}
-        <TeacherPanel className={styles.resourcePanel}><h2>Print & offline</h2><p>Download editable lesson plans or discover simple classroom games.</p><div><Link href="/resources#teacher-lesson-plans" className={styles.actionLink}><BookOpen size={17} aria-hidden/>Lesson plans</Link><Link href="/articles/no-prep-english-games" className={styles.actionLink}><ClipboardList size={17} aria-hidden/>Classroom games</Link></div></TeacherPanel>
+        </TeacherPanel></DeskDisclosure> : null}
+        <DeskDisclosure icon="print" title="Print & offline" order={5}><TeacherPanel className={styles.resourcePanel}><h2>Print & offline</h2><p>Download editable lesson plans or discover simple classroom games.</p><div><Link href="/resources#teacher-lesson-plans" className={styles.actionLink}><BookOpen size={17} aria-hidden/>Lesson plans</Link><Link href="/articles/no-prep-english-games" className={styles.actionLink}><ClipboardList size={17} aria-hidden/>Classroom games</Link></div></TeacherPanel></DeskDisclosure>
       </div>
     </div>
   </div>;

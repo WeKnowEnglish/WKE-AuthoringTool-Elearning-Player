@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { BookOpen, CalendarDays, ChevronDown, ClipboardList, MessageCircle, UsersRound } from "lucide-react";
+import styles from "./TeachingDesk.module.css";
 const noSubscribe = () => () => {};
 const dateLabel = () => new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date());
 
@@ -15,4 +17,27 @@ export function DeskClassPicker({ classes, selectedId }: { classes: {id: string;
       {classes.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
     </select>
   </label>;
+}
+
+
+const disclosureIcons = { assignments: ClipboardList, classes: UsersRound, calendar: CalendarDays, print: BookOpen, help: MessageCircle };
+export function DeskDisclosure({ icon, title, subtitle, order, children }: {
+  icon: keyof typeof disclosureIcons;
+  title: string;
+  subtitle?: string;
+  order: number;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const Icon = disclosureIcons[icon];
+  return <div className={styles.disclosure} data-desk-disclosure data-open={open} style={{ order }}>
+    <button type="button" className={styles.disclosureToggle} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
+      <Icon size={18} aria-hidden/>
+      <span>{title}</span>
+      {subtitle ? <small>{subtitle}</small> : null}
+      <ChevronDown size={16} className={styles.disclosureChevron} aria-hidden/>
+    </button>
+    <div id={id} className={styles.disclosureBody}>{children}</div>
+  </div>;
 }

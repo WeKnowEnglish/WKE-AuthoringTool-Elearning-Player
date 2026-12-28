@@ -12,15 +12,33 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
       const desk=page.locator('[data-teaching-desk]');const nav=page.getByRole('navigation',{name:'Teacher workspace'});
       const open=async(query)=>{await page.goto(origin+'/teacher?'+query);await desk.waitFor();};
       const dims=()=>page.evaluate(()=>({root:[innerWidth,document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerHeight], content:[...document.querySelectorAll('[data-teacher-content],[data-teacher-workspace-scroll]')].map(el=>[el.clientWidth,el.scrollWidth])}));
+      const mobile=viewport.width<=620;
+      const reveal=async(label)=>{if(mobile){const toggle=desk.getByRole('button',{name:new RegExp('^'+label)});if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}};
       const noOverflow=async()=>{const d=await dims();assert.ok(d.root[1]<=d.root[0]+1,JSON.stringify(d));assert.ok(d.root[2]<=d.root[3]+1,JSON.stringify(d));for(const [c,s] of d.content)assert.ok(s<=c+1,JSON.stringify(d));};
       try{
         for(const role of ['beta','light','plus','admin']){
           await open('role='+role);await noOverflow();
+          assert.equal(await desk.locator('[data-desk-disclosure] button[aria-expanded=false]:visible').count(),mobile?(role==='beta'?4:5):0);
+          if(mobile){
+            const actions=desk.locator('section[aria-labelledby=desk-actions] a:visible');
+            assert.equal(await actions.count(),4);
+            const boxes=await Promise.all([0,1,2,3].map(i=>actions.nth(i).boundingBox()));
+            assert.ok(Math.abs(boxes[0].y-boxes[1].y)<1 && Math.abs(boxes[2].y-boxes[3].y)<1 && boxes[2].y>boxes[0].y,JSON.stringify(boxes));
+            assert.ok(boxes.every(box=>box.height>=44 && box.width>=44));
+            for(const selector of ['Recent assignments','Your classes','Print & offline','First lesson & help','Your teaching week']){
+              const toggle=desk.getByRole('button',{name:new RegExp('^'+selector)});
+              if(!await toggle.count())continue;
+              const id=await toggle.getAttribute('aria-controls');
+              assert.equal(await page.locator('[id='+JSON.stringify(id)+']').isVisible(),false);
+              await toggle.click();assert.equal(await page.locator('[id='+JSON.stringify(id)+']').isVisible(),true);
+              await toggle.click();assert.equal(await page.locator('[id='+JSON.stringify(id)+']').isVisible(),false);
+            }
+          }
           for(const label of ['Teach','Plan','Resources','Students'])await nav.getByRole('link',{name:label,exact:true}).waitFor();
           assert.equal(await nav.getByRole('link',{name:'Admin',exact:true}).count(),role==='admin'?1:0);
           const canHost=role==='plus'||role==='admin';
           assert.equal(await desk.getByRole('link',{name:'Open live room',exact:true}).count(),canHost||role==='beta'?1:0);
-          assert.equal(await desk.getByRole('heading',{name:'Your teaching week'}).count(),role==='beta'?0:1);
+          assert.equal(await desk.locator('h2').filter({hasText:'Your teaching week'}).count(),role==='beta'?0:1);
           if(canHost)await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).waitFor();
           if(role==='beta')await desk.getByRole('button',{name:'Start or resume class',exact:true}).waitFor();
           await nav.getByRole('button',{name:'More resources tools'}).click();
@@ -34,7 +52,7 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
           const planLink=choose.getByRole('link',{name:'Lessons English Explorers',exact:true});await planLink.click();
           await page.waitForURL(/tab=lesson/);await page.getByRole('link',{name:'Back',exact:true}).click();await page.getByRole('heading',{name:'Plan',exact:true}).waitFor();
           await nav.getByRole('link',{name:'Teach',exact:true}).click();await desk.waitFor();
-          await desk.getByRole('link',{name:'Finish assigning',exact:true}).click();await page.waitForURL(/view=homework/);await page.getByRole('link',{name:'Back',exact:true}).click();await desk.waitFor();
+          await reveal('Recent assignments');await desk.getByRole('link',{name:'Finish assigning',exact:true}).click();await page.waitForURL(/view=homework/);await page.getByRole('link',{name:'Back',exact:true}).click();await desk.waitFor();
           await noOverflow();
         }
         await open('role=plus&state=early');await desk.getByRole('button',{name:'Start class for students',exact:true}).waitFor();const pickerBounds=await desk.getByLabel("Today's lesson (optional)").boundingBox();assert.ok(pickerBounds.width>=128,JSON.stringify(pickerBounds));
@@ -42,14 +60,14 @@ for(const [name,engine,options] of engines.filter(([engine])=>!process.env.WKE_D
                 await page.getByRole('button',{name:'Settings',exact:true}).focus();await page.getByRole('button',{name:'Settings',exact:true}).press('Enter');
         await page.getByRole('group',{name:'Accent tint'}).getByRole('button',{name:'Blue',exact:true}).click();
         await page.getByRole('button',{name:'Settings',exact:true}).press('Escape');
-        if(viewport.width<700){const owner=page.locator('[data-teacher-workspace-scroll]');await owner.evaluate(e=>e.scrollTop=e.scrollHeight);await page.getByText('Print & offline',{exact:true}).waitFor();assert.equal(await owner.evaluate(e=>e.scrollTop>0),true);await owner.evaluate(e=>e.scrollTop=0);}
+        if(mobile){await reveal('Print & offline');const more=desk.getByRole('link',{name:'Classroom games'});await more.scrollIntoViewIfNeeded();await more.waitFor();await reveal('Print & offline');const owner=page.locator('[data-teacher-workspace-scroll]');await owner.evaluate(e=>e.scrollTop=0);}
         await page.screenshot({path:'../output/teacher-workspace-qa/teaching-desk-'+name+'-'+viewport.width+'.png',fullPage:false});
         await open('role=plus&state=none');await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).click();await page.getByRole('alertdialog').waitFor();
         assert.equal((await page.evaluate(()=>window.__fixtureCalls)).filter(c=>c.method==='POST').length,0);
         await page.getByRole('alertdialog').getByRole('button',{name:'Cancel'}).click();
         await open('role=plus&noClasses=1');await desk.getByRole('link',{name:'Create class',exact:true}).waitFor();assert.equal(await desk.getByRole('button',{name:'Start unscheduled class',exact:true}).count(),0);
-        await open('role=plus&archived=1');await desk.getByText('No active classes. Open All classes to find archived work.').waitFor();
-        await open('role=plus&schedule=error&workFailed=1&classesFailed=1');await desk.getByText('Recent assignments could not be loaded.',{exact:false}).waitFor();assert.equal(await desk.getByText('No scheduled meetings in the next 7 days.',{exact:false}).count(),0);
+        await open('role=plus&archived=1');await reveal('Your classes');await desk.getByText('No active classes. Open All classes to find archived work.').waitFor();
+        await open('role=plus&schedule=error&workFailed=1&classesFailed=1');await reveal('Recent assignments');await desk.getByText('Recent assignments could not be loaded.',{exact:false}).waitFor();assert.equal(await desk.getByText('No scheduled meetings in the next 7 days.',{exact:false}).count(),0);
         assert.equal(errors.length,0,errors.join('\n'));
         console.log(name+' '+viewport.width+'px: all four roles, route inventory, back from Plan/Students, launch states, empty/archive/error, no overflow.');
       }catch(error){console.error(name,viewport,page.url(),(await page.locator('body').innerText()).slice(0,2000));throw error;}

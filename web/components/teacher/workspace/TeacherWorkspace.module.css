@@ -1,7 +1,8 @@
 .frame {
-  --workspace-rail: #203e4b;
-  --workspace-rail-active: #167d80;
-  --workspace-accent: #147b7c;
+  --workspace-rail: color-mix(in srgb, var(--teacher-primary-btn, #047857) 34%, #172a3b);
+  --workspace-rail-active: var(--teacher-primary-btn, #047857);
+  --workspace-accent: var(--teacher-accent, #047857);
+  --workspace-rail-fg: var(--teacher-primary-btn-fg, #ecfdf5);
   display: flex; flex-direction: column; min-height: 100dvh; min-width: 0;
   background: var(--teacher-bg, #faf8f5); color: var(--teacher-fg, #142d45);
 }
@@ -12,23 +13,24 @@
 .account { display: flex; align-items: center; }
 .body { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .sidebar { width: 220px; flex-shrink: 0; padding: 24px 12px;
-  background: var(--workspace-rail); color: #edf5f5; box-shadow: inset -1px 0 #ffffff16; }
+  background: var(--workspace-rail); color: var(--workspace-rail-fg); box-shadow: inset -1px 0 #ffffff16; }
 .navigation { display: grid; align-content: start; gap: 8px; }
 .navigation a, .navigation button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px;
   padding: 10px 14px; border-radius: 9px; color: inherit; font-size: 14px; font-weight: 600; text-decoration: none;
   text-align: left; border: 1px solid transparent; background: transparent; cursor: pointer; }
 .navigation button > span:last-child { margin-left: auto; }
 .navigation a:hover, .navigation button:hover { background: #ffffff12; }
-.navigation a[aria-current="page"], .navigation button[data-active] { background: var(--workspace-rail-active); color: white;
+.navigation a[aria-current="page"], .navigation button[data-active] { background: var(--workspace-rail-active); color: var(--workspace-rail-fg);
   border-color: #ffffff22; box-shadow: inset 0 1px #ffffff15, 0 1px 3px #0002; }
 .navigationChildren { padding: 4px 0 6px 20px; }
 .navigationChildren a { font-size: 13px; min-height: 40px; }
 .content { flex: 1; min-width: 0; padding: clamp(16px, 2.5vw, 36px); }
 .content:focus { outline: none; }
 .mobileNavigation { display: none; }
-.skip { position: fixed; top: -80px; left: 12px; z-index: 250; background: white; color: #142d45; padding: 12px; }
+.skip { position: fixed; top: -80px; left: 12px; z-index: 250; background: var(--teacher-elevated); color: var(--teacher-fg); padding: 12px; }
 .skip:focus { top: 8px; }
-.frame :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid #39a6a6; outline-offset: 3px; }
+.frame :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid var(--teacher-accent-border); outline-offset: 3px; }
+.sidebar :is(a, button, summary):focus-visible, .mobileNavigation :is(a, button, summary):focus-visible { outline-color: var(--teacher-accent-soft); }
 .pageHeader { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 16px; padding: 0 0 20px; }
 .pageHeader h1 { font-size: clamp(24px, 2.5vw, 34px); font-weight: 750; letter-spacing: -.035em; line-height: 1.2; overflow-wrap: anywhere; }
 .eyebrow { font-size: 13px; margin-bottom: 10px; color: var(--teacher-muted); }
@@ -46,20 +48,20 @@
 .sectionLinks a, .sectionLinks button { min-height: 44px; display: inline-flex; align-items: center; padding: 10px 14px;
   color: var(--teacher-muted); text-decoration: none; font-weight: 600; font-size: 14px; border-bottom: 3px solid transparent; }
 .sectionLinks button { cursor: pointer; background: transparent; }
-.sectionLinks a[aria-current="page"], .sectionLinks button[aria-pressed="true"] { color: var(--teacher-fg); border-bottom-color: var(--workspace-accent, #147b7c);
-  background: color-mix(in srgb, var(--teacher-elevated) 85%, #75c6c0); border-radius: 8px 8px 0 0; }
+.sectionLinks a[aria-current="page"], .sectionLinks button[aria-pressed="true"] { color: var(--teacher-fg); border-bottom-color: var(--workspace-accent);
+  background: var(--teacher-selected-bg); border-radius: 8px 8px 0 0; }
 .frame[data-focused-workspace] { height: 100dvh; min-height: 0; overflow: hidden; }
 .frame[data-focused-workspace] .sidebar { display: none; }
 .frame[data-focused-workspace] .body { flex-direction: column; }
 .frame[data-focused-workspace] .mobileNavigation { display: block; }
 .frame[data-focused-workspace] .content { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.mobileNavigation details { padding: 8px 16px; background: var(--workspace-rail); color: #edf5f5; }
+.mobileNavigation details { padding: 8px 16px; background: var(--workspace-rail); color: var(--workspace-rail-fg); }
 .mobileNavigation summary { cursor: pointer; min-height: 36px; align-content: center; font-weight: 600; }
 .mobileNavigation details[open] { max-height: min(65dvh, 500px); overflow-y: auto; }
 .primaryAction { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
-  border: 1px solid #126669; border-radius: 9px; padding: 10px 18px; background: #147b7c; color: #fff;
+  border: 1px solid var(--teacher-accent-border); border-radius: 9px; padding: 10px 18px; background: var(--teacher-primary-btn); color: var(--teacher-primary-btn-fg);
   font-size: 14px; font-weight: 650; text-decoration: none; box-shadow: inset 0 1px #ffffff20, 0 1px 2px #142d4512; }
-.primaryAction:hover { background: #126669; }
+.primaryAction:hover { background: color-mix(in srgb, var(--teacher-primary-btn) 88%, #000); }
 .primaryAction:disabled { opacity: .55; cursor: wait; }
 .surface { min-width: 0; }
 /* Adapter for existing feature markup. Status/danger colors and student previews are excluded. */
@@ -67,7 +69,7 @@
   border-radius: 14px; background: var(--teacher-elevated); border-color: var(--teacher-border);
 }
 .surface :is(button, a)[class~="bg-neutral-900"]:not([data-student-surface], [data-student-surface] *) {
-  background: #147b7c; border-radius: 9px; color: #fff; min-height: 44px;
+  background: var(--teacher-primary-btn); border-radius: 9px; color: var(--teacher-primary-btn-fg); min-height: 44px;
 }
 .surface h1 { letter-spacing: -.035em; }
 .surface :is(input:not([type="checkbox"], [type="radio"]), select):not([data-student-surface], [data-student-surface] *) { min-height: 42px; border-radius: 8px; }

@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Unrelated homepage journeys run after the optional interest prompt has been dismissed.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem("wke:homepage-lead-prompt:v1", "shown")); });
-
 async function isolate(page: Page, origin: string) {
   const conversionEvents: string[] = [];
   await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());

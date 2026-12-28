@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { BookOpen, Users, Video, GraduationCap, X, Check, ArrowRight } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { BookOpen, Users, Video, GraduationCap, X, Check, ArrowRight, ChevronUp, Mail } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HOMEPAGE_LEAD_PROMPT_DELAY_MS, homepageLeadPromptSession } from "@/lib/leads/homepage-prompt-session";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import type { ContactPurpose } from "@/lib/leads/contact-purpose";
 
@@ -21,10 +20,10 @@ export function HomepageLeadDialog() {
   const id = useId();
   const hydrated = useClientHydrated();
   const dialog = useRef<HTMLDialogElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-  const prompt = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const restoreTrigger = useRef(false);
   const pathname = usePathname();
-  const [promptVisible, setPromptVisible] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const close = useRef<HTMLButtonElement>(null);
   const statusElement = useRef<HTMLHeadingElement>(null);
   const pending = useRef(false);
@@ -35,53 +34,31 @@ export function HomepageLeadDialog() {
     if (status === "success" && dialog.current?.open) statusElement.current?.focus();
   }, [status]);
 
-  useEffect(() => {
-    if (!hydrated || pathname !== "/" || homepageLeadPromptSession.hasShown()) return;
-    const timeout = window.setTimeout(() => {
-      // A routing transition can start before React unmounts the home page.
-      if (window.location.pathname !== "/" || !homepageLeadPromptSession.claim()) return;
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && active !== document.body) previousFocus.current = active;
-      setPromptVisible(true);
-    }, HOMEPAGE_LEAD_PROMPT_DELAY_MS);
-    return () => window.clearTimeout(timeout);
-  }, [hydrated, pathname]);
+  useLayoutEffect(() => {
+    if (!dialogOpen && restoreTrigger.current) {
+      restoreTrigger.current = false;
+      if (pathname === "/") trigger.current?.focus({ preventScroll: true });
+    }
+  }, [dialogOpen, pathname]);
 
-  function restoreFocus() {
-    const previous = previousFocus.current;
-    const target = previous?.isConnected && !prompt.current?.contains(previous) && !dialog.current?.contains(previous)
-      ? previous : document.querySelector<HTMLElement>("#home-heading");
-    target?.focus({ preventScroll: true });
-    previousFocus.current = null;
-  }
-
-  function dismissPrompt() {
-    const ownsFocus = prompt.current?.contains(document.activeElement);
-    setPromptVisible(false);
-    // Pointer dismissal must not take focus away from an unrelated control.
-    if (ownsFocus) restoreFocus();
-  }
-
-  function open(selected: ContactPurpose) {
+  function open() {
     const modal = dialog.current;
-    if (!modal || modal.open) return;
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body && !prompt.current?.contains(active)) previousFocus.current = active;
-    setPurpose(selected);
-    setPromptVisible(false);
+    if (!hydrated || !modal || modal.open) return;
     modal.showModal();
+    setDialogOpen(true);
     close.current?.focus();
   }
 
   function onClose() {
-    // Erase unsent personal information and return focus to the home page.
+    // Keep the invitation available, while discarding unsent personal data.
     dialog.current?.querySelector("form")?.reset();
     if (!pending.current) {
       setPurpose("");
       setStatus("idle");
       setMessage("");
     }
-    restoreFocus();
+    restoreTrigger.current = true;
+    setDialogOpen(false);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -123,16 +100,10 @@ export function HomepageLeadDialog() {
   }
 
   return <>
-    {promptVisible && pathname === "/" && <aside ref={prompt} aria-label="Find your next step" onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); dismissPrompt(); } }} className="fixed inset-x-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[27rem] rounded-2xl border border-[#b9cdd5] bg-[#faf8f4] p-3 text-[#17354a] shadow-[0_8px_30px_#17354a30] sm:right-5 sm:left-auto sm:mx-0">
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <h2 className="font-serif text-lg leading-tight font-bold sm:text-xl">Find your next step.</h2>
-        <button type="button" onClick={dismissPrompt} aria-label="Not now, dismiss interest prompt" className={`${focus} inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full bg-white px-2.5 text-xs font-bold text-[#205b78] hover:bg-[#e5eef2]`}>Not now <X size={18} aria-hidden="true" /></button>
-      </div>
-      <p className="sr-only" role="status">Optional interest prompt. Choose an interest or dismiss it to keep browsing.</p>
-      <div className="grid grid-cols-2 gap-2">
-        {interests.map(({ purpose: value, label, Icon }) => <button key={value} type="button" onClick={() => open(value)} className={`${focus} flex min-h-12 min-w-0 items-center gap-2 rounded-lg border border-[#d2e0e4] bg-white px-2 py-1.5 text-left text-[13px] leading-tight font-bold text-[#205b78] hover:bg-[#e1eef4]`}><Icon size={19} className="shrink-0" aria-hidden="true" /><span>{label}</span></button>)}
-      </div>
-    </aside>}
+    {pathname === "/" && <button ref={trigger} hidden={dialogOpen} type="button" disabled={!hydrated} aria-haspopup="dialog" aria-controls={id} onClick={open}
+      className={`${focus} fixed right-[max(.75rem,env(safe-area-inset-right))] bottom-[env(safe-area-inset-bottom)] z-30 inline-flex min-h-12 max-w-[calc(100%_-_1.5rem)] items-center justify-center gap-2 rounded-t-xl border border-b-0 border-[#1b536d] bg-[#226784] px-4 py-2.5 text-sm leading-snug font-bold text-white shadow-[0_-2px_14px_#17354a26] hover:bg-[#19536c] disabled:opacity-60 sm:right-6 sm:px-5`}>
+      <Mail size={19} aria-hidden="true" className="shrink-0" /> <span>Get free resources &amp; more</span> <ChevronUp size={18} aria-hidden="true" className="shrink-0" />
+    </button>}
     <dialog id={id} ref={dialog} onClose={onClose} aria-labelledby={`${id}-title`}
       className="m-auto max-h-[calc(100dvh_-_1rem)] w-[calc(100%_-_1rem)] max-w-[34rem] overflow-y-auto overscroll-contain rounded-2xl border border-[#d4e2e6] bg-[#faf8f4] p-0 text-[#17354a] shadow-2xl backdrop:bg-[#142e42]/55">
       <div className="p-4 sm:p-6">

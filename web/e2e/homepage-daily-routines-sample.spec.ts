@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Unrelated homepage journeys run after the optional interest prompt has been dismissed.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem("wke:homepage-lead-prompt:v1", "shown")); });
-
 const cards = [
   { clue: "A child sits up in bed, stretching and yawning.", answer: "I wake up." },
   { clue: "A child holds a toothbrush to his mouth and carries a cup.", answer: "I brush my teeth." },

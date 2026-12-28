@@ -80,7 +80,7 @@ export default async function LevelLandingPage({ searchParams }: { searchParams?
         }}
       />
       <HomepageAnalytics />
-      <div className="min-h-dvh bg-[#f7f5f0] text-[#17354a]">
+      <div className="min-h-dvh bg-[#f7f5f0] pb-[calc(4rem_+_env(safe-area-inset-bottom))] text-[#17354a]">
         <LandingHeader compact />
         <main>
           <TeacherHomepage />

@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, House } from "lucide-react";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { TrackedMarketingLink } from "@/components/landing/HomepageAnalytics";
+import { AdultContactForm } from "@/components/marketing/AdultContactForm";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
 
@@ -57,6 +58,7 @@ export default function ParentsLandingPage() {
                 >Create a parent account</TrackedMarketingLink>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-[#526876]">Browse teachers before signing in. Your child doesn’t need a student account to request a first trial.</p>
+              <AdultContactForm purpose="parent_classes" placement="families" />
             </div>
             <figure className="min-w-0 rounded-2xl border border-[#d4dedd] bg-white p-2 sm:p-3">
               <div className="relative aspect-video overflow-hidden rounded-xl bg-[#e7eceb] sm:aspect-[16/10]">

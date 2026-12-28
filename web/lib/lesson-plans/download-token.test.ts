@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createHmac } from "node:crypto";
 import {
   createResourceDownloadToken,
   verifyResourceDownloadToken,
@@ -21,6 +22,19 @@ describe("resource download token", () => {
     const token = createResourceDownloadToken("a@b.com");
     const payload = verifyResourceDownloadToken(`${token}x`);
     expect(payload).toBeNull();
+  });
+  it("uses opaque authenticated ciphertext and preserves legacy signed links", () => {
+    const email = "teacher@example.test";
+    const token = createResourceDownloadToken(email);
+    expect(token.startsWith("v2.")).toBe(true);
+    expect(token).not.toContain(email);
+    const parts = token.split(".");
+    expect(parts.slice(1).some(part => Buffer.from(part, "base64url").toString("utf8").includes(email))).toBe(false);
+    expect(createResourceDownloadToken(email)).not.toBe(token);
+    const payload = Buffer.from(JSON.stringify({ email, bundleId: "mini-series-library", expiresAt: Date.now() + 1000 })).toString("base64url");
+    const key = process.env.RESOURCE_DOWNLOAD_SECRET?.trim() ? `resource-download:${process.env.RESOURCE_DOWNLOAD_SECRET.trim()}` : "resource-download:dev-only-secret";
+    const signature = createHmac("sha256", key).update(payload).digest("base64url");
+    expect(verifyResourceDownloadToken(`${payload}.${signature}`)?.email).toBe(email);
   });
 });
 

@@ -8,6 +8,7 @@ export function AdminSubnav({
     | "history"
     | "requests"
     | "traffic"
+    | "leads"
     | "teachers"
     | "communications"
     | "students"
@@ -21,6 +22,7 @@ export function AdminSubnav({
     { id: "history" as const, href: "/teacher/admin/history", label: "History" },
     { id: "requests" as const, href: "/teacher/admin/requests", label: "Requests" },
     { id: "traffic" as const, href: "/teacher/admin/traffic", label: "Traffic" },
+    { id: "leads" as const, href: "/teacher/admin/leads", label: "Leads" },
     { id: "teachers" as const, href: "/teacher/admin/teachers", label: "Teachers" },
     {
       id: "communications" as const,

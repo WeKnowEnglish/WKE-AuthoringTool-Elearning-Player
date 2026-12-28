@@ -4,6 +4,7 @@ import { LANGUAGE_LEARNING_STATISTICS } from "@/lib/marketing/language-learning-
 import { TEACHER_PLATFORM_FEATURES, TEACHER_PLATFORM_PATH } from "@/lib/marketing/teacher-platform";
 import { TrackedMarketingLink } from "./HomepageAnalytics";
 import { TeacherProductTour } from "./TeacherProductTour";
+import { AdultContactForm } from "@/components/marketing/AdultContactForm";
 
 const featureIcons = { library: BookOpen, create: Pencil, live: Video, homework: ClipboardCheck, classes: Users, attendance: CalendarCheck };
 const featureLabels = {
@@ -53,6 +54,7 @@ export function TeacherHomepage() {
               >
                 Explore free resources <ArrowRight aria-hidden="true" size={16} />
               </TrackedMarketingLink>
+              <AdultContactForm purpose="teacher_beta" placement="homepage" />
             </div>
           </div>
           <div id="starter-activities" className="min-w-0 scroll-mt-4">

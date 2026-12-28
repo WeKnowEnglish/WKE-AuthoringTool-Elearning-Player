@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({record:vi.fn().mockResolvedValue(undefined), conversion:vi.fn().mockResolvedValue(undefined), lead:vi.fn().mockResolvedValue({stored:true}), resolve:vi.fn()}));
+const mock = vi.hoisted(() => ({record:vi.fn().mockResolvedValue(undefined), conversion:vi.fn().mockResolvedValue(undefined), lead:vi.fn().mockResolvedValue({stored:true}), contact:vi.fn().mockResolvedValue({ok:true}), resolve:vi.fn()}));
 vi.mock("@/lib/lesson-plans/record-download-event",()=>({recordResourceDownloadEvent:mock.record}));
 vi.mock("@/lib/traffic/record-conversion",()=>({conversionContext:async()=>null,recordConversion:mock.conversion}));
 vi.mock("@/lib/traffic/read-attribution",()=>({readTrafficAttribution:async()=>null}));
 vi.mock("@/lib/lesson-plans/resolve-mini-series-download",()=>({resolveMiniSeriesDownload:mock.resolve}));
 vi.mock("@/lib/lesson-plans/record-download-lead",()=>({recordResourceDownloadLead:mock.lead}));
+vi.mock("@/lib/leads/record-adult-contact",()=>({captureAdultContactLead:mock.contact}));
 import { GET, HEAD } from "@/app/api/resources/mini-series/download/route";
 import { POST } from "@/app/api/resources/mini-series/request/route";
 import { createResourceDownloadToken } from "./download-token";
@@ -35,6 +36,16 @@ describe("gated resource tracking", () => {
     expect(success.status).toBe(200);
     expect((await success.json()).token).toBeTruthy();
     expect(mock.conversion).toHaveBeenCalledWith("download_unlock_succeeded",null);
+    expect(mock.contact).not.toHaveBeenCalled();
     expect(mock.record).not.toHaveBeenCalled();
+  });
+  it("keeps optional contact consent separate and does not block downloads if it fails",async()=>{
+    mock.contact.mockResolvedValueOnce({ok:false,status:503});
+    const input = {email:"teacher@example.test",contactConsent:true,sourcePage:"/resources/daily-routines"};
+    const response = await POST(new Request("https://preview.weknowenglish.online/api/resources/mini-series/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)}));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({contactSaved:false,token:expect.any(String)});
+    expect(mock.lead).toHaveBeenCalledWith(expect.objectContaining({email:input.email,environment:"preview"}));
+    expect(mock.contact).toHaveBeenCalledWith(expect.any(Request),{email:input.email,purpose:"teacher_beta",placement:"resource_unlock",consent:true});
   });
 });

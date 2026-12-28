@@ -56,6 +56,10 @@ export default async function TeacherAdminHubPage() {
           </p>
           <p className="mt-2 text-lg font-bold text-neutral-900">Where visits start</p>
         </Link>
+        <Link href="/teacher/admin/leads" className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm hover:border-neutral-400">
+          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Contact leads</p>
+          <p className="mt-2 text-lg font-bold text-neutral-900">Adult contact requests &amp; unlocks</p>
+        </Link>
         <Link
           href="/teacher/admin/teachers"
           className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm hover:border-neutral-400"

@@ -8,6 +8,7 @@ import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
 import { trackMarketingEvent } from "@/lib/seo/marketing-events";
 import { MINI_SERIES_LIBRARY, MINI_SERIES_PACKS } from "@/lib/lesson-plans/mini-series-manifest";
+import { contactLabels } from "@/lib/leads/contact-purpose";
 
 const STORAGE_KEY = "wke:mini-series-download-access:v2";
 type Access = { token: string; expiresAt: number };
@@ -16,6 +17,8 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
   const companions = TEACHER_COMPANIONS.filter(pack => !companionSlug || pack.slug === companionSlug);
   const hydrated = useClientHydrated();
   const [email, setEmail] = useState("");
+  const [contactConsent, setContactConsent] = useState(false);
+  const [contactStatus, setContactStatus] = useState<"saved" | "failed" | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -45,10 +48,13 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
   async function unlock(event: React.FormEvent) {
     event.preventDefault(); trackTeacherConversion("download_unlock_submitted"); setLoading(true); setError("");
     try {
-      const response = await fetch("/api/resources/mini-series/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, sourcePage }) });
-      const data = await response.json() as { token?: string; expiresAt?: number; error?: string };
+      const response = await fetch("/api/resources/mini-series/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, sourcePage, ...(contactConsent ? { contactConsent: true } : {}) }) });
+      const data = await response.json() as { token?: string; expiresAt?: number; error?: string; contactSaved?: boolean };
       if (!response.ok || !data.token || !data.expiresAt) { setError(data.error ?? "Could not unlock downloads. Please try again."); return; }
       const next = { token: data.token, expiresAt: data.expiresAt };
+      setContactStatus(contactConsent ? (data.contactSaved ? "saved" : "failed") : null);
+      setContactConsent(false);
+      setEmail("");
       setAccess(next);
       try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Downloads still work without storage. */ }
       trackMarketingEvent("resource_download_unlock", { cta: "mini_series_library", landingPage: sourcePage, userRole: "teacher" });
@@ -69,8 +75,12 @@ export function LessonPlanDownloadGate({ sourcePage = MINI_SERIES_LIBRARY.source
       <label htmlFor="mini-series-email" className="block text-sm font-extrabold">Email address</label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row"><input id="mini-series-email" type="email" autoComplete="email" disabled={!hydrated || loading} required value={email} onChange={event => setEmail(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base" /><button disabled={!hydrated || loading} type="submit" className="min-h-11 rounded-lg bg-teal-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{loading ? "Unlocking…" : "Unlock free downloads"}</button></div>
       {error && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{error}</p>}
-      <p className="mt-3 text-xs text-slate-600">Your email is used to unlock these resources. <a href="/privacy" className="underline">Privacy policy</a>.</p>
-    </form> : <div role="status" className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-bold text-teal-950">Downloads unlocked. Choose slides, an editable Word file, a printable PDF, or the full ZIP.</div>}
+      <p className="mt-3 text-xs text-slate-600">Use an adult teacher or parent email address to unlock these resources. This is not a contact or mailing-list opt-in. <a href="/privacy" className="underline">Privacy policy</a>.</p>
+      <label className="mt-3 flex min-h-11 items-start gap-2 text-sm text-slate-700"><input type="checkbox" checked={contactConsent} onChange={event => setContactConsent(event.target.checked)} disabled={!hydrated || loading} className="mt-1 size-5 shrink-0 accent-teal-800" /><span>Optional: {contactLabels.teacher_beta.consent}</span></label>
+    </form> : <div role="status" className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-bold text-teal-950">Downloads unlocked. Choose slides, an editable Word file, a printable PDF, or the full ZIP.
+      {contactStatus === "saved" && <p className="mt-2 font-medium">Your separate contact request was saved.</p>}
+      {contactStatus === "failed" && <p className="mt-2 font-medium">Your download is ready, but the optional contact request could not be saved. You can <Link href="/" className="underline">request a reply from the homepage</Link>.</p>}
+    </div>}
     {catalog !== "mini-series" && <div className={`mt-6 grid gap-5 ${companions.length > 1 ? "sm:grid-cols-2" : ""}`}>{companions.map(pack => <article key={pack.slug} id={`companion-${pack.slug}`} className="min-w-0 rounded-2xl border border-violet-200 bg-white p-5">
       <p className="text-xs font-extrabold uppercase tracking-wide text-violet-700">{pack.cefr ?? "A1"} classroom pack</p>
       <h3 className="mt-2 text-xl font-extrabold">{pack.title}</h3>

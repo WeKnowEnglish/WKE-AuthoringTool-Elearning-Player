@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Download, FileText, PencilLine } from "lucide-react";
 import { MarketingPageShell } from "@/components/marketing/MarketingPageShell";
 import { LessonPlanDownloadGate } from "@/components/marketing/LessonPlanDownloadGate";
+import { AdultContactForm } from "@/components/marketing/AdultContactForm";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
 import { SEASONAL_HUB_PATH, WINTER_SCIENCE_PATH } from "@/lib/lesson-plans/seasonal-printables";
 import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
@@ -43,6 +44,7 @@ export default function ResourcesPage() {
         <li><Link href="/easy-readers/where-is-milo">Where Is Milo?</Link> — an illustrated mystery for beginner English learners.</li>
       </ul>
     </aside>
+    <AdultContactForm purpose="teacher_beta" placement="resources" />
     <LessonPlanDownloadGate sourcePage="/resources" catalog="mini-series" />
     <aside className="mt-8 rounded-2xl border border-violet-200 bg-violet-50 p-6"><h2 className="!mt-0">Need a quick classroom idea?</h2><p>Try a game from our no-prep and low-prep collection, or explore more teaching articles.</p><Link href="/articles/no-prep-english-games">Find a classroom game →</Link><span className="mx-3">·</span><Link href="/articles">Browse articles</Link></aside>
     <div className="mt-8"><h2>Bring the practice into your class</h2><p>Choose a related activity in the WKE Library, invite students, and assign practice through Teacher Beta. See how these resources connect to <Link href="/english-teaching-platform">live teaching, activity creation and class management</Link>.</p><Link href="/teacher/signup">Explore teacher Beta →</Link></div>

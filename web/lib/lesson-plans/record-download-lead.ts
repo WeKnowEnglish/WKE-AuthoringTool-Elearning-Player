@@ -10,6 +10,7 @@ export type RecordResourceDownloadLeadInput = {
   bundleId?: string;
   userAgent?: string | null;
   attribution?: TrafficAttribution | null;
+  environment?: "production" | "preview" | "qa";
 };
 
 export async function recordResourceDownloadLead(
@@ -18,9 +19,6 @@ export async function recordResourceDownloadLead(
   const email = input.email.trim().toLowerCase();
   const client = createServiceRoleSupabase();
   if (!client) {
-    if (process.env.NODE_ENV === "development") {
-      console.info("[resource-download-lead]", email, input.sourcePage);
-    }
     return { stored: false };
   }
 
@@ -30,17 +28,24 @@ export async function recordResourceDownloadLead(
     source_page: input.sourcePage,
     user_agent: input.userAgent?.slice(0, 512) ?? null,
   };
-  let { error } = await client.from("resource_download_leads").insert({
+  const fields = {
     ...base,
     ...attributionDbFields(input.attribution ?? null),
-  });
+  };
+  let { error } = await client.from("resource_download_leads").insert({
+    ...fields,
+    ...(input.environment ? { environment: input.environment } : {}),
+  }).abortSignal(AbortSignal.timeout(1500));
+  if (error && input.environment && /environment/i.test(error.message) && /column|schema cache/i.test(error.message)) {
+    ({ error } = await client.from("resource_download_leads").insert(fields).abortSignal(AbortSignal.timeout(1500)));
+  }
   if (error && attributionMissingColumn(error.message)) {
-    ({ error } = await client.from("resource_download_leads").insert(base));
+    ({ error } = await client.from("resource_download_leads").insert(base).abortSignal(AbortSignal.timeout(1500)));
   }
 
   if (error) {
     if (process.env.NODE_ENV === "development") {
-      console.warn("[resource-download-lead] insert failed", error.message);
+      console.warn("[resource-download-lead] insert failed", error.code);
     }
     return { stored: false };
   }

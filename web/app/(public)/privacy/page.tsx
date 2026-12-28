@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
         <h1 className="text-3xl font-extrabold text-kid-ink">Privacy</h1>
         <p className="mt-4 text-sm font-semibold text-[var(--landing-body-muted)]">
-          Last updated: 12 December 2026
+          Last updated: 28 December 2026
         </p>
         <div className="mt-8 space-y-4 text-base font-semibold leading-relaxed text-kid-ink/80">
           <p>
@@ -54,6 +54,17 @@ export default function PrivacyPage() {
             and operate downloads. Our first-party teacher acquisition report also records pseudonymous browser milestones (including public activity interaction and download access), signup outcome categories, email confirmation and first saved teacher activity or class. It uses our existing referral cookie and coarse landing, source and device groups; it does not store signup form values, student participation, or raw referring URLs in the funnel. Access to the report is restricted to administrators. These records are separate from Google Analytics consent.
           </p>
           <p>Learn about <a href="https://policies.google.com/technologies/partner-sites" className="font-extrabold underline">Google&apos;s use of information from partner sites</a>.</p>
+          <h2 className="pt-2 text-xl font-extrabold text-kid-ink">Adult contact requests and resource access</h2>
+          <p>
+            Teachers and parents aged 18 or older can optionally request a one-time reply about
+            Teacher Beta or English classes. We store the email address you submit, the selected
+            purpose, consent date and coarse acquisition source in an administrator-only record.
+            Submitting this form does not create an account or subscribe you to marketing emails.
+            An email used to unlock teaching materials is recorded separately for resource access
+            and does not give us permission to contact you. Neither form sends email addresses to
+            Google Analytics. You can ask us to withdraw or delete a contact request by email
+            using the contact address below.
+          </p>
           <h2 className="pt-2 text-xl font-extrabold text-kid-ink">Children</h2>
           <p>
             Student experiences are designed for classroom and home learning under teacher

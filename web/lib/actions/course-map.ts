@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   courseDocumentSchema,
+  blankCourse,
   MAP_PATH,
   lessonObjectives,
   type CourseMap,
@@ -17,6 +18,8 @@ import {
 import { loadPosterModuleForEditor } from "@/lib/grammar-builder/editor/load-poster-module-for-editor";
 import { getClassLesson } from "@/lib/data/class-lessons";
 import type { ClassLesson } from "@/lib/class-lessons/types";
+import { applyQuickCourseEdit, type QuickCourseEdit, type QuickMaterialOption } from "@/lib/course-map/quick-edit";
+import { summarizePlanningCourse, type PlanningCourse } from "@/lib/class-lessons/course-planning";
 import { isUuid } from "@/lib/class-lessons/vocabulary";
 
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
@@ -169,4 +172,52 @@ export async function listCourseClassLessons(
   } catch (error) {
     return { ok: false, error: courseMapError(error) };
   }
+}
+
+
+/** Notebook edits use the canonical revisioned course-save RPC, never write a partial document. */
+export async function saveQuickCourse(input: {id:string;expectedRevision:number;createTitle?:string;edit?:QuickCourseEdit}):Promise<Result<{course:PlanningCourse}>> {
+  try {
+    if(!isUuid(input.id)||!Number.isInteger(input.expectedRevision)||input.expectedRevision<0)throw new Error("Choose a saved course.");
+    const current=await getCourseMap(input.id);
+    if(input.expectedRevision===0 && typeof input.createTitle==="string"){
+      const title=input.createTitle.trim();
+      if(!title||title.length>120)throw new Error("Enter a course title (1–120 characters).");
+      if(current) {
+        if(!current.archived&&current.document.title===title)return {ok:true,course:summarizePlanningCourse(current)};
+        throw new Error("Course already exists. Open it from your course list.");
+      }
+      const result=await saveCourseMap({id:input.id,expectedRevision:0,document:blankCourse(title)});
+      return result.ok?{ok:true,course:summarizePlanningCourse(result.map)}:result;
+    }
+    if(!current||current.archived||!input.edit)throw new Error("Course unavailable.");
+    if(current.revision!==input.expectedRevision)throw new Error("This course was updated elsewhere. Reload before editing.");
+    const edit=input.edit;
+    let verifiedMaterial:QuickMaterialOption|undefined;
+    if(edit.kind==="attach"){
+      // Existing resource picker checks current teacher access, including linked IDs outside the first page.
+      const candidate=structuredClone(current.document);
+      const lesson=candidate.units.find(u=>u.id===edit.unitId&&!u.archived)?.lessons.find(l=>l.id===edit.plannedId&&!l.archived);
+      if(!lesson)throw new Error("Lesson unavailable.");
+      lesson.resources.push({id:edit.resourceId,kind:edit.resourceKind,sourceId:edit.sourceId,title:"",purpose:"",selectedEntryIds:[]});
+      const options=await courseResourceOptions(candidate);
+      const option=options.find(o=>o.kind===edit.resourceKind&&o.sourceId===edit.sourceId);
+      if(option)verifiedMaterial={kind:option.kind,sourceId:option.sourceId,title:option.title};
+    }
+    const document=applyQuickCourseEdit(current.document,edit,verifiedMaterial);
+    const result=await saveCourseMap({id:current.id,expectedRevision:current.revision,document});
+    return result.ok?{ok:true,course:summarizePlanningCourse(result.map)}:result;
+  } catch(error){return {ok:false,error:courseMapError(error)};}
+}
+
+export async function findQuickCourseMaterials(input:{mapId:string;plannedId:string;query?:string}):Promise<Result<{materials:QuickMaterialOption[]}>> {
+  try {
+    if(!isUuid(input.mapId)||!isUuid(input.plannedId))throw new Error("Choose a lesson.");
+    const map=await getCourseMap(input.mapId);
+    if(!map||map.archived)throw new Error("Course unavailable.");
+    const lesson=map.document.units.filter(u=>!u.archived).flatMap(u=>u.lessons).find(l=>l.id===input.plannedId&&!l.archived);
+    if(!lesson)throw new Error("Lesson unavailable.");
+    const rows=await courseResourceOptions(map.document,input.query?.slice(0,100));
+    return {ok:true,materials:rows.filter(row=>!lesson.resources.some(r=>r.kind===row.kind&&r.sourceId===row.sourceId)&&(!input.query||row.title.toLowerCase().includes(input.query.toLowerCase()))).map(({kind,sourceId,title})=>({kind,sourceId,title}))};
+  } catch(error){return {ok:false,error:courseMapError(error)};}
 }

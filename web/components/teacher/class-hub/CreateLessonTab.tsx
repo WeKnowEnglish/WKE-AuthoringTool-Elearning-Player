@@ -131,6 +131,8 @@ export function CreateLessonTab({
       </div>
     ))}
     <div className={styles.lessonOverview} hidden={Boolean(activeLesson)}>
+      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <ClassCoursePlan classId={classId} archived={archived} lessons={lessons} planning={coursePlanning} onOpen={id=>navigateClassHub(classId,lessonHref(id))} onPrepare={prepare} pending={isPending} standaloneTools={<>
       <section className={styles.lessonActions} aria-label="Lesson actions">{!archived ? (
           <div className="flex flex-wrap items-center gap-3">
           <button
@@ -139,13 +141,13 @@ export function CreateLessonTab({
             onClick={() => setShowTemplates((current) => !current)}
             className={styles.launchPrimary} aria-expanded={showTemplates}
           >
-            {showTemplates ? "Close templates" : "New lesson"}
+            {showTemplates ? "Close templates" : "New standalone lesson"}
           </button>
           </div>
         ) : (
           <p className="mt-3 text-sm text-amber-800">Unarchive the class to create lessons.</p>
         )}
-        {error ? <p role="alert" className="mt-2 text-sm text-red-600">{error}</p> : null}
+
       </section>
 
       {showTemplates && !archived ? (
@@ -187,8 +189,8 @@ export function CreateLessonTab({
         </TeacherPanel>
       ) : null}
 
-      <ClassCoursePlan classId={classId} archived={archived} lessons={lessons} planning={coursePlanning} onOpen={id=>navigateClassHub(classId,lessonHref(id))} onPrepare={prepare} pending={isPending} />
       <ClassVocabularyListsPanel archived={archived} lists={vocabularyLists} />
+      </>} />
     </div>
   </>;
 }

@@ -1,33 +1,47 @@
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-const origin="http://127.0.0.1:"+(process.env.PORT||4333);
+const origin="http://127.0.0.1:"+(process.env.PORT||4335);
 const b=await chromium.launch({...(process.env.WKE_BROWSER_EXECUTABLE?{executablePath:process.env.WKE_BROWSER_EXECUTABLE}:{}),headless:true});
 for(const width of [320,390,1440]) {
  const p=await b.newPage({viewport:{width,height:844},hasTouch:width<700});
- const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(origin+"/teacher/classes/synthetic-class?role=plus&course=1&tab=lesson");
- await p.getByRole("region",{name:"Course sequence"}).waitFor();
- await p.getByRole("region",{name:"Upcoming meeting"}).waitFor();
- await p.getByText("Suggested from the course order, not assigned to a meeting.").waitFor();
- await p.screenshot({path:"../output/teacher-workspace-qa/course-plan-"+width+".png"});
- if(width<700){await p.getByRole("region",{name:"Course sequence"}).locator("summary").first().scrollIntoViewIfNeeded();await p.screenshot({path:"../output/teacher-workspace-qa/course-units-"+width+".png"});}
- const dims=async()=>p.evaluate(()=>({viewport:innerWidth,root:document.documentElement.scrollWidth,owners:[...document.querySelectorAll("[data-teacher-content],[data-teacher-workspace-scroll]")].map(e=>[e.clientWidth,e.scrollWidth])}));
- const check=async()=>{let d=await dims();assert.ok(d.root<=d.viewport+1&&d.owners.every(([a,b])=>b<=a+1),JSON.stringify(d))};
+ const notebook=p.getByRole("region",{name:"Course sequence"});
+ await notebook.getByRole("heading",{name:"Everyday English",exact:true}).waitFor();
+ await notebook.getByRole("heading",{name:"Make a shopping list",exact:true}).waitFor();
+ assert.equal(await notebook.getByRole("heading",{name:"Give directions",exact:true}).count(),0);
+ await p.screenshot({path:"../output/teacher-workspace-qa/course-notebook-"+width+".png"});
+ const check=async()=>{const d=await p.evaluate(()=>({viewport:innerWidth,root:document.documentElement.scrollWidth,owners:[...document.querySelectorAll("[data-teacher-content],[data-teacher-workspace-scroll]")].map(e=>[e.clientWidth,e.scrollWidth])}));assert.ok(d.root<=d.viewport+1&&d.owners.every(([a,b])=>b<=a+1),JSON.stringify(d))};
  await check();
- const prepare=p.getByRole("button",{name:"Prepare lesson",exact:true}).first();assert.ok((await prepare.boundingBox()).height>=44);
- await prepare.click();await p.waitForURL(/lessonId=imported-map-lesson-b/);
- await p.getByRole("region",{name:"Lesson materials"}).waitFor();
+ const units=notebook.getByRole("group",{name:"Course units"});
+ await units.getByRole("button",{name:/Around town/}).click();await notebook.getByRole("heading",{name:"Give directions",exact:true}).waitFor();
+ assert.equal(await notebook.getByRole("heading",{name:"Make a shopping list",exact:true}).count(),0);
+ await notebook.getByRole("button",{name:"Add lesson",exact:true}).click();
+ await notebook.getByLabel("Title",{exact:true}).fill("Find a shop");await notebook.getByLabel("Minutes",{exact:true}).fill("35");
+ await notebook.getByRole("button",{name:"Save",exact:true}).click();
+ const newRow=notebook.locator("article").filter({has: p.getByRole("heading",{name:"Find a shop",exact:true})});await newRow.waitFor();
+ assert.equal((await p.evaluate(()=>window.__fixtureCalls)).filter(c=>c.method==="COURSE_SAVE").length,1);
+ await newRow.getByRole("button",{name:"Materials",exact:true}).click();
+ await newRow.getByRole("button",{name:"Add existing"}).click();await newRow.getByRole("button",{name:/Market picture quiz/}).click();
+ await newRow.getByRole("link",{name:"Market picture quiz",exact:true}).waitFor();
+ await newRow.scrollIntoViewIfNeeded();await p.screenshot({path:"../output/teacher-workspace-qa/course-notebook-materials-"+width+".png"});
+ await newRow.getByRole("button",{name:"Remove Market picture quiz"}).click();await newRow.getByText("No course materials attached.").waitFor();
+ await newRow.getByRole("button",{name:"Edit",exact:true}).click();await notebook.getByLabel("Title",{exact:true}).fill("Find a café");await notebook.getByRole("button",{name:"Save",exact:true}).click();
+ await notebook.getByRole("heading",{name:"Find a café",exact:true}).waitFor();
+ await units.getByRole("button",{name:/At the market/}).click();
+ const prepare=notebook.locator("article").filter({has:p.getByRole("heading",{name:"Make a shopping list",exact:true})}).getByRole("button",{name:"Prepare lesson",exact:true});
+ assert.ok((await prepare.boundingBox()).height>=44);
+ await prepare.click();await p.waitForURL(/lessonId=imported-map-lesson-b/);await p.getByRole("region",{name:"Lesson materials"}).waitFor();
  assert.equal((await p.evaluate(()=>window.__fixtureCalls)).filter(c=>c.method==="IMPORT").length,1);
- await p.getByRole("button",{name:"Add existing material"}).click();
- await p.getByRole("button",{name:/Market picture quiz/}).click();
+ await p.getByRole("button",{name:"Add existing material"}).click();await p.getByRole("button",{name:/Market picture quiz/}).click();
  await p.getByText("Market picture quiz",{exact:true}).waitFor();
- await p.getByRole("region",{name:"Lesson materials"}).scrollIntoViewIfNeeded();
- await p.screenshot({path:"../output/teacher-workspace-qa/course-lesson-material-"+width+".png"});
- await p.goBack();await p.getByRole("region",{name:"Course sequence"}).waitFor();
+ await p.goBack();await notebook.getByRole("heading",{name:"Make a shopping list",exact:true}).waitFor();
  await p.goForward();await p.getByText("Market picture quiz",{exact:true}).waitFor();
  await check();assert.deepEqual(errors,[]);
- console.log(width,"course sequencing, actual inline-import UI, attach saved material, Back/Forward draft preservation and no overflow");
+ console.log(width,"notebook single unit, save lesson/edit, attach/remove course material, prepare/import, existing lesson material, Back/Forward and no overflow");
  await p.close();
 }
-for(const role of ["beta","light","admin"]){const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(origin+"/teacher/classes/synthetic-class?role="+role+"&course=1&tab=lesson");await p.getByRole("region",{name:"Course sequence"}).waitFor();assert.equal(await p.getByRole("region",{name:"Upcoming meeting"}).count(),role==="beta"?0:1);await p.close();}
-await b.close();
+for(const role of ["beta","light","admin"]){const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(origin+"/teacher/classes/synthetic-class?role="+role+"&course=1&tab=lesson");await p.getByRole("region",{name:"Course sequence"}).waitFor();assert.equal(await p.locator("summary").filter({hasText:"Schedule"}).count(),role==="beta"?0:1);await p.close();}
+const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(origin+"/teacher/classes/synthetic-class?role=plus&course=1&tab=lesson");
+const notebook=p.getByRole("region",{name:"Course sequence"});await notebook.getByRole("button",{name:"Choose",exact:true}).click();await notebook.getByRole("button",{name:"New course",exact:true}).click();await notebook.getByLabel("Title",{exact:true}).fill("My new course");await notebook.getByRole("button",{name:"Save",exact:true}).click();await notebook.getByRole("heading",{name:"My new course"}).waitFor();await notebook.getByRole("button",{name:"Add first unit",exact:true}).click();await notebook.getByLabel("Title",{exact:true}).fill("First unit");await notebook.getByRole("button",{name:"Save",exact:true}).click();await notebook.getByRole("heading",{name:"First unit",exact:true}).waitFor();await notebook.getByRole("button",{name:"Rename course",exact:true}).click();await notebook.getByLabel("Title",{exact:true}).fill("Everyday speaking");await notebook.getByRole("button",{name:"Save",exact:true}).click();await notebook.getByRole("heading",{name:"Everyday speaking"}).waitFor();
+await p.close();await b.close();

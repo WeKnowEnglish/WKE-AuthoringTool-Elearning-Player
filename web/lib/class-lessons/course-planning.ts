@@ -1,12 +1,12 @@
 import type { ClassLesson } from "./types";
-import type { CourseMap } from "@/lib/course-map/model";
+import type { CourseMap, CourseResource } from "@/lib/course-map/model";
 import type { DeskMeeting } from "@/lib/teacher/desk-schedule";
 
 /** Only planning metadata; source contents stay in the authorized course editor. */
 export type PlanningCourse = {
   id: string; title: string; revision: number; archived: boolean;
   units: { id: string; title: string; lessons: {
-    id: string; title: string; durationMinutes: number; resourceCount: number; objective: string;
+    id: string; title: string; durationMinutes: number; resourceCount: number; objective: string; materials?: Pick<CourseResource,"id"|"kind"|"sourceId"|"title">[];
   }[] }[];
 };
 export type ClassCoursePlanning = {
@@ -20,7 +20,7 @@ export function summarizePlanningCourse(map: CourseMap): PlanningCourse {
   return { id: map.id, title: map.document.title, revision: map.revision, archived: map.archived,
     units: map.document.units.filter(unit=>!unit.archived).map(unit=>({id:unit.id,title:unit.title,
       lessons:unit.lessons.filter(lesson=>!lesson.archived).map(lesson=>({id:lesson.id,title:lesson.title,durationMinutes:lesson.durationMinutes,
-        resourceCount:lesson.resources.length,objective:map.document.objectives.filter(objective=>lesson.objectiveIds.includes(objective.id)).map(objective=>objective.statement).join(" · ")}))})) };
+        resourceCount:lesson.resources.length,materials:lesson.resources.map(({id,kind,sourceId,title})=>({id,kind,sourceId,title})),objective:map.document.objectives.filter(objective=>lesson.objectiveIds.includes(objective.id)).map(objective=>objective.statement).join(" · ")}))})) };
 }
 export function courseLessonCopies(lessons: ClassLesson[], mapId: string, plannedLessonId: string) {
   return lessons.filter(lesson=>lesson.courseProvenance?.mapId===mapId && lesson.courseProvenance.plannedLessonId===plannedLessonId);

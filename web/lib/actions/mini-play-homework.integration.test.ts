@@ -9,13 +9,14 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.client }));
 import { saveHomeworkCollectionAttempt } from "./homework-collection-attempt";
 import { saveHomeworkCollectionReview } from "./homework-collection-review";
 import { getMyHomeworkCollectionAttempt } from "@/lib/data/homework-collection-attempts";
-import { seedBlankGradedCollection, seedGradedPartFromKind } from "@/lib/activity-tracks/seed-graded";
+import { seedBlankGradedCollection, seedGradedFromTemplate, seedGradedPartFromKind } from "@/lib/activity-tracks/seed-graded";
 import { buildGradedTrackFreezeDocument } from "@/lib/class-homework/freeze-graded-track";
 
-function fixture() {
-  const track = seedBlankGradedCollection({ trackId: "play", title: "A mini play", level: "primary" });
-  const part = seedGradedPartFromKind({ kind: "mini_play", level: "primary", order: 1 })!;
-  track.parts = [part];
+function fixture(mixed = false) {
+  const track = mixed ? seedGradedFromTemplate({ trackId:"play", title:"A mini play", templateId:"homework-template-one" }) : seedBlankGradedCollection({ trackId: "play", title: "A mini play", level: "primary" });
+  const part = seedGradedPartFromKind({ kind: "mini_play", level: "primary", order: mixed ? 2 : 1 })!;
+  const templatePart = mixed ? track.parts[0]! : null;
+  track.parts = templatePart ? [templatePart,part] : [part];
   const document = buildGradedTrackFreezeDocument(track);
   const homework = { id: "homework-1", class_id: "class-1", teacher_id: "teacher-1", status: "assigned", target_student_ids: null as string[] | null, payload: { type: "graded_track", title: document.title, sectionCount: 1, level: "primary", originTemplateId: document.originTemplateId, document, frozenAt: new Date().toISOString() } };
   const answers = {
@@ -26,6 +27,7 @@ function fixture() {
   };
   let stored: Record<string, unknown> | null = null;
   let review: Record<string, unknown> | null = null;
+  let template: Record<string, unknown> | null = null;
   let member = true;
   let user = { id: "student-1", app_metadata: { role: "student" } };
   const filters: Array<[string, string, unknown]> = [];
@@ -37,7 +39,7 @@ function fixture() {
       eq: (key: string, value: unknown) => { filters.push([table, key, value]); return chain; },
       maybeSingle: async () => {
         if (pending && table === "homework_collection_attempts") stored = { id: "attempt-1", ...pending };
-        return { data: table === "class_homework" ? homework : table === "homework_collection_reviews" ? review : stored, error: null };
+        return { data: table === "class_homework" ? homework : table === "homework_collection_reviews" ? review : table === "homework_template_submissions" ? template : stored, error: null };
       },
       single: async () => {
         if (pending) stored = { id: "attempt-1", ...pending };
@@ -65,7 +67,8 @@ function fixture() {
   mocks.session.mockImplementation(async () => ({ ok: true, user, supabase }));
   mocks.admin.mockReturnValue(supabase);
   mocks.client.mockResolvedValue(supabase);
-  return { homework, partId: part.source.type === "homework_part" ? part.source.part.id : "", answers, writes, rpc, filters, setMember: (value: boolean) => { member = value; }, becomeTeacher: () => { user = { id: "teacher-1", app_metadata: { role: "teacher" } }; }, becomeStudent: () => { user = { id: "student-1", app_metadata: { role: "student" } }; } };
+  const saveTemplate = () => { if (templatePart) template = { content:{ schemaVersion:1, parts:{[templatePart.id]:{answers:{q:"saved"},correct:1,total:1}} }}; };
+  return { homework, saveTemplate, partId: part.source.type === "homework_part" ? part.source.part.id : "", answers, writes, rpc, filters, setMember: (value: boolean) => { member = value; }, becomeTeacher: () => { user = { id: "teacher-1", app_metadata: { role: "teacher" } }; }, becomeStudent: () => { user = { id: "student-1", app_metadata: { role: "student" } }; } };
 }
 
 describe("Mini play homework server workflow", () => {
@@ -91,6 +94,15 @@ describe("Mini play homework server workflow", () => {
     expect(reviewed?.review).toMatchObject({ feedback: "Try reading it aloud.", parts: { [f.partId]: { score: 8, feedback: "Clear replies. Add a stronger ending." } } });
     expect(f.filters).toContainEqual(["homework_collection_reviews", "student_id", "student-1"]);
     expect(f.filters).toContainEqual(["homework_collection_reviews", "attempt_id", "attempt-1"]);
+  });
+
+  it("refuses mixed graded finalization until the template response exists", async () => {
+    const f = fixture(true);
+    const input = {homeworkId:f.homework.id,responses:{[f.partId]:{answers:f.answers}},submit:true};
+    expect(await saveHomeworkCollectionAttempt(input)).toMatchObject({ok:false,error:expect.stringContaining("Save this activity before submitting")});
+    expect(f.rpc.mock.calls.filter(([name])=>name==="finalize_homework_collection_attempt")).toHaveLength(0);
+    f.saveTemplate();
+    expect(await saveHomeworkCollectionAttempt(input)).toMatchObject({ok:true,attempt:{status:"submitted"}});
   });
 
   it("does not overwrite a newer remote draft or finalize a stale client", async () => {

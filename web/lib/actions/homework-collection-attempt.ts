@@ -18,6 +18,8 @@ import {
   type HomeworkCollectionAttempt,
 } from "@/lib/homework-collections";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
+import { unfinishedGradedTemplateParts } from "@/lib/homework-templates/template-progress";
+import { normalizeHomeworkTemplateSubmissionContent } from "@/lib/homework-templates/homework-template-submission";
 import { miniPlayResponseIssues } from "@/lib/homework-collections/mini-play";
 import {
   parseHomeworkFinalizationReceipt,
@@ -98,6 +100,16 @@ export async function saveHomeworkCollectionAttempt(input: {
           (latest?.updated_at ?? null) !== input.expectedUpdatedAt) return staleDraft();
     }
 
+    if (input.submit && freeze && unfinishedGradedTemplateParts(freeze, {}).length) {
+      const { data: current, error: currentError } = await supabase.from("homework_collection_attempts").select("status").eq("homework_id", homeworkId).eq("student_id", user.id).maybeSingle();
+      if (currentError) return studentHomeworkServiceUnavailableFailure();
+      if (current?.status !== "submitted") {
+        const { data: template, error: templateError } = await supabase.from("homework_template_submissions").select("content").eq("homework_id", homeworkId).eq("student_id", user.id).maybeSingle();
+        if (templateError) return studentHomeworkServiceUnavailableFailure();
+        const missing = unfinishedGradedTemplateParts(freeze, normalizeHomeworkTemplateSubmissionContent(template?.content).parts)[0];
+        if (missing) return { ok: false, error: "Save this activity before submitting: " + missing.label };
+      }
+    }
     const content = scoreHomeworkCollectionAttempt(document, input.responses);
     if (input.submit) {
       for (const part of document.parts) {

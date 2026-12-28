@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
@@ -20,7 +20,8 @@ import {
 } from "@/lib/homework-finalization/diagnostics";
 import type { AssessmentSpeakingRecording } from "@/lib/assessment";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
-import type { HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
+import type { HomeworkTemplatePartSnapshot, HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
+import { hasSavedTemplatePart } from "@/lib/homework-templates/template-progress";
 import { getHomeworkTemplateDefinition } from "@/lib/homework-templates/registry";
 import {
   scoreSecondaryAnswers,
@@ -46,6 +47,9 @@ type Props = {
   alreadyCompleted?: boolean;
   homeHref?: string;
   initialSubmission?: HomeworkTemplateSubmission | null;
+  initialSavedParts?: Record<string, HomeworkTemplatePartSnapshot>;
+  onPartSaved?: (partId: string, snapshot: HomeworkTemplatePartSnapshot) => void;
+  onPartPending?: (pending: boolean) => void;
   initialRecording?: AssessmentSpeakingRecording;
   initialRecordings?: readonly AssessmentSpeakingRecording[];
   /** Frozen graded-track clone; defaults to live source template. */
@@ -71,16 +75,6 @@ type Props = {
   segmentMode?: boolean;
 };
 
-function firstIncompletePart(
-  partIds: readonly string[],
-  submission?: HomeworkTemplateSubmission | null,
-) {
-  return (
-    partIds.find((id) => !submission?.content.parts[id]) ??
-    partIds[partIds.length - 1]!
-  );
-}
-
 function resultTone(correct: number, total: number) {
   if (correct === total) return "border-emerald-300 bg-emerald-50 text-emerald-900";
   if (correct >= Math.ceil(total * 0.7)) return "border-amber-300 bg-amber-50 text-amber-950";
@@ -92,6 +86,9 @@ export function SecondaryHomeworkOneShell({
   alreadyCompleted = false,
   homeHref = "/secondary",
   initialSubmission,
+  initialSavedParts,
+  onPartSaved,
+  onPartPending,
   initialRecording,
   initialRecordings,
   content: contentProp,
@@ -142,16 +139,17 @@ export function SecondaryHomeworkOneShell({
     [partInstances],
   );
   const navPartIds = useMemo(() => navParts.map((part) => part.id), [navParts]);
-  const initialParts = initialSubmission?.content.parts ?? {};
+  const initialParts = initialSavedParts ?? initialSubmission?.content.parts ?? {};
+  const snapshotsRef = useRef(initialParts);
   const [activePartId, setActivePartId] = useState(() => {
     if (authoringPreview && focusPartId && navPartIds.includes(focusPartId)) {
       return focusPartId;
     }
     return authoringPreview
       ? navPartIds[0]!
-      : firstIncompletePart(navPartIds, initialSubmission);
+      : navParts.find((part) => !hasSavedTemplatePart(initialParts[part.id], part.templatePartId === "community-speaking"))?.id ?? navPartIds[navPartIds.length - 1]!;
   });
-  const [savedParts, setSavedParts] = useState(() => new Set(Object.keys(initialParts)));
+  const [savedParts, setSavedParts] = useState(() => new Set(navParts.filter((part) => hasSavedTemplatePart(initialParts[part.id], part.templatePartId === "community-speaking")).map((part) => part.id)));
   const [sequences, setSequences] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(
       navParts
@@ -208,6 +206,7 @@ export function SecondaryHomeworkOneShell({
   const { authFailure, captureAuthFailure, clearAuthFailure } =
     useStudentActionAuthFailure();
   const [pending, startTransition] = useTransition();
+  useEffect(() => { onPartPending?.(pending); }, [pending, onPartPending]);
   const activePart =
     navParts.find((part) => part.id === activePartId) ?? navParts[0]!;
   const activeIndex = navParts.findIndex((part) => part.id === activePart.id);
@@ -263,7 +262,7 @@ export function SecondaryHomeworkOneShell({
   );
 
   const isAvailable = (index: number) =>
-    authoringPreview || index === 0 || savedParts.has(navParts[index - 1]!.id);
+    authoringPreview || navParts.slice(0, index).every((part) => savedParts.has(part.id));
 
   function moveSequence(index: number, direction: -1 | 1) {
     const target = index + direction;
@@ -300,29 +299,35 @@ export function SecondaryHomeworkOneShell({
   }
 
   function saveObjectivePart(partId: string, answers: Record<string, string>, correct: number, total: number) {
+    if (alreadyCompleted || initialSubmission?.status === "submitted") return;
     setNotice("");
     clearAuthFailure();
     startTransition(async () => {
-      if (homeworkId) {
-        const result = await saveHomeworkTemplatePart({ homeworkId, partId, snapshot: { answers, correct, total } });
-        if (!result.ok) {
-          if (captureAuthFailure(result, "save_secondary_template_part")) return;
-          setNotice(result.error);
-          return;
+      try {
+        if (homeworkId) {
+          const result = await saveHomeworkTemplatePart({ homeworkId, partId, snapshot: { answers, correct, total }, expectedPart: snapshotsRef.current[partId] ?? null });
+          if (!result.ok) {
+            if (captureAuthFailure(result, "save_secondary_template_part")) return;
+            setNotice(result.error);
+            return;
+          }
         }
-      }
-      setSavedParts((current) => new Set(current).add(partId));
-      if (!segmentMode) {
-        const nextPart = navParts.find((part) => part.order === activePart.order + 1);
-        if (nextPart) setActivePartId(nextPart.id);
-        setNotice("Part saved.");
-      } else {
-        setNotice("");
-      }
+        setSavedParts((current) => new Set(current).add(partId));
+        snapshotsRef.current = { ...snapshotsRef.current, [partId]: { answers, correct, total } };
+        onPartSaved?.(partId, { answers, correct, total });
+        if (!segmentMode) {
+          const nextPart = navParts.find((part) => part.order === activePart.order + 1);
+          if (nextPart) setActivePartId(nextPart.id);
+          setNotice("Part saved.");
+        } else {
+          setNotice("");
+        }
+      } catch { setNotice("We couldn't save your work. Check your connection and try again."); }
     });
   }
 
   function finishHomework() {
+    if (alreadyCompleted || initialSubmission?.status === "submitted") return;
     if (!recording) {
       setNotice("Save a spoken answer before submitting your homework.");
       return;
@@ -330,48 +335,53 @@ export function SecondaryHomeworkOneShell({
     setNotice("");
     clearAuthFailure();
     startTransition(async () => {
-      if (!homeworkId) {
+      try {
+        if (!homeworkId) {
+          setSavedParts((current) => new Set(current).add(activePart.id));
+          setNotice("Pilot complete. Your speaking answer is ready for teacher review.");
+          return;
+        }
+        const hasNextPart = activeIndex < navParts.length - 1;
+        const willFinalize = !hasNextPart && !deferOverallCompletion;
+        if (willFinalize) recordHomeworkFinalizationStarted(homeworkId, "homework_template");
+        const submission = await saveHomeworkTemplatePart({
+          homeworkId,
+          partId: activePart.id,
+          snapshot: {
+            answers: { [speakingContent.responseId]: recording.id },
+            correct: null,
+            total: speakingContent.teacherScoreTotal,
+          },
+          submit: willFinalize,
+          expectedPart: snapshotsRef.current[activePart.id] ?? null,
+        });
+        if (willFinalize) recordHomeworkFinalizationOutcome(homeworkId, "homework_template", submission);
+        if (!submission.ok) {
+          if (captureAuthFailure(submission, "submit_secondary_template")) return;
+          setNotice(submission.error);
+          return;
+        }
+        snapshotsRef.current = { ...snapshotsRef.current, [activePart.id]: { answers: { [speakingContent.responseId]: recording.id }, correct: null, total: speakingContent.teacherScoreTotal } };
+        onPartSaved?.(activePart.id, snapshotsRef.current[activePart.id]);
+        if (hasNextPart) {
+          setSavedParts((current) => new Set(current).add(activePart.id));
+          setActivePartId(navParts[activeIndex + 1]!.id);
+          setNotice("Speaking part saved.");
+          return;
+        }
+        if (deferOverallCompletion) {
+          setSavedParts((current) => new Set(current).add(activePart.id));
+          setNotice(
+            segmentMode
+              ? ""
+              : "Template activities saved. Continue to the collection activities below.",
+          );
+          return;
+        }
         setSavedParts((current) => new Set(current).add(activePart.id));
-        setNotice("Pilot complete. Your speaking answer is ready for teacher review.");
-        return;
-      }
-      const hasNextPart = activeIndex < navParts.length - 1;
-      const willFinalize = !hasNextPart && !deferOverallCompletion;
-      if (willFinalize) recordHomeworkFinalizationStarted(homeworkId, "homework_template");
-      const submission = await saveHomeworkTemplatePart({
-        homeworkId,
-        partId: activePart.id,
-        snapshot: {
-          answers: { [speakingContent.responseId]: recording.id },
-          correct: null,
-          total: speakingContent.teacherScoreTotal,
-        },
-        submit: willFinalize,
-      });
-      if (willFinalize) recordHomeworkFinalizationOutcome(homeworkId, "homework_template", submission);
-      if (!submission.ok) {
-        if (captureAuthFailure(submission, "submit_secondary_template")) return;
-        setNotice(submission.error);
-        return;
-      }
-      if (hasNextPart) {
-        setSavedParts((current) => new Set(current).add(activePart.id));
-        setActivePartId(navParts[activeIndex + 1]!.id);
-        setNotice("Speaking part saved.");
-        return;
-      }
-      if (deferOverallCompletion) {
-        setSavedParts((current) => new Set(current).add(activePart.id));
-        setNotice(
-          segmentMode
-            ? ""
-            : "Template activities saved. Continue to the collection activities below.",
-        );
-        return;
-      }
-      setSavedParts((current) => new Set(current).add(activePart.id));
-      setNotice("Homework submitted.");
-      router.push(homeHref);
+        setNotice("Homework submitted.");
+        router.push(homeHref);
+      } catch { setNotice("We couldn't confirm your work. Check your connection and try again."); }
     });
   }
 

@@ -132,7 +132,7 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
       gradedFreeze?.collectionDocument
         ? getMyHomeworkCollectionAttempt(homework.id, session)
         : Promise.resolve(null),
-      gradedFreeze?.primaryDocument
+      (gradedFreeze?.primaryDocument || (payload.type === "homework_template" && payload.templateId === "homework-template-one"))
         ? getMyHomeworkTemplateSubmission(homework.id, session)
         : Promise.resolve(null),
       gradedFreeze?.collectionDocument
@@ -362,7 +362,10 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "homework_template" && payload.templateId === "homework-template-one" ? (
         <HomeworkTemplateOnePilot
+          key={user.id + ":" + homework.id}
           homeworkId={homework.id}
+          studentId={user.id}
+          initialSubmission={templateSubmission}
           alreadyCompleted={Boolean(homework.completedAt)}
           document={
             payload.document

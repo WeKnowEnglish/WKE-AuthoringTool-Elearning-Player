@@ -3,6 +3,7 @@
 import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { CircleCheck, CircleDashed, PencilLine } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
@@ -18,6 +19,8 @@ type Stage = "activity" | "review";
 type Props = {
   activity: PictureWritingPlayable;
   eyebrow?: string;
+  answers?: Record<string, string>;
+  onAnswersChange?: (answers: Record<string, string>) => void;
   onReady?: (snapshot: { answers: Record<string, string>; correct: null; total: number }) => void;
 };
 
@@ -25,8 +28,10 @@ export function PictureWritingPlayer({
   activity,
   eyebrow = "Picture writing",
   onReady,
+  answers,
+  onAnswersChange,
 }: Props) {
-  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [responses, setResponses] = useSyncedAnswerMap(answers, onAnswersChange);
   const [checked, setChecked] = useState(false);
   const [stage, setStage] = useState<Stage>("activity");
 

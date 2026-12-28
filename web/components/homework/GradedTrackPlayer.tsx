@@ -15,7 +15,7 @@ import {
 } from "@/lib/homework-finalization/diagnostics";
 import type { GradedTrackFreezeDocument } from "@/lib/class-homework/freeze-graded-track";
 import type { HomeworkCollectionAttempt } from "@/lib/homework-collections";
-import type { HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
+import type { HomeworkTemplatePartSnapshot, HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
 import type { AssessmentSpeakingRecording } from "@/lib/assessment";
 import {
   resolveGradedTrack,
@@ -27,6 +27,7 @@ import { MiniPlayViewer } from "@/components/homework/MiniPlayViewer";
 import { StudentActionFailureNotice } from "@/components/homework/StudentActionFailureNotice";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
 
+import { unfinishedGradedTemplateParts } from "@/lib/homework-templates/template-progress";
 import { applyCollectionConflicts, clearCollectionDraft, collectionResponsesFromAttempt, readCollectionDraft, restoreCollectionDraft, writeCollectionDraft, type CollectionConflict, type CollectionResponses } from "@/lib/homework-collections/draft-storage";
 
 type Props = {
@@ -146,6 +147,12 @@ export function GradedTrackPlayer({
     (segment) => segment.type !== "collection",
   );
 
+  const [templatePending, setTemplatePending] = useState(false);
+  const [templateSnapshots, setTemplateSnapshots] = useState(initialTemplateSubmission?.content.parts ?? {});
+  const registerTemplateSave = (partId: string, snapshot: HomeworkTemplatePartSnapshot) => {
+    setTemplateSnapshots((current) => ({ ...current, [partId]: snapshot }));
+    setNotice(null);
+  };
   const [activeIndex, setActiveIndex] = useState(() => {
     const focusIndex = focusPartId
       ? segments.findIndex((segment) => segment.partId === focusPartId)
@@ -155,8 +162,9 @@ export function GradedTrackPlayer({
     // If there is no device cursor on a new device, pick the first activity
     // without recorded evidence rather than sending the student to the start.
     if (initialCollectionAttempt || initialTemplateSubmission) {
+      const missingTemplates = new Set(unfinishedGradedTemplateParts(freeze, initialTemplateSubmission?.content.parts ?? {}).map((part) => part.id));
       const incomplete = segments.findIndex((entry) => {
-        if (entry.type !== "collection") return !(initialTemplateSubmission?.content.parts[entry.partId] || initialTemplateSubmission?.content.parts[entry.sectionId]);
+        if (entry.type !== "collection") return missingTemplates.has(entry.partId);
         const part = initialCollectionAttempt?.content.parts[entry.partId];
         return !part || !part.itemCount || part.answered < part.itemCount;
       });
@@ -306,7 +314,7 @@ export function GradedTrackPlayer({
   };
 
   const handleNavigate = (nextIndex: number) => {
-    if (pendingRef.current || conflicts.length || refreshRequired) return;
+    if (pendingRef.current || templatePending || conflicts.length || refreshRequired) return;
     if (authoringPreview || closedRef.current || !hasCollectionSegments || !homeworkId) {
       activePartRef.current = segments[nextIndex]?.partId ?? null;
       setActiveIndex(nextIndex);
@@ -343,7 +351,9 @@ export function GradedTrackPlayer({
   };
 
   const handleFinalSubmit = () => {
-    if (authoringPreview || closedRef.current || pendingRef.current || conflicts.length || refreshRequired) return;
+    if (authoringPreview || closedRef.current || pendingRef.current || templatePending || conflicts.length || refreshRequired) return;
+    const missingPart = unfinishedGradedTemplateParts(freeze, templateSnapshots)[0];
+    if (missingPart) { setNotice("Save this activity before submitting: " + missingPart.label); return; }
     pendingRef.current = true;
     setNotice(null);
     setRetryIntent(null);
@@ -431,6 +441,7 @@ export function GradedTrackPlayer({
     );
   }
 
+  const missingTemplateIds = new Set(unfinishedGradedTemplateParts(freeze, templateSnapshots).map((part) => part.id));
   const primaryDocument =
     freeze.level === "primary" ? freeze.primaryDocument : undefined;
   const secondaryDocument =
@@ -537,12 +548,12 @@ export function GradedTrackPlayer({
               ? Object.values(collectionResponses[entry.partId]?.answers ?? {}).filter(
                   Boolean,
                 ).length > 0
-              : Boolean(initialTemplateSubmission?.content.parts[entry.partId]);
+              : !missingTemplateIds.has(entry.partId);
           return (
             <button
               key={entry.partId}
               type="button"
-              disabled={pending || conflicts.length > 0 || refreshRequired}
+              disabled={pending || templatePending || conflicts.length > 0 || refreshRequired}
               onClick={() => handleNavigate(index)}
               aria-label={`Activity ${index + 1}: ${entry.label}`}
               className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold ${
@@ -568,7 +579,7 @@ export function GradedTrackPlayer({
           accentClass={theme.accent}
         />
 
-        <fieldset disabled={pending || (submitted && segment.type === "collection") || conflicts.length > 0} className="mt-6 min-w-0">
+        <fieldset disabled={pending || submitted || conflicts.length > 0} className="mt-6 min-w-0">
           {segment.type === "collection" ? (
             <HomeworkCollectionPlayer
               document={{ version: 1, parts: [segment.part] }}
@@ -598,8 +609,14 @@ export function GradedTrackPlayer({
 
           {segment.type === "primary_template" && primaryDocument ? (
             <HomeworkTemplateOnePilot
+              key={segment.partId}
               homeworkId={homeworkId}
-              alreadyCompleted={alreadyCompleted}
+              studentId={studentId}
+              initialSubmission={initialTemplateSubmission}
+              initialSavedParts={templateSnapshots}
+              onPartSaved={registerTemplateSave}
+              onPartPending={setTemplatePending}
+              alreadyCompleted={submitted}
               homeHref={homeHref}
               document={{
                 ...primaryDocument,
@@ -614,8 +631,12 @@ export function GradedTrackPlayer({
 
           {segment.type === "secondary_template" && secondaryDocument ? (
             <SecondaryHomeworkOneShell
+              key={segment.partId}
               homeworkId={homeworkId}
-              alreadyCompleted={alreadyCompleted}
+              initialSavedParts={templateSnapshots}
+              onPartSaved={registerTemplateSave}
+              onPartPending={setTemplatePending}
+              alreadyCompleted={submitted}
               homeHref={homeHref ?? "/secondary"}
               content={secondaryDocument}
               mode={mode}
@@ -666,10 +687,10 @@ export function GradedTrackPlayer({
 
         {!authoringPreview && !submitted && !conflicts.length && !refreshRequired ? (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
-            {hasCollectionSegments ? <button type="button" disabled={pending} onClick={() => handleNavigate(displayIndex)} className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold disabled:opacity-50">{pending ? "Saving…" : "Save draft"}</button> : null}
+            {hasCollectionSegments ? <button type="button" disabled={pending || templatePending} onClick={() => handleNavigate(displayIndex)} className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold disabled:opacity-50">{pending ? "Saving…" : "Save draft"}</button> : null}
             <button
               type="button"
-              disabled={pending || displayIndex === 0}
+              disabled={pending || templatePending || displayIndex === 0}
               onClick={() => handleNavigate(Math.max(0, displayIndex - 1))}
               className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-stone-300 px-4 text-sm font-bold disabled:opacity-30"
             >
@@ -679,7 +700,7 @@ export function GradedTrackPlayer({
             {displayIndex < segments.length - 1 ? (
               <button
                 type="button"
-                disabled={pending}
+                disabled={pending || templatePending}
                 onClick={() => handleNavigate(displayIndex + 1)}
                 className={`inline-flex min-h-11 items-center gap-1 rounded-xl px-4 text-sm font-extrabold disabled:opacity-50 ${theme.action}`}
               >
@@ -689,7 +710,7 @@ export function GradedTrackPlayer({
             ) : (
               <button
                 type="button"
-                disabled={pending}
+                disabled={pending || templatePending}
                 onClick={handleFinalSubmit}
                 className="inline-flex min-h-11 items-center rounded-xl bg-violet-700 px-5 text-sm font-extrabold text-white disabled:opacity-50"
               >

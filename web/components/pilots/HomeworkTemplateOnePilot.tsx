@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clock3, LockKeyhole, RotateCcw } from "lucide-react";
 import { PictureClozePlayer } from "@/components/picture-cloze/PictureClozePlayer";
 import { PictureWritingPlayer } from "@/components/picture-writing/PictureWritingPlayer";
@@ -17,7 +17,9 @@ import {
 } from "@/lib/homework-finalization/diagnostics";
 import { StudentActionFailureNotice } from "@/components/homework/StudentActionFailureNotice";
 import { useStudentActionAuthFailure } from "@/lib/auth/use-student-action-auth-failure";
-import type { HomeworkTemplatePartSnapshot } from "@/lib/homework-templates/homework-template-submission";
+import type { HomeworkTemplatePartSnapshot, HomeworkTemplateSubmission } from "@/lib/homework-templates/homework-template-submission";
+import { completedPrimarySections, primaryTemplateProgressKey, templateWritingDraftId } from "@/lib/homework-templates/template-progress";
+import { applyCollectionConflicts, clearCollectionDraft, readCollectionDraft, restoreCollectionDraft, writeCollectionDraft, type CollectionConflict, type CollectionResponses } from "@/lib/homework-collections/draft-storage";
 import {
   HOMEWORK_TEMPLATE_ONE,
   type HomeworkTemplateOne,
@@ -37,7 +39,7 @@ import {
   wordAnnotationPlayableFromHt1,
 } from "@/lib/homework-templates/homework-template-one-playables";
 
-const STORAGE_KEY = "wke-pilot-homework-template-one:v3";
+
 
 type HomeworkTemplateOneSection = HomeworkTemplateOne["sections"][number];
 
@@ -55,12 +57,12 @@ function skillLabel(skill: string): string {
 }
 
 function readProgress(
-  storageKey: string,
+  storageKey: string | null,
   sectionIds: ReadonlySet<string>,
   fallbackActiveId: string,
 ): SavedProgress {
   try {
-    const value = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
+    const value = storageKey ? JSON.parse(window.localStorage.getItem(storageKey) ?? "null") : null;
     if (value && typeof value === "object") {
       const activeSectionId =
         typeof value.activeSectionId === "string" &&
@@ -89,12 +91,91 @@ function sectionAvailable(
 ): boolean {
   if (unlockAll) return true;
   if (index <= 0) return true;
-  const previous = navSections[index - 1];
-  return previous ? doneSectionIds.has(previous.id) : false;
+  return navSections.slice(0, index).every((section) => doneSectionIds.has(section.id));
 }
+
+type TemplateWritingActivity =
+  | { kind: "picture_writing"; activity: ReturnType<typeof pictureWritingPlayableFromHt1> }
+  | { kind: "question_writing"; activity: ReturnType<typeof questionWritingPlayableFromHt1> };
+
+function PrimaryTemplateWritingPart({
+  playable, partId, homeworkId, studentId, snapshot, eyebrow, readOnly, doneLabel, onReady,
+}: {
+  playable: TemplateWritingActivity;
+  partId: string; homeworkId?: string; studentId?: string;
+  snapshot?: HomeworkTemplatePartSnapshot; eyebrow?: string;
+  readOnly?: boolean; doneLabel: string;
+  onReady: (snapshot: HomeworkTemplatePartSnapshot) => void;
+}) {
+  const base = useRef<CollectionResponses>({ [partId]: { answers: snapshot?.answers ?? {} } });
+  const [answers, setAnswers] = useState(snapshot?.answers ?? {});
+  const [conflicts, setConflicts] = useState<CollectionConflict[]>([]);
+  const enabled = !!studentId && !!homeworkId && !readOnly;
+  const [ready, setReady] = useState(!enabled);
+  const [device, setDevice] = useState<"none" | "kept" | "unavailable">("none");
+  const initialized = useRef(false);
+  const lastSnapshot = useRef(snapshot);
+  useEffect(() => {
+    if (!enabled || !studentId || !homeworkId || initialized.current) return;
+    const timer = window.setTimeout(() => {
+      initialized.current = true;
+      const local = readCollectionDraft(studentId, templateWritingDraftId(homeworkId, partId));
+      if (local) {
+        const recovered = restoreCollectionDraft(base.current, local, new Set([partId]));
+        setAnswers(recovered.responses[partId]?.answers ?? {});
+        setConflicts(recovered.conflicts);
+        if (recovered.dirty || recovered.conflicts.length) setDevice("kept");
+      }
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [enabled, studentId, homeworkId, partId]);
+
+  useEffect(() => {
+    if (!snapshot || snapshot === lastSnapshot.current) return;
+    lastSnapshot.current = snapshot;
+    base.current = { [partId]: { answers: snapshot.answers } };
+    const timer = window.setTimeout(() => setDevice("none"), 0);
+    return () => window.clearTimeout(timer);
+  }, [snapshot, partId]);
+
+  const change = (next: Record<string, string>) => {
+    setAnswers(next);
+    if (enabled && studentId && homeworkId) {
+      setDevice(writeCollectionDraft(studentId, templateWritingDraftId(homeworkId, partId), {
+        version: 1, base: base.current, responses: { [partId]: { answers: next } }, activePartId: partId,
+      }) ? "kept" : "unavailable");
+    }
+  };
+  const resolve = (keepDevice: boolean) => {
+    const chosen = keepDevice
+      ? applyCollectionConflicts({ [partId]: { answers } }, conflicts)[partId]?.answers ?? {}
+      : answers;
+    change(chosen);
+    setConflicts([]);
+  };
+  if (!ready) return <p role="status" className="p-4 text-sm font-semibold">Opening your saved writing.</p>;
+  return <>
+    {conflicts.length > 0 ? <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-amber-950">
+      Your answers changed on this device and another device. Choose which to keep for those answers.
+      <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={() => resolve(true)} className="min-h-11 rounded-lg border bg-white px-3">Keep this device&apos;s answers</button><button type="button" onClick={() => resolve(false)} className="min-h-11 rounded-lg border bg-white px-3">Keep server&apos;s answers</button></div>
+    </div> : null}
+    {device === "unavailable" ? <p role="alert" className="text-sm font-semibold text-amber-800">This device cannot keep a backup. Complete and save this part before leaving.</p> : device === "kept" && !conflicts.length ? <p role="status" className="text-sm font-semibold text-stone-700">Writing kept on this device until you save this part.</p> : null}
+    <fieldset disabled={readOnly || conflicts.length > 0} className="min-w-0 border-0 p-0">
+      {playable.kind === "picture_writing" ? <PictureWritingPlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} onReady={readOnly ? undefined : onReady} /> :
+        <QuestionWritingPlayer activity={playable.activity} eyebrow={eyebrow} answers={answers} onAnswersChange={change} doneLabel={doneLabel} onReady={readOnly ? undefined : onReady} />}
+    </fieldset>
+  </>;
+}
+
 
 export function HomeworkTemplateOnePilot({
   homeworkId,
+  studentId,
+  initialSubmission,
+  initialSavedParts,
+  onPartSaved,
+  onPartPending,
   alreadyCompleted = false,
   homeHref = "/primary",
   document: documentProp,
@@ -104,6 +185,11 @@ export function HomeworkTemplateOnePilot({
   segmentMode = false,
 }: {
   homeworkId?: string;
+  studentId?: string;
+  initialSubmission?: HomeworkTemplateSubmission | null;
+  initialSavedParts?: Record<string, HomeworkTemplatePartSnapshot>;
+  onPartSaved?: (partId: string, snapshot: HomeworkTemplatePartSnapshot) => void;
+  onPartPending?: (pending: boolean) => void;
   alreadyCompleted?: boolean;
   /** Where to send the student after they finish assigned homework. */
   homeHref?: string;
@@ -120,7 +206,7 @@ export function HomeworkTemplateOnePilot({
 } = {}) {
   const router = useRouter();
   const authoringPreview = mode === "authoring-preview";
-  const storageKey = homeworkId ? `${STORAGE_KEY}:${homeworkId}` : STORAGE_KEY;
+  const storageKey = primaryTemplateProgressKey(homeworkId, studentId);
   const templateDocument = documentProp ?? HOMEWORK_TEMPLATE_ONE;
 
   const navSections = useMemo(
@@ -133,6 +219,13 @@ export function HomeworkTemplateOnePilot({
   );
   const firstSectionId = navSections[0]?.id ?? "";
 
+  const [savedSnapshots, setSavedSnapshots] = useState(initialSavedParts ?? initialSubmission?.content.parts ?? {});
+  const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const restored = useRef(false);
+  const submitted = alreadyCompleted || initialSubmission?.status === "submitted";
   const [activeSectionId, setActiveSectionId] = useState(() => {
     if (authoringPreview && focusSectionId && sectionIds.has(focusSectionId)) {
       return focusSectionId;
@@ -140,44 +233,50 @@ export function HomeworkTemplateOnePilot({
     return firstSectionId;
   });
   const [doneSectionIds, setDoneSectionIds] = useState<Set<string>>(
-    () => new Set(),
+    () => completedPrimarySections(sectionIds, savedSnapshots),
   );
   const [resetNonce, setResetNonce] = useState(0);
   const [hydrated, setHydrated] = useState(authoringPreview);
   const [completionNotice, setCompletionNotice] = useState(
     alreadyCompleted
-      ? "This homework is already marked complete. You can redo it to send reviewable answers to your teacher."
+      ? "This homework has already been submitted. You can review saved work."
       : "",
   );
   const { authFailure, captureAuthFailure, clearAuthFailure } =
     useStudentActionAuthFailure();
 
   useEffect(() => {
-    if (authoringPreview) return;
+    if (authoringPreview || restored.current) return;
     const timer = window.setTimeout(() => {
-      const saved = readProgress(storageKey, sectionIds, firstSectionId);
-      setActiveSectionId(saved.activeSectionId);
-      setDoneSectionIds(new Set(saved.doneSectionIds));
+      restored.current = true;
+      const serverDone = completedPrimarySections(sectionIds, savedSnapshots);
+      const firstIncomplete = navSections.find((section) => !serverDone.has(section.id))?.id ?? firstSectionId;
+      const saved = readProgress(storageKey, sectionIds, homeworkId ? firstIncomplete : firstSectionId);
+      const index = navSections.findIndex((section) => section.id === saved.activeSectionId);
+      const done = homeworkId ? serverDone : new Set(saved.doneSectionIds);
+      setActiveSectionId(sectionAvailable(index, navSections, done, submitted) ? saved.activeSectionId : firstIncomplete);
+      setDoneSectionIds(done);
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [authoringPreview, firstSectionId, sectionIds, storageKey]);
+  }, [authoringPreview, firstSectionId, sectionIds, storageKey, savedSnapshots, navSections, homeworkId, submitted]);
 
   useEffect(() => {
-    if (authoringPreview || !hydrated) return;
-    window.localStorage.setItem(
+    if (authoringPreview || !hydrated || !storageKey) return;
+    try { window.localStorage.setItem(
       storageKey,
       JSON.stringify({
         activeSectionId,
-        doneSectionIds: [...doneSectionIds],
+        doneSectionIds: homeworkId ? [] : [...doneSectionIds],
       } satisfies SavedProgress),
-    );
+    ); } catch { /* Cursor persistence must not block the assignment. */ }
   }, [
     activeSectionId,
     authoringPreview,
     doneSectionIds,
     hydrated,
     storageKey,
+    homeworkId,
   ]);
 
   useEffect(() => {
@@ -193,15 +292,7 @@ export function HomeworkTemplateOnePilot({
     setResetNonce((value) => value + 1);
     setCompletionNotice("");
     clearAuthFailure();
-    if (!authoringPreview) {
-      window.localStorage.removeItem(storageKey);
-    }
-    window.localStorage.removeItem(
-      "wke-pilot-homework-template-one:picture-writing:v1",
-    );
-    window.localStorage.removeItem(
-      "wke-pilot-homework-template-one:question-writing:v1",
-    );
+    if (!authoringPreview && !homeworkId && storageKey) { try { window.localStorage.removeItem(storageKey); } catch { /* optional pilot cursor */ } }
   };
 
   const markSectionDoneAndAdvance = (sectionId: string) => {
@@ -211,83 +302,58 @@ export function HomeworkTemplateOnePilot({
     if (next) setActiveSectionId(next.id);
   };
 
-  const savePartThen = (
-    partId: string,
-    snapshot: HomeworkTemplatePartSnapshot,
-    onSaved: () => void,
-  ) => {
-    if (!homeworkId) {
-      onSaved();
-      return;
-    }
+  const savePartThen = async (partId: string, snapshot: HomeworkTemplatePartSnapshot, submit: boolean, onSaved: () => void) => {
+    if (pendingRef.current || submitted) return;
+    if (!homeworkId) { onSaved(); return; }
+    pendingRef.current = true;
+    setPending(true);
+    onPartPending?.(true);
     clearAuthFailure();
-    setCompletionNotice("Saving your work…");
-    void saveHomeworkTemplatePart({ homeworkId, partId, snapshot }).then(
-      (result) => {
-        if (!result.ok) {
-          if (captureAuthFailure(result, "save_template_part")) {
-            setCompletionNotice("");
-            return;
-          }
-          setCompletionNotice(result.error);
-          return;
-        }
-        setCompletionNotice("");
-        onSaved();
-      },
-    );
-  };
-
-  const completeSection = (
-    sectionId: string,
-    snapshot: HomeworkTemplatePartSnapshot,
-  ) => {
-    if (segmentMode && deferOverallCompletion) {
-      savePartThen(sectionId, snapshot, () => {
-        setDoneSectionIds((current) => new Set(current).add(sectionId));
-        setCompletionNotice("");
-      });
-      return;
-    }
-
-    const index = navSections.findIndex((section) => section.id === sectionId);
-    const isLast = index >= 0 && index === navSections.length - 1;
-
-    if (isLast && homeworkId) {
-      clearAuthFailure();
+    if (submit) {
       setCompletionNotice("Submitting your work…");
       recordHomeworkFinalizationStarted(homeworkId, "homework_template");
-      void saveHomeworkTemplatePart({
-        homeworkId,
-        partId: sectionId,
-        snapshot,
-        submit: true,
-      }).then((submissionResult) => {
-        recordHomeworkFinalizationOutcome(homeworkId, "homework_template", submissionResult);
-        if (!submissionResult.ok) {
-          if (captureAuthFailure(submissionResult, "submit_template")) {
-            setCompletionNotice("");
-            return;
-          }
-          setCompletionNotice(submissionResult.error);
-          return;
-        }
-        if (deferOverallCompletion) {
-          setDoneSectionIds((current) => new Set(current).add(sectionId));
-          setCompletionNotice("Template activities saved. Continue to the collection activities below.");
-          return;
-        }
-        setDoneSectionIds((current) => new Set(current).add(sectionId));
-        setCompletionNotice("Homework submitted — heading home…");
-        router.push(homeHref);
-      });
+    } else setCompletionNotice("Saving your work.");
+    try {
+      const result = await saveHomeworkTemplatePart({ homeworkId, partId, snapshot, submit, expectedPart: savedSnapshots[partId] ?? null });
+      if (submit) recordHomeworkFinalizationOutcome(homeworkId, "homework_template", result);
+      if (!mounted.current) return;
+      if (!result.ok) {
+        if (captureAuthFailure(result, submit ? "submit_template" : "save_template_part")) setCompletionNotice("");
+        else setCompletionNotice(result.error);
+        return;
+      }
+      setSavedSnapshots((current) => ({ ...current, [partId]: snapshot }));
+      onPartSaved?.(partId, snapshot);
+      if (studentId) clearCollectionDraft(studentId, templateWritingDraftId(homeworkId, partId));
+      setCompletionNotice("Part saved.");
+      onSaved();
+    } catch {
+      if (mounted.current) setCompletionNotice("We couldn't save your work. Check your connection and try again.");
+    } finally {
+      pendingRef.current = false;
+      if (mounted.current) { setPending(false); onPartPending?.(false); }
+    }
+  };
+
+  const completeSection = (sectionId: string, snapshot: HomeworkTemplatePartSnapshot) => {
+    if (submitted || pendingRef.current) return;
+    if (segmentMode && deferOverallCompletion) {
+      void savePartThen(sectionId, snapshot, false, () => setDoneSectionIds((current) => new Set(current).add(sectionId)));
       return;
     }
-
-    savePartThen(sectionId, snapshot, () => {
-      markSectionDoneAndAdvance(sectionId);
+    const index = navSections.findIndex((section) => section.id === sectionId);
+    const isLast = index >= 0 && index === navSections.length - 1;
+    const submit = isLast && !!homeworkId && !deferOverallCompletion;
+    void savePartThen(sectionId, snapshot, submit, () => {
+      if (submit) {
+        setDoneSectionIds((current) => new Set(current).add(sectionId));
+        setCompletionNotice("Homework submitted - heading home.");
+        router.push(homeHref);
+      } else markSectionDoneAndAdvance(sectionId);
     });
   };
+
+
 
   if (!hydrated) {
     return (
@@ -457,7 +523,7 @@ export function HomeworkTemplateOnePilot({
               <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                 {partCount}-part homework
               </p>
-              {assigned ? (
+              {!assigned ? (
                 <button
                   type="button"
                   onClick={reset}
@@ -474,14 +540,14 @@ export function HomeworkTemplateOnePilot({
                 index,
                 navSections,
                 doneSectionIds,
-                authoringPreview,
+                authoringPreview || submitted,
               );
               const active = item.id === activeSectionId;
               const done = doneSectionIds.has(item.id);
               return (
                 <button
                   type="button"
-                  disabled={!available}
+                  disabled={!available || pending}
                   onClick={() => {
                     if (available) setActiveSectionId(item.id);
                   }}
@@ -525,7 +591,7 @@ export function HomeworkTemplateOnePilot({
           </aside>
           ) : null}
 
-          <div className="min-w-0 space-y-3">
+          <fieldset disabled={pending || submitted} className="min-w-0 space-y-3 border-0 p-0">
             {!segmentMode && previousSection ? (
               <button
                 type="button"
@@ -584,41 +650,28 @@ export function HomeworkTemplateOnePilot({
               />
             ) : null}
 
-            {activeSection &&
-            activePlayable?.kind === "picture_writing" ? (
-              <PictureWritingPlayer
-                key={`${resetNonce}-${activeSection.id}`}
-                activity={activePlayable.activity}
+            {activeSection && (activePlayable?.kind === "picture_writing" || activePlayable?.kind === "question_writing") ? (
+              <PrimaryTemplateWritingPart
+                key={resetNonce + ":" + activeSection.id}
+                playable={activePlayable}
+                partId={activeSection.id}
+                homeworkId={authoringPreview ? undefined : homeworkId}
+                studentId={studentId}
+                snapshot={savedSnapshots[activeSection.id]}
                 eyebrow={eyebrow}
-                onReady={(snapshot) =>
-                  completeSection(activeSection.id, snapshot)
-                }
+                readOnly={submitted}
+                doneLabel={assigned && activeIndex === navSections.length - 1 && !segmentMode ? "Finish homework" : "Done"}
+                onReady={(snapshot) => completeSection(activeSection.id, snapshot)}
               />
             ) : null}
 
-            {activeSection &&
-            activePlayable?.kind === "question_writing" ? (
-              <QuestionWritingPlayer
-                key={`${resetNonce}-${activeSection.id}`}
-                activity={activePlayable.activity}
-                eyebrow={eyebrow}
-                doneLabel={
-                  assigned && activeIndex === navSections.length - 1
-                    ? "Finish homework"
-                    : "Done"
-                }
-                onReady={(snapshot) =>
-                  completeSection(activeSection.id, snapshot)
-                }
-              />
-            ) : null}
 
             {activeSection && !activePlayable ? (
               <p className="rounded-xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-950">
                 This part isn’t available in the current preview document.
               </p>
             ) : null}
-          </div>
+          </fieldset>
         </div>
       </div>
     </div>

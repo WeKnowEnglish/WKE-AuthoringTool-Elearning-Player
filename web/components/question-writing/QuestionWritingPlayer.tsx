@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { CircleCheck, CircleDashed, HelpCircle, Send } from "lucide-react";
 import { KidButton } from "@/components/kid-ui/KidButton";
 import { KidPanel } from "@/components/kid-ui/KidPanel";
@@ -17,6 +18,8 @@ type Props = {
   activity: QuestionWritingPlayable;
   eyebrow?: string;
   doneLabel?: string;
+  answers?: Record<string, string>;
+  onAnswersChange?: (answers: Record<string, string>) => void;
   onReady?: (snapshot: { answers: Record<string, string>; correct: null; total: number }) => void;
 };
 
@@ -25,8 +28,10 @@ export function QuestionWritingPlayer({
   eyebrow = "Question writing",
   doneLabel = "Done",
   onReady,
+  answers,
+  onAnswersChange,
 }: Props) {
-  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [responses, setResponses] = useSyncedAnswerMap(answers, onAnswersChange);
   const [checked, setChecked] = useState(false);
   const [stage, setStage] = useState<Stage>("activity");
 

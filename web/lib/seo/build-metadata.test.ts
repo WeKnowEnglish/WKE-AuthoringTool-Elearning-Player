@@ -47,7 +47,7 @@ describe("buildPublicMetadata", () => {
 
 describe("shared link artwork", () => {
   it.each([
-    ["/", "start-here"],
+    ["/", "teacher-beta"],
     ["/resources", "teaching-resources"],
     ["/resources/winter-printables", "winter-printables"],
     ["/resources/daily-routines", "daily-routines"],

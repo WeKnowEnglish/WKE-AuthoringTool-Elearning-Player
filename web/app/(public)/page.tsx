@@ -23,7 +23,7 @@ export const metadata: Metadata = buildPublicMetadata({
   title: "English Teaching Platform for Teachers",
   description,
   pathname: "/",
-  openGraphTitle: "Start Here: Free English Activities for Kids | WeKnow English",
+  openGraphTitle: "An Online ESL Classroom Built for Teachers | WeKnow English",
 });
 
 const structuredData = {

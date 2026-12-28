@@ -1,5 +1,5 @@
 const SOCIAL_CARDS = new Map<string, { filename: string; alt: string }>([
-  ["/", { filename: "start-here-v1.jpg", alt: "Start here: free English activities for kids, with an illustrated workbook and vocabulary cards." }],
+  ["/", { filename: "teacher-beta-v1.jpg", alt: "An online ESL classroom built for teachers: Prepare, Teach, Assign. Free Teacher Beta for up to three students. Classroom demo with AI participants." }],
   ["/resources", { filename: "teaching-resources-v1.jpg", alt: "Free English teacher resources, illustrated with an apple, duck and bed." }],
   ["/resources/winter-printables", { filename: "winter-printables-v1.jpg", alt: "Christmas and winter printables with a snowman and a decorated Christmas tree." }],
   ["/resources/daily-routines", { filename: "daily-routines-v1.jpg", alt: "Daily Routines with illustrated picture cards for waking up, getting dressed and eating breakfast." }],

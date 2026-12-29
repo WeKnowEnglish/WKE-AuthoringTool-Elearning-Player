@@ -47,6 +47,7 @@ describe("parent SEO journeys", () => {
       expect(html).toContain("/brand/family-team/brady.webp");
       expect(html).toContain("/brand/family-team/ms-thao.webp");
       expect(html).toContain('href="#find-class"');
+      expect(html).toMatch(/<button type="button" disabled="" aria-pressed="false"/);
       expect(html).not.toContain("name=\"email\"");
       for (const href of ["/parents/teachers", "/parent/login", "/students", "/english-learning-for-kids-at-home", "/easy-readers/the-new-student", "/resources/daily-routines/morning-routines", "/grammar/there-is-there-are-questions-a1"]) expect(html).toContain('href="' + href + '"');
       expect(html).not.toMatch(/name="(?:childName|age|phone|studentEmail)"|aggregateRating/);

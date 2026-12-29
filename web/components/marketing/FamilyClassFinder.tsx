@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Check, ClipboardCheck, MessageCircle, Users } from "lucide-react";
 import { AdultContactForm } from "@/components/marketing/AdultContactForm";
+import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 
 type Locale = "en" | "vi";
 type Goal = "speaking" | "reading" | "exam";
@@ -53,11 +54,12 @@ const copy = {
 } satisfies Record<Locale, Record<string, unknown>>;
 
 const primary = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#286582] px-4 py-3 text-sm font-bold text-white hover:bg-[#1c526c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#236580] disabled:opacity-50";
-const quiet = "inline-flex min-h-11 items-center justify-center gap-1 rounded-md text-sm font-semibold text-[#285d78] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580]";
-const option = "relative flex min-h-[98px] flex-col items-center justify-center gap-2 rounded-xl border bg-white px-1 py-3 text-center text-xs leading-tight font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580] sm:text-sm";
+const quiet = "inline-flex min-h-11 items-center justify-center gap-1 rounded-md text-sm font-semibold text-[#285d78] underline-offset-4 hover:underline disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580]";
+const option = "relative flex min-h-[98px] flex-col items-center justify-center gap-2 rounded-xl border bg-white px-1 py-3 text-center text-xs leading-tight font-bold transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580] sm:text-sm";
 
 export function FamilyClassFinder({ locale }: { locale: Locale }) {
   const words = copy[locale];
+  const hydrated = useClientHydrated();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [goal, setGoal] = useState<Goal | null>(null);
   const [band, setBand] = useState<Band | null>(null);
@@ -70,7 +72,7 @@ export function FamilyClassFinder({ locale }: { locale: Locale }) {
   }
 
   function selectedCard(active: boolean, onClick: () => void, children: ReactNode) {
-    return <button type="button" aria-pressed={active} onClick={onClick} className={option + (active ? " border-[#286582] ring-2 ring-[#286582] bg-[#eff7f8]" : " border-[#d5dcd9] hover:border-[#286582]")}>
+    return <button type="button" disabled={!hydrated} aria-pressed={active} onClick={onClick} className={option + (active ? " border-[#286582] ring-2 ring-[#286582] bg-[#eff7f8]" : " border-[#d5dcd9] hover:border-[#286582]")}>
       {active && <Check size={14} aria-hidden="true" className="absolute right-1 top-1 text-[#286582]" />}
       {children}
     </button>;
@@ -90,8 +92,8 @@ export function FamilyClassFinder({ locale }: { locale: Locale }) {
             return <div key={key} className="grid min-w-0">{selectedCard(goal === key, () => setGoal(key), <><span className={`flex size-11 items-center justify-center rounded-xl ${goalColors[key]}`}><Icon size={26} strokeWidth={1.8} aria-hidden="true" /></span><span>{words.goals[key]}</span></>)}</div>;
           })}
         </div>
-        <button type="button" className={primary + " mt-5"} onClick={() => changeStep(2)}>{words.find}<ArrowRight size={18} aria-hidden="true" /></button>
-        <button type="button" className={quiet + " mt-1 w-full text-center text-xs"} onClick={() => changeStep(3)}>{words.skip}</button>
+        <button type="button" disabled={!hydrated} className={primary + " mt-5"} onClick={() => changeStep(2)}>{words.find}<ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" disabled={!hydrated} className={quiet + " mt-1 w-full text-center text-xs"} onClick={() => changeStep(3)}>{words.skip}</button>
         <p className="text-center text-xs text-[#526876]">{words.noAccount}</p>
       </>}
       {step === 2 && <>
@@ -99,10 +101,10 @@ export function FamilyClassFinder({ locale }: { locale: Locale }) {
         <div role="group" aria-labelledby="finder-age-question" className="mt-3 grid grid-cols-2 gap-2">
           {(Object.keys(words.bands) as Band[]).map(key => <div key={key} className="grid min-w-0">{selectedCard(band === key, () => setBand(key), <><Users size={23} strokeWidth={1.75} aria-hidden="true" className="text-[#477b89]" /><span>{words.bands[key]}</span></>)}</div>)}
         </div>
-        <button type="button" className={primary + " mt-5"} onClick={() => changeStep(3)}>{words.next}<ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" disabled={!hydrated} className={primary + " mt-5"} onClick={() => changeStep(3)}>{words.next}<ArrowRight size={18} aria-hidden="true" /></button>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
-          <button type="button" className={quiet} onClick={() => changeStep(1)}><ArrowLeft size={15} aria-hidden="true" />{words.back}</button>
-          <button type="button" className={quiet + " text-xs"} onClick={() => changeStep(3)}>{words.skip}</button>
+          <button type="button" disabled={!hydrated} className={quiet} onClick={() => changeStep(1)}><ArrowLeft size={15} aria-hidden="true" />{words.back}</button>
+          <button type="button" disabled={!hydrated} className={quiet + " text-xs"} onClick={() => changeStep(3)}>{words.skip}</button>
         </div>
         <p className="text-center text-xs text-[#526876]">{words.noAccount}</p>
       </>}
@@ -114,7 +116,7 @@ export function FamilyClassFinder({ locale }: { locale: Locale }) {
         </div>
         <p className="my-3 text-xs leading-relaxed text-[#526876]">{words.summary}</p>
         <AdultContactForm purpose="parent_classes" placement="families" locale={locale} inline />
-        <button type="button" className={quiet + " mt-2"} onClick={() => changeStep(2)}><ArrowLeft size={15} aria-hidden="true" />{words.back}</button>
+        <button type="button" disabled={!hydrated} className={quiet + " mt-2"} onClick={() => changeStep(2)}><ArrowLeft size={15} aria-hidden="true" />{words.back}</button>
       </>}
     </section>
   );

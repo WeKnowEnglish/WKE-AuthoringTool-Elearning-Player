@@ -29,6 +29,7 @@ for (const locale of ["en", "vi"] as const) {
       }
       await expect(page.locator('a[href="#find-class"]')).toBeVisible({ visible: width < 1024 });
       const finder = page.locator("#find-class");
+      await expect(finder.getByRole("button", { name: localized ? "Giao tiếp" : "Speaking", exact: true })).toBeEnabled();
       const screenshotDir = process.env.WKE_PARENT_VISUAL_QA_DIR;
       if (screenshotDir && width !== 320) await page.screenshot({ path: join(screenshotDir, `parent-${locale}-${width}.png`), animations: "disabled" });
       await expect(finder.getByRole("heading")).toHaveText(localized ? "Tìm lớp học phù hợp" : "Find the right class");

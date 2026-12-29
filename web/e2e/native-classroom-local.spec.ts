@@ -51,8 +51,9 @@ test("actual host/join, two learners, tools, reconnect, leave/rejoin and intenti
     const popup = teacher.context.waitForEvent("page");
     await teacher.page.getByRole("button", { name: "Start one-off Virtual Classroom" }).click();
     const host = await popup;
-    await resize(host, 1280, 900);
+    await host.waitForURL("**/virtual-classroom/vcs_LOCAL1");
     await expect(host.locator('[data-classroom-shell="supabase-native"]')).toBeVisible();
+    await resize(host, 1280, 900);
     await host.locator("summary").filter({ hasText: /^Join/ }).click();
     await expect(host.getByText("Classroom code", { exact: true })).toBeVisible();
     await expect(host.locator("code")).toHaveText("LOCAL1");

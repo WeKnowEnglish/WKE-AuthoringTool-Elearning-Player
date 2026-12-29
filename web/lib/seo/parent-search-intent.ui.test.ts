@@ -5,6 +5,7 @@ import { collectSitemapSources, toSitemapEntries } from "./sitemap-registry";
 import { shouldSendPreviewNoindex } from "./canonical";
 
 vi.mock("@/components/landing/LandingHeader", () => ({ LandingHeader: () => null }));
+vi.mock("@/components/marketing/TeacherAnalytics", () => ({ AnalyticsPreferences: () => null }));
 vi.mock("@/components/landing/SiteFooter", () => ({ SiteFooter: () => null }));
 vi.mock("@/components/marketing/MarketingPageShell", () => ({ MarketingPageShell: ({ children }: { children: ReactNode }) => createElement("main", null, children) }));
 vi.mock("@/components/landing/HomepageAnalytics", () => ({ TrackedMarketingLink: ({ href, children }: { href: string; children: ReactNode }) => createElement("a", { href }, children) }));
@@ -36,13 +37,17 @@ describe("parent SEO journeys", () => {
     expect(viHtml).toContain('lang="vi"');
     expect(en).toContain('href="/vi/parents"');
     expect(viHtml).toContain('href="/parents"');
-    expect(en).toContain("If a trial time is available");
+    expect(en).toContain("If a time is available");
     expect(viHtml).toContain("Nếu có lịch trống");
-    expect(en).toContain("I am 18 or older");
-    expect(viHtml).toContain("Tôi đã đủ 18 tuổi");
-    expect(viHtml).toContain("Không cần tạo tài khoản");
+    expect(en).toContain("No account needed to inquire.");
+    expect(viHtml).toContain("Cha mẹ hoặc người giám hộ đủ 18 tuổi");
+    expect(viHtml).toContain("Không cần tài khoản để gửi yêu cầu.");
     for (const html of [en, viHtml]) {
       expect(html.match(/<h1/g)).toHaveLength(1);
+      expect(html).toContain("/brand/family-team/brady.webp");
+      expect(html).toContain("/brand/family-team/ms-thao.webp");
+      expect(html).toContain('href="#find-class"');
+      expect(html).not.toContain("name=\"email\"");
       for (const href of ["/parents/teachers", "/parent/login", "/students", "/english-learning-for-kids-at-home", "/easy-readers/the-new-student", "/resources/daily-routines/morning-routines", "/grammar/there-is-there-are-questions-a1"]) expect(html).toContain('href="' + href + '"');
       expect(html).not.toMatch(/name="(?:childName|age|phone|studentEmail)"|aggregateRating/);
     }

@@ -61,7 +61,7 @@ for (const width of [320, 390, 1440]) {
     await expect(signup).toHaveAttribute("href", "/teacher/signup");
 
     await page.goto("/parents?utm_source=marketing_qa");
-    await page.getByText("Ask about English classes", { exact: true }).click();
+    await page.getByRole("button", { name: "Skip choices and ask about classes" }).click();
     const parent = page.getByRole("form", { name: "Ask about English classes" });
     await parent.getByLabel("Your email address").fill("parent@example.test");
     await parent.getByRole("checkbox").check();

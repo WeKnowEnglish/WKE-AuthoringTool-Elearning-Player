@@ -2,6 +2,7 @@
 import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, ClipboardList, FileText, GraduationCap, Laptop, Link2, MoreHorizontal, UsersRound } from "lucide-react";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { backClassHub, backToClassList, claimClassListEntry, isOrdinaryNavigationClick, navigateClassHub } from "@/lib/teacher/class-hub-history";
@@ -15,8 +16,6 @@ import { ClassScheduleTab } from "@/components/teacher/class-hub/ClassScheduleTa
 import { ClassSettingsTab } from "@/components/teacher/class-hub/ClassSettingsTab";
 import { ClassStreamTab } from "@/components/teacher/class-hub/ClassStreamTab";
 import type { ClassVocabularyListSummary } from "@/components/teacher/class-hub/ClassVocabularyListsPanel";
-import { CreateLessonTab } from "@/components/teacher/class-hub/CreateLessonTab";
-import { StudentsHomeworkTab } from "@/components/teacher/class-hub/StudentsHomeworkTab";
 import type { HomeworkTrackDraftOption } from "@/components/teacher/class-hub/ClassHomeworkPanel";
 import { TeachTab } from "@/components/teacher/class-hub/TeachTab";
 import { TeacherTrialDiscoveryCard } from "@/components/teacher/trial/TeacherTrialDiscoveryCard";
@@ -47,6 +46,18 @@ import {
 import type { TeacherSpaceItemSummary } from "@/lib/teacher-space/types";
 import type { VirtualClassroomSessionHistoryItem } from "@/lib/virtual-classroom/session-history-types";
 import type { WhiteboardRoundHistoryItem } from "@/lib/whiteboard/server/history";
+
+// Overview does not mount these two editor-heavy panels. Load their code only
+// when selected; direct subview URLs still render on the server. The existing
+// visited/hidden policy below keeps each panel mounted after its first visit.
+const CreateLessonTab = dynamic(
+  () => import("@/components/teacher/class-hub/CreateLessonTab").then(mod => mod.CreateLessonTab),
+  { loading: () => <TeacherPanel aria-busy="true"><p role="status" className="text-sm">Loading lessons…</p></TeacherPanel> },
+);
+const StudentsHomeworkTab = dynamic(
+  () => import("@/components/teacher/class-hub/StudentsHomeworkTab").then(mod => mod.StudentsHomeworkTab),
+  { loading: () => <TeacherPanel aria-busy="true"><p role="status" className="text-sm">Loading students and homework…</p></TeacherPanel> },
+);
 
 const TAB_LABELS: Record<ClassHubTab, string> = {
   teach: "Teach",

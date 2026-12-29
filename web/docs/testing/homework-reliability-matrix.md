@@ -100,3 +100,7 @@ Remaining risks: browser storage can be cleared, denied or exhausted; same-devic
 ## Dec 29 learner-only follow-up
 
 The next isolated pass starts from exact production 9154a86b and audits the earlier recovery code before adding legacy answer and raw recording recovery. See [learner persistence evidence and limits](homework-learner-persistence-20261229.md). This supersedes the earlier legacy-device-input “untested” labels for the eleven exercised wrappers and the tested Studio fill-blanks path; completion-only teacher evidence and the unverified hosted/media/other-Studio gates still apply.
+
+## Preview integration qualification on fac006c1
+
+The source persistence patch was cherry-picked cleanly onto verified preview fac006c1 in a new isolated branch. Full project route type generation/TypeScript, 218 targeted tests and lint passed; six synthetic browser suites passed in Chromium and WebKit, including a connected teacher assignment -> learner persistence/submission -> actual ungraded writing-review route. One bounded production build compiled successfully but its internal TypeScript worker exhausted the 2 GB heap cap, so a completed build remains a gate. See [exact base, route matrix, checks and limits](homework-preview-acceptance-20261229.md). No remote integration or deployment was performed.

@@ -63,7 +63,7 @@ export function HomeworkStudioActivityPlayer({
   const { finished, setFinished, setAnswers } = draft;
   const [retryNonce, setRetryNonce] = useState(0);
   const screenAnswers = useMemo(() => Object.fromEntries(Object.entries(draft.answers).filter(([key]) => key.startsWith("screen:")).map(([key, value]) => {
-    try { const parsed = JSON.parse(value); return [key.slice(7), Object.fromEntries(Object.entries(parsed).filter(([, answer]) => typeof answer === "string"))]; }
+    try { const parsed = JSON.parse(value); return [key.slice(7), Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string"))]; }
     catch { return [key.slice(7), {}]; }
   })), [draft.answers]);
   const changeScreenAnswers = useCallback((screenId: string, answers: Record<string, string>) => setAnswers(previous => ({ ...previous, ["screen:" + screenId]: JSON.stringify(answers) })), [setAnswers]);

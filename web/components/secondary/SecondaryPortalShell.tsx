@@ -1,10 +1,10 @@
 "use client";
 
+import { BrandMark } from "@/components/landing/BrandMark";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
   Home,
   Library,
   Menu,
@@ -121,12 +121,10 @@ export function SecondaryPortalShell({ children, classMenu }: Props) {
           </button>
 
           <Link href="/secondary" className="flex min-w-0 items-center gap-2.5 text-left">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--sec-accent)] text-white shadow-sm">
-              <BookOpen className="h-5 w-5" />
-            </span>
+            <BrandMark className="h-8 w-12 shrink-0" />
             <span className="min-w-0">
-              <span className="block truncate text-base font-extrabold tracking-tight">
-                WeKnow <span className="text-[var(--sec-accent)]">English</span>
+              <span className="block truncate font-serif text-base font-bold tracking-tight">
+                WeKnow English
               </span>
               <span className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--sec-muted)] sm:block">
                 Secondary

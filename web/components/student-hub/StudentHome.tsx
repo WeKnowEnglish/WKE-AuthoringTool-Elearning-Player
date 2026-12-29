@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLockup } from "@/components/landing/BrandMark";
 import { useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronRight, Compass, Home, School, Settings, UsersRound, Volume2, VolumeX } from "lucide-react";
@@ -56,7 +57,7 @@ export function StudentHome({tone,displayName,memberships,assignments,liveSessio
   return <div data-student-home-shell data-tone={tone} className={styles.shell}>
     <header className={styles.header}>
       <div className={styles.headerInner}>
-        <Link href={homeHref} className={styles.brand} aria-label="WeKnow English home"><span className={styles.brandMark}>WKE<span aria-hidden>✦</span></span><span className={styles.brandName}>WeKnow<br/>English</span></Link>
+        <Link href={homeHref} className={styles.brand} aria-label="WeKnow English home"><BrandLockup compact markClassName="h-9 w-12 shrink-0" /><span className={styles.brandName} aria-hidden="true">WeKnow<br/>English</span></Link>
         <div className={styles.headerRight}><h1 className={styles.greeting}>{firstName?`Hi, ${firstName}!`:"Hi there!"}</h1>
           <details className={styles.settings} onKeyDown={settingsRef}>
             <summary aria-label="Profile and settings"><span className={styles.avatar} aria-hidden>{(firstName[0]||"S").toUpperCase()}</span><Settings size={23} aria-hidden/></summary>

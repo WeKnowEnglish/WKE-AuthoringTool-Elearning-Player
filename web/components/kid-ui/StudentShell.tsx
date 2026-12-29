@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLockup } from "@/components/landing/BrandMark";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useLayoutEffect, useSyncExternalStore } from "react";
@@ -86,7 +87,7 @@ export function StudentShell({
               isSecondary ? "text-[var(--sec-ink,#1e293b)]" : "text-neutral-900"
             }`}
           >
-            We Know English
+            <BrandLockup markClassName="h-7 w-10 shrink-0" />
           </Link>
           {headerNav}
         </div>

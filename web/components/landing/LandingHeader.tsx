@@ -1,3 +1,4 @@
+import { BrandLockup } from "@/components/landing/BrandMark";
 import Link from "next/link";
 import { LandingIcon } from "@/components/landing/LandingIcon";
 
@@ -13,7 +14,7 @@ function CompactHomepageHeader() {
   return (
     <header className="border-b border-[#d8e0df] bg-[#faf8f4]">
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-1 px-4 py-1 sm:gap-x-3 sm:px-8 sm:py-2">
-        <Link href="/" aria-label="WeKnow English home" className="inline-flex min-h-11 items-center gap-2 font-serif text-base font-bold tracking-tight text-[#142e42] focus-visible:outline-2 focus-visible:outline-[#236580] sm:text-xl"><span aria-hidden="true" className="rounded-lg bg-[#226784] px-2 py-1.5 font-sans text-xs font-extrabold tracking-tight text-white sm:text-sm">WKE</span>WeKnow English</Link>
+        <Link href="/" aria-label="WeKnow English home" className="inline-flex min-h-11 items-center gap-2 font-serif text-base font-bold tracking-tight text-[#142e42] focus-visible:outline-2 focus-visible:outline-[#236580] sm:text-xl"><BrandLockup markClassName="h-7 w-10 shrink-0 sm:h-8 sm:w-12" /></Link>
         <nav
           aria-label="Main navigation"
           className="order-last flex w-full flex-wrap items-center justify-between gap-x-0 border-t border-[#d8e0df] lg:order-none lg:ml-auto lg:w-auto lg:gap-x-1 lg:border-0"
@@ -38,7 +39,7 @@ export function LandingHeader({ compact = false }: { compact?: boolean } = {}) {
       <div className="mx-auto max-w-6xl px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:px-8">
         <div className="flex items-center justify-between gap-3">
           <p className="text-lg font-extrabold tracking-tight text-kid-ink sm:text-2xl">
-            WeKnow English
+            <BrandLockup markClassName="h-7 w-10 shrink-0 sm:h-8 sm:w-12" />
           </p>
           <Link href="/login?portal=teacher" className={`${solidClass} sm:hidden`}>
             <LandingIcon name="graduation" size={16} />

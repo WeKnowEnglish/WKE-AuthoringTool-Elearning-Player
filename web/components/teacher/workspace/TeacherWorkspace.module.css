@@ -11,7 +11,6 @@
   background: var(--teacher-elevated); flex-shrink: 0; }
 .brand { display: flex; align-items: center; gap: 8px; color: inherit; font-size: clamp(17px, 1.7vw, 22px); font-weight: 800;
   letter-spacing: -.04em; text-decoration: none; white-space: nowrap; }
-.brandMark { border-radius: 7px; background: var(--teacher-primary-btn); color: var(--teacher-primary-btn-fg); font-size: 15px; letter-spacing: 0; padding: 4px 7px; font-weight: 800; }
 .account { display: flex; align-items: center; flex: none; }
 .headerNavigation { flex: 1; min-width:0; }
 .body { display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
@@ -109,7 +108,6 @@
 }
 @media (max-width: 575px) {
   .brand { font-size:16px; overflow:hidden; }
-  .brandMark { font-size:12px; padding:4px 5px; flex:none; }
   .brand > span:last-child { overflow:hidden; text-overflow:ellipsis; }
   .navigationUtilities .navigationMain span, .navigationInbox span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .navigationUtilities .navigationMain, .navigationInbox { min-width:34px; }

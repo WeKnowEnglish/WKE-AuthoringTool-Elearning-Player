@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLockup } from "@/components/landing/BrandMark";
 import { createContext, useContext, useState, type ComponentProps, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { classroomWorkspaceClass } from "./classroom-layout";
@@ -24,7 +25,7 @@ export function ClassroomRoom({ host, view, compact = true, studyLayout = view =
 export function ClassroomRoomHeader({ title = "Virtual Classroom", onLeave, children }:
   { title?: string; onLeave?: () => void; children?: ReactNode }) {
   return <header className={styles.compactHeader}>
-    <strong>WeKnow English</strong><h1 className="sr-only">{title}</h1>
+    <strong><BrandLockup compact markClassName="h-6 w-9 shrink-0" /></strong><h1 className="sr-only">{title}</h1>
     {children}
     {onLeave ? <button type="button" aria-label="Leave classroom" title="Leave classroom" onClick={onLeave}>
       <LogOut size={18} aria-hidden="true" /><span className={styles.leaveLabel}>Leave classroom</span>

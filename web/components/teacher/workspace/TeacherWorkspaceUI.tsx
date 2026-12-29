@@ -1,3 +1,4 @@
+import { BrandLockup } from "@/components/landing/BrandMark";
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import styles from "./TeacherWorkspace.module.css";
@@ -47,7 +48,7 @@ export function TeacherWorkspaceFrame({ navigation, settings, preview, focused =
   return <div className={styles.frame} data-focused-workspace={focused || undefined}>
     <a href="#teacher-workspace-content" className={styles.skip}>Skip to workspace</a>
     <header className={styles.appHeader}>
-      <Link className={styles.brand} href="/teacher"><span aria-hidden className={styles.brandMark}>WKE</span><span>WeKnow English</span></Link>
+      <Link className={styles.brand} href="/teacher"><BrandLockup markClassName="h-7 w-10 shrink-0" /></Link>
       <div className={styles.headerNavigation}>{navigation}</div>
       <div className={styles.account}>{settings}</div>
     </header>

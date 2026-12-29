@@ -1,4 +1,5 @@
 'use client';
+import { BrandLockup } from "@/components/landing/BrandMark";
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
@@ -288,7 +289,7 @@ export function BetaLiveClassroom({ sessionId, invitation, userId, initialSessio
       className={`${classroomVideoShellClass(view === 'meeting' ? 'stage' : 'dock', true, mobileVideoOpen, customDaily)} ${styles.video}`}>
       {!customDaily ? <header className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 ${styles.header}`}>
         <div className={`min-w-0 ${styles.identity}`}>
-          <span className={styles.brand}>WeKnow English</span>
+          <span className={styles.brand}><BrandLockup compact markClassName="h-6 w-9 shrink-0" /></span>
           <div className="min-w-0">
             <h1 className={`truncate text-sm font-bold ${styles.title}`}>{sessionTitle}</h1>
             <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--teacher-muted)' }}>{view === 'meeting' ? 'Meeting' : 'Class video'} · {session?.student_count ?? 0}/3 students</p>

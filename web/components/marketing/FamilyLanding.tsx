@@ -1,3 +1,4 @@
+import { BrandLockup } from "@/components/landing/BrandMark";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Menu, MessageCircle, Sprout, UserRound } from "lucide-react";
@@ -131,8 +132,7 @@ export function FamilyLanding({ locale }: { locale: Locale }) {
       <header className="border-b border-[#dcded8] bg-[#faf8f4]">
         <div className={shell + " flex min-h-14 flex-wrap items-center justify-between gap-x-2 py-1 sm:min-h-16"}>
           <Link href="/" aria-label="WeKnow English" className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-extrabold tracking-tight text-[#142e42] focus-visible:outline-2 focus-visible:outline-[#236580] sm:gap-2">
-            <span aria-hidden="true" className="flex gap-0.5"><span className="size-2.5 rounded-full bg-[#eeaa72]" /><span className="size-2.5 rounded-full bg-[#7cabb3]" /><span className="size-2.5 rounded-full bg-[#9ab78c]" /></span>
-            <span className="text-lg sm:text-xl">WKE</span><span className="hidden border-l border-[#c9d1cd] pl-2 text-[10px] font-semibold min-[375px]:block sm:text-xs">WeKnow English</span>
+            <BrandLockup compact className="min-[375px]:hidden" markClassName="h-8 w-12 shrink-0" /><BrandLockup className="hidden min-[375px]:inline-flex text-sm sm:text-lg" markClassName="h-8 w-12 shrink-0" />
           </Link>
           <nav aria-label={t.navigation} className="hidden flex-1 justify-center gap-x-3 lg:flex">
             <Link href={vi ? "/vi/parents" : "/parents"} aria-current="page" className={compactLink + " border-b-2 border-[#286582] text-[#142e42]"}>{t.parents}</Link>

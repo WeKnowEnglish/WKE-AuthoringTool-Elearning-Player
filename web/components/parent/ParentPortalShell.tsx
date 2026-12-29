@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/landing/BrandMark";
 import Link from "next/link";
 import { Bell, BookOpenText, House, Settings, UsersRound, Wallet } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -87,13 +88,13 @@ export function ParentPortalShell(props: {
     <div className="min-h-dvh bg-slate-50 text-slate-950" lang={locale}>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link href="/parent" className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-[0.17em] text-indigo-600">
+          <Link href="/parent" className="flex min-w-0 items-center gap-2"><BrandMark className="h-9 w-12 shrink-0" /><div className="min-w-0">
+            <p className="font-serif text-xs font-bold tracking-tight text-slate-700">
               {t("brand.tagline")}
             </p>
             <p className="truncate text-lg font-black tracking-tight">
               {t("brand.parentPortal")}
-            </p>
+            </p></div>
           </Link>
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             <ParentLanguageToggle variant="compact" persistAccount />

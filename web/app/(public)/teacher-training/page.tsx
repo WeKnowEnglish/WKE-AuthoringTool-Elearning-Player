@@ -19,16 +19,16 @@ export default function TeacherTrainingPage() {
       <p>Build the confidence and practical skills to teach meaningful online English lessons. Start with real examples, then create teaching materials and plans you can use.</p>
       <div className="not-prose mt-4 flex flex-wrap gap-2 text-xs font-bold text-[#17354a]">
         <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">Self-paced</span>
-        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">10 planned modules</span>
-        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">1 module available</span>
+        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">10 modules</span>
+        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">Module 1 open to everyone</span>
       </div>
       <Link href={MODULE_ONE_PATH} className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#226784] px-5 py-3 font-bold !text-white !no-underline hover:bg-[#19536c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#236580]">Start Module 1 →</Link>
-      <p className="!mb-0 !mt-3 !text-sm">Module 1 is open to everyone, with no class, paid software, or account needed. The remaining modules are planned to be free for signed-in teachers as each is released. This is professional development, not an accredited qualification.</p>
+      <p className="!mb-0 !mt-3 !text-sm">Module 1 is open to everyone, with no class, paid software, or account needed. Modules 2–10 require a free teacher account. Study each module when its content is available. This is professional development, not an accredited qualification.</p>
     </section>
 
     <section aria-labelledby="pathway-heading" className="mt-8">
       <h2 id="pathway-heading">Your learning pathway</h2>
-      <p>Read a guide, see a classroom example, try a task, then reflect and build your own teaching portfolio. More modules will be added after review.</p>
+      <p>Read a guide, see a classroom example, try a task, then reflect and build your own teaching portfolio. Sign in to open the teacher-only modules.</p>
       {TEACHER_TRAINING_STAGES.map(stage => (
         <section key={stage.number} aria-labelledby={`stage-${stage.number}`} className="mt-6">
           <h3 id={`stage-${stage.number}`} className="!text-lg">Stage {stage.number} · {stage.title}</h3>
@@ -37,9 +37,9 @@ export default function TeacherTrainingPage() {
               <li key={module.number} className="rounded-xl border border-[#d8e0df] bg-white p-3 sm:p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="!m-0 text-xs font-bold uppercase tracking-wide text-[#205b78]">Module {module.number} · {module.minutes} min</p>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${module.href ? "bg-[#e0eee5] text-[#244b38]" : "bg-slate-100 text-slate-600"}`}>{module.href ? "Available" : "Coming soon"}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${module.href ? "bg-[#e0eee5] text-[#244b38]" : "bg-slate-100 text-slate-600"}`}>{module.number === 1 ? "Open to everyone" : "Teacher sign-in required"}</span>
                 </div>
-                <h4 className="mt-1 text-base font-extrabold text-[#17354a]">{module.href ? <Link href={module.href} className="!text-[#205b78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580]">{module.title} →</Link> : module.title}</h4>
+                <h4 className="mt-1 text-base font-extrabold text-[#17354a]">{module.href ? <Link href={module.href} prefetch={false} className="!text-[#205b78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580]">{module.title} →</Link> : module.title}</h4>
                 <p className="!mb-0 !mt-1 !text-sm text-[#526876]">{module.summary}</p>
               </li>
             ))}

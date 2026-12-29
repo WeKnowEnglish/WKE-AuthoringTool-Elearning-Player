@@ -78,6 +78,13 @@ export function TeacherAcquisitionLanding() {
         </div>
       </section>
 
+      <section aria-labelledby="training-heading" className={`${shell} pb-3`}>
+        <div className="flex flex-wrap items-center justify-between gap-1 rounded-xl border border-[#d8e0df] bg-[#eaf1ef] px-4 py-2 sm:px-6">
+          <div><h2 id="training-heading" className="font-serif text-lg font-bold">New to online ESL teaching?</h2><p className="text-sm text-[#385367]">Start with a free practical teacher-training module.</p></div>
+          <Link href="/teacher-training" className={textLink}>Explore teacher training <ArrowRight size={15} aria-hidden="true" /></Link>
+        </div>
+      </section>
+
       <section aria-labelledby="example-heading" className={`${shell} pb-3`}>
         <details className="rounded-2xl border border-[#d8e0df] bg-[#eaf1ef] px-4 py-2 sm:px-6">
           <summary id="example-heading" className={`${focus} min-h-11 cursor-pointer py-2 font-serif text-lg font-bold text-[#17354a] sm:text-xl`}>How it works: one lesson</summary>

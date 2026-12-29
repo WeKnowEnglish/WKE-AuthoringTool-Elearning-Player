@@ -14,6 +14,7 @@ export default function ArticlesPage() {
       <h1 className="mt-4">English teaching articles</h1>
       <p>Practical games, teaching ideas, and thoughtful ways to use technology. Choose an idea that fits your learners, then make it your own.</p>
     </div>
+    <aside className="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-5"><h2 className="!mt-0">Free teacher training</h2><p>Start with a practical beginner module on teaching ESL and build your own teaching portfolio.</p><Link href="/teacher-training">Explore the Teacher Learning Portal →</Link></aside>
     <section className="mt-8" aria-label="Teaching articles">
       <Link href="/articles/warm-up-activities-for-any-classroom" className="mb-5 block rounded-2xl border border-violet-200 bg-violet-50 p-6 !no-underline">
         <span className="text-xs font-extrabold uppercase tracking-wider text-violet-800">New review copy · 2–5 minute activities</span>

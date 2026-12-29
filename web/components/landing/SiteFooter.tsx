@@ -14,6 +14,7 @@ const FOOTER_LINKS = [
 
 const GUIDE_LINKS = [
   { href: "/english-teaching-platform", label: "English teaching platform" },
+  { href: "/teacher-training", label: "Free teacher training" },
   { href: "/articles/no-prep-english-games", label: "No-prep English games" },
   { href: "/esl-activities-for-kids", label: "ESL activities for kids" },
   { href: "/teach-english-online", label: "Teach English online" },

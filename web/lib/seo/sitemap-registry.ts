@@ -55,6 +55,8 @@ export function getStaticPublicSitemapSources(): SitemapEntrySource[] {
     { path: "/teach-english-online", published: true, indexable: true, lastModified: "2026-12-28" },
     { path: "/articles/create-esl-vocabulary-activities", published: true, indexable: true },
     { path: "/english-teaching-platform", published: true, indexable: true },
+    { path: "/teacher-training", published: true, indexable: true },
+    { path: "/teacher-training/what-is-esl-teaching", published: true, indexable: true },
     { path: "/english-learning-for-kids-at-home", published: true, indexable: true },
     { path: "/resources/daily-routines/morning-routines", published: true, indexable: true },
     { path: "/resources/daily-routines/a-day-in-my-life", published: true, indexable: true },

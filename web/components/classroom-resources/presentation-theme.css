@@ -7,7 +7,7 @@
 }
 [data-presentation-chrome][data-presentation-mode="dark"],
 [data-presentation-chrome][data-presentation-mode="medium"] { color-scheme: dark; }
-[data-presentation-chrome] [data-student-surface] { color-scheme: light; }
+[data-presentation-chrome] [data-student-surface] { color-scheme: light; color: #171717; }
 [data-presentation-chrome] .presentation-header,
 [data-presentation-chrome] .presentation-toolstrip {
   background: var(--teacher-elevated);

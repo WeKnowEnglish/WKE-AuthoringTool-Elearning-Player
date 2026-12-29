@@ -3,10 +3,14 @@
  * Modes = surface/contrast; tints = accent family.
  */
 
+import { FLAT_PALETTE_IDS, FLAT_PALETTES, isFlatPaletteId, type FlatPaletteId } from "./flat-theme-palettes";
+
 export const TEACHER_THEME_MODES = ["light", "medium", "sepia", "dark"] as const;
 export type TeacherThemeMode = (typeof TEACHER_THEME_MODES)[number];
 
-export const TEACHER_THEME_TINTS = ["green", "blue", "purple", "orange"] as const;
+export const TEACHER_CLASSIC_TINTS = ["green", "blue", "purple", "orange"] as const;
+export const TEACHER_THEME_TINTS = [...TEACHER_CLASSIC_TINTS, ...FLAT_PALETTE_IDS] as const;
+export { FLAT_PALETTE_IDS as TEACHER_FLAT_TINTS } from "./flat-theme-palettes";
 export type TeacherThemeTint = (typeof TEACHER_THEME_TINTS)[number];
 
 export type TeacherThemeSelection = {
@@ -149,7 +153,7 @@ const SURFACES: Record<TeacherThemeMode, SurfaceTokens> = {
   },
 };
 
-const TINTS: Record<TeacherThemeTint, TintTokens> = {
+const TINTS: Record<(typeof TEACHER_CLASSIC_TINTS)[number], TintTokens> = {
   green: {
     accent: "#34d399",
     accentSoft: "#6ee7b7",
@@ -197,6 +201,9 @@ function modeIsDark(mode: TeacherThemeMode): boolean {
 }
 
 function accentLabel(mode: TeacherThemeMode, tint: TeacherThemeTint): string {
+  if (isFlatPaletteId(tint)) {
+    return modeIsDark(mode) ? FLAT_PALETTES[tint].darkAccent : FLAT_PALETTES[tint].accent;
+  }
   const bright = TINTS[tint].accent;
   if (mode === "light" || mode === "sepia") {
     return (
@@ -215,6 +222,12 @@ function selectedTokens(
   mode: TeacherThemeMode,
   tint: TeacherThemeTint,
 ): Pick<TintTokens, "selectedBg" | "selectedBorder"> {
+  if (isFlatPaletteId(tint)) {
+    const p = FLAT_PALETTES[tint];
+    return modeIsDark(mode)
+      ? { selectedBg: p.darkSelected, selectedBorder: p.darkAccent }
+      : { selectedBg: p.soft, selectedBorder: p.accent };
+  }
   if (mode === "light" || mode === "sepia") {
     const soft = {
       green: { selectedBg: "rgba(167, 243, 208, 0.55)", selectedBorder: "#059669" },
@@ -227,6 +240,22 @@ function selectedTokens(
   return {
     selectedBg: TINTS[tint].selectedBg,
     selectedBorder: TINTS[tint].selectedBorder,
+  };
+}
+
+/** Mode-aware accent values for the additional flat palette families. */
+function flatTintTokens(mode: TeacherThemeMode, tint: FlatPaletteId): TintTokens {
+  const p = FLAT_PALETTES[tint];
+  const dark = modeIsDark(mode);
+  const selected = selectedTokens(mode, tint);
+  return {
+    accent: dark ? p.darkAccent : p.accent,
+    accentSoft: p.soft,
+    accentFg: p.softInk,
+    accentBorder: dark ? p.darkAccent : p.accent,
+    ...selected,
+    primaryBtn: p.accent,
+    primaryBtnFg: "#ffffff",
   };
 }
 
@@ -330,6 +359,11 @@ export const TEACHER_TINT_LABELS: Record<TeacherThemeTint, string> = {
   blue: "Blue",
   purple: "Purple",
   orange: "Orange",
+  "chalk-blue": FLAT_PALETTES["chalk-blue"].label,
+  "muted-sage": FLAT_PALETTES["muted-sage"].label,
+  "dusty-plum": FLAT_PALETTES["dusty-plum"].label,
+  "warm-clay": FLAT_PALETTES["warm-clay"].label,
+  slate: FLAT_PALETTES.slate.label,
 };
 
 export function defaultTeacherThemePresetName(selection: TeacherThemeSelection): string {
@@ -354,8 +388,18 @@ export function createTeacherThemePreset(
 export function resolveTeacherThemeCssVars(
   selection: TeacherThemeSelection,
 ): Record<string, string> {
-  const surface = SURFACES[selection.mode];
-  const tint = TINTS[selection.tint];
+  const flat = isFlatPaletteId(selection.tint) ? FLAT_PALETTES[selection.tint] : null;
+  // The new families carry solid tinted surfaces in Light. The user's
+  // existing Medium, Sepia and Dark contrast modes remain independent.
+  const surface = flat && selection.mode === "light" ? {
+    ...SURFACES.light,
+    bg: flat.page, elevated: flat.header, panel: flat.card, input: "#ffffff",
+    border: flat.border, borderStrong: flat.borderStrong,
+    fg: flat.ink, muted: flat.muted, subtle: flat.muted,
+  } : flat ? { ...SURFACES[selection.mode], subtle: SURFACES[selection.mode].muted } : SURFACES[selection.mode];
+  const tint = isFlatPaletteId(selection.tint)
+    ? flatTintTokens(selection.mode, selection.tint)
+    : TINTS[selection.tint];
   const selected = selectedTokens(selection.mode, selection.tint);
   const accent = accentLabel(selection.mode, selection.tint);
   const danger = modeIsDark(selection.mode) ? "#fecdd3" : "#be123c";

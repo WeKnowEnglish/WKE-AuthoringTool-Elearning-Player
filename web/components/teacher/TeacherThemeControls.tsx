@@ -5,13 +5,14 @@ import {
   TEACHER_MODE_LABELS,
   TEACHER_THEME_MODES,
   TEACHER_THEME_PRESET_MAX,
-  TEACHER_THEME_TINTS,
+  TEACHER_CLASSIC_TINTS,
+  TEACHER_FLAT_TINTS,
+  resolveTeacherThemeCssVars,
   TEACHER_TINT_LABELS,
   defaultTeacherThemePresetName,
   teacherThemePresetStore,
   type TeacherThemeMode,
   type TeacherThemeSelection,
-  type TeacherThemeTint,
 } from "@/lib/teacher-theme";
 
 type Props = {
@@ -76,6 +77,7 @@ export function TeacherThemeControls({
               type="button"
               className="teacher-theme-chip rounded px-1.5 py-0.5 text-[10px] font-medium"
               data-active={value.mode === mode ? "true" : "false"}
+              aria-pressed={value.mode === mode}
               onClick={() => onChange({ ...value, mode: mode as TeacherThemeMode })}
             >
               {TEACHER_MODE_LABELS[mode]}
@@ -84,18 +86,38 @@ export function TeacherThemeControls({
         </div>
         <span className="teacher-theme-label text-[10px]">·</span>
         <div className="flex flex-wrap gap-1" role="group" aria-label="Accent tint">
-          {TEACHER_THEME_TINTS.map((tint) => (
+          {TEACHER_CLASSIC_TINTS.map((tint) => (
             <button
               key={tint}
               type="button"
               className="teacher-theme-chip rounded px-1.5 py-0.5 text-[10px] font-medium"
               data-active={value.tint === tint ? "true" : "false"}
-              onClick={() => onChange({ ...value, tint: tint as TeacherThemeTint })}
+              aria-pressed={value.tint === tint}
+              onClick={() => onChange({ ...value, tint })}
               title={TEACHER_TINT_LABELS[tint]}
             >
               {TEACHER_TINT_LABELS[tint]}
             </button>
           ))}
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-1" role="group" aria-label="Flat palettes">
+          <span className="teacher-theme-label mr-0.5 text-[10px] font-semibold">Muted</span>
+          {TEACHER_FLAT_TINTS.map(tint => {
+            const swatch = resolveTeacherThemeCssVars({ mode: "light", tint })["--teacher-primary-btn"];
+            return (
+              <button
+                key={tint}
+                type="button"
+                className="teacher-theme-chip inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium"
+                data-active={value.tint === tint ? "true" : "false"}
+                aria-pressed={value.tint === tint}
+                onClick={() => onChange({ ...value, tint })}
+              >
+                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: swatch }} />
+                {TEACHER_TINT_LABELS[tint]}
+              </button>
+            );
+          })}
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+import { FLAT_PALETTE_IDS, FLAT_PALETTES } from "./flat-theme-palettes";
+
 export const SOFT_CHROME_PRESETS = [
   {
     id: "cream",
@@ -21,6 +23,13 @@ export const SOFT_CHROME_PRESETS = [
     header: "#e5ede8",
     card: "#eaf1ec",
   },
+  ...FLAT_PALETTE_IDS.map(id => ({
+    id,
+    label: `${FLAT_PALETTES[id].label} background`,
+    page: FLAT_PALETTES[id].page,
+    header: FLAT_PALETTES[id].card,
+    card: FLAT_PALETTES[id].header,
+  })),
 ] as const;
 
 export type SoftChromePresetId = (typeof SOFT_CHROME_PRESETS)[number]["id"];

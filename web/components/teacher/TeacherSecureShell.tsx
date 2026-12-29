@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Suspense, useMemo, useSyncExternalStore } from "react";
+import { Suspense, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { SignOutForm } from "@/components/auth/SignOutForm";
 import { TeacherToolkitProvider } from "@/components/classroom-tools/TeacherToolkitProvider";
 import { TeacherToolkitFloat } from "@/components/classroom-tools/TeacherToolkitFloat";
@@ -149,11 +149,15 @@ export function TeacherSecureShell({
   const focused = isWordPackEditorPath(pathname) || isActivityBuilderWorkspacePath(pathname);
   const theme = useSyncExternalStore(teacherThemeStore.subscribe, teacherThemeStore.getSnapshot, teacherThemeStore.getServerSnapshot);
   const previewAsTeacherLight = useSyncExternalStore(adminTeacherPreviewStore.subscribe, adminTeacherPreviewStore.getSnapshot, adminTeacherPreviewStore.getServerSnapshot);
-  const themeVars = useMemo(() => resolveTeacherThemeCssVars(theme) as React.CSSProperties, [theme]);
+  const themeVars = useMemo(() => resolveTeacherThemeCssVars(theme), [theme]);
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--teacher-document-bg", themeVars["--teacher-bg"]);
+    return () => { document.documentElement.style.removeProperty("--teacher-document-bg"); };
+  }, [themeVars]);
   const previewing = isAdmin && previewAsTeacherLight;
   const effectiveTier = previewing ? "light" : teacherTier;
   const effectiveBeta = teacherBeta || previewing;
-  return <TeacherToolkitProvider ownerId={userId ?? userEmail}><div data-teacher-root data-wke-viewport="teacher" data-teacher-theme-mode={theme.mode} data-teacher-themed="true" style={themeVars}>
+  return <TeacherToolkitProvider ownerId={userId ?? userEmail}><div data-teacher-root data-wke-viewport="teacher" data-teacher-theme-mode={theme.mode} data-teacher-themed="true" style={themeVars as React.CSSProperties}>
     {immersiveLiveClass || immersiveResourceWorkspace ? <div data-teacher-content className="flex h-full min-h-0 min-w-0 flex-col overflow-auto overscroll-contain">{children}</div> :
       <TeacherWorkspaceFrame focused={focused}
         settings={<TeacherSettingsMenu userEmail={userEmail} isAdmin={isAdmin} />}

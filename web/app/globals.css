@@ -869,6 +869,10 @@ html:has([data-wke-viewport]) {
   overscroll-behavior: none;
   background: var(--wke-viewport-background);
 }
+/* Light flat palettes share their document background with the active shell. */
+html:has([data-wke-viewport="teacher"][data-teacher-theme-mode="light"]) {
+  --wke-viewport-background: var(--teacher-document-bg, #faf8f5);
+}
 html:has([data-wke-viewport="teacher"][data-teacher-theme-mode="medium"]) {
   --wke-viewport-background: #3f3f46;
 }

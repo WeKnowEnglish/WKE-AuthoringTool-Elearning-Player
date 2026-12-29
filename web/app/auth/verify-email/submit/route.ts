@@ -11,7 +11,9 @@ export const dynamic = "force-dynamic";
 
 const inputSchema = z.object({
   email: z.string().trim().toLowerCase().max(254).email(),
-  code: z.string().trim().regex(/^[0-9]{6}$/),
+  // Accept the site's configured eight-digit OTPs and older six-digit codes.
+  // Supabase still validates the actual code and its expiry.
+  code: z.string().trim().regex(/^(?:[0-9]{6}|[0-9]{8})$/),
 });
 type PendingCookie = { name: string; value: string; options: CookieOptions };
 

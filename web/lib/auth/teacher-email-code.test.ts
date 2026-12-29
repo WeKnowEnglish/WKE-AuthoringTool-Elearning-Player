@@ -57,10 +57,10 @@ describe("teacher email-code submission", () => {
   it("only exposes the intentional POST handler, not an email-scanner GET", () => {
     expect(route).not.toHaveProperty("GET");
   });
-  it("signs in a verified beta teacher from a fresh browser, using the original safe destination", async () => {
-    const response = await route.POST(request());
+  it.each(["012345", "01234567"])("signs in a verified beta teacher with supported code length from a fresh browser: %s", async code => {
+    const response = await route.POST(request({ email: "TEACHER@example.invalid", code }));
     expect(mocks.origin).toHaveBeenCalledWith(); // never trust the internal request listener
-    expect(mocks.verify).toHaveBeenCalledWith({ email: "teacher@example.invalid", token: "012345", type: "email" });
+    expect(mocks.verify).toHaveBeenCalledWith({ email: "teacher@example.invalid", token: code, type: "email" });
     expectPrivate(response);
     expect(destination(response).pathname).toBe("/teacher/activity-builder/animals");
     expect(response.headers.get("set-cookie")).toContain("fixture-session");
@@ -84,6 +84,9 @@ describe("teacher email-code submission", () => {
     { email: "teacher@example.invalid", code: "12345" },
     { email: "teacher@example.invalid", code: "abc123" },
     { email: "teacher@example.invalid", code: "1234567" },
+    { email: "teacher@example.invalid", code: "123456789" },
+    { email: "teacher@example.invalid", code: "0123456x" },
+    { email: "teacher@example.invalid", code: "0123 567" },
   ])("rejects malformed inputs without consulting the provider", async fields => {
     expectRejected(await route.POST(request(fields)));
     expect(mocks.verify).not.toHaveBeenCalled();

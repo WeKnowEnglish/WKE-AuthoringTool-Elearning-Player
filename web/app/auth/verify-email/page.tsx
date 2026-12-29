@@ -29,7 +29,7 @@ export default async function TeacherVerifyEmailPage({ searchParams }: Props) {
   return <AuthShell backHref={signInHref} backLabel="Sign in">
     <div className={styles.panel}>
       <AuthHeading title="Verify your teacher email" artKind="signup"
-        subtitle="Enter the email address you used to register and the six-digit verification code, if your signup email includes one."/>
+        subtitle="Enter the email address you used to register and the verification code, if your signup email includes one."/>
       <form method="post" action="/auth/verify-email/submit" className={styles.form}>
         {next !== "/teacher/beta" ? <input type="hidden" name="next" value={next}/> : null}
         <div className={styles.field}>
@@ -41,8 +41,8 @@ export default async function TeacherVerifyEmailPage({ searchParams }: Props) {
         <div className={styles.field}>
           <label htmlFor="verify-email-code">Verification code</label>
           <AuthInput kind="password"><input id="verify-email-code" name="code" type="text"
-            inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={6}
-            pattern="[0-9]{6}" className={styles.input} placeholder="6-digit code"
+            inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8}
+            pattern="[0-9]{6}|[0-9]{8}" className={styles.input} placeholder="Verification code"
             aria-describedby="verify-email-code-hint"/></AuthInput>
           <p id="verify-email-code-hint" className={styles.hint}>Use the code from your signup email. You can enter it on any device.</p>
         </div>

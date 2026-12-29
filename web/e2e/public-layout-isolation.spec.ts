@@ -4,7 +4,7 @@ const publicRoutes = [
   ["/", "An online ESL classroom built for teachers."],
   ["/resources", "Free English teaching resources"],
   ["/articles", "English teaching articles"],
-  ["/english-teaching-platform", /English teaching/i],
+  ["/english-teaching-platform", "Online ESL classroom & teaching tools."],
 ] as const;
 
 for (const width of [390, 1440]) {

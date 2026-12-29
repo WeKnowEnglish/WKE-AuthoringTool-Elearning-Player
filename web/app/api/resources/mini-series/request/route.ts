@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const sourcePage = reportedPage && publicPageGroup(reportedPage) ? reportedPage : MINI_SERIES_LIBRARY.sourcePage;
 
   try {
-    const attribution = await readTrafficAttribution().catch(() => null);
+    const attribution = await readTrafficAttribution(request).catch(() => null);
     await recordResourceDownloadLead({
       email,
       sourcePage,

@@ -6,7 +6,7 @@ import { conversionRequestEnvironment, deviceGroup, publicPageGroup, sourceGroup
 
 export async function conversionContext(request?: Request) {
   try {
-    const [attr, h] = await Promise.all([readTrafficAttribution(), request ? Promise.resolve(request.headers) : headers()]);
+    const [attr, h] = await Promise.all([readTrafficAttribution(request), request ? Promise.resolve(request.headers) : headers()]);
     if (!attr || !/^[0-9a-f-]{16,64}$/i.test(attr.visitorId)) return null;
     return {
       visitor_id: attr.visitorId,

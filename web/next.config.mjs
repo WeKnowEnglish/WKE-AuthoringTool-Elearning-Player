@@ -187,6 +187,13 @@ const nextConfig = {
           },
         ],
       },
+      // The last matching rule overrides the general cross-origin policy.
+      // Email-link callbacks and the legacy fragment bridge must not send
+      // their URL as a referrer, including on same-origin redirects.
+      {
+        source: "/auth/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
     ];
   },
   images: {

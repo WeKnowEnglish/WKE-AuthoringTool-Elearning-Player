@@ -50,14 +50,16 @@ export function TeacherAcquisitionLanding() {
         <h2 id="workflow-heading" className="font-serif text-xl font-bold sm:text-2xl">Your teaching toolkit</h2>
         <div className="mt-2 grid gap-2 lg:grid-cols-3">
           {workflow.map(stage => (
-            <article key={stage.id} id={stage.id} className="grid min-w-0 grid-cols-[64px_minmax(0,1fr)] items-start gap-2 rounded-xl border border-[#d8e0df] bg-[#fffdfa] p-2 sm:grid-cols-[80px_minmax(0,1fr)] lg:grid-cols-[76px_minmax(0,1fr)]">
-              <Image src={stage.image} alt="" width={96} height={64} unoptimized loading="lazy" className="mt-1 w-full rounded-lg object-cover" />
-              <div className="min-w-0">
-                <h3 className="font-serif text-base font-bold leading-tight sm:text-lg">{stage.title}</h3>
+            <article key={stage.id} id={stage.id} className="grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-xl border border-[#d8e0df] bg-[#fffdfa] px-2 py-1.5 sm:grid-cols-[90px_minmax(0,1fr)]">
+              <div className="min-w-0 self-start pt-1">
+                <Image src={stage.image} alt="" width={96} height={64} unoptimized loading="lazy" className="w-full rounded-lg object-cover" />
+                <h3 className="mt-1 text-center text-xs font-bold leading-tight text-[#17354a]">{stage.title}</h3>
+              </div>
+              <div className="min-w-0 self-start">
                 {stage.featureIds.map(id => {
                   const feature = TEACHER_PLATFORM_FEATURES.find(item => item.id === id)!;
                   const Icon = featureIcons[id];
-                  return <details id={feature.id} key={id} className="group scroll-mt-6 border-t border-[#e6e9e4] first-of-type:mt-1">
+                  return <details id={feature.id} key={id} className="group scroll-mt-6 border-t border-[#e6e9e4] first-of-type:border-t-0">
                     <summary className={`${focus} flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 text-xs font-bold leading-snug text-[#17354a] [&::-webkit-details-marker]:hidden sm:text-sm`}>
                       <Icon size={15} className="shrink-0 text-[#286582]" aria-hidden="true" />
                       <span className="min-w-0 flex-1">{feature.title}</span>

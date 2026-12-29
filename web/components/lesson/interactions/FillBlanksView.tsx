@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncedAnswerMap } from "@/lib/homework-collections/use-synced-answer-map";
 import { mediaUrl } from "@/lib/media/public-media-url";
 import Image from "next/image";
 import { clsx } from "clsx";
@@ -44,6 +45,8 @@ export function FillBlanksView({
   vocabStageTint = false,
   ttsLang = "en-US",
   submitOnEnter,
+  answers: externalAnswers,
+  onAnswersChange,
 }: {
   parsed: Extract<ScreenPayload, { type: "interaction"; subtype: "fill_blanks" }>;
   muted: boolean;
@@ -53,14 +56,12 @@ export function FillBlanksView({
   vocabStageTint?: boolean;
   ttsLang?: string;
   submitOnEnter?: boolean;
+  answers?: Record<string, string>;
+  onAnswersChange?: (answers: Record<string, string>) => void;
 } & NavProps) {
   const immersive = controlsPlacement === "stage-footer";
   const vocabImgOpts = vocabStageTint ? { vocabStage: true as const } : undefined;
-  const [answers, setAnswers] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      parsed.blanks.map((b: { id: string }): [string, string] => [b.id, ""]),
-    ),
-  );
+  const [answers, setAnswers] = useSyncedAnswerMap(externalAnswers, onAnswersChange);
   const [lockedCorrectIds, setLockedCorrectIds] = useState<Set<string>>(() => new Set());
   const [wrongHint, setWrongHint] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -75,9 +76,7 @@ export function FillBlanksView({
 
   useEffect(() => {
     queueMicrotask(() => {
-      setAnswers(
-        Object.fromEntries(parsed.blanks.map((b: { id: string }): [string, string] => [b.id, ""])),
-      );
+      if (externalAnswers === undefined) setAnswers(Object.fromEntries(parsed.blanks.map(b => [b.id, ""])));
       setLockedCorrectIds(new Set());
       setWrongHint(null);
       setChecking(false);

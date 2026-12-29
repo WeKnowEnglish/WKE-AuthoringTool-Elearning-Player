@@ -979,18 +979,18 @@ function ListeningColourPicturePart({
   );
 }
 
-type SpeakingProps<T extends AssessmentPart> = PartProps<T> & { homeworkId?: string; recording?: AssessmentSpeakingRecording; onRecordingSaved: (recording: AssessmentSpeakingRecording) => void };
+type SpeakingProps<T extends AssessmentPart> = PartProps<T> & { homeworkId?: string; studentId?: string; recording?: AssessmentSpeakingRecording; onRecordingSaved: (recording: AssessmentSpeakingRecording) => void };
 
-function SpeakingPictureDifferencesPart({ part, onAnswer, homeworkId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_picture_differences" }>>) {
-  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><div className="grid gap-4 md:grid-cols-2">{part.activity.images.map((image) => <figure key={image.src} className="overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-3"><figcaption className="mb-2 text-center text-sm font-black text-slate-700">{image.label}</figcaption><Image src={mediaUrl(image.src)} alt={image.alt} width={1200} height={675} className="aspect-video w-full rounded-xl object-contain" /></figure>)}</div><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
+function SpeakingPictureDifferencesPart({ part, onAnswer, homeworkId, studentId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_picture_differences" }>>) {
+  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><div className="grid gap-4 md:grid-cols-2">{part.activity.images.map((image) => <figure key={image.src} className="overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-3"><figcaption className="mb-2 text-center text-sm font-black text-slate-700">{image.label}</figcaption><Image src={mediaUrl(image.src)} alt={image.alt} width={1200} height={675} className="aspect-video w-full rounded-xl object-contain" /></figure>)}</div><AssessmentSpeakingRecorder studentId={studentId} homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
 }
 
-function SpeakingQuestionExchangePart({ part, onAnswer, homeworkId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_question_exchange" }>>) {
-  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><div className="grid gap-4 md:grid-cols-2">{part.activity.cards.map((card) => <section key={card.id} className="rounded-2xl border-2 border-sky-200 bg-white p-5"><h3 className="text-lg font-black text-[#17375e]">{card.title}</h3><ul className="mt-3 space-y-2">{card.prompts.map((prompt) => <li key={prompt} className="rounded-xl bg-sky-50 px-3 py-2 font-bold text-slate-700">{prompt}</li>)}</ul></section>)}</div><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
+function SpeakingQuestionExchangePart({ part, onAnswer, homeworkId, studentId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_question_exchange" }>>) {
+  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><div className="grid gap-4 md:grid-cols-2">{part.activity.cards.map((card) => <section key={card.id} className="rounded-2xl border-2 border-sky-200 bg-white p-5"><h3 className="text-lg font-black text-[#17375e]">{card.title}</h3><ul className="mt-3 space-y-2">{card.prompts.map((prompt) => <li key={prompt} className="rounded-xl bg-sky-50 px-3 py-2 font-bold text-slate-700">{prompt}</li>)}</ul></section>)}</div><AssessmentSpeakingRecorder studentId={studentId} homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
 }
 
-function SpeakingPictureStoryPart({ part, onAnswer, homeworkId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_picture_story" }>>) {
-  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{part.activity.frames.map((frame, index) => <li key={frame.id} className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-2"><span className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#17375e] font-black text-white">{index + 1}</span><Image src={mediaUrl(frame.src)} alt={frame.alt} width={480} height={360} className="aspect-[4/3] w-full rounded-xl object-contain" /></li>)}</ol><AssessmentSpeakingRecorder homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
+function SpeakingPictureStoryPart({ part, onAnswer, homeworkId, studentId, recording, onRecordingSaved }: SpeakingProps<Extract<AssessmentPart, { kind: "speaking_picture_story" }>>) {
+  return <div className="space-y-5"><p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 font-bold leading-7 text-slate-800">{part.activity.prompt}</p><ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{part.activity.frames.map((frame, index) => <li key={frame.id} className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-2"><span className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#17375e] font-black text-white">{index + 1}</span><Image src={mediaUrl(frame.src)} alt={frame.alt} width={480} height={360} className="aspect-[4/3] w-full rounded-xl object-contain" /></li>)}</ol><AssessmentSpeakingRecorder studentId={studentId} homeworkId={homeworkId} partId={part.id} responseId={part.activity.responseId} maxDurationSeconds={part.activity.maxDurationSeconds} initialRecording={recording} onSaved={(item) => { onRecordingSaved(item); onAnswer(part.activity.responseId, item.id); }} /></div>;
 }
 
 function ClozeChoicePart({
@@ -1070,10 +1070,12 @@ function PartBody({
   onAnswer,
   shuffleSeed,
   homeworkId,
+  studentId,
   recording,
   onRecordingSaved,
 }: PartProps<AssessmentPart> & {
   homeworkId?: string;
+  studentId?: string;
   recording?: AssessmentSpeakingRecording;
   onRecordingSaved: (recording: AssessmentSpeakingRecording) => void;
 }) {
@@ -1183,6 +1185,7 @@ function PartBody({
         answers={answers}
         onAnswer={onAnswer}
         shuffleSeed={shuffleSeed}
+        studentId={studentId}
         homeworkId={homeworkId}
         recording={recording}
         onRecordingSaved={onRecordingSaved}
@@ -1195,6 +1198,7 @@ function PartBody({
         answers={answers}
         onAnswer={onAnswer}
         shuffleSeed={shuffleSeed}
+        studentId={studentId}
         homeworkId={homeworkId}
         recording={recording}
         onRecordingSaved={onRecordingSaved}
@@ -1207,6 +1211,7 @@ function PartBody({
         answers={answers}
         onAnswer={onAnswer}
         shuffleSeed={shuffleSeed}
+        studentId={studentId}
         homeworkId={homeworkId}
         recording={recording}
         onRecordingSaved={onRecordingSaved}
@@ -1712,6 +1717,7 @@ export function PrimaryA2AssessmentPilot({
               <p className="mt-2 font-semibold text-slate-700">{activePart.instructions}</p>
             </div>
             <PartBody
+              studentId={studentId}
               part={activePart}
               answers={attempt.responses[activePart.id] ?? {}}
               onAnswer={updateAnswer}

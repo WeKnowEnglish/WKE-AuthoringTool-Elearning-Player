@@ -1,7 +1,8 @@
 "use client";
 
+import { useHomeworkAnswerDraft } from "@/lib/homework-local/use-homework-answer-draft";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HomeworkFinishPanel } from "@/components/primary/HomeworkPlayChrome";
 import { recordStudioActivityHomeworkCompletion } from "@/lib/actions/class-homework";
 import type { HomeworkStudioFormat } from "@/lib/class-homework/types";
@@ -41,6 +42,7 @@ const LessonPlayer = dynamic(
 
 type Props = {
   homeworkId: string;
+  studentId?: string;
   activityId: string;
   format: HomeworkStudioFormat;
   title: string;
@@ -50,20 +52,30 @@ type Props = {
 
 export function HomeworkStudioActivityPlayer({
   homeworkId,
+  studentId,
   activityId,
   format,
   title,
   pack,
   alreadyCompleted,
 }: Props) {
-  const [finished, setFinished] = useState(false);
-  const [playKey, setPlayKey] = useState(0);
+  const draft = useHomeworkAnswerDraft({ studentId, homeworkId, kind: "studio:" + format, completed: alreadyCompleted });
+  const { finished, setFinished, setAnswers } = draft;
+  const [retryNonce, setRetryNonce] = useState(0);
+  const screenAnswers = useMemo(() => Object.fromEntries(Object.entries(draft.answers).filter(([key]) => key.startsWith("screen:")).map(([key, value]) => {
+    try { const parsed = JSON.parse(value); return [key.slice(7), Object.fromEntries(Object.entries(parsed).filter(([, answer]) => typeof answer === "string"))]; }
+    catch { return [key.slice(7), {}]; }
+  })), [draft.answers]);
+  const changeScreenAnswers = useCallback((screenId: string, answers: Record<string, string>) => setAnswers(previous => ({ ...previous, ["screen:" + screenId]: JSON.stringify(answers) })), [setAnswers]);
+  const changeCursor = useCallback((index: number) => setAnswers(previous => previous.cursor === String(index) ? previous : { ...previous, cursor: String(index) }), [setAnswers]);
+  const [playKey] = useState(0);
   const [completedAt, setCompletedAt] = useState<string | null>(
     alreadyCompleted ? "saved" : null,
   );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const recordedRef = useRef(alreadyCompleted);
+  const inFlight = useRef<Promise<Awaited<ReturnType<typeof recordStudioActivityHomeworkCompletion>>> | null>(null);
 
   const learningTrackPack = useMemo(() => {
     if (format !== "learning_track") return null;
@@ -92,21 +104,30 @@ export function HomeworkStudioActivityPlayer({
   }, [activityId, format, learningTrackPack, pack]);
 
   useEffect(() => {
-    if (format === "learning_track" || !finished || recordedRef.current) return;
+    if (!draft.ready || format === "learning_track" || !finished || (recordedRef.current && !inFlight.current)) return;
+    let active = true;
     recordedRef.current = true;
     setSaving(true);
     setSaveError(null);
-    void recordStudioActivityHomeworkCompletion({ homeworkId }).then((result) => {
+    const request = inFlight.current ??= recordStudioActivityHomeworkCompletion({ homeworkId });
+    void request.then((result) => {
+      if (!active) return;
       setSaving(false);
       if (!result.ok) {
+        inFlight.current = null;
         recordedRef.current = false;
         setSaveError(result.error);
         return;
       }
+      draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);
-    });
-  }, [finished, format, homeworkId]);
+    }).catch(() => { if (active) { inFlight.current = null; recordedRef.current = false; setSaving(false); setSaveError("We couldn't confirm completion. Check your connection and try again."); } });
+    return () => { active = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.ready, retryNonce, finished, format, homeworkId]);
+
+  if (!draft.ready) return <p role="status">Opening your saved activity.</p>;
 
   if (format === "learning_track" && learningTrackPack) {
     return (
@@ -143,8 +164,7 @@ export function HomeworkStudioActivityPlayer({
         saveError={saveError}
         retryLabel="Try again"
         onRetry={() => {
-          setFinished(false);
-          setPlayKey((value) => value + 1);
+          setRetryNonce(value => value + 1);
         }}
       />
     );
@@ -152,6 +172,7 @@ export function HomeworkStudioActivityPlayer({
 
   return (
     <div className="space-y-3">
+      {draft.notice}
       {alreadyCompleted || completedAt ? (
         <p className="rounded-2xl border border-[var(--pl-success)]/30 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
           You already finished this homework. You can still practice again.
@@ -164,6 +185,9 @@ export function HomeworkStudioActivityPlayer({
           lessonId={view.data.lessonId}
           lessonTitle={view.data.lessonTitle || title}
           screens={view.data.screens}
+          initialScreenIndex={Math.max(0, Number(draft.answers.cursor) || 0)}
+          onScreenIndexChange={changeCursor}
+          homeworkInputDraft={{ answers: screenAnswers, onChange: changeScreenAnswers }}
           mode="preview"
           previewAudience="published"
           immersiveLayout

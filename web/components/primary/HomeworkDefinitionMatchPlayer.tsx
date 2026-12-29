@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeworkAnswerDraft } from "@/lib/homework-local/use-homework-answer-draft";
 import { acceptPrimaryRewardReceipt } from "@/lib/primary-player/client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import {
 
 type Props = {
   homeworkId: string;
+  studentId?: string;
   title: string;
   document: Record<string, unknown>;
   alreadyCompleted: boolean;
@@ -20,17 +22,21 @@ type Props = {
 
 export function HomeworkDefinitionMatchPlayer({
   homeworkId,
+  studentId,
   title,
   document: rawDocument,
   alreadyCompleted,
 }: Props) {
-  const [finished, setFinished] = useState(false);
+  const draft = useHomeworkAnswerDraft<string>({ studentId, homeworkId, kind: "definition_match", completed: alreadyCompleted });
+  const { finished, setFinished } = draft;
+  const [retryNonce, setRetryNonce] = useState(0);
   const [completedAt, setCompletedAt] = useState<string | null>(
     alreadyCompleted ? "saved" : null,
   );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const recordedRef = useRef(alreadyCompleted);
+  const inFlight = useRef<Promise<Awaited<ReturnType<typeof recordDefinitionMatchHomeworkCompletion>>> | null>(null);
 
   const view = useMemo(() => {
     try {
@@ -53,21 +59,35 @@ export function HomeworkDefinitionMatchPlayer({
   }, [rawDocument]);
 
   useEffect(() => {
-    if (!finished || recordedRef.current) return;
+    if (!draft.ready || !finished || (recordedRef.current && !inFlight.current)) return;
+    let active = true;
     recordedRef.current = true;
     setSaving(true);
     setSaveError(null);
-    void recordDefinitionMatchHomeworkCompletion({ homeworkId }).then((result) => {
+    const request = inFlight.current ??= recordDefinitionMatchHomeworkCompletion({ homeworkId });
+    void request.then((result) => {
+      if (!active) return;
       setSaving(false);
       if (!result.ok) {
+        inFlight.current = null;
         recordedRef.current = false;
         setSaveError(result.error);
         return;
       }
+      draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);
+    }).catch(() => {
+      if (!active) return;
+      inFlight.current = null; recordedRef.current = false; setSaving(false);
+      setSaveError("We couldn't confirm completion. Check your connection and try again.");
     });
-  }, [finished, homeworkId]);
+    return () => { active = false; };
+  // Draft callbacks use stable refs and only the explicit retry restarts a save.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.ready, retryNonce, finished, homeworkId]);
+
+  if (!draft.ready) return <p role="status">Opening your saved answers.</p>;
 
   if (view.error || !view.activity) {
     return (
@@ -89,7 +109,7 @@ export function HomeworkDefinitionMatchPlayer({
         saveError={saveError}
         retryLabel="Try again"
         onRetry={() => {
-          setFinished(false);
+          setRetryNonce(value => value + 1);
           setSaveError(null);
         }}
       />
@@ -97,10 +117,12 @@ export function HomeworkDefinitionMatchPlayer({
   }
 
   return (
-    <DefinitionMatchPlayer
+    <div className="space-y-3">{draft.notice}<DefinitionMatchPlayer
+      answers={draft.answers}
+      onAnswersChange={draft.setAnswers}
       activity={view.activity}
       eyebrow="Homework · Definition match"
       onMastered={() => setFinished(true)}
-    />
+    /></div>
   );
 }

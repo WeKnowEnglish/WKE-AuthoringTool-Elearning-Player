@@ -383,6 +383,8 @@ type Props = {
   mode?: LessonPlayerMode;
   /** When set (e.g. teacher preview), open this screen index first */
   initialScreenIndex?: number;
+  /** Optional frozen-homework input adapter; no progress/scoring semantics. */
+  homeworkInputDraft?: { answers: Record<string, Record<string, string>>; onChange: (screenId: string, answers: Record<string, string>) => void };
   /** When set, ExploreHotspots preview starts at this scene index (0 = beginning) */
   initialPhaseIndex?: number;
   /** When mode is preview, show inline editors on the student layout */
@@ -456,6 +458,7 @@ export function LessonPlayer({
   completionPlayground = null,
   mode = "student",
   initialScreenIndex = 0,
+  homeworkInputDraft,
   initialPhaseIndex,
   visualEdit,
   storyControlsPlacement = "below",
@@ -1910,6 +1913,8 @@ export function LessonPlayer({
           <InteractionFeedbackShell kind={interactionFeedback} fillStage={fillInteractionStage}>
             <InteractionLazyShell fillStage={fillInteractionStage}>
               <LazyFillBlanks
+                answers={homeworkInputDraft?.answers[screen.id]}
+                onAnswersChange={homeworkInputDraft ? answers => homeworkInputDraft.onChange(screen.id, answers) : undefined}
                 key={screen.id}
                 parsed={parsed}
                 {...nav}

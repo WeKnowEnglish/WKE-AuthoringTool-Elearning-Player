@@ -10,6 +10,18 @@ import ts from "typescript";
 const web=path.resolve(import.meta.dirname,".."), slash=web.replaceAll("\\","/");
 const out=path.resolve(web,"../output/homework-reliability-qa");await fs.mkdir(out,{recursive:true});const entry=path.join(out,"fixture.tsx");
 await fs.writeFile(entry,`
+import {createSamplePictureClozeDocument} from '${slash}/lib/picture-cloze/sample';
+import {createSampleVerbTableDocument} from '${slash}/lib/verb-table/sample';
+import {createSampleSentenceColumnsDocument} from '${slash}/lib/sentence-columns/sample';
+import {createSampleWordAnnotationDocument} from '${slash}/lib/word-annotation/sample';
+import {createSamplePictureWritingDocument} from '${slash}/lib/picture-writing/sample';
+import {createSampleQuestionWritingDocument} from '${slash}/lib/question-writing/sample';
+import {createSampleDefinitionMatchDocument} from '${slash}/lib/definition-match/sample';
+import {createSampleClozeChoiceDocument} from '${slash}/lib/cloze-choice/sample';
+import {createSampleClozeOpenDocument} from '${slash}/lib/cloze-open/sample';
+import {createSampleReadAndAnswerDocument} from '${slash}/lib/read-and-answer/sample';
+import {createSamplePictureStoryDocument} from '${slash}/lib/picture-story/sample';
+import studioFill from '${slash}/content/pilots/games-fill-blanks/bakery-fill-blanks.json';
 import React from 'react';import {createRoot} from 'react-dom/client';
 import PrimaryHomeworkPage from '${slash}/app/(student)/primary/homework/[homeworkId]/page';
 import SecondaryHomeworkPage from '${slash}/app/(student)/secondary/homework/[homeworkId]/page';
@@ -49,8 +61,13 @@ const assessment={...base,id:"assessment",title:"A2 recovery",payload:{type:"pri
 const secondaryInstances=[1,2].map((n)=>({id:'corrections-'+n,templatePartId:'past-corrections',order:n,label:'Corrections '+n,content:SECONDARY_HOMEWORK_ONE.corrections}));
 const secondaryMixedFreeze={...collectionFreeze,level:'secondary',originTemplateId:'secondary-homework-template-one',trackId:'secondary-mixed',title:'Repeated Secondary parts',parts:[...secondaryInstances.map(p=>({id:p.id,order:p.order,label:p.label,kind:'free_response',sectionId:p.templatePartId})),{id:'write-part',order:3,label:'Write about your day',kind:'free_response',sectionId:'write-part'}],secondaryDocument:SECONDARY_HOMEWORK_ONE,secondaryParts:secondaryInstances,collectionDocument:{version:1,parts:[collectionParts[0]]}};
 const secondaryMixed={...base,id:'secondary-mixed',title:secondaryMixedFreeze.title,payload:{type:'graded_track',title:secondaryMixedFreeze.title,sectionCount:3,level:'secondary',originTemplateId:secondaryMixedFreeze.originTemplateId,document:secondaryMixedFreeze,frozenAt:'2026-12-28T12:00:00Z'}};
-const work=[quiz,writing,collection,template,mixed,secondaryTemplate,assessment,secondaryMixed,...more,completed,closed].map(item=>({...item,completedAt:localStorage.getItem('wke-fixture-finished-'+item.id)||item.completedAt}));
-window.__template=HOMEWORK_TEMPLATE_ONE;window.__secondary=SECONDARY_HOMEWORK_ONE;window.__assessment=PRIMARY_A2_ASSESSMENT_PILOT;window.__work=work;window.__fixtureUser=role==='anonymous'?null:{id:studentId,app_metadata:{role},user_metadata:{learning_band:band}};
+const legacy=[{...base,id:'legacy-picture_cloze',title:'Legacy picture_cloze',payload:{type:'picture_cloze',title:'Legacy picture_cloze',document:createSamplePictureClozeDocument()}},{...base,id:'legacy-verb_table',title:'Legacy verb_table',payload:{type:'verb_table',title:'Legacy verb_table',document:createSampleVerbTableDocument()}},{...base,id:'legacy-sentence_columns',title:'Legacy sentence_columns',payload:{type:'sentence_columns',title:'Legacy sentence_columns',document:createSampleSentenceColumnsDocument()}},{...base,id:'legacy-word_annotation',title:'Legacy word_annotation',payload:{type:'word_annotation',title:'Legacy word_annotation',document:createSampleWordAnnotationDocument()}},{...base,id:'legacy-picture_writing',title:'Legacy picture_writing',payload:{type:'picture_writing',title:'Legacy picture_writing',document:createSamplePictureWritingDocument()}},{...base,id:'legacy-question_writing',title:'Legacy question_writing',payload:{type:'question_writing',title:'Legacy question_writing',document:createSampleQuestionWritingDocument()}},{...base,id:'legacy-definition_match',title:'Legacy definition_match',payload:{type:'definition_match',title:'Legacy definition_match',document:createSampleDefinitionMatchDocument()}},{...base,id:'legacy-cloze_choice',title:'Legacy cloze_choice',payload:{type:'cloze_choice',title:'Legacy cloze_choice',document:createSampleClozeChoiceDocument()}},{...base,id:'legacy-cloze_open',title:'Legacy cloze_open',payload:{type:'cloze_open',title:'Legacy cloze_open',document:createSampleClozeOpenDocument()}},{...base,id:'legacy-read_and_answer',title:'Legacy read_and_answer',payload:{type:'read_and_answer',title:'Legacy read_and_answer',document:createSampleReadAndAnswerDocument()}},{...base,id:'legacy-picture_story',title:'Legacy picture_story',payload:{type:'picture_story',title:'Legacy picture_story',document:createSamplePictureStoryDocument()}}];
+const speakingPart={schemaVersion:1,id:'speaking-part',kind:'speaking_prompt',title:'A spoken answer',instructions:'Record one sentence.',required:true,prompt:'Describe your favourite place.',responseId:'speech',maxDurationSeconds:10,maxPoints:3};
+const recordingFreeze={...collectionFreeze,title:'Speaking recovery',parts:[{id:speakingPart.id,order:1,label:speakingPart.title,kind:speakingPart.kind,sectionId:speakingPart.id},{id:'write-part',order:2,label:'Another activity',kind:'free_response',sectionId:'write-part'}],collectionDocument:{version:1,parts:[speakingPart,collectionParts[0]]}};
+const recordingHomework={...base,id:'recording',title:'Speaking recovery',payload:{type:'graded_track',title:'Speaking recovery',sectionCount:1,level,originTemplateId:recordingFreeze.originTemplateId,document:recordingFreeze,frozenAt:'2026-12-29T00:00:00Z'}};
+const studioHomework={...base,id:"studio-fill",title:"Studio fill recovery",payload:{type:"studio_activity",activityId:"fictional-studio",format:"fill_blanks",title:"Studio fill recovery",pack:studioFill}};
+const work=[...legacy,recordingHomework,studioHomework,quiz,writing,collection,template,mixed,secondaryTemplate,assessment,secondaryMixed,...more,completed,closed].map(item=>({...item,completedAt:localStorage.getItem('wke-fixture-finished-'+item.id)||item.completedAt}));
+window.__legacy=legacy;window.__template=HOMEWORK_TEMPLATE_ONE;window.__secondary=SECONDARY_HOMEWORK_ONE;window.__assessment=PRIMARY_A2_ASSESSMENT_PILOT;window.__work=work;window.__fixtureUser=role==='anonymous'?null:{id:studentId,app_metadata:{role},user_metadata:{learning_band:band}};
 const fixtureTransport=window.fetch.bind(window);
 window.__fixtureActions=[];window.__fixtureAction=async(name,args)=>{
  if(q.get('transport')==='1')await fixtureTransport('/fixture-transport',{method:'POST'});
@@ -81,6 +98,17 @@ window.__fixtureActions=[];window.__fixtureAction=async(name,args)=>{
  localStorage.setItem(key,JSON.stringify(attempt));if(input.submit)localStorage.setItem(key+':commits',String(Number(localStorage.getItem(key+':commits')||0)+1));
  if(fault==='lost-submit')throw new Error('Synthetic response lost after commit');
  return {ok:true,attempt};
+ }
+ if(['saveHomeworkCollectionSpeakingRecording','saveHomeworkTemplateSpeakingRecording','saveAssessmentSpeakingRecording'].includes(name)){
+ const fault=sessionStorage.getItem('fixture-fault');sessionStorage.removeItem('fixture-fault');
+ if(fault==='reject-media'||!navigator.onLine)throw Error('Synthetic upload disconnected');
+ if(fault==='delay-media')await new Promise(resolve=>setTimeout(resolve,500));
+ const recording={id:'fictional-recording',partId:input.get('part_id'),responseId:input.get('response_id'),durationMs:Number(input.get('duration_ms')),url:'/synthetic-audio.webm'};
+ localStorage.setItem("wke-fixture-recordings:"+studentId+":"+input.get("homework_id"),JSON.stringify([recording]));return {ok:true,recording};
+ }
+ if(/^record(?:Picture|Verb|Sentence|Word|Definition|Cloze|Read|Question|Studio)/.test(name)){
+ const fault=sessionStorage.getItem('fixture-fault');sessionStorage.removeItem('fixture-fault');if(fault==='reject-completion'||!navigator.onLine)throw Error('Synthetic completion disconnected');
+ const finishedAt=new Date().toISOString();localStorage.setItem('wke-fixture-finished-'+input.homeworkId,finishedAt);return {ok:true,finishedAt};
  }
  if(name.startsWith('recordPackQuizHomeworkCompletion')){const finishedAt=new Date().toISOString();localStorage.setItem('wke-fixture-finished-'+input.homeworkId,finishedAt);return {ok:true,finishedAt};}
  if(name==='saveHomeworkWritingSubmission'){const fault=sessionStorage.getItem('fixture-fault');sessionStorage.removeItem('fixture-fault');if(fault==='reject-save')throw Error('Synthetic connection loss');const current=JSON.parse(localStorage.getItem('wke-fixture-writing')||'null');if((current?.updatedAt??null)!==input.expectedUpdatedAt)return {ok:false,staleDraft:true,error:'A newer draft was saved elsewhere. Reload this homework to recover your writing.'};const now=new Date().toISOString();const submission={id:'writing-synthetic',homeworkId:input.homeworkId,studentId:'synthetic-student',text:input.text,status:input.submit?'submitted':'in_progress',updatedAt:now,submittedAt:input.submit?now:null};localStorage.setItem('wke-fixture-writing',JSON.stringify(submission));return {ok:true,submission,status:submission.status,updatedAt:now};}
@@ -125,7 +153,7 @@ const contents={
  writing:`export async function getMyHomeworkWritingSubmission(){return JSON.parse(localStorage.getItem('wke-fixture-writing')||'null')}`,
  assessment:'export async function getMyAssessmentAttempt(id){return JSON.parse(localStorage.getItem("wke-fixture-assessment:"+window.__fixtureUser.id+":"+id)||"null")}export async function getMyAssessmentSpeakingRecordings(){return []}export async function getMyAssessmentSpeakingReview(){return null}',
  collection:'export async function getMyHomeworkCollectionAttempt(id){return JSON.parse(localStorage.getItem("wke-fixture-collection:"+window.__fixtureUser.id+":"+id)||"null")}',
- "collection-speaking":'export async function getMyHomeworkCollectionSpeakingRecordings(){return []}',
+ "collection-speaking":'export async function getMyHomeworkCollectionSpeakingRecordings(id){return JSON.parse(localStorage.getItem("wke-fixture-recordings:"+window.__fixtureUser.id+":"+id)||"[]")}',
  templates:'export async function getMyHomeworkTemplateSubmission(id){return JSON.parse(localStorage.getItem("wke-fixture-template:"+window.__fixtureUser.id+":"+id)||"null")}export async function getMyHomeworkTemplateSpeakingRecordings(){return []}',
 };
 await build({entryPoints:[entry],outdir:out,entryNames:"fixture",bundle:true,format:"esm",jsx:"automatic",nodePaths:[path.join(web,"node_modules")],tsconfig:path.join(web,"tsconfig.json"),define:{"process.env.NODE_ENV":'"development"',"process.env.NEXT_PUBLIC_SUPABASE_URL":'""',"process.env.NEXT_PUBLIC_MEDIA_BASE_URL":'""',"process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY":'""'},loader:{".woff2":"empty",".png":"dataurl",".svg":"dataurl",".mp3":"empty",".webp":"dataurl"},plugins:[{name:"student-local-only",setup(b){

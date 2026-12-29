@@ -590,6 +590,7 @@ export function SecondaryHomeworkOneShell({
             </div>
             <div className="mt-4">
               <AssessmentSpeakingRecorder
+                studentId={studentId}
                 homeworkId={homeworkId}
                 partId={activePart.id}
                 responseId={speakingContent.responseId}

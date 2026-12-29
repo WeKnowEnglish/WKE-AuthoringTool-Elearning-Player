@@ -254,6 +254,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "studio_activity" ? (
         <HomeworkStudioActivityPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           activityId={payload.activityId}
           format={payload.format}
@@ -265,6 +267,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "picture_cloze" ? (
         <HomeworkPictureClozePlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -274,6 +278,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "verb_table" ? (
         <HomeworkVerbTablePlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -283,6 +289,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "sentence_columns" ? (
         <HomeworkSentenceColumnsPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -292,6 +300,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "word_annotation" ? (
         <HomeworkWordAnnotationPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -301,6 +311,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "picture_writing" ? (
         <HomeworkPictureWritingPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -310,6 +322,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "question_writing" ? (
         <HomeworkQuestionWritingPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -319,6 +333,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "definition_match" ? (
         <HomeworkDefinitionMatchPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -328,6 +344,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "cloze_choice" ? (
         <HomeworkClozeChoicePlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -337,6 +355,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "cloze_open" ? (
         <HomeworkClozeOpenPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -346,6 +366,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "read_and_answer" ? (
         <HomeworkReadAndAnswerPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}
@@ -355,6 +377,8 @@ export default async function PrimaryHomeworkPage({ params }: Props) {
 
       {payload.type === "picture_story" ? (
         <HomeworkPictureStoryPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           title={payload.title}
           document={payload.document}

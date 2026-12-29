@@ -6,6 +6,7 @@ test("signed-out teacher can find the training portal, study Module 1 and return
   await page.getByRole("link", { name: "Explore teacher training", exact: true }).click();
   await expect(page.getByRole("heading", { name: "How to teach ESL online", exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(9);
+  await expect(page.getByText("remaining modules are planned to be free for signed-in teachers", { exact: false })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://weknowenglish.online/teacher-training");
   await expect(page.getByRole("link", { name: "Start free Teacher Beta" })).toHaveAttribute("href", "/teacher/signup");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

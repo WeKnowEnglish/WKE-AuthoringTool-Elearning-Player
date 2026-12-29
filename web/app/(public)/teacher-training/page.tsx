@@ -23,7 +23,7 @@ export default function TeacherTrainingPage() {
         <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">1 module available</span>
       </div>
       <Link href={MODULE_ONE_PATH} className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#226784] px-5 py-3 font-bold !text-white !no-underline hover:bg-[#19536c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#236580]">Start Module 1 →</Link>
-      <p className="!mb-0 !mt-3 !text-sm">No paid software, class, or account needed to read and practise. This is professional development, not an accredited qualification.</p>
+      <p className="!mb-0 !mt-3 !text-sm">Module 1 is open to everyone, with no class, paid software, or account needed. The remaining modules are planned to be free for signed-in teachers as each is released. This is professional development, not an accredited qualification.</p>
     </section>
 
     <section aria-labelledby="pathway-heading" className="mt-8">

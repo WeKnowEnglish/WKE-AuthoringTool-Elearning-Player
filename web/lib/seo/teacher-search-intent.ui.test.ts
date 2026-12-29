@@ -5,6 +5,8 @@ import { collectSitemapSources, toSitemapEntries } from "./sitemap-registry";
 import { publicPageGroup } from "@/lib/traffic/conversion";
 import { isPublicDigitalPracticePath } from "@/lib/traffic/conversion";
 
+vi.mock("@/components/landing/LandingHeader", () => ({ LandingHeader: () => null }));
+vi.mock("@/components/landing/SiteFooter", () => ({ SiteFooter: () => null }));
 vi.mock("@/components/marketing/MarketingPageShell", () => ({
   MarketingPageShell: ({ children }: { children: ReactNode }) => createElement("main", null, children),
 }));
@@ -12,7 +14,7 @@ vi.mock("@/components/marketing/LessonPlanDownloadGate", () => ({
   LessonPlanDownloadGate: () => createElement("div", { id: "teacher-lesson-plans" }, "Existing download gate"),
 }));
 vi.mock("@/components/landing/HomepageAnalytics", () => ({
-  TrackedMarketingLink: ({ href, children }: { href: string; children: ReactNode }) => createElement("a", { href }, children),
+  TrackedMarketingLink: ({ href, children, eventProps }: { href: string; children: ReactNode; eventProps?: { cta?: string } }) => createElement("a", { href, "data-cta": eventProps?.cta }, children),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => createElement("a", { href }, children),
@@ -43,6 +45,13 @@ describe("teacher search intent routes", () => {
     const platform = renderToStaticMarkup(createElement(Platform));
     expect(platform).toContain("up to three students");
     expect(platform).toContain('href="/resources/around-town/directions-practice"');
+    expect(platform).toContain('data-cta="platform_intro_beta"');
+    expect(platform).toContain('data-cta="platform_beta"');
+    for (const id of ["library", "create", "live", "homework", "classes", "attendance"]) {
+      expect(platform.match(new RegExp('id="' + id + '"', "g"))).toHaveLength(1);
+      expect(platform).toContain('href="#' + id + '"');
+    }
+    for (const copy of ["Prepare &amp; create", "Teach &amp; collaborate", "Assign &amp; review", "demo with AI participants", "fictional submissions and names", "separate from the three-student Beta live room", "No sign-in needed to play the sample"]) expect(platform).toContain(copy);
   });
 
   it("renders a genuinely timed 45-minute lesson with all three student roles and a public practice follow-up", () => {

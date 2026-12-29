@@ -59,7 +59,9 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/primary") ||
     pathname.startsWith("/secondary") ||
     pathname.startsWith("/parent") ||
-    pathname.startsWith("/api/auth");
+    pathname.startsWith("/api/auth") ||
+    pathname === "/auth/verify-email" ||
+    pathname.startsWith("/auth/verify-email/");
   const hasAuthCookie = request.cookies
     .getAll()
     .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));

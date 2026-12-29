@@ -5,6 +5,13 @@ export function teacherSignupDestination(next?: string | null): string {
   return typeof next === "string" && destinations.has(next) ? next : "/teacher/beta";
 }
 
+export function teacherEmailVerificationHref(next?: string | null): string {
+  const destination = teacherSignupDestination(next);
+  return destination === "/teacher/beta"
+    ? "/auth/verify-email"
+    : "/auth/verify-email?" + new URLSearchParams({ next: destination });
+}
+
 export function teacherAssignmentSignupHref(next: string): string {
   return "/login?" + new URLSearchParams({ portal: "teacher", mode: "signup", next: teacherSignupDestination(next) });
 }

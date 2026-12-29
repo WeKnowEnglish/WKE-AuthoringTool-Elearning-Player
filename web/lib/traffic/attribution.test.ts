@@ -59,6 +59,7 @@ describe("traffic attribution", () => {
       null,
     );
     expect(isDocumentNavigation(signals({ nextRouterPrefetch: "1" }))).toBe(false);
+    expect(isDocumentNavigation(signals({ pathname: "/auth/verify-email" }))).toBe(false);
     expect(isDocumentNavigation(signals({ rsc: "1", secFetchDest: null }))).toBe(false);
     expect(isDocumentNavigation(signals({ pathname: "/api/traffic/arrival", secFetchDest: null }))).toBe(false);
   });

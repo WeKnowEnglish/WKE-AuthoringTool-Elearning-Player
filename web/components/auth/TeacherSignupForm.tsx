@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { AuthHeading, AuthInput } from "./AuthShell";
 import styles from "./Auth.module.css";
-import { teacherSignupDestination } from "@/lib/auth/teacher-signup-destination";
+import Link from "next/link";
+import { teacherEmailVerificationHref, teacherSignupDestination } from "@/lib/auth/teacher-signup-destination";
 import { trackTeacherConversion } from "@/lib/traffic/conversion-client";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 import { signUpTeacherBeta } from "@/lib/actions/teacher-beta";
@@ -41,9 +42,10 @@ export function TeacherSignupForm({ onCancel, nextPath, headingLevel=1 }: { onCa
   if (submitted) return <div role="status" className={styles.panel}>
     <AuthHeading title="Check your email" artKind="signup" level={headingLevel}/>
     <div className={styles.infoBox}>
-      <p>If this email can be registered, you will receive a confirmation link. Confirm your email to receive automatic Teacher Beta access. Then sign in to continue.</p>
+      <p>If this email can be registered, you will receive a confirmation email. Use its confirmation link, or enter its verification code if one is included, to receive automatic Teacher Beta access.</p>
       <p>Already registered? Sign in or use the password reset option. Check your spam folder if the email does not arrive.</p>
     </div>
+    <Link className={styles.primary} href={teacherEmailVerificationHref(nextPath)}>I have a verification code</Link>
     <button type="button" className={styles.secondary} onClick={onCancel}>Back to teacher sign in</button>
   </div>;
 

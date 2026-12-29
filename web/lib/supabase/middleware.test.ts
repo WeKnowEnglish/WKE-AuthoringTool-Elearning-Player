@@ -79,6 +79,14 @@ describe("updateSession", () => {
     ).resolves.toBeDefined();
   });
 
+  it("never caches the signup verification page or submission", async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    for (const path of ["/auth/verify-email", "/auth/verify-email/submit"]) {
+      const response = await updateSession(new NextRequest("https://wke.test" + path));
+      expect(response.headers.get("cache-control")).toContain("no-store");
+    }
+  });
+
   it("matches every homework route shape while excluding static assets", () => {
     const source = proxyConfig.matcher[0];
     expect(source).toBeTruthy();

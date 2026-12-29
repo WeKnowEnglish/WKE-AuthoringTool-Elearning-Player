@@ -6,7 +6,7 @@ import { conversionContext, recordConversion } from "@/lib/traffic/record-conver
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimitAllow } from "@/lib/rate-limit/memory";
-import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
+import { authCallbackRedirectUrl, authEmailRedirectOrigin } from "@/lib/auth/auth-email-redirect";
 import { readTrafficAttribution } from "@/lib/traffic/read-attribution";
 
 const signupSchema = z.object({
@@ -45,6 +45,7 @@ export async function signUpTeacherBeta(
       return { ok: false, error: "Teacher beta signup is temporarily unavailable. Please try again later." };
     }
     const signupAttribution = await readTrafficAttribution();
+    const emailOrigin = authEmailRedirectOrigin(h.get("origin"));
     const { data, error } = await supabase.auth.signUp({
       email: value.email,
       password: value.password,
@@ -54,6 +55,13 @@ export async function signUpTeacherBeta(
           full_name: value.fullName,
           school: value.school || "",
           teacher_beta_signup: true,
+          // Navigation hint only, never authorization. A generic email-code page
+          // opened on another device can recover the original allowlisted pack.
+          teacher_signup_destination: teacherSignupDestination(nextPath),
+          // A future shared email template may select between fixed literal
+          // preview/production links. Never interpolate a user-supplied URL.
+          ...(emailOrigin === "https://preview.weknowenglish.online" ? { teacher_signup_site: "preview" } :
+            emailOrigin === "https://weknowenglish.online" ? { teacher_signup_site: "production" } : {}),
           // First-touch campaign data follows this teacher into Auth. It is
           // analytics context only; permissions continue to use app metadata.
           ...(signupAttribution ? { signup_attribution: signupAttribution } : {}),

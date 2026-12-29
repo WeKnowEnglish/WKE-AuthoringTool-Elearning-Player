@@ -8,6 +8,7 @@ import { studentLoginPath } from "@/lib/auth/student-login";
 import { AuthHeading, AuthInput, AuthRoleSelector } from "@/components/auth/AuthShell";
 import styles from "./Auth.module.css";
 import { registerStudentAccount, updateStudentLearningBand } from "@/lib/actions/student-auth";
+import { teacherEmailVerificationHref } from "@/lib/auth/teacher-signup-destination";
 import { authCallbackRedirectUrl } from "@/lib/auth/auth-email-redirect";
 import { migrateLocalStorageToStudentStorageId } from "@/lib/auth/student-storage-migrate";
 import { resolvePostLoginPath } from "@/lib/auth/post-login-path";
@@ -422,6 +423,7 @@ export function PortalLoginPanel({
         {info?<p role="status" className={styles.status}>{info}</p>:null}
         <button type="submit" disabled={!hydrated || loading} className={styles.primary}>{loading?"Signing in…":"Teacher sign in"}</button>
       </form>
+      <Link className={styles.secondary} href={teacherEmailVerificationHref(nextPath)}>Have a signup verification code?</Link>
       <div className={styles.switchRow}><span>New here?</span><button type="button" disabled={loading} className={styles.secondary} onClick={()=>{setTeacherMode("sign_up");setMessage("");setInfo("");}}>Create a free beta account</button></div>
     </>}
   </div>;

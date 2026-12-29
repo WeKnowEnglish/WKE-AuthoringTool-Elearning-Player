@@ -95,6 +95,8 @@ describe("shared auth presentation — synthetic boundaries",()=>{
   await fill("teacher-signup-fullName","Example Teacher");await fill("teacher-signup-email","teacher@example.invalid");await fill("teacher-signup-password","examplepassword");await submit();
   expect(state.teacherSignup).toHaveBeenCalledWith({fullName:"Example Teacher",email:"teacher@example.invalid",school:"",password:"examplepassword",website:""},"/teacher/activity-builder");
   expect(state.track).toHaveBeenCalledWith("signup_submit_clicked");expect(container.textContent).toContain("If this email can be registered");expect(container.textContent).toContain("Check your email");
+  expect(container.textContent).toContain("if one is included");
+  expect(container.querySelector('a[href="/auth/verify-email"]')?.textContent).toBe("I have a verification code");
  });
  it("keeps invitation destination and parent language/create flow",async()=>{
   const next="/parent/invitations/fixture-only";
@@ -111,6 +113,7 @@ describe("shared auth presentation — synthetic boundaries",()=>{
   expect(container.textContent).toContain("Try signing in with your email and password");
   expect(container.textContent).not.toContain("PKCE");
   expect(input("portal-teacher-email")).toBeTruthy();
+  expect(container.querySelector('a[href="/auth/verify-email"]')?.textContent).toBe("Have a signup verification code?");
  });
  it("shows separate actionable recovery guidance without claiming password changed",async()=>{
   await render(createElement(PortalLoginPanel,{defaultPortal:"teacher",initialTeacherMode:"sign_in",initialError:"email_link_recovery_browser"}));

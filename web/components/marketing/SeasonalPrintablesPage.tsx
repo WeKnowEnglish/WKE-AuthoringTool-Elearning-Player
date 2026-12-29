@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, Printer, Snowflake } from "lucide-react";
 import { MarketingPageShell } from "@/components/marketing/MarketingPageShell";
+import { AdultContactForm } from "@/components/marketing/AdultContactForm";
 import {
   SEASONAL_HUB_PATH,
   SEASONAL_PACKS,
@@ -54,6 +55,20 @@ function Preview({ preview, eager }: { preview: SeasonalPack["preview"]; eager?:
       </div>
       <figcaption>{preview.caption}</figcaption>
     </figure>
+  );
+}
+
+/** Seasonal PDFs stay freely available. This is a separate, optional teacher path. */
+function MoreTeacherResources() {
+  return (
+    <section className={styles.teacherResources} aria-labelledby="more-teacher-resources-heading">
+      <h2 id="more-teacher-resources-heading">More free materials for teachers</h2>
+      <p>These winter PDFs are still free to download without email or an account. For editable lesson plans and classroom packs, preview the materials and use an adult email address to unlock the full files.</p>
+      <Link href="/resources#teacher-lesson-plans" className={styles.detailsLink}>
+        Explore free lesson-plan packs <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+      <AdultContactForm purpose="teacher_beta" placement="resources" />
+    </section>
   );
 }
 
@@ -138,6 +153,7 @@ export function SeasonalPrintablesHub() {
           </div>
         </section>
 
+        <MoreTeacherResources />
         <PrintNote>
           <p>
             Print just the pupil pages you need. Use the page guides on each pack to keep teacher notes
@@ -172,6 +188,7 @@ export function SeasonalPrintablePackPage({ pack }: { pack: SeasonalPack }) {
           <Preview preview={pack.preview} eager />
         </header>
 
+        <MoreTeacherResources />
         <section className={styles.section} aria-labelledby="contents-heading">
           <h2 id="contents-heading">What’s in the PDF?</h2>
           <dl className={styles.pageRanges}>

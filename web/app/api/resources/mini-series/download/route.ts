@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token");
   const resource = url.searchParams.get("resource");
-  const attribution = await readTrafficAttribution().catch(() => null);
+  const attribution = await readTrafficAttribution(request).catch(() => null);
   const ref = resource ? parseMiniSeriesResourceId(resource) : null;
   const known = resource && (parseCompanionResourceId(resource) || ref?.kind === "library" || (ref?.kind === "pack" && findPackBySlug(ref.packSlug)) || (ref?.kind === "lesson" && findLessonBySlug(ref.lessonSlug)));
   const loggedResource = known ? resource ?? "unknown" : "unknown";

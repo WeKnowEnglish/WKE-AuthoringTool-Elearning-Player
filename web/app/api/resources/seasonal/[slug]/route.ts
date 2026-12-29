@@ -127,7 +127,7 @@ export async function GET(request: Request, context: Context) {
     byteSize: status === "success" ? Number(response.headers.get("content-length")) : null,
     status,
     userAgent: request.headers.get("user-agent"),
-    attribution: await readTrafficAttribution().catch(() => null),
+    attribution: await readTrafficAttribution(request).catch(() => null),
   }, request);
   return response;
 }

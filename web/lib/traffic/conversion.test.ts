@@ -7,7 +7,9 @@ describe("teacher conversion privacy boundaries", () => {
     expect(publicPageGroup("/resources/lesson-plans/a1-morning-routines")).toBe("/resources/*");
     expect(publicPageGroup("/resources/school-things/borrow-and-return")).toBe("/resources/*");
     expect(publicPageGroup("/resources/animals/animal-clues")).toBe("/resources/*");
-    for (const p of ["/login","/student","/primary","/teacher/beta","/parent/login","/resources/private/a","/resources/a?e=secret"]) expect(publicPageGroup(p)).toBeNull();
+    expect(publicPageGroup("/teacher-training")).toBe("other");
+    expect(publicPageGroup("/teacher-training/what-is-esl-teaching")).toBe("other");
+    for (const p of ["/login","/student","/primary","/teacher/beta","/parent/login","/resources/private/a","/resources/a?e=secret","/teacher-training/private","/teacher-training/what-is-esl-teaching?e=secret"]) expect(publicPageGroup(p)).toBeNull();
   });
   it("does not accept trusted milestones via browser endpoint", () => {
     expect(isPublicEvent("signup_clicked")).toBe(true);

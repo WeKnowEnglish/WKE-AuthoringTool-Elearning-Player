@@ -17,6 +17,8 @@ export function publicPageGroup(path: string): string | null {
   if (path === "/") return "/";
   if (["/english-teaching-platform", "/teach-english-online", "/esl-activities-for-kids", "/resources", "/articles"].includes(path)) return path;
   if (path === "/articles/no-prep-english-games") return path;
+  // Exact public course routes. Preserve the existing DB landing_group allowlist.
+  if (path === "/teacher-training" || path === "/teacher-training/what-is-esl-teaching") return "other";
   if (/^\/articles\/[a-z0-9-]+\/?$/.test(path)) return "/articles/*";
   if (/^\/resources\/lesson-plans\/[a-z0-9-]+\/?$/.test(path)) return "/resources/*";
   if (/^\/resources\/[a-z0-9-]+\/?$/.test(path)) return "/resources/*";

@@ -241,7 +241,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
     role: participant.role === "teacher" ? "host" : "member",
   }));
 
-  useLobbyPresence(sessionId, Boolean(runtime) && !ended && runtime?.status !== "ended");
+  const leaveLobby = useLobbyPresence(sessionId, Boolean(runtime) && !ended && runtime?.status !== "ended");
 
   useEffect(() => {
     if (runtime?.status === "ended") setEnded(true);
@@ -337,10 +337,11 @@ export function VirtualClassroomNativeSessionView(props: Props) {
 
   const leaveSession = useCallback(() => {
     if (!window.confirm("Leave this classroom? You can rejoin from your class page.")) return;
+    leaveLobby();
     const href = exitHref();
     clearVirtualClassroomContext();
     router.push(href);
-  }, [exitHref, router]);
+  }, [exitHref, leaveLobby, router]);
 
   const endSession = useCallback(async () => {
     if (!window.confirm("End Virtual Classroom for everyone? Students will be disconnected.")) return;
@@ -450,6 +451,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
         userId={userId}
         isHost={role === "host"}
         sessionEnded={false}
+        guestJoin={role === "host" && !classId ? { joinCode: props.joinCode, title: null } : undefined}
         studyDock={studyDock}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={false}

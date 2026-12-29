@@ -42,11 +42,7 @@ export type ClassroomRealtimeShadowHealth = {
   participants: ClassroomParticipantPresence[];
 };
 
-/**
- * Shadow-only Supabase connection. It exercises private-channel authorization,
- * recovery snapshot access, presence, and teardown without supplying any UI
- * state. Liveblocks remains authoritative until a later cutover.
- */
+/** Native classroom state/recovery transport; also supports the legacy shadow probe. */
 export function useClassroomRealtimeShadowPresence(
   input: Input,
 ): ClassroomRealtimeShadowHealth {
@@ -81,6 +77,7 @@ export function useClassroomRealtimeShadowPresence(
     let reconnectStartedAt: number | null = null;
     let reconnectPending = false;
     let reconnectLoadInFlight = false;
+    let retryDelayMs = 1_200;
     const diagnosticSurface = input.role === "host" ? "teacher" : "student";
     const diagnosticOptions = {
       classId: input.classId,
@@ -183,27 +180,42 @@ export function useClassroomRealtimeShadowPresence(
         }
         const nextSnapshot = payload?.snapshot;
         const nextVersion = nextSnapshot?.stateVersion;
-        if (typeof nextVersion === "number") {
+        // A read may have started before a newer Broadcast patch or another
+        // recovery read. Never clear live state or roll back to that older read.
+        if (response.ok && typeof nextVersion === "number" &&
+          latestObservedVersion !== null && nextVersion < latestObservedVersion) {
+          scheduleSnapshotRefresh();
+          return;
+        }
+        const validSnapshot = response.ok && nextSnapshot && typeof nextVersion === "number";
+        if (validSnapshot) {
+          retryDelayMs = 1_200;
           snapshotVersion = nextVersion;
           latestObservedVersion = Math.max(latestObservedVersion ?? 0, nextVersion);
         }
         if (!disposed) {
           setHealth((current) => ({
             ...current,
-            snapshot: response.ok ? "loaded" : "failed",
+            snapshot: validSnapshot ? "loaded" : "failed",
             snapshotVersion,
-            runtimeSnapshot: response.ok && nextSnapshot ? nextSnapshot : current.runtimeSnapshot,
-            runtimePatch: clearLivePatch && response.ok ? null : current.runtimePatch,
+            runtimeSnapshot: validSnapshot ? nextSnapshot : current.runtimeSnapshot,
+            runtimePatch: clearLivePatch && validSnapshot ? null : current.runtimePatch,
           }));
         }
-        if (reconnectAttempt) {
-          finishReconnect(response.ok, response.ok ? undefined : `classroom_reconnect_http_${response.status}`);
+        if (reconnectAttempt || reconnectPending) {
+          finishReconnect(Boolean(validSnapshot), response.ok ? "classroom_reconnect_invalid_snapshot" : `classroom_reconnect_http_${response.status}`);
+        }
+        if (!validSnapshot && !disposed) {
+          scheduleSnapshotRefresh(retryDelayMs);
+          retryDelayMs = Math.min(retryDelayMs * 2, 10_000);
         }
       } catch (error) {
         const aborted = error instanceof DOMException && error.name === "AbortError";
         if (!disposed && !aborted) {
           setHealth((current) => ({ ...current, snapshot: "failed" }));
           if (reconnectAttempt) finishReconnect(false, "classroom_reconnect_network_error");
+          scheduleSnapshotRefresh(retryDelayMs);
+          retryDelayMs = Math.min(retryDelayMs * 2, 10_000);
         }
       } finally {
         if (reconnectAttempt) reconnectLoadInFlight = false;
@@ -215,7 +227,9 @@ export function useClassroomRealtimeShadowPresence(
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
-        void loadSnapshot(true);
+        if (!navigator.onLine) return; // The online listener resumes recovery.
+        if (reconnectPending) startReconnect("snapshot_retry");
+        void loadSnapshot(true, reconnectPending);
       }, delayMs);
     };
 
@@ -337,6 +351,10 @@ export function useClassroomRealtimeShadowPresence(
       if (reconnectPending) {
         startReconnect("channel_resubscribed");
         void loadSnapshot(true, true);
+      } else {
+        // The bootstrap read precedes subscription. Rebase once subscribed so
+        // commands made in that gap are visible even if no further event arrives.
+        void loadSnapshot(true);
       }
       void channel.track({
         userId: input.userId,

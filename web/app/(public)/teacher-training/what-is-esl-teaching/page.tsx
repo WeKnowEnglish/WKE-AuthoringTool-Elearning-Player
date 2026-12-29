@@ -25,7 +25,7 @@ export default function TeacherTrainingModuleOnePage() {
   return <MarketingPageShell breadcrumbs={breadcrumbs}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     <section aria-labelledby="module-title" className="rounded-2xl border border-[#d8e0df] bg-[#eaf1ef] p-5 sm:p-7">
-      <p className="!mt-0 text-xs font-bold uppercase tracking-wide text-[#205b78]">Teacher Learning Portal · Module 1 of 10 planned</p>
+      <p className="!mt-0 text-xs font-bold uppercase tracking-wide text-[#205b78]">Teacher Learning Portal · Module 1 of 10</p>
       <h1 id="module-title" className="!mt-2">What is ESL teaching?</h1>
       <p>Move from explaining English to creating opportunities for learners to use English for a purpose.</p>
       <p className="!text-sm"><strong>70 minutes</strong> · Beginner · Self-paced · No account or software needed.</p>
@@ -52,7 +52,7 @@ export default function TeacherTrainingModuleOnePage() {
     ))}
     <aside aria-labelledby="module-next-heading" className="mt-7 rounded-xl border border-[#d8e0df] bg-[#f1ece5] p-5">
       <h2 id="module-next-heading" className="!mt-0 !text-xl">Keep practising</h2>
-      <p>Module 2, Know your learners and find their starting point, is coming soon. Keep your A01 plan and one question about how you would adapt it for a different learner.</p>
+      <p>Continue with <Link prefetch={false} href="/teacher/training/2">Module 2: Know your learners and find their starting point</Link> (free teacher sign-in required). Keep your A01 plan and one question about how you would adapt it for a different learner.</p>
       <Link href={TEACHER_TRAINING_PATH} className="inline-flex min-h-11 items-center font-bold">← Back to all modules</Link>
       <p>Want to try your plan in an online classroom? Explore <Link href="/english-teaching-platform">WeKnow English tools</Link> or <Link href="/teacher/signup">start free Teacher Beta</Link> when you are ready (one teacher, up to three students).</p>
     </aside>

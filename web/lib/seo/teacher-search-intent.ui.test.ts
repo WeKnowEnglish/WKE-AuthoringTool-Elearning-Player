@@ -49,11 +49,17 @@ describe("teacher search intent routes", () => {
     expect(platform).toContain('data-cta="platform_beta"');
     for (const id of ["library", "create", "live", "homework", "classes", "attendance"]) {
       expect(platform.match(new RegExp('id="' + id + '"', "g"))).toHaveLength(1);
-      expect(platform).toContain('href="#' + id + '"');
+      expect(platform).toMatch(new RegExp('<details id="' + id + '"'));
     }
     expect(platform).toMatch(/<button type="button" disabled="" aria-pressed="true"/);
     expect(platform).toContain('data-teacher-intent-panel="live"');
-    for (const copy of ["Prepare &amp; create", "Teach &amp; collaborate", "Assign &amp; review", "demo with AI participants", "separate from the three-student Beta live room", "No sign-in needed to play the sample", "What would you like to do first?", "Find resources", "Homework &amp; reporting"]) expect(platform).toContain(copy);
+    expect(platform).toContain("Bring your class together");
+    expect(platform).toContain("Start teaching");
+    expect(platform).not.toContain("Explore a small-group lesson");
+    expect(platform).not.toContain("Start with one learning objective. Choose the tools that fit your lesson.");
+    expect(platform).toContain("Frequently asked questions");
+    expect(platform).toContain('href="/resources/daily-routines#daily-routines-quiz"');
+    for (const copy of ["Prepare &amp; create", "Teach &amp; collaborate", "Assign &amp; review", "Demo · AI participants", "separate from the three-student Beta live room", "(no sign-in needed)", "What would you like to do first?", "Find resources", "Homework &amp; reporting"]) expect(platform).toContain(copy);
   });
 
   it("renders a genuinely timed 45-minute lesson with all three student roles and a public practice follow-up", () => {

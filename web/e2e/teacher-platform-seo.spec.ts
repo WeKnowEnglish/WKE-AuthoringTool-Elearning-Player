@@ -26,16 +26,14 @@ for (const width of [320, 1440]) {
     await page.getByRole("link", { name: "See the complete English teaching workflow" }).click();
     await expect(page).toHaveURL(/\/english-teaching-platform$/, { timeout: 60_000 });
     await expect(page).toHaveTitle(/Online ESL Classroom & Teaching Tools for Tutors/);
-    const nav = page.getByRole("navigation", { name: "English teaching tools" });
-    await expect(nav.getByRole("link")).toHaveCount(6);
-    for (const link of await nav.getByRole("link").all()) {
-      const href = await link.getAttribute("href");
-      await expect(page.locator(href!)).toHaveCount(1);
+    for (const id of ["library", "create", "live", "homework", "classes", "attendance"]) {
+      await expect(page.locator("#" + id)).toHaveCount(1);
+      await expect(page.locator("#" + id + " summary")).toBeVisible();
     }
-    await nav.getByRole("link", { name: "Automatic classroom attendance" }).click();
+    await page.locator("#attendance summary").click();
     await expect(page.locator("#attendance")).toContainText("separate from the three-student Beta live room");
-    await expect(page.locator("#beta-heading").locator("..")).toContainText("up to three students");
-    await expect(page.getByRole("link", { name: /Start with Teacher Beta/ }).last()).toHaveAttribute("href", "/teacher/signup");
+    await expect(page.getByRole("link", { name: "Start teaching", exact: true }).last()).toHaveAttribute("href", "/teacher/signup");
+    await page.getByText("Frequently asked questions", { exact: true }).click();
     await page.getByText("How many students can join a Teacher Beta live lesson?", { exact: true }).click();
     await expect(page.getByText("The Teacher Beta live room supports one teacher and up to three students.", { exact: false })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

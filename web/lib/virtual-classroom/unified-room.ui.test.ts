@@ -56,7 +56,7 @@ async function render() { await act(async () => root.render(createElement(Harnes
 
 it("keeps host guest access and active recording stop controls beside the shared header", async () => {
   await render();
-  expect(node.textContent).toContain("WeKnow English");
+  expect(node.querySelector('[role="img"][aria-label="WeKnow English"][data-wke-brand="canonical"]')).not.toBeNull();
   expect(node.textContent).toContain("Classroom code");
   expect(node.textContent).toContain("DEMO12");
   expect(node.querySelector('[aria-label="Teacher self preview and call controls"]')).not.toBeNull();

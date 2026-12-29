@@ -51,7 +51,9 @@ describe("teacher search intent routes", () => {
       expect(platform.match(new RegExp('id="' + id + '"', "g"))).toHaveLength(1);
       expect(platform).toContain('href="#' + id + '"');
     }
-    for (const copy of ["Prepare &amp; create", "Teach &amp; collaborate", "Assign &amp; review", "demo with AI participants", "fictional submissions and names", "separate from the three-student Beta live room", "No sign-in needed to play the sample"]) expect(platform).toContain(copy);
+    expect(platform).toMatch(/<button type="button" disabled="" aria-pressed="true"/);
+    expect(platform).toContain('data-teacher-intent-panel="live"');
+    for (const copy of ["Prepare &amp; create", "Teach &amp; collaborate", "Assign &amp; review", "demo with AI participants", "separate from the three-student Beta live room", "No sign-in needed to play the sample", "What would you like to do first?", "Find resources", "Homework &amp; reporting"]) expect(platform).toContain(copy);
   });
 
   it("renders a genuinely timed 45-minute lesson with all three student roles and a public practice follow-up", () => {

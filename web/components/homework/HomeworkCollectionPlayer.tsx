@@ -32,6 +32,7 @@ type Responses = Record<string, { answers: Record<string, string> }>;
 type Props = {
   document: HomeworkCollectionDocument;
   homeworkId?: string;
+  studentId?: string;
   initialAttempt?: HomeworkCollectionAttempt | null;
   alreadyCompleted?: boolean;
   mode?: "student" | "authoring-preview";
@@ -94,6 +95,7 @@ function PartHeader({ part, index, total }: { part: HomeworkCollectionPart; inde
 export function HomeworkCollectionPlayer({
   document,
   homeworkId,
+  studentId,
   initialAttempt,
   alreadyCompleted = false,
   mode = "student",
@@ -485,6 +487,7 @@ export function HomeworkCollectionPlayer({
                 </figure>
               ) : null}
               <AssessmentSpeakingRecorder
+                studentId={studentId}
                 homeworkId={homeworkId}
                 partId={part.id}
                 responseId={part.responseId}

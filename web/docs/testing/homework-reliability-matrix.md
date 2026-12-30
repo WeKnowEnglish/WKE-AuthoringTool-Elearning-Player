@@ -96,3 +96,11 @@ Targeted ESLint has no errors; existing A2 player hook warnings remain. Full Typ
 Run the fixture on an unused port, then check-homework-input-recovery.mjs, check-template-homework-reliability.mjs and check-homework-reliability.mjs with the same PORT. QA_CHROMIUM_EXECUTABLE and QA_WEBKIT_EXECUTABLE can point to existing installed browsers when the local browser revision differs; no browser download is needed.
 
 Remaining risks: browser storage can be cleared, denied or exhausted; same-device simultaneous tabs can still race; another device cannot see unsynced work. Device final-submit guards cannot replace an atomic database revision check. The A2 attempt and completion receipt remain separate database writes. Real auth expiry, target/class access, uploads, recording finish/final-submit races, teacher review receipts, cross-device races and all untouched legacy/studio formats require the approved hosted gate. See [atomic finalization follow-up](homework-atomic-finalization-follow-up.md). No migration, deployment, merge or shared environment change is included.
+
+## Dec 29 learner-only follow-up
+
+The next isolated pass starts from exact production 9154a86b and audits the earlier recovery code before adding legacy answer and raw recording recovery. See [learner persistence evidence and limits](homework-learner-persistence-20261229.md). This supersedes the earlier legacy-device-input “untested” labels for the eleven exercised wrappers and the tested Studio fill-blanks path; completion-only teacher evidence and the unverified hosted/media/other-Studio gates still apply.
+
+## Preview integration qualification on fac006c1
+
+The source persistence patch was cherry-picked cleanly onto verified preview fac006c1 in a new isolated branch. Full project route type generation/TypeScript, 218 targeted tests and lint passed; six synthetic browser suites passed in Chromium and WebKit, including a connected teacher assignment -> learner persistence/submission -> actual ungraded writing-review route. One bounded production build compiled successfully but its internal TypeScript worker exhausted the 2 GB heap cap, so a completed build remains a gate. See [exact base, route matrix, checks and limits](homework-preview-acceptance-20261229.md). No remote integration or deployment was performed.

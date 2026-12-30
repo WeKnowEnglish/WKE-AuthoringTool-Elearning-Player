@@ -214,6 +214,8 @@ export default async function SecondaryHomeworkPage({ params }: Props) {
 
       {payload.type === "studio_activity" ? (
         <HomeworkStudioActivityPlayer
+          key={user.id + ":" + homework.id}
+          studentId={user.id}
           homeworkId={homework.id}
           activityId={payload.activityId}
           format={payload.format}

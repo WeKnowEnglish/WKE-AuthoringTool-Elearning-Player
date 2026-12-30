@@ -592,6 +592,7 @@ export function GradedTrackPlayer({
         <fieldset disabled={pending || submitted || conflicts.length > 0} className="mt-6 min-w-0">
           {segment.type === "collection" ? (
             <HomeworkCollectionPlayer
+              studentId={studentId}
               document={{ version: 1, parts: [segment.part] }}
               homeworkId={homeworkId}
               initialAttempt={initialCollectionAttempt}

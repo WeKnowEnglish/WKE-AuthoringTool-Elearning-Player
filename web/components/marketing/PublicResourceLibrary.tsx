@@ -105,7 +105,7 @@ export function PublicResourceLibrary({items, children}: {items: ResourceCard[];
     setLimit(PAGE_SIZE);
   }
   const categories = ["All resources", ...RESOURCE_CATEGORIES] as const;
-  return <div className="bg-[#f7f5f0] text-[#17354a]">
+  return <main className="bg-[#f7f5f0] text-[#17354a]" aria-label="Resource library">
     <section aria-labelledby="resources-page-heading" className="border-b border-[#d4e2e8] bg-[#e8f0f4]">
       <div className={shell+" py-6 sm:py-9"}>
         <nav aria-label="Breadcrumb" className="mb-2 text-xs font-medium text-[#526876]"><Link href="/" className="hover:underline">Home</Link> <span aria-hidden="true">/</span> Resources</nav>
@@ -119,7 +119,7 @@ export function PublicResourceLibrary({items, children}: {items: ResourceCard[];
         </div>
       </div>
     </section>
-    <main className={shell+" pb-24 pt-3 sm:pt-5"} aria-label="Resource library">
+    <div className={shell+" pb-8 pt-3 sm:pt-5"}>
       <nav aria-label="Resource categories" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-6 sm:gap-2">
         {categories.map(category => { const Icon = categoryIcons[category]; return <button key={category} type="button" aria-pressed={filters.category===category} onClick={()=>change("category",category)} className={"flex min-h-[70px] min-w-[98px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-xs leading-tight font-bold sm:min-w-0 sm:text-sm " + focus + (filters.category===category ? " border-[#226784] bg-[#e0edf2] text-[#205b78]" : " border-[#d4dedf] bg-white hover:bg-[#edf2f3]")}><Icon size={23} aria-hidden="true" />{category}</button>;})}
       </nav>
@@ -135,7 +135,7 @@ export function PublicResourceLibrary({items, children}: {items: ResourceCard[];
       </section>
       <div className="my-3 flex items-center justify-between gap-3">
         <h2 className="font-serif text-lg font-bold sm:text-2xl">{filters.category}</h2>
-        <div className="flex items-center gap-3 text-xs font-medium text-[#526876] sm:text-sm"><span role="status">{result.length} resources</span>{changed && <button type="button" onClick={reset} className={link}>Clear filters</button>}</div>
+        <div className="flex items-center gap-3 text-xs font-medium text-[#526876] sm:text-sm"><span role="status">{result.length} {result.length===1?"resource":"resources"}</span>{changed && <button type="button" onClick={reset} className={link}>Clear filters</button>}</div>
       </div>
       {result.length > 0 ? <>
         <ul aria-label="Matching teaching resources" className="grid grid-cols-2 items-stretch gap-2 sm:gap-4 lg:grid-cols-3">{result.slice(0,limit).map(item=><ResourceTile key={item.id} item={item} />)}</ul>
@@ -155,6 +155,6 @@ export function PublicResourceLibrary({items, children}: {items: ResourceCard[];
         </nav>
       </div>
       <ResourceEmailTab/>
-    </main>
-  </div>;
+    </div>
+  </main>;
 }

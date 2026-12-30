@@ -90,7 +90,7 @@ export function ResourceDownloadCollection({children}: {children: ReactNode}) {
   </details>;
 }
 
-export function PublicResourceLibrary({items, children}: {items: ResourceCard[]; children: ReactNode}) {
+export function PublicResourceLibrary({items, children, navigation}: {items: ResourceCard[]; children: ReactNode; navigation: ReactNode}) {
   const [filters, setFilters] = useState<ResourceFilters>(DEFAULT_RESOURCE_FILTERS);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [showFilters, setShowFilters] = useState(false);
@@ -147,12 +147,7 @@ export function PublicResourceLibrary({items, children}: {items: ResourceCard[];
           <summary className={"min-h-12 cursor-pointer py-3 text-sm font-bold " + focus}>Full resource index</summary>
           <ul className="grid gap-x-6 gap-y-0 pb-4 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><li key={item.id}><Link href={item.href} className={link+" text-sm"}>{item.title}</Link></li>)}</ul>
         </details>
-        <nav aria-label="More teaching resources" className="flex flex-wrap gap-x-5 text-sm">
-          <Link href="/resources/lesson-plans" className={link}>All ESL lesson plans</Link>
-          <Link href="/resources/winter-printables" className={link}>Christmas and winter printables</Link>
-          <Link href="/articles" className={link}>Teaching articles</Link>
-          <Link href="/teacher-training" className={link}>Teacher training</Link>
-        </nav>
+        {navigation}
       </div>
       <ResourceEmailTab/>
     </div>

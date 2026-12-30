@@ -76,7 +76,9 @@ export function FillBlanksView({
 
   useEffect(() => {
     queueMicrotask(() => {
-      if (externalAnswers === undefined) setAnswers(Object.fromEntries(parsed.blanks.map(b => [b.id, ""])));
+      // A homework adapter can start without a saved map. Its first edit must
+      // not be overwritten by this deferred local-only initialization.
+      if (externalAnswers === undefined && !onAnswersChange) setAnswers(Object.fromEntries(parsed.blanks.map(b => [b.id, ""])));
       setLockedCorrectIds(new Set());
       setWrongHint(null);
       setChecking(false);

@@ -43,4 +43,6 @@ Use the same PORT for check-homework-connected-acceptance.mjs and the existing c
 
 Synthetic route/component checks cannot certify hosted authentication, actual database receipts, reward idempotency, real-device microphone permission/codec quality, physical iOS/Android storage behavior or cross-device races. Other Studio answer/game states, creative image/drawing/file uploads and legacy completion-only teacher evidence keep the limits in the source patch report. This pass does not manufacture missing historical writing or grades, or resolve the separately scoped atomic finalization work. Layout/palette source files are unchanged; these fixtures are not a complete production visual certification.
 
-No remote push, merge or deployment is authorized or performed by this pass. Puck must review the local integration and remaining hosted/device gates before preview integration or release.
+No remote push, merge or deployment was authorized or performed by this December 29 pass. Puck must review the local integration and remaining hosted/device gates before preview integration or release.
+
+December 30 continuation: see [resumption evidence and separate trust proposal](homework-resumption-20261230.md) for the current preview base, successful larger-heap managed build, expanded checks and remaining release gates. The later assignment authorizes a feature-branch push and PR only; preview/main merge and deployment remain prohibited.

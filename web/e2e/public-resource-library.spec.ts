@@ -11,7 +11,7 @@ for (const width of [320,390,1440]) {
     const search=page.getByRole("searchbox",{name:"Search resources, topics or skills"});
     await search.fill("winter science");
     await expect(page.getByRole("list",{name:"Matching teaching resources"}).getByRole("link",{name:/View Winter science worksheets/i})).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("1 resources");
+    await expect(page.getByRole("status")).toHaveText("1 resource");
     await page.getByRole("button",{name:"Clear filters"}).click();
     await page.getByRole("button",{name:"Printables",exact:true}).click();
     await expect(page.getByRole("status")).toHaveText("5 resources");

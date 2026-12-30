@@ -51,6 +51,17 @@ describe("adult contact capture", () => {
     expect(JSON.stringify(fake.allow.mock.calls)).not.toMatch(/example|school|192\.0\.2\.10/);
   });
 
+  it("accepts a seasonal optional teacher contact separately from resource downloads", async () => {
+    fake.attribution.mockResolvedValue({ utmSource: "funnel_qa", referrerHost: null });
+    const input = { ...body, purpose: "teacher_beta", placement: "resources" };
+    expect((await POST(request({ ...input, consent: false }))).status).toBe(400);
+    expect(fake.upsert).not.toHaveBeenCalled();
+    expect((await POST(request(input))).status).toBe(200);
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      purpose: "teacher_beta", placement: "resources", environment: "qa",
+    }), expect.anything());
+  });
+
   it("has a distinct parent purpose and QA environment", async () => {
     fake.attribution.mockResolvedValue({ utmSource: "marketing_qa", referrerHost: null });
     expect((await POST(request({ ...body, purpose: "parent_classes", placement: "families" }))).status).toBe(200);

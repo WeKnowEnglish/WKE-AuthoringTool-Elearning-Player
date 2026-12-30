@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, HEAD } from "@/app/api/resources/seasonal/[slug]/route";
 
 const record = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const attribution = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 vi.mock("@/lib/lesson-plans/record-download-event", () => ({ recordResourceDownloadEvent: record }));
-vi.mock("@/lib/traffic/read-attribution", () => ({ readTrafficAttribution: async () => null }));
+vi.mock("@/lib/traffic/read-attribution", () => ({ readTrafficAttribution: attribution }));
 vi.mock("node:fs/promises", () => {
   const missing = Object.assign(new Error("File not bundled"), { code: "ENOENT" });
   return {
@@ -21,6 +22,7 @@ describe("seasonal downloads with external media storage", () => {
   beforeEach(() => {
     fetchMock.mockReset();
     record.mockClear();
+    attribution.mockReset().mockResolvedValue(null);
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("WKE_SEASONAL_PDF_BASE_URL", "https://media.example.test/winter-printables/v1/");
   });
@@ -43,6 +45,17 @@ describe("seasonal downloads with external media storage", () => {
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf"');
     expect(fetchMock.mock.calls[0]?.[0]?.href).toBe("https://media.example.test/winter-printables/v1/WeKnow-English-Christmas-and-Cosy-Winter-KS1.pdf");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "GET", redirect: "error" });
+  });
+
+  it("passes the concrete GET request and preserves resolved first-touch attribution without requiring email", async () => {
+    const visitor = { visitorId: "11111111-1111-4111-8111-111111111111", landingPath: "/resources/winter-printables", utmSource: "funnel_qa" };
+    attribution.mockResolvedValue(visitor);
+    const actualRequest = new Request("https://preview.weknowenglish.online/api/resources/seasonal/christmas-winter-worksheets-ks1");
+    const payload = "%PDF-example";
+    fetchMock.mockResolvedValueOnce(new Response(payload, { headers: { "Content-Length": String(payload.length), "Content-Type": "application/pdf" } }));
+    expect((await GET(actualRequest, route())).status).toBe(200);
+    expect(attribution).toHaveBeenCalledWith(actualRequest);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ email: null, attribution: visitor, status: "success" }), actualRequest);
   });
 
   it("supports HEAD without transferring the PDF body", async () => {

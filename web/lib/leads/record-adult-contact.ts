@@ -45,7 +45,7 @@ export async function captureAdultContactLead(request: Request, input: unknown):
     if (!await rateLimitAllow(`adult-contact:${key}`, 5, 60 * 60 * 1000) || !await rateLimitAllow("adult-contact:all", 300, 60 * 60 * 1000)) {
       return { ok: false, status: 429, error: "Too many requests. Please try again later." };
     }
-    const attribution = await readTrafficAttribution().catch(() => null);
+    const attribution = await readTrafficAttribution(request).catch(() => null);
     const { error } = await db.from("adult_contact_leads").upsert({
       email: parsed.data.email,
       purpose: parsed.data.purpose,

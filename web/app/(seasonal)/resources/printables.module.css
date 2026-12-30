@@ -391,3 +391,19 @@
 @media (min-width: 640px) {
   .sampleSection { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
 }
+
+/* Optional teaching resources are visually separate from the ungated PDFs. */
+.teacherResources {
+  margin-block-start: clamp(1.6rem, 4vw, 2.5rem);
+  background: var(--season-bg);
+  border: 1px solid var(--season-edge);
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.45rem);
+}
+.teacherResources > a {
+  margin-block: .85rem .35rem;
+  font-weight: 850;
+}
+.teacherResources > details {
+  margin-block-start: .25rem;
+}

@@ -52,7 +52,7 @@ export function StudentWorkInbox({ enrolled, items, tone="primary", homeworkPath
     {enrolled ? <>
       <header className={styles.heading}>
         {showGreeting ? <StudentHomeGreeting id={headingId} className={styles.greeting}/> : <h2 id={headingId}>Your work</h2>}
-        {showGreeting ? <h2>Today's learning</h2> : null}
+        {showGreeting ? <h2>Today&apos;s learning</h2> : null}
       </header>
       {next ? <div className={styles.hero}>
         <Image className={styles.art} src="/teacher-resources/school.webp" width={384} height={384} alt="" />
@@ -69,7 +69,7 @@ export function StudentWorkInbox({ enrolled, items, tone="primary", homeworkPath
       {closed.length ? <details className={styles.fold}><summary>Closed ({closed.length})<ChevronDown size={17} aria-hidden/></summary>{renderRows(closed)}</details> : null}
     </> : <>
       <header className={styles.heading}><h2 id={headingId}>Join Class</h2></header>
-      <div className={styles.empty}><UsersRound size={27} aria-hidden/><p>Enter your teacher's class code to get assignments and class updates.</p></div>
+      <div className={styles.empty}><UsersRound size={27} aria-hidden/><p>Enter your teacher&apos;s class code to get assignments and class updates.</p></div>
       {onJoinClass ? <button type="button" onClick={onJoinClass} className={styles.primary}>Join Class</button> : <Link href={joinHref} className={styles.primary}>Join Class</Link>}
     </>}
   </section>;

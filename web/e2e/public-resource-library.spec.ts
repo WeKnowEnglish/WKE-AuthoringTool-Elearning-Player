@@ -5,6 +5,8 @@ for (const width of [320,390,1440]) {
     await page.setViewportSize({width,height:850});
     await page.route("**/api/traffic/**", route=>route.fulfill({status:204}));
     await page.goto("/resources?utm_source=resource_catalog_qa");
+    const consent=page.getByRole("button",{name:"No thanks"});
+    if(await consent.isVisible()) await consent.click();
     await expect(page.getByRole("heading",{level:1,name:"Free English teaching resources"})).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://weknowenglish.online/resources");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

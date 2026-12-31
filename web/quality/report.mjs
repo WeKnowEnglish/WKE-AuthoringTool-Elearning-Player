@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { analyze, compare } from "./analyze.mjs";
+import { coverageInputs, readJson, evidenceErrors, summaryErrors } from "./coverage-evidence.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const web = path.join(root, "web"), out = path.join(web, ".quality-artifacts");
@@ -29,7 +30,9 @@ const areaFor = file => {
 const pct = metric => metric.total ? Math.floor(metric.covered / metric.total * 10000) / 100 : null;
 const coverageFile = path.resolve(web, arg("coverage") || ".quality-artifacts/coverage-summary.json");
 if (fs.existsSync(coverageFile)) {
-  const summary = JSON.parse(fs.readFileSync(coverageFile, "utf8"));
+  const summaryRecord = readJson(coverageFile);
+  const invalidSummary = summaryErrors(summaryRecord.value);
+  const summary = invalidSummary.length ? {} : summaryRecord.value;
   const areas = {}, coverageFiles = {};
   for (const [file, data] of Object.entries(summary)) {
     if (file === "total") continue;
@@ -50,10 +53,11 @@ if (fs.existsSync(coverageFile)) {
   }
   for (const value of Object.values(total)) value.pct = pct(value);
   const evidencePath = path.join(out, "coverage-evidence.json");
-  const evidence = fs.existsSync(evidencePath) ? JSON.parse(fs.readFileSync(evidencePath, "utf8")) : null;
-  report.coverage = { total, areas, files: coverageFiles, missingEligible: report.inventory.eligible.filter(p => !(p in coverageFiles)), evidence };
+  const evidence = readJson(evidencePath).value;
+  const validityErrors=evidenceErrors({evidence,summary:summaryRecord,testSummary:readJson(path.join(out,"coverage-tests-summary.json")),currentInputs:coverageInputs(root),sourceDigest:report.sourceDigest,eligible:report.inventory.eligible});
+  report.coverage = { total, areas, files: coverageFiles, missingEligible: report.inventory.eligible.filter(p => !(p in coverageFiles)), evidence, validityErrors };
   // A partial report must not silently masquerade as full coverage.
-  if (report.coverage.missingEligible.length || evidence?.sourceDigest !== report.sourceDigest || !evidence?.sourceUnchanged || evidence?.exitCode !== 0) report.coverage.incomplete = true;
+  if (validityErrors.length) report.coverage.incomplete = true;
 } else report.coverage = null;
 const baselinePath = path.resolve(web, arg("baseline") || "quality/baseline.json");
 let regressions = [], improvements = [], baselineAvailable = false;
@@ -82,7 +86,7 @@ if (report.coverage) for (const [area, data] of Object.entries({ TOTAL: report.c
 else lines.push("| Not measured in this run | — | — | — | — |");
 if (report.coverage) {
   const evidence=report.coverage.evidence, tests=evidence?.tests;
-  lines.push("", `Coverage status: ${report.coverage.incomplete ? "INCOMPLETE / not accepted by --require-coverage" : "complete; source digest verified"}. Test exit: ${evidence?.exitCode ?? "unavailable"}; duration: ${evidence?.seconds ?? "unavailable"}s.`, `Executed tests: ${tests?.numPassedTests ?? "unavailable"} passed, ${tests?.numFailedTests ?? "unavailable"} failed, ${tests?.numPendingTests ?? "unavailable"} pending/skipped; files: ${tests?.files ?? "unavailable"}; recorded retries: ${tests?.retries ?? "unavailable"}.`);
+  lines.push("", `Coverage status: ${report.coverage.incomplete ? "INCOMPLETE / not accepted by --require-coverage" : "complete; tracked inputs, summary bytes and test results verified"}. Test exit: ${evidence?.exitCode ?? "unavailable"}; duration: ${evidence?.seconds ?? "unavailable"}s.`, `Executed tests: ${tests?.numPassedTests ?? "unavailable"} passed, ${tests?.numFailedTests ?? "unavailable"} failed, ${tests?.numPendingTests ?? "unavailable"} pending/skipped; files: ${tests?.files ?? "unavailable"}; recorded retries: ${tests?.retries ?? "unavailable"}.`, `Coverage evidence validation: ${report.coverage.validityErrors.join(", ") || "passed"}.`);
 }
 if (baselineAvailable) {
   lines.push("", "## Baseline delta", "", `Severe regressions: ${regressions.length}. Improved diagnostic keys: ${improvements.length}. Full changes are in report.json.`, "", "| Kind | Scope | Before | After |", "|---|---|---:|---:|", ...regressions.slice(0,30).map(item=>`| ${item.kind} | ${(item.key || [item.area,item.path,item.metric].filter(Boolean).join(" / ") || "coverage").replaceAll("|"," / ")} | ${item.before ?? "n/a"} | ${item.after ?? "n/a"} |`));

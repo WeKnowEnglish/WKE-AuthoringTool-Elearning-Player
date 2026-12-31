@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit",
     "quality:report": "node quality/report.mjs",
     "quality:check": "node quality/report.mjs --check",
-    "quality:test": "node --test quality/checker.test.mjs",
+    "quality:test": "node --test quality/checker.test.mjs quality/coverage-evidence.test.mjs",
     "quality:coverage": "node quality/coverage.mjs",
     "quality:release": "node quality/release-evidence.mjs",
     "test": "vitest run",

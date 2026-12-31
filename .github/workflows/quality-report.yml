@@ -66,6 +66,7 @@ jobs:
             web/.quality-artifacts/report.md
             web/.quality-artifacts/report.json
             web/.quality-artifacts/coverage-evidence.json
+            web/.quality-artifacts/coverage-tests-summary.json
             web/.quality-artifacts/coverage-summary.json
           if-no-files-found: warn
           retention-days: 14

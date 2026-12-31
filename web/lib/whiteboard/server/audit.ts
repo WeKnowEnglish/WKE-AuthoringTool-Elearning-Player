@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
@@ -75,6 +76,7 @@ export async function createClassSession(input: {
   title: string;
   createdBy: string;
 }): Promise<void> {
+  if (isPrivateTrialSessionId(input.sessionId)) return;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return;
   await supabase.from("class_sessions").upsert({

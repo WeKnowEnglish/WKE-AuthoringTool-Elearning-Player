@@ -52,7 +52,8 @@ if (fs.existsSync(coverageFile)) {
   if (report.coverage.missingEligible.length || evidence?.sourceDigest !== report.sourceDigest || !evidence?.sourceUnchanged || evidence?.exitCode !== 0) report.coverage.incomplete = true;
 } else report.coverage = null;
 const baselinePath = path.resolve(web, arg("baseline") || "quality/baseline.json");
-let regressions = [], improvements = [], coverageDeltas = [], baselineAvailable = false;
+let regressions = [], improvements = [], baselineAvailable = false;
+const coverageDeltas = [];
 if (fs.existsSync(baselinePath)) {
   const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
   baselineAvailable = true;

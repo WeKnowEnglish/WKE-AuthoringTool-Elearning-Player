@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId, isPrivateTrialDailyRoom } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import { logDaily } from "@/lib/daily/log";
@@ -462,6 +463,7 @@ export async function listSessionAttendanceRecords(
 export async function findSessionIdByDailyRoomName(
   roomName: string,
 ): Promise<string | null> {
+  if (isPrivateTrialDailyRoom(roomName)) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data } = await supabase
@@ -469,5 +471,5 @@ export async function findSessionIdByDailyRoomName(
     .select("id")
     .eq("daily_room_name", roomName)
     .maybeSingle();
-  return (data?.id as string | undefined) ?? null;
+  return isPrivateTrialSessionId(data?.id) ? null : (data?.id as string | undefined) ?? null;
 }

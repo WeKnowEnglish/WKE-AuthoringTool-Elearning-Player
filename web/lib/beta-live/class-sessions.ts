@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
@@ -16,6 +17,7 @@ function serviceClient() {
 }
 
 export async function getBetaClassBinding(sessionId: string) {
+  if (isPrivateTrialSessionId(sessionId)) return null;
   const db = serviceClient();
   const { data, error } = await db.from("class_sessions")
     .select("id,class_id,created_by,status,title")
@@ -37,7 +39,7 @@ export async function requireBetaClassOwner(classId: string, userId: string) {
 
 /** The class directory uses the same session records as the existing class hub. */
 export async function linkBetaClassSession(session: BetaLiveSession, classId: string, userId: string) {
-  if (session.teacher_id !== userId) throw classError("Classroom host required.");
+  if (isPrivateTrialSessionId(session.id) || session.teacher_id !== userId) throw classError("Classroom host required.");
   const classroom = await requireBetaClassOwner(classId, userId);
   const db = serviceClient();
   const existing = await getBetaClassBinding(session.id);
@@ -117,6 +119,7 @@ export async function getBetaClassInvitation(sessionId: string, studentId: strin
 }
 
 export async function endBetaClassSession(sessionId: string, userId: string) {
+  if (isPrivateTrialSessionId(sessionId)) return;
   const { error } = await serviceClient().from("class_sessions")
     .update({ status: "ended", class_phase: "ended", ended_at: new Date().toISOString() })
     .eq("id", sessionId).eq("created_by", userId).eq("status", "active");

@@ -79,6 +79,7 @@ with sync_playwright() as p:
    cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
    cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+45,'y':y+10}]})
    cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+   cd.detach()
    assert mt.evaluate('window.__worldExplorer.state().view')!=ms
   mobile.screenshot(path=screens/f'world-mobile-{width}.png')
   mf.locator('#search').fill('Japan');mf.locator('#list button[data-id="JPN"]').tap();mf.locator('#explore-country').tap();assert mf.locator('#country-guide').is_visible()

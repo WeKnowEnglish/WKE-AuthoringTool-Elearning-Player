@@ -1,3 +1,11 @@
+/** Neutral brand card shared by public pages without dedicated artwork. */
+export const DEFAULT_SOCIAL_CARD = {
+  path: "/social/weknow-english-v1.jpg",
+  alt: "WeKnow English — English teaching and learning",
+  width: 1200,
+  height: 630,
+} as const;
+
 const SOCIAL_CARDS = new Map<string, { filename: string; alt: string }>([
   ["/", { filename: "teacher-beta-v1.jpg", alt: "An online ESL classroom built for teachers: Prepare, Teach, Assign. Free Teacher Beta for up to three students. Classroom demo with AI participants." }],
   ["/resources", { filename: "teaching-resources-v1.jpg", alt: "Free English teacher resources, illustrated with an apple, duck and bed." }],

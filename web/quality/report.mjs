@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { analyze, compare } from "./analyze.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -10,11 +11,13 @@ const policy = JSON.parse(fs.readFileSync(path.join(web, "quality/policy.json"),
 const git = args => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }).trim();
 const arg = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const start = performance.now();
+const require = createRequire(import.meta.url);
+const toolVersions = { typescript: require("typescript/package.json").version, vitest: require("vitest/package.json").version, coverageV8: require("@vitest/coverage-v8/package.json").version };
 const tracked = git(["ls-files", "-z"]).split("\0").filter(Boolean);
 const code = tracked.filter(p => /\.[cm]?[jt]sx?$/.test(p) && !/^(?:node_modules\/|web\/(?:dist|build|\.next)\/|packages\/[^/]+\/(?:node_modules|dist|build)\/)/.test(p));
 const files = code.filter(p => fs.existsSync(path.join(root, p))).map(p => ({ path: p, text: fs.readFileSync(path.join(root, p), "utf8") }));
 const manifests = Object.fromEntries(tracked.filter(p => /(^|\/)package.json$/.test(p) && !/node_modules|docs\/archive/.test(p)).map(p => [p, JSON.parse(fs.readFileSync(path.join(root, p), "utf8"))]));
-const report = { schemaVersion: 1, provenance: { sha: git(["rev-parse", "HEAD"]), dirty: Boolean(git(["status", "--porcelain"])), node: process.version, policySourceCommit: policy.sourceCommit }, ...analyze(files, policy, manifests) };
+const report = { schemaVersion: 1, provenance: { sha: git(["rev-parse", "HEAD"]), dirty: Boolean(git(["status", "--porcelain"])), node: process.version, npm: process.env.npm_config_user_agent?.match(/npm\/([\d.]+)/)?.[1] || null, platform: process.platform, arch: process.arch, tools: toolVersions, policySourceCommit: policy.sourceCommit }, ...analyze(files, policy, manifests) };
 report.educationalValidators = { scripts: Object.fromEntries(Object.entries(manifests["web/package.json"].scripts).filter(([name])=>/grammar|gke|student-copy|secondary-cloze|lexicon|quiz-eligibility/.test(name))), source: tracked.filter(p=>/^web\/(lib\/esl-language-quality|lib\/secondary\/secondary-sentence-quality-check|scripts\/(audit-student-facing-copy|validate-grammar-content|report-secondary-cloze-coverage))\./.test(p)), status:"Inventoried only; no educational validators rewritten or new pedagogical efficacy claims." };
 report.lintPolicy = { warningRules: report.inventory.lintOverrides.filter(rule=>["warn","1"].includes(rule.level)).map(rule=>rule.rule), releaseCommand:"npm run lint -- --quiet (unchanged)", warningVisibility:"Existing CI quiet mode suppresses warnings. Run npm run lint for full warning visibility; quality diagnostics do not suppress or reconfigure lint." };
 const areaFor = file => {

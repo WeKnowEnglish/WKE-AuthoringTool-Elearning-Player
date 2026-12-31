@@ -35,6 +35,8 @@ jobs:
         working-directory: web
     env:
       NEXT_PUBLIC_STUDENT_SELF_REGISTRATION_ENABLED: "false"
+      # Same public released-media host used by Playwright, available at build time.
+      NEXT_PUBLIC_MEDIA_BASE_URL: "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/site_media"
       SUPABASE_URL: "https://example.supabase.co"
       SUPABASE_ANON_KEY: "ci-placeholder-key"
       NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co"
@@ -85,12 +87,23 @@ jobs:
       - name: Test canonical host redirects
         run: node --test scripts/canonical-redirects.test.mjs
 
+      - name: Build Hostinger standalone package
+        working-directory: .
+        run: npm run build
+
       - name: Install browser
         run: npx playwright install chromium
 
       - name: Browser safety checks
+        env:
+          WKE_PLAYWRIGHT_TARGET: "standalone"
         run: npm run test:e2e
 
-      - name: Build Hostinger standalone package
-        working-directory: .
-        run: npm run build
+      - name: Attach failing browser evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-safety-failures
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 5

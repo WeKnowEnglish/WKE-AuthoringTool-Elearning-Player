@@ -122,6 +122,16 @@ test("export uses through alias and re-export are consumers; candidates never bl
   assert(!current.unusedExportCandidates.some(f=>f.path==="web/lib/example.ts"));
   assert.deepEqual(compare(current,baseline),[]);
 });
+test("framework exports and default imports do not create known unused-export false alarms",()=>{
+  const current=scan({"web/app/page.tsx":"export default function Page() { return null; } export const metadata={}; export function unusedHelper() {}", "web/lib/view.ts":"export default function View() {}", "web/lib/use.ts":"import View from './view';"});
+  assert(!current.unusedExportCandidates.some(f=>f.name==="default" || f.name==="metadata"));
+  assert(current.unusedExportCandidates.some(f=>f.name==="unusedHelper"));
+});
+test("require.resolve and implicit tool/type consumers reduce dependency false alarms",()=>{
+  const current=analyze([{path:"web/scripts/tool.mjs",text:"require.resolve('native-tool/bin');"},{path:"web/vitest.config.mts",text:"export default {test:{coverage:{provider:'v8'}}};"}],policy,{"web/package.json":{devDependencies:{"native-tool":"1.0.0","@types/react":"1.0.0","@vitest/coverage-v8":"3.2.7","unused-tool":"1.0.0"}}});
+  assert.deepEqual(current.dependencyCandidates.map(f=>f.name),["unused-tool"]);
+  assert.equal(current.implicitDependencies.length,2);
+});
 test("measured V8 branch regression in disposable source is denied", {timeout:180000}, ()=>{
   const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
   // Keep synthetic TS/config files outside the web lint/typecheck roots.

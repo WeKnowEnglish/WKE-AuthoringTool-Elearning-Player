@@ -99,7 +99,7 @@ export function analyze(files, policy, manifests = {}) {
       if (ts.isNonNullExpression(node)) fileMetrics.nonNull++;
       if (node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) {
         fileMetrics.exports++;
-        const names = node.name && ts.isIdentifier(node.name) ? [node.name.text] : ts.isVariableStatement(node) ? node.declarationList.declarations.filter(d => ts.isIdentifier(d.name)).map(d => d.name.text) : [];
+        const names = node.modifiers.some(m=>m.kind===ts.SyntaxKind.DefaultKeyword) ? ["default"] : node.name && ts.isIdentifier(node.name) ? [node.name.text] : ts.isVariableStatement(node) ? node.declarationList.declarations.filter(d => ts.isIdentifier(d.name)).map(d => d.name.text) : [];
         for (const name of names) exports.push({ path, name, line: lineOf(node) });
       }
       let specifier, importKind = "static", bindings = [], typeOnly = false;
@@ -114,7 +114,8 @@ export function analyze(files, policy, manifests = {}) {
           typeOnly = Boolean(node.isTypeOnly || (node.exportClause && ts.isNamedExports(node.exportClause) && node.exportClause.elements.length && node.exportClause.elements.every(e=>e.isTypeOnly)));
         }
       } else if (ts.isCallExpression(node)) {
-        if (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === "require")) { specifier = node.arguments[0]; importKind = "dynamic"; bindings = ["*"]; }
+        const resolution = ts.isPropertyAccessExpression(node.expression) && ts.isIdentifier(node.expression.expression) && node.expression.expression.text === "require" && node.expression.name.text === "resolve";
+        if (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === "require") || resolution) { specifier = node.arguments[0]; importKind = resolution ? "resolution" : "dynamic"; bindings = ["*"]; }
         const callee = node.expression.getText(sf);
         if (/^(React\.)?use(State|Reducer)$/.test(callee)) fileMetrics.stateHooks++;
         if (/^(React\.)?use(LayoutEffect|Effect)$/.test(callee)) fileMetrics.effectHooks++;
@@ -168,6 +169,7 @@ export function analyze(files, policy, manifests = {}) {
   const typeGraph = new Map([...eligible].map(path => [path, new Set()]));
   for (const item of imports) {
     if (!eligible.has(item.from)) continue;
+    if (item.kind === "resolution") continue;
     if (eligible.has(item.to)) {
       typeGraph.get(item.from).add(item.to);
       if (!item.typeOnly) graph.get(item.from).add(item.to);
@@ -184,11 +186,20 @@ export function analyze(files, policy, manifests = {}) {
   }
   const cycles = stronglyConnected(graph);
   for (const members of cycles) add("cycle", members[0], hash(members.join("\n")), members.length, { members, severe: true });
-  // Framework entrypoints/defaults and exported types are intentionally candidates, never blockers.
-  for (const item of exports) if (eligible.has(item.path) && !imports.some(i => i.to === item.path && (i.bindings.includes("*") || i.bindings.includes(item.name)))) candidates.push({ kind: "unused-export", ...item });
-  const dependencyCandidates = [];
+  // Next convention exports have implicit consumers; ordinary helpers remain candidates.
+  const frameworkNames = new Set(["default","GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS","runtime","revalidate","dynamic","dynamicParams","fetchCache","preferredRegion","maxDuration","generateStaticParams","generateMetadata","metadata","generateViewport","viewport","generateSitemaps","proxy","config"]);
+  for (const item of exports) {
+    const frameworkFile = item.path === "web/proxy.ts" || /^web\/app\/(?:.*\/)?(?:page|layout|route|loading|error|not-found|template|default|global-error|sitemap|robots|icon|opengraph-image|twitter-image)\.[jt]sx?$/.test(item.path);
+    if (frameworkFile && frameworkNames.has(item.name)) continue;
+    if (eligible.has(item.path) && !imports.some(i => i.to === item.path && (i.bindings.includes("*") || i.bindings.includes(item.name)))) candidates.push({ kind: "unused-export", ...item });
+  }
+  const dependencyCandidates = [], implicitDependencies = [];
   for (const [manifestPath, manifest] of Object.entries(manifests)) {
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
+      if (name.startsWith("@types/") || (name === "@vitest/coverage-v8" && files.some(f=>/vitest.*config\./.test(f.path) && /provider\s*:\s*["']v8["']/.test(f.text)))) {
+        implicitDependencies.push({manifest:manifestPath,name,reason:name.startsWith("@types/") ? "Ambient TypeScript declarations; absence of a direct import is not evidence of non-use." : "Vitest loads its configured V8 coverage provider implicitly."});
+        continue;
+      }
       const used = imports.some(i => packageName(i.specifier) === name) || Object.values(manifest.scripts || {}).some(script => script.includes(name) || script.includes(name.split("/").at(-1)));
       if (!used) dependencyCandidates.push({ manifest: manifestPath, name, kind: "unused-dependency-candidate" });
     }
@@ -200,7 +211,7 @@ export function analyze(files, policy, manifests = {}) {
     if (previous) previous.value += finding.value;
     else grouped.set(key, { ...finding, key });
   }
-  return { inventory, metrics, findings: [...grouped.values()].sort((a, b) => a.key.localeCompare(b.key)), cycles, cyclesIncludingTypes: stronglyConnected(typeGraph), unusedExportCandidates: candidates, dependencyCandidates, imports: { total: imports.length, resolved: imports.filter(i => i.to).length }, sourceDigest: hash(files.filter(f => eligible.has(f.path)).sort((a,b) => a.path.localeCompare(b.path)).map(f => `${f.path}\0${hash(f.text)}`).join("\n")) };
+  return { inventory, metrics, findings: [...grouped.values()].sort((a, b) => a.key.localeCompare(b.key)), cycles, cyclesIncludingTypes: stronglyConnected(typeGraph), unusedExportCandidates: candidates, dependencyCandidates, implicitDependencies, imports: { total: imports.length, resolved: imports.filter(i => i.to).length }, sourceDigest: hash(files.filter(f => eligible.has(f.path)).sort((a,b) => a.path.localeCompare(b.path)).map(f => `${f.path}\0${hash(f.text)}`).join("\n")) };
 }
 
 export function compare(current, baseline, { changedPaths, requireCoverage = false } = {}) {

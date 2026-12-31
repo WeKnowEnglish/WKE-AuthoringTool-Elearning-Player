@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "6918b5cc4333f2028655e63439e326097a515403",
+  "owner": "Platform engineering; Brady reviews baseline changes",
+  "reviewDate": "2027-01-31",
+  "mode": "report-only pending independent review",
+  "thresholds": { "complexity": 20, "functionLines": 120, "duplicateTokens": 80, "responsibilitySignals": 3 },
+  "exclusions": [
+    { "pattern": "tests/specs, __fixtures__ and __tests__", "reason": "Inventory separately; synthetic and test scaffolding are not shipping application responsibilities. Plain fixtures directories under production source remain INCLUDED (hotspot starters are executable shipping code)." },
+    { "pattern": "web/lib/test/**", "reason": "Test-only server shim and helpers." },
+    { "pattern": "web/lib/generated/**, *.generated.*, *.d.ts", "reason": "Generated declarations/output; fix generators rather than derived files." },
+    { "pattern": "web/content/**, web/public/**, web/docs/** and non-code data files", "reason": "Content, assets, historical documentation and data; no private content copied into reports. web/lib/data contains executable database access code and is explicitly INCLUDED." },
+    { "pattern": "node_modules, .next, dist, build, coverage, quality artifacts", "reason": "Dependencies and generated artifacts; only Git-tracked source is scanned." },
+    { "pattern": "web/scripts/** and root configs", "reason": "Tooling inventory and import consumers only; not counted as app coverage. web/proxy.ts is eligible." }
+  ],
+  "boundaries": [
+    { "name": "student-runtime-authoring", "from": "packages/explore-hotspots-play/", "forbid": ["packages/explore-hotspots-author/", "@wke/explore-hotspots-author"], "reason": "Student playback must not pull in teacher-only authoring algorithms." },
+    { "name": "client-server", "clientDirective": true, "forbid": ["server-only", "node:", "/server/"], "reason": "Client components must not directly import server implementations. Server actions marked use server are permitted." }
+  ],
+  "limitations": [
+    "Complexity is syntactic cyclomatic complexity per function; not cognitive complexity or educational effectiveness.",
+    "Duplication detects exact token-equivalent function bodies, ignoring comments/spacing. Renamed or partly duplicated algorithms need review.",
+    "Unused exports/dependencies are candidates only: dynamic imports, frameworks, reflection and external consumers can invalidate them.",
+    "Client/server boundaries inspect direct imports and re-exports; cycles cover resolved local static and literal dynamic imports. Nonliteral imports are reported as unresolved.",
+    "Coverage measures execution, not assertion strength, learning efficacy, accessibility or live-service correctness. Passes B-D remain separate."
+  ]
+}

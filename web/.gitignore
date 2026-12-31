@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.quality-artifacts/
 /playwright-report/
 /test-results/
 

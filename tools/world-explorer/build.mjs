@@ -1,0 +1,10 @@
+import {build} from 'esbuild';
+import {readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+const result=await build({absWorkingDir:process.cwd(),entryPoints:['main.js'],bundle:true,write:false,format:'iife',minify:true,target:['es2022'],legalComments:'inline'});
+const js=result.outputFiles[0].text.replaceAll('</script','<\\/script');
+const font=(await readFile('../../web/app/fonts/Nunito-Variable.ttf')).toString('base64');
+const style=(await readFile('styles.css','utf8')).replace('/*__FONT__*/',()=>font);
+const html=(await readFile('index.template.html','utf8')).replace('/*__STYLE__*/',()=>style).replace('/*__BUNDLE__*/',()=>js);
+await writeFile('../../web/public/world-explorer-player/index.html',html);

@@ -1,5 +1,6 @@
 import type { AdminLeadListing, LeadEnvironment } from "@/lib/data/admin-contact-leads";
 import Link from "next/link";
+import { formatParentQuote } from "@/lib/marketing/parent-quote";
 
 const purposeLabels = { teacher_beta: "Teacher Beta", parent_classes: "English classes", free_resources: "Receive free resources", connect_students: "Connect with students", learn_english: "Learn English" } as const;
 const placementLabels = { homepage: "Homepage", resources: "Resources", resource_unlock: "Resource unlock", families: "Families" } as const;
@@ -25,6 +26,7 @@ export function AdminContactLeads({ listing, environment }: { listing: AdminLead
             {listing.adult.rows.map(row => <li key={`${row.email}:${row.purpose}`} className="min-w-0 p-4">
               <span className="block break-all text-sm font-bold text-neutral-900">{row.email}</span>
               <span className="mt-1 block text-sm text-neutral-700">{purposeLabels[row.purpose]} · {placementLabels[row.placement]}</span>
+              {row.purpose === "parent_classes" && row.quote_class_format && row.quote_lesson_minutes && row.quote_pack_vnd && row.quote_pack_lessons ? <span className="mt-1 block text-sm font-semibold text-[#245e7b]">{row.quote_class_format === "individual" ? "1-to-1" : "Small group (2–3 students)"} · {row.quote_lesson_minutes} min · {row.quote_pack_lessons} lessons · {formatParentQuote(row.quote_pack_vnd, "en")} per learner</span> : null}
               <span className="mt-1 block text-xs text-neutral-600">Source: {row.source_group} · Consented {when(row.consented_at)}</span>
             </li>)}
           </ul>

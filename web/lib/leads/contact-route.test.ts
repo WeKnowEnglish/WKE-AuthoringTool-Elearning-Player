@@ -68,6 +68,20 @@ describe("adult contact capture", () => {
     expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ purpose: "parent_classes", environment: "qa" }), expect.anything());
   });
 
+  it("records the authoritative quote only with an explicit parent contact request", async () => {
+    const parent = { ...body, purpose: "parent_classes", placement: "families", quote: { format: "small-group", minutes: 80 } };
+    expect((await POST(request({ ...parent, consent: false }))).status).toBe(400);
+    expect((await POST(request({ ...parent, quote: { ...parent.quote, amount: 1 } }))).status).toBe(400);
+    expect((await POST(request({ ...body, quote: parent.quote }))).status).toBe(400);
+    expect((await POST(request({ ...parent, quote: { format: "small-group", minutes: 40 } }))).status).toBe(400);
+    expect(fake.upsert).not.toHaveBeenCalled();
+    expect((await POST(request(parent))).status).toBe(200);
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      purpose: "parent_classes", quote_class_format: "small-group", quote_lesson_minutes: 80,
+      quote_pack_vnd: 2400000, quote_pack_lessons: 8,
+    }), { onConflict: "email,purpose,environment" });
+  });
+
   it.each(["free_resources", "connect_students", "learn_english"])("records exact homepage purpose %s only with explicit adult consent", async purpose => {
     fake.attribution.mockResolvedValue({ utmSource: "marketing_qa", referrerHost: null });
     expect((await POST(request({ ...body, purpose }))).status).toBe(200);

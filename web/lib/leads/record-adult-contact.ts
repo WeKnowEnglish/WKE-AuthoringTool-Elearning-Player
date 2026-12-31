@@ -5,6 +5,7 @@ import { rateLimitAllow } from "@/lib/rate-limit";
 import { createServiceRoleSupabase } from "@/lib/supabase/service-role-client";
 import { conversionRequestEnvironment, sourceGroup } from "@/lib/traffic/conversion";
 import { readTrafficAttribution } from "@/lib/traffic/read-attribution";
+import { calculateParentQuote, STANDARD_PACK_LESSONS } from "@/lib/marketing/parent-quote";
 import { ADULT_CONTACT_CONSENT_VERSION, CONTACT_PLACEMENTS, CONTACT_PURPOSES } from "./contact-purpose";
 
 const adultContactSchema = z.object({
@@ -13,7 +14,8 @@ const adultContactSchema = z.object({
   placement: z.enum(CONTACT_PLACEMENTS),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
-}).strict().refine(value => value.purpose === "parent_classes" ? value.placement === "families" : value.purpose === "teacher_beta" ? value.placement !== "families" : value.placement === "homepage");
+  quote: z.object({ format: z.enum(["individual", "small-group"]), minutes: z.union([z.literal(50), z.literal(80)]) }).strict().optional(),
+}).strict().refine(value => value.purpose === "parent_classes" ? value.placement === "families" : value.purpose === "teacher_beta" ? value.placement !== "families" : value.placement === "homepage").refine(value => !value.quote || (value.purpose === "parent_classes" && value.placement === "families"));
 
 export function isSameOriginLead(request: Request): boolean {
   const origin = request.headers.get("origin");
@@ -46,6 +48,9 @@ export async function captureAdultContactLead(request: Request, input: unknown):
       return { ok: false, status: 429, error: "Too many requests. Please try again later." };
     }
     const attribution = await readTrafficAttribution(request).catch(() => null);
+    const selection = parsed.data.quote;
+    const quote = selection ? calculateParentQuote(selection.format, selection.minutes) : null;
+    if (selection && !quote) return { ok: false, status: 400, error: "This quote is not currently available." };
     const { error } = await db.from("adult_contact_leads").upsert({
       email: parsed.data.email,
       purpose: parsed.data.purpose,
@@ -54,6 +59,7 @@ export async function captureAdultContactLead(request: Request, input: unknown):
       source_group: sourceGroup(attribution?.utmSource ?? null, attribution?.referrerHost ?? null),
       consent_version: ADULT_CONTACT_CONSENT_VERSION,
       consented_at: new Date().toISOString(),
+      ...(selection && quote ? { quote_class_format: selection.format, quote_lesson_minutes: selection.minutes, quote_pack_vnd: quote.pack, quote_pack_lessons: STANDARD_PACK_LESSONS } : {}),
     }, { onConflict: "email,purpose,environment" }).abortSignal(AbortSignal.timeout(4000));
     if (error) return { ok: false, status: 503, error: "Contact requests are temporarily unavailable. Please try again later." };
     return { ok: true };

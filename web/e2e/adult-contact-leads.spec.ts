@@ -61,13 +61,13 @@ for (const width of [320, 390, 1440]) {
     await expect(signup).toHaveAttribute("href", "/teacher/signup");
 
     await page.goto("/parents?utm_source=marketing_qa");
-    await page.getByRole("button", { name: "Skip choices and ask about classes" }).click();
+    await page.getByRole("button", { name: "Get my quote" }).click();
     const parent = page.getByRole("form", { name: "Ask about English classes" });
     await parent.getByLabel("Your email address").fill("parent@example.test");
     await parent.getByRole("checkbox").check();
     await parent.getByRole("button", { name: "Send contact request" }).click();
     await expect(parent.getByRole("status")).toContainText("No account was created");
-    expect(bodies.at(-1)).toEqual({ email: "parent@example.test", purpose: "parent_classes", placement: "families", consent: true, website: "" });
+    expect(bodies.at(-1)).toEqual({ email: "parent@example.test", purpose: "parent_classes", placement: "families", consent: true, website: "", quote: {format: "small-group", minutes: 50} });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

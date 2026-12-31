@@ -11,6 +11,10 @@ export type AdultLeadRow = {
   placement: ContactPlacement;
   source_group: string;
   consented_at: string;
+  quote_class_format?: "individual" | "small-group" | null;
+  quote_lesson_minutes?: 50 | 80 | null;
+  quote_pack_vnd?: number | null;
+  quote_pack_lessons?: number | null;
 };
 export type ResourceUnlockRow = {
   email: string;
@@ -32,7 +36,7 @@ export async function listAdminContactLeads(environment: LeadEnvironment): Promi
   const adultPromise = environment === "legacy"
     ? Promise.resolve({ data: [], error: null })
     : service.from("adult_contact_leads")
-      .select("email,purpose,placement,source_group,consented_at")
+      .select("email,purpose,placement,source_group,consented_at,quote_class_format,quote_lesson_minutes,quote_pack_vnd,quote_pack_lessons")
       .eq("environment", environment).order("consented_at", { ascending: false }).limit(limit);
   const resourceQuery = service.from("resource_download_leads")
     .select("email,source_page,utm_source,referrer_host,created_at");

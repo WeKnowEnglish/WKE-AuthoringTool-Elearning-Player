@@ -66,6 +66,8 @@ type Props = {
   classId: string;
   joinCode: string;
   initialSnapshot?: ClassroomRuntimeSnapshot | null;
+  trial?: boolean;
+  onTrialEnd?: () => void;
 };
 
 type RuntimeViewState = ReturnType<typeof resolveClassroomRuntimeViewState>;
@@ -225,6 +227,7 @@ export function VirtualClassroomNativeSessionView(props: Props) {
     displayName,
     role,
     nativeShell: true,
+    trial: props.trial,
     initialSnapshot,
   });
 
@@ -235,13 +238,16 @@ export function VirtualClassroomNativeSessionView(props: Props) {
       })
     : null;
   const recoveryFeedback = classroomRecoveryFeedback(realtime.recovery);
+  useEffect(()=>{
+    if(props.trial&&realtime.terminal)props.onTrialEnd?.();
+  },[props.trial,props.onTrialEnd,realtime.terminal]);
   const members = realtime.participants.map((participant) => ({
     id: participant.userId,
     name: participant.displayName,
     role: participant.role === "teacher" ? "host" : "member",
   }));
 
-  const leaveLobby = useLobbyPresence(sessionId, Boolean(runtime) && !ended && runtime?.status !== "ended");
+  const leaveLobby = useLobbyPresence(sessionId, !props.trial && Boolean(runtime) && !ended && runtime?.status !== "ended");
 
   useEffect(() => {
     if (runtime?.status === "ended") setEnded(true);
@@ -327,13 +333,14 @@ export function VirtualClassroomNativeSessionView(props: Props) {
   }, [role, runtime, sessionId]);
 
   const exitHref = useCallback(() => {
+    if (props.trial) return `/trial/${sessionId}/complete`;
     const context = getVirtualClassroomContext();
     return resolveVirtualClassroomExitHref({
       role,
       classId: classId || context?.classId || null,
       returnHref: context?.returnHref,
     });
-  }, [classId, role]);
+  }, [classId, role, props.trial, sessionId]);
 
   const leaveSession = useCallback(() => {
     if (!window.confirm("Leave this classroom? You can rejoin from your class page.")) return;
@@ -447,11 +454,12 @@ export function VirtualClassroomNativeSessionView(props: Props) {
       ) : null}
 
       <DailyVideoDock
+        allowCapture={!props.trial}
         sessionId={sessionId}
         userId={userId}
         isHost={role === "host"}
         sessionEnded={false}
-        guestJoin={role === "host" && !classId ? { joinCode: props.joinCode, title: null } : undefined}
+        guestJoin={!props.trial && role === "host" && !classId ? { joinCode: props.joinCode, title: null } : undefined}
         studyDock={studyDock}
         layout={isMeeting ? "stage" : "dock"}
         mobileDocumentMode={false}

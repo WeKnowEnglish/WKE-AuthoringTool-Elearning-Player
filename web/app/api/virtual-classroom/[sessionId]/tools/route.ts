@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { NextResponse } from "next/server";
@@ -31,6 +32,7 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 export async function POST(request: Request, context: RouteContext) {
   return withCollabServerTiming("vc.tools", async (timer) => {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   timer.setContext({ activity: "classroom", sessionId });
   const session = await timer.measure("session_lookup", () =>
     getVirtualClassroomSessionById(sessionId),
@@ -53,6 +55,7 @@ export async function POST(request: Request, context: RouteContext) {
   if (!command?.type) {
     return NextResponse.json({ error: "Command type required." }, { status: 400 });
   }
+  if(session.trialNative&&!classroomRuntimeCommandAuthorityKind(command))return NextResponse.json({error:"Unsupported trial command"},{status:400});
   timer.setContext({ commandType: command.type, classId: session.classId });
 
   const cookieStore = await cookies();
@@ -74,7 +77,7 @@ export async function POST(request: Request, context: RouteContext) {
   let activeStudentIds: string[] | undefined;
   const standaloneNative = session.standaloneNativeRealtime === true;
   if (
-    (session.classId || session.standaloneNativeRealtime) &&
+    (session.trialNative || session.classId || session.standaloneNativeRealtime) &&
     !VC_MEMBER_TOOL_TYPES.has(command.type) &&
     classroomRuntimeCommandRequiresRoster(command)
   ) {

@@ -30,11 +30,15 @@ jobs:
           echo '2400039a779e802bd6b347e153162b6bc22e9961d160e3fabe14d032a9dffc96  cli.tar.gz' | sha256sum -c -
           tar xzf cli.tar.gz
           ./supabase --version
-          for f in "$GITHUB_WORKSPACE"/web/supabase/migrations/*.sql; do
-            if [[ "$(basename "$f")" != "20261231230000_private_native_trials.sql" ]]; then
-              cp "$f" project/supabase/migrations/
+          # Baseline is the exact latest integrated candidate, including quote and training migrations.
+          git -C "$GITHUB_WORKSPACE" fetch --depth=1 origin 0ad05f0f9ead8cba92e82078dbc1cd86fa82b9e3
+          while IFS= read -r f; do
+            if [[ "$f" == *.sql && "$(basename "$f")" != "20261231230000_private_native_trials.sql" ]]; then
+              git -C "$GITHUB_WORKSPACE" show "0ad05f0f9ead8cba92e82078dbc1cd86fa82b9e3:$f" > "project/supabase/migrations/$(basename "$f")"
             fi
-          done
+          done < <(git -C "$GITHUB_WORKSPACE" ls-tree -r --name-only 0ad05f0f9ead8cba92e82078dbc1cd86fa82b9e3 web/supabase/migrations)
+          test "$(git hash-object project/supabase/migrations/20261231150000_parent_quote_lead_details.sql)" = ecb29a438db9b1003c131e8c74b4ca7873af016f
+          test "$(git hash-object project/supabase/migrations/20261231162500_teacher_training_discussions.sql)" = 53e85a441a4dd29496a36a9123cef1d8a1fa74b7
           cat > project/supabase/config.toml <<'EOF'
           project_id = "wke-trial-synthetic-rehearsal"
           [local]
@@ -95,8 +99,8 @@ jobs:
           unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL SUPABASE_DB_PASSWORD
           cd "$d/project"
           # Fetch only the reviewed, public revised migration into this disposable local project.
-          git -C "$GITHUB_WORKSPACE" fetch --depth=1 origin 81c04cb15c709212a66a585de014ec625da5cf95
-          git -C "$GITHUB_WORKSPACE" show 81c04cb15c709212a66a585de014ec625da5cf95:web/supabase/migrations/20261231230000_private_native_trials.sql > supabase/migrations/20261231230000_private_native_trials.sql
+          git -C "$GITHUB_WORKSPACE" fetch --depth=1 origin 0ad05f0f9ead8cba92e82078dbc1cd86fa82b9e3
+          git -C "$GITHUB_WORKSPACE" show 0ad05f0f9ead8cba92e82078dbc1cd86fa82b9e3:web/supabase/migrations/20261231230000_private_native_trials.sql > supabase/migrations/20261231230000_private_native_trials.sql
           test "$(git hash-object supabase/migrations/20261231230000_private_native_trials.sql)" = ce8edff13118db945c74b3aa7eb97b8bc1390d4f
           "$d/supabase" migration up --local
       - name: Rehearse actual local Auth and PostgREST access with synthetic fixtures

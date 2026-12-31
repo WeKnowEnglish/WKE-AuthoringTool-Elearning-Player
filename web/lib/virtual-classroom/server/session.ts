@@ -1,5 +1,5 @@
 import { trustedTrialEnvironment } from "@/lib/trial-classroom/environment";
-import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
+import { isPrivateTrialSessionId, isPrivateTrialSessionRow } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import type {
@@ -159,7 +159,7 @@ export async function updateVirtualClassroomSessionPhase(
     .select("*")
     .maybeSingle();
   if (error) throw error;
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -177,7 +177,7 @@ export async function setVirtualClassroomSessionLesson(input: {
     .eq("status", "active")
     .select("*")
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -198,6 +198,7 @@ export async function getVirtualClassroomSessionByJoinCode(
 export async function getVirtualClassroomSessionById(
   sessionId: string,
 ): Promise<VirtualClassroomSessionRecord | null> {
+  if (isPrivateTrialSessionId(sessionId) && (!sessionId.startsWith("vcs_trial_") || process.env.NATIVE_TRIAL_ENABLED !== "true" || !trustedTrialEnvironment())) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data } = await supabase
@@ -223,7 +224,7 @@ export async function getActiveVirtualClassroomForClass(
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -314,7 +315,7 @@ export async function endVirtualClassroomSession(
     .eq("id", sessionId)
     .select("*")
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 

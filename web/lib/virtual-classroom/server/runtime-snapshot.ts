@@ -1,4 +1,5 @@
-import { requireTrialEnvironment } from "@/lib/trial-classroom/environment";
+import { requireTrialEnvironment, trustedTrialEnvironment } from "@/lib/trial-classroom/environment";
+import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import type {
@@ -139,7 +140,7 @@ export function createInitialClassroomRuntimeSnapshot(input: {
 export async function seedClassroomRuntimeSnapshot(
   snapshot: ClassroomRuntimeSnapshot,
 ): Promise<{ ok: true; snapshot: ClassroomRuntimeSnapshot } | { ok: false; error: string }> {
-  if(snapshot.sessionId.startsWith("vcs_trial_"))return {ok:false,error:"Private trial runtime must be created by its own RPC."};
+  if(isPrivateTrialSessionId(snapshot.sessionId))return {ok:false,error:"Private trial runtime must be created by its own RPC."};
   const supabase = createServiceRoleSupabase();
   if (!supabase) return { ok: false, error: "Service-role Supabase is not configured." };
 
@@ -170,7 +171,8 @@ export async function seedClassroomRuntimeSnapshot(
 export async function getClassroomRuntimeSnapshot(
   sessionId: string,
 ): Promise<ClassroomRuntimeSnapshot | null> {
-  if(sessionId.startsWith("vcs_trial_")){
+  if(isPrivateTrialSessionId(sessionId)){
+    if (!sessionId.startsWith("vcs_trial_") || process.env.NATIVE_TRIAL_ENABLED !== "true" || !trustedTrialEnvironment()) return null;
     const {getTrial}=await import("@/lib/trial-classroom/server");
     if(!(await getTrial(sessionId)))return null;
   }
@@ -303,9 +305,10 @@ async function advanceClassroomRuntimeSnapshot(input: {
   snapshot: ClassroomRuntimeSnapshot;
   actorUserId: string;
 }): Promise<ClassroomRuntimeSnapshot | null> {
+  const trial=isPrivateTrialSessionId(input.snapshot.sessionId);
+  if (trial && (!input.snapshot.sessionId.startsWith("vcs_trial_") || process.env.NATIVE_TRIAL_ENABLED !== "true" || !trustedTrialEnvironment())) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
-  const trial=input.snapshot.sessionId.startsWith("vcs_trial_");
   const { data, error } = await supabase
     .rpc(trial?"advance_native_trial_runtime_snapshot":"advance_class_session_runtime_snapshot", {
       ...(trial?{p_environment:requireTrialEnvironment()}:{}),p_session_id: input.snapshot.sessionId,

@@ -31,6 +31,11 @@ describe('native activity admission reuses classroom authorization', () => {
     mocks.authorize.mockResolvedValue(null);
     await expect(resourceAccess('vcs_fixture')).rejects.toThrow('admission');
   });
+  it('denies noncanonical private trial IDs before legacy Beta or native reads',async()=>{
+    await expect(resourceAccess('VCS_TRIAL_fixture')).rejects.toThrow('Classroom unavailable');
+    expect(mocks.getRoom).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
   it('carries only the trusted trial seat generation from runtime authorization',async()=>{
     mocks.getRoom.mockResolvedValue({id:'vcs_trial_fixture',createdBy:teacher,trialNative:true});
     mocks.authorize.mockResolvedValue({role:'member',userId:'lease',trialGeneration:2});

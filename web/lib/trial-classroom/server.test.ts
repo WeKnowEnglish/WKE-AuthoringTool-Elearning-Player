@@ -5,7 +5,7 @@ vi.mock("@/lib/supabase/server",()=>({createClient:async()=>({auth:{getUser:asyn
 vi.mock("@/lib/supabase/service-role-client",()=>({createServiceRoleSupabase:()=>({auth:{admin:{getUserById:async()=>({data:{user:f.owner}})}},from:(table:string)=>{
   const filters:Record<string,unknown>={};let update:unknown;
   const q={select:()=>q,eq:(key:string,value:unknown)=>{filters[key]=value;return q;},update:(body:unknown)=>{update=body;return q;},
-    maybeSingle:async()=>({data:table==="native_trials"?(filters.session_id===f.trial?.session_id?f.trial:null):
+    maybeSingle:async()=>({data:table==="native_trials"?(filters.session_id===f.trial?.session_id && filters.environment===f.trial?.environment?f.trial:null):
       filters.session_id===f.trial?.session_id&&filters.credential_hash===f.digest?f.lease:null}),
     then:(resolve:(value:unknown)=>unknown)=>{if(update)f.clears++;return Promise.resolve({data:table==="native_trial_leases"?[{id:"lease"}]:null,error:null}).then(resolve);}};
   return q;
@@ -15,9 +15,9 @@ import {authorizeTrial,cleanupTrialMedia,hashTrialSecret,requireTrialHost,trialI
 import {DailyApiError} from "@/lib/daily/types";
 const sid="vcs_trial_11111111111111111111111111111111";
 const host={id:"host",email:"host@example.test",app_metadata:{role:"teacher",admin:true,teacher_access_status:"approved"}};
-beforeEach(()=>{
+beforeEach(()=>{vi.stubEnv("NATIVE_TRIAL_ENVIRONMENT","preview");vi.stubEnv("APP_ORIGIN","https://preview.weknowenglish.online");
   vi.stubEnv("NATIVE_TRIAL_ENABLED","true");vi.stubEnv("NATIVE_TRIAL_HOST_ID","host");vi.stubEnv("NATIVE_TRIAL_INVITE_SECRET","synthetic-secret-32-characters-long-for-tests");
-  f.user=null;f.owner=host;f.cookie="browser";f.trial={session_id:sid,host_id:"host",state:"live",generation:1,expires_at:"2099-01-01",media_cleanup_pending:false};
+  f.user=null;f.owner=host;f.cookie="browser";f.trial={session_id:sid,environment:"preview",host_id:"host",state:"live",generation:1,expires_at:"2099-01-01",media_cleanup_pending:false};
   f.digest=hashTrialSecret("browser");
   f.lease={id:"lease",generation:1,revoked_at:null};f.clears=0;f.daily.mockReset();f.daily.mockResolvedValue({});
 });

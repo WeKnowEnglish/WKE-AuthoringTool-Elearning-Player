@@ -9,10 +9,10 @@ vi.mock("@/lib/rate-limit",()=>({rateLimitAllow:async()=>true}));
 import {GET,POST} from "@/app/api/trial-classroom/[sessionId]/route";
 const sessionId="vcs_trial_11111111111111111111111111111111";
 const context={params:Promise.resolve({sessionId})};
-const request=(body:unknown,origin="https://preview.example.test")=>new Request(`https://preview.example.test/api/trial-classroom/${sessionId}`,{method:"POST",headers:{origin},body:JSON.stringify(body)});
-beforeEach(()=>{vi.clearAllMocks();f.enabled=true;f.cookie=undefined;f.access=null;f.oldLease=null;vi.stubEnv("APP_ORIGIN","");vi.stubEnv("NEXT_PUBLIC_APP_ORIGIN","");});
+const request=(body:unknown,origin="https://preview.weknowenglish.online")=>new Request(`https://preview.weknowenglish.online/api/trial-classroom/${sessionId}`,{method:"POST",headers:{origin},body:JSON.stringify(body)});
+beforeEach(()=>{vi.stubEnv("NATIVE_TRIAL_ENVIRONMENT","preview");vi.stubEnv("APP_ORIGIN","https://preview.weknowenglish.online");vi.clearAllMocks();f.enabled=true;f.cookie=undefined;f.access=null;f.oldLease=null;vi.stubEnv("APP_ORIGIN","https://preview.weknowenglish.online");vi.stubEnv("NEXT_PUBLIC_APP_ORIGIN","");});
 it("GET link previews and prepare do not consume admission or store contact",async()=>{
-  expect((await GET(new Request("https://preview.example.test/trial"),context)).status).toBe(403);
+  expect((await GET(new Request("https://preview.weknowenglish.online/trial"),context)).status).toBe(403);
   const response=await POST(request({action:"prepare"}),context);
   expect(response.status).toBe(200);
   expect(response.headers.get("set-cookie")).toContain("HttpOnly");
@@ -39,7 +39,7 @@ it("permits a revoked family's continuation attribution without restoring classr
   f.cookie="browser";f.oldLease={id:"old-lease",generation:0,revoked_at:"2026-01-01"};
   expect((await POST(request({action:"cta"}),context)).status).toBe(200);
   expect(f.event).toHaveBeenCalledWith(expect.any(Object),"old-lease","cta");
-  expect((await GET(new Request("https://preview.example.test/trial"),context)).status).toBe(403);
+  expect((await GET(new Request("https://preview.weknowenglish.online/trial"),context)).status).toBe(403);
 });
 it("requires the browser credential and hashes secrets before atomic admission",async()=>{
   const body={action:"admit",email:"Synthetic@example.test",invitation:"a".repeat(43)};

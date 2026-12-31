@@ -1,3 +1,4 @@
+import { requireTrialEnvironment } from "@/lib/trial-classroom/environment";
 import "server-only";
 import { NextResponse } from "next/server";
 import { dailyRequest } from "@/lib/daily/client";
@@ -17,7 +18,7 @@ export async function trialMediaToken(request:Request,sessionId:string) {
   if(trial.media_cleanup_pending)return reply({error:"The teacher is resetting video. Please retry.",code:"room_missing"},503);
   const name=trialMediaRoomName(sessionId,trial.generation);
   const exp=Math.floor(Date.parse(trial.expires_at)/1000);
-  const claim=await trialDb().rpc("claim_trial_media",{p_session:sessionId,p_generation:trial.generation,p_release:false});
+  const claim=await trialDb().rpc("claim_trial_media",{p_environment:requireTrialEnvironment(),p_session:sessionId,p_generation:trial.generation,p_release:false});
   if(claim.error)return reply({error:"Video is temporarily unavailable. Please retry.",code:"daily_api_error"},503);
   if(!claim.data)return reply({error:"Trial access ended or video is resetting"},403);
   try {
@@ -45,14 +46,14 @@ export async function trialMediaToken(request:Request,sessionId:string) {
     const current=await authorizeTrial(sessionId);
     if(!current || current.trial.generation!==trial.generation)return reply({error:"Trial access ended"},403);
     const {error}=await trialDb().from("class_sessions").update({daily_room_name:name,daily_room_url:room.url,daily_room_expires_at:trial.expires_at,
-      recording_enabled:false,transcription_enabled:false}).eq("id",sessionId).eq("status","active");
+      recording_enabled:false,transcription_enabled:false}).eq("id",sessionId).eq("trial_environment",requireTrialEnvironment()).eq("status","active");
     if(error)throw error;
     return reply({token:token.token,roomName:name,roomUrl:room.url,exp,role:access.role==="host"?"teacher":"student",
       customMedia:{teacherId:trial.host_id,recording:false,transcribing:false}});
   }catch{return reply({error:"Video is temporarily unavailable. Please retry.",code:"daily_api_error"},503);}
   finally {
     try {
-      await trialDb().rpc("claim_trial_media",{p_session:sessionId,p_generation:trial.generation,p_release:true});
+      await trialDb().rpc("claim_trial_media",{p_environment:requireTrialEnvironment(),p_session:sessionId,p_generation:trial.generation,p_release:true});
       const latest=await getTrial(sessionId);
       if(latest?.media_cleanup_pending)await cleanupTrialMedia(latest);
     }catch{/* Durable cleanup flag and 90-second crash lease remain for the maintenance retry. */}

@@ -7,7 +7,7 @@ vi.mock("@/lib/trial-classroom/server",()=>({trialEnabled:()=>f.enabled,hashTria
 vi.mock("@/lib/supabase/server",()=>({createClient:async()=>({rpc:f.rpc})}));
 import {observeTrialConversion} from "./conversion";
 const user={id:"verified-user",email:"family@example.test",created_at:"2026-12-31T11:00:00Z",email_confirmed_at:"2026-12-31T11:01:00Z"} as User;
-beforeEach(()=>{vi.clearAllMocks();f.enabled=true;f.cta=true;f.cookie=true;f.leadEmail=user.email!;f.rpc.mockResolvedValue({data:[{student_id:"existing-authorized-child"}]});});
+beforeEach(()=>{vi.stubEnv("NATIVE_TRIAL_ENVIRONMENT","preview");vi.stubEnv("APP_ORIGIN","https://preview.weknowenglish.online");vi.clearAllMocks();f.enabled=true;f.cta=true;f.cookie=true;f.leadEmail=user.email!;f.rpc.mockResolvedValue({data:[{student_id:"existing-authorized-child"}]});});
 afterEach(()=>vi.unstubAllEnvs());
 it("never infers conversion from an unverified email or another account",async()=>{
   await observeTrialConversion({...user,email_confirmed_at:undefined},1);

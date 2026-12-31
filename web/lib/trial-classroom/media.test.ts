@@ -2,15 +2,15 @@ import {beforeEach,expect,it,vi} from "vitest";
 const f=vi.hoisted(()=>({access:vi.fn(),daily:vi.fn(),update:vi.fn(),claim:vi.fn(),enabled:true}));
 vi.mock("@/lib/trial-classroom/server",()=>({authorizeTrial:f.access,trialMediaRoomName:(sid:string,generation:number)=>`${sid}-${generation}`,
   getTrial:async()=>null,cleanupTrialMedia:vi.fn(),
-  trialDb:()=>({rpc:f.claim,from:()=>({update:()=>({eq:()=>({eq:f.update})})})})}));
+  trialDb:()=>({rpc:f.claim,from:()=>({update:()=>({eq:()=>({eq:()=>({eq:f.update})})})})})}));
 vi.mock("@/lib/daily/client",()=>({dailyRequest:f.daily}));
 vi.mock("@/lib/env/daily-server",()=>({isDailyEnabled:()=>f.enabled}));
 vi.mock("@/lib/daily/rate-limit",()=>({allowDailyTokenRequest:async()=>true}));
 import {trialMediaToken} from "./media";
 const sid="vcs_trial_11111111111111111111111111111111";
 const trial={state:"live",generation:2,host_id:"host",media_cleanup_pending:false,expires_at:"2099-01-01T00:00:00Z"};
-const send=()=>trialMediaToken(new Request("https://preview.example.test/token",{method:"POST",body:"{}"}),sid);
-beforeEach(()=>{vi.clearAllMocks();f.enabled=true;f.claim.mockResolvedValue({data:true});f.update.mockResolvedValue({error:null});f.access.mockResolvedValue({role:"member",userId:"lease",displayName:"Trial family",trial});f.daily.mockImplementation(async(path:string)=>path==="/rooms"?{url:"https://synthetic.daily.test/trial"}:{token:"synthetic-token"});});
+const send=()=>trialMediaToken(new Request("https://preview.weknowenglish.online/token",{method:"POST",body:"{}"}),sid);
+beforeEach(()=>{vi.stubEnv("NATIVE_TRIAL_ENVIRONMENT","preview");vi.stubEnv("APP_ORIGIN","https://preview.weknowenglish.online");vi.clearAllMocks();f.enabled=true;f.claim.mockResolvedValue({data:true});f.update.mockResolvedValue({error:null});f.access.mockResolvedValue({role:"member",userId:"lease",displayName:"Trial family",trial});f.daily.mockImplementation(async(path:string)=>path==="/rooms"?{url:"https://synthetic.daily.test/trial"}:{token:"synthetic-token"});});
 it("issues room-specific guest media permissions with expiry/ejection and recording disabled",async()=>{
   expect((await send()).status).toBe(200);
   expect(f.daily).toHaveBeenCalledWith("/rooms",expect.objectContaining({body:expect.objectContaining({privacy:"private",properties:expect.objectContaining({max_participants:2,enable_recording:false,enable_transcription_storage:false,eject_at_room_exp:true})})}));

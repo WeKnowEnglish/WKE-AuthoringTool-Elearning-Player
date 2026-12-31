@@ -1,3 +1,4 @@
+import { requireTrialEnvironment } from "@/lib/trial-classroom/environment";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -24,10 +25,10 @@ export async function GET(_request: Request, context: Context) {
     const lastSeen=access.role==="host"?trial.host_last_seen_at:access.leaseLastSeenAt;
     if(!lastSeen||Date.now()-Date.parse(lastSeen)>10000){
       const seenAt=new Date().toISOString();
-      if(access.role==="host")await trialDb().from("native_trials").update({host_last_seen_at:seenAt}).eq("session_id",sessionId);
-      else await trialDb().from("native_trial_leases").update({last_seen_at:seenAt}).eq("id",access.userId).eq("generation",trial.generation).is("revoked_at",null);
+      if(access.role==="host")await trialDb().from("native_trials").update({host_last_seen_at:seenAt}).eq("session_id",sessionId).eq("environment",requireTrialEnvironment());
+      else await trialDb().from("native_trial_leases").update({last_seen_at:seenAt}).eq("id",access.userId).eq("environment",requireTrialEnvironment()).eq("generation",trial.generation).is("revoked_at",null);
     }
-    const { data: leases } = await trialDb().from("native_trial_leases").select("id,last_seen_at").eq("session_id", sessionId).eq("generation",trial.generation).is("revoked_at",null);
+    const { data: leases } = await trialDb().from("native_trial_leases").select("id,last_seen_at").eq("session_id", sessionId).eq("environment",requireTrialEnvironment()).eq("generation",trial.generation).is("revoked_at",null);
     const snapshot = trial.state === "live" || access.role === "host" ? await getClassroomRuntimeSnapshot(sessionId) : null;
     if((trial.state==="live"||access.role==="host")&&!snapshot)return reply({error:"Classroom state is temporarily unavailable. Please retry."},503);
     return reply({ state: trial.state, expiresAt: trial.expires_at, role: access.role, userId: access.userId, snapshot,
@@ -55,7 +56,7 @@ export async function POST(request: Request, context: Context) {
       let rotate=!credential;
       if(credential){
         const trial=await getTrial(sessionId);
-        const {data:oldLease,error}=await trialDb().from("native_trial_leases").select("generation,revoked_at").eq("session_id",sessionId).eq("credential_hash",hashTrialSecret(credential)).maybeSingle();
+        const {data:oldLease,error}=await trialDb().from("native_trial_leases").select("generation,revoked_at").eq("session_id",sessionId).eq("environment",requireTrialEnvironment()).eq("credential_hash",hashTrialSecret(credential)).maybeSingle();
         if(error)return reply({error:"Please retry joining"},503);
         rotate=!!oldLease&&(!!oldLease.revoked_at||oldLease.generation!==trial?.generation);
       }
@@ -72,7 +73,7 @@ export async function POST(request: Request, context: Context) {
         // A reissued family may still continue learning. This permits attribution
         // only and cannot read classroom state or restore the revoked seat.
         trial=(await getTrial(sessionId))??undefined;
-        const {data,error}=await trialDb().from("native_trial_leases").select("id").eq("session_id",sessionId)
+        const {data,error}=await trialDb().from("native_trial_leases").select("id").eq("session_id",sessionId).eq("environment",requireTrialEnvironment())
           .eq("credential_hash",hashTrialSecret(credential)).gt("admitted_at",new Date(Date.now()-30*86400000).toISOString()).maybeSingle();
         if(!error&&data)subject=data.id;
       }
@@ -84,7 +85,7 @@ export async function POST(request: Request, context: Context) {
     }
     const credential = (await cookies()).get(trialCookie(sessionId))?.value;
     if (!credential) return reply({ error: "Please retry joining" },409);
-    const { data, error } = await trialDb().rpc("admit_native_trial", { p_session: sessionId, p_invite: hashTrialSecret(body.invitation),
+    const { data, error } = await trialDb().rpc("admit_native_trial", { p_environment:requireTrialEnvironment(),p_session: sessionId, p_invite: hashTrialSecret(body.invitation),
       p_credential: hashTrialSecret(credential), p_id: randomUUID(), p_email: body.email.toLowerCase() });
     if (error) return reply({ error: "Connection interrupted. Please retry." },503);
     if (!data) return reply({ error: "This invitation has expired, ended, or its family seat is already in use. Ask your teacher for help." },403);

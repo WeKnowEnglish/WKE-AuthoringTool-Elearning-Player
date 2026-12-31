@@ -1,3 +1,4 @@
+import { requireTrialEnvironment } from "@/lib/trial-classroom/environment";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -16,7 +17,7 @@ export async function GET() {
     const host = await requireTrialHost();
     const db = trialDb();
     const { data, error } = await db.from("native_trials").select("session_id,state,expires_at,qa,media_cleanup_pending,native_trial_leases(id,parent_email,admitted_at,revoked_at,followup_status,followup_note),native_trial_events(event,subject,created_at)")
-      .eq("host_id",host.userId).order("created_at",{ascending:false}).limit(50);
+      .eq("host_id",host.userId).eq("environment",requireTrialEnvironment()).order("created_at",{ascending:false}).limit(50);
     if (error) return reply({ error: "Trial service unavailable" },503);
     return reply({ trials: data });
   } catch { return reply({ error: "Trial host access required" },403); }
@@ -34,8 +35,8 @@ export async function POST(request: Request) {
       const sessionId = `vcs_trial_${randomUUID().replaceAll("-","")}`;
       const invitation=trialInvitation(sessionId,1);
       const snapshot = createInitialClassroomRuntimeSnapshot({ sessionId, actorUserId: host.userId });
-      const { data, error } = await trialDb().rpc("create_native_trial", { p_session: sessionId, p_host: host.userId, p_request: body.requestId,
-        p_hash: hashTrialSecret(invitation), p_minutes: body.minutes, p_qa: body.qa, p_snapshot: snapshot });
+      const { data, error } = await trialDb().rpc("create_native_trial", { p_environment:requireTrialEnvironment(),p_session: sessionId, p_host: host.userId, p_request: body.requestId,
+        p_hash: hashTrialSecret(invitation), p_minutes: body.minutes, p_qa: requireTrialEnvironment()!=="production"||body.qa, p_snapshot: snapshot });
       if (error || !data) return reply({error:"Could not create trial. Retry safely."},503);
       // A duplicate request must never return an invitation that was not persisted.
       return reply({ sessionId: data });
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     if (!trial || trial.host_id!==host.userId) return reply({error:"Trial unavailable"},404);
     if(body.action==="followup"){
       const {data,error}=await trialDb().from("native_trial_leases").update({followup_status:body.status,followup_note:body.note||null})
-        .eq("id",body.leaseId).eq("session_id",body.sessionId).select("id");
+        .eq("id",body.leaseId).eq("session_id",body.sessionId).eq("environment",requireTrialEnvironment()).select("id");
       if(error||!data?.length)return reply({error:"Could not save follow-up"},503);
       return reply({ok:true});
     }

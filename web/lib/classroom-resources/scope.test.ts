@@ -21,11 +21,12 @@ it('fails closed on permission, connection, schema cache and unrelated undefined
   expect(raw).not.toHaveBeenCalled();
 });
 it('only exposes previous teacher originals to hosts, not stale trial copies',()=>{
-  const old={trial_session_id:'trial',trial_generation:1};
-  const next={trial_session_id:'trial',trial_generation:2};
-  expect(resourceVisibleInTrial(old,'trial',2,true)).toBe(false);
-  expect(resourceVisibleInTrial(old,'trial',2,false)).toBe(false);
-  expect(resourceVisibleInTrial(next,'trial',2,false)).toBe(true);
-  expect(resourceVisibleInTrial({trial_session_id:null,trial_generation:null},'trial',2,true)).toBe(true);
-  expect(resourceVisibleInTrial({trial_session_id:null,trial_generation:null},'trial',2,false)).toBe(false);
+  const old={trial_session_id:'trial',trial_generation:1,trial_environment:'preview'};
+  const next={trial_session_id:'trial',trial_generation:2,trial_environment:'preview'};
+  expect(resourceVisibleInTrial(old,'trial',2,true,'preview')).toBe(false);
+  expect(resourceVisibleInTrial(old,'trial',2,false,'preview')).toBe(false);
+  expect(resourceVisibleInTrial(next,'trial',2,false,'preview')).toBe(true);
+  expect(resourceVisibleInTrial(next,'trial',2,true,'production')).toBe(false);
+  expect(resourceVisibleInTrial({trial_session_id:null,trial_generation:null,trial_environment:null},'trial',2,true,'preview')).toBe(true);
+  expect(resourceVisibleInTrial({trial_session_id:null,trial_generation:null,trial_environment:null},'trial',2,false,'preview')).toBe(false);
 });

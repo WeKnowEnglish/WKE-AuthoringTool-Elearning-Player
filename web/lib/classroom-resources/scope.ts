@@ -12,8 +12,8 @@ export async function excludeTemporaryResources<T extends {error: {code?: string
   return result;
 }
 
-export function resourceVisibleInTrial(resource: {trial_session_id?: string | null; trial_generation?: number | null},
-    sessionId: string, generation: number, host: boolean): boolean {
-  return resource.trial_session_id === sessionId && resource.trial_generation === generation ||
-    host && resource.trial_session_id === null && resource.trial_generation === null;
+export function resourceVisibleInTrial(resource: {trial_session_id?: string | null; trial_generation?: number | null; trial_environment?:string|null},
+    sessionId: string, generation: number, host: boolean, environment:string): boolean {
+  return resource.trial_session_id === sessionId && resource.trial_generation === generation && resource.trial_environment===environment ||
+    host && resource.trial_session_id === null && resource.trial_generation === null && resource.trial_environment===null;
 }

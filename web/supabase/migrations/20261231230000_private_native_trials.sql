@@ -196,6 +196,10 @@ grant execute on function public.advance_class_session_runtime_snapshot(text,big
 
 -- Trial documents are ephemeral copies. Never write family answers into a reusable teacher original.
 alter table public.classroom_resources add column trial_session_id text references public.native_trials(session_id);
+alter table public.classroom_resources add column trial_generation integer;
+alter table public.classroom_resources add constraint trial_resource_generation_scope check
+  ((trial_session_id is null and trial_generation is null) or
+   (trial_session_id is not null and trial_generation is not null and trial_generation>0));
 create index classroom_resources_trial_session_idx on public.classroom_resources(trial_session_id) where trial_session_id is not null;
 create function public.save_trial_resource(p_session text,p_actor text,p_id uuid,p_revision integer,p_state text)
 returns setof public.classroom_resources language plpgsql security definer set search_path = '' as $$
@@ -207,7 +211,7 @@ begin
   select 1 from public.native_trial_leases where session_id=p_session and id::text=p_actor
     and generation=t.generation and revoked_at is null)) then return; end if;
  return query update public.classroom_resources r set state=p_state,revision=r.revision+1,updated_at=now()
-  where r.id=p_id and r.trial_session_id=p_session and r.teacher_id=t.host_id and r.revision=p_revision
+  where r.id=p_id and r.trial_session_id=p_session and r.trial_generation=t.generation and r.teacher_id=t.host_id and r.revision=p_revision
     and (p_actor=t.host_id::text or r.kind='document')
     and (exists(select 1 from public.classroom_resource_rooms rr where rr.room_id=p_session and rr.resource_id=p_id)
       or exists(select 1 from public.classroom_resource_uses u where u.room_id=p_session and u.resource_id=p_id))
@@ -216,15 +220,15 @@ end $$;
 revoke all on function public.save_trial_resource(text,text,uuid,integer,text) from public,anon,authenticated;
 grant execute on function public.save_trial_resource(text,text,uuid,integer,text) to service_role;
 
-create function public.select_trial_resource(p_session text,p_host uuid,p_id uuid,p_revision integer,
+create function public.select_trial_resource(p_session text,p_host uuid,p_generation integer,p_id uuid,p_revision integer,
  p_index integer,p_slide_id text,p_content_revision integer) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare t public.native_trials; previous integer;
 begin
  select * into t from public.native_trials where session_id=p_session and host_id=p_host for share;
- if not found or t.state not in ('waiting','live') or t.expires_at<=now() then return null; end if;
+ if not found or t.state not in ('waiting','live') or t.expires_at<=now() or t.generation<>p_generation then return null; end if;
  if p_id is not null and not exists(select 1 from public.classroom_resources
-   where id=p_id and teacher_id=p_host and trial_session_id=p_session) then return null; end if;
+   where id=p_id and teacher_id=p_host and trial_session_id=p_session and trial_generation=t.generation) then return null; end if;
  select revision into previous from public.classroom_resource_rooms where room_id=p_session;
  if coalesce(previous,0)<>p_revision then return null; end if;
  if previous is null then
@@ -239,8 +243,8 @@ begin
  if p_id is not null then insert into public.classroom_resource_uses values(p_session,p_id) on conflict do nothing; end if;
  return jsonb_build_object('resource_id',p_id,'revision',p_revision+1,'slide_index',p_index,'slide_id',p_slide_id,'slide_content_revision',p_content_revision);
 end $$;
-revoke all on function public.select_trial_resource(text,uuid,uuid,integer,integer,text,integer) from public,anon,authenticated;
-grant execute on function public.select_trial_resource(text,uuid,uuid,integer,integer,text,integer) to service_role;
+revoke all on function public.select_trial_resource(text,uuid,integer,uuid,integer,integer,text,integer) from public,anon,authenticated;
+grant execute on function public.select_trial_resource(text,uuid,integer,uuid,integer,integer,text,integer) to service_role;
 
 create or replace function public.cleanup_native_trials() returns void language plpgsql security definer set search_path = '' as $$
 begin

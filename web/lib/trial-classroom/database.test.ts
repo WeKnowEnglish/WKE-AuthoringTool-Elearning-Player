@@ -96,7 +96,7 @@ it("rechecks the current lease for runtime writes and preserves normal CAS",asyn
 });
 it("limits document answers to the selected ephemeral copy and rejects end races",async()=>{
   await admit();await transition("start");
-  await db.query("insert into classroom_resources(id,teacher_id,kind,title,state,trial_session_id) values($1,$2,'document','Trial writing','AAA=',$3)",[other,host,sid]);
+  await db.query("insert into classroom_resources(id,teacher_id,kind,title,state,trial_session_id,trial_generation) values($1,$2,'document','Trial writing','AAA=',$3,1)",[other,host,sid]);
   const save=async()=>(await db.query("select * from save_trial_resource($1,$2,$3,0,'BBB=')",[sid,lease,other])).rows;
   expect(await save()).toHaveLength(0);
   await db.query("insert into classroom_resource_rooms(room_id,teacher_id,resource_id) values($1,$2,$3)",[sid,host,other]);
@@ -105,10 +105,24 @@ it("limits document answers to the selected ephemeral copy and rejects end races
   expect((await db.query("select * from save_trial_resource($1,$2,$3,1,'CCC=')",[sid,lease,other])).rows).toHaveLength(0);
 });
 it("atomically gates trial resource navigation by host, revision, scope and lifecycle",async()=>{
-  await db.query("insert into classroom_resources(id,teacher_id,kind,title,state,trial_session_id)values($1,$2,'document','Trial','AAA=',$3)",[other,host,sid]);
-  const select=async(owner=host,revision=0)=>(await db.query<{room:unknown}>("select select_trial_resource($1,$2,$3,$4,0,null,0) room",[sid,owner,other,revision])).rows[0].room;
+  await db.query("insert into classroom_resources(id,teacher_id,kind,title,state,trial_session_id,trial_generation)values($1,$2,'document','Trial','AAA=',$3,1)",[other,host,sid]);
+  const select=async(owner=host,revision=0)=>(await db.query<{room:unknown}>("select select_trial_resource($1,$2,1,$3,$4,0,null,0) room",[sid,owner,other,revision])).rows[0].room;
   expect(await select(other)).toBeNull();expect(await select()).toMatchObject({resource_id:other,revision:1});
   expect(await select()).toBeNull();await transition('end');expect(await select(host,1)).toBeNull();
+});
+it("cannot rebind a prior-family copy after reissue, including a stale authorized host request",async()=>{
+  await admit(); await transition("start");
+  await db.query("insert into classroom_resources(id,teacher_id,kind,title,state,trial_session_id,trial_generation) values($1,$2,'document','Prior family','AAA=',$3,1)",[other,host,sid]);
+  const select=(generation:number,id:string)=>(db.query("select select_trial_resource($1,$2,$3,$4,0,0,null,0) room",[sid,host,generation,id]));
+  expect((await select(1,other)).rows[0]).toMatchObject({room:{resource_id:other}});
+  expect((await db.query("select * from save_trial_resource($1,$2,$3,0,'BBB=')",[sid,lease,other])).rows).toHaveLength(1);
+  await transition("reissue");
+  expect((await select(1,other)).rows[0]).toEqual({room:null});
+  expect((await select(2,other)).rows[0]).toEqual({room:null});
+  expect((await db.query("select * from save_trial_resource($1,$2,$3,1,'CCC=')",[sid,host,other])).rows).toHaveLength(0);
+  await db.query("insert into classroom_resources(id,teacher_id,kind,title,state,trial_session_id,trial_generation) values($1,$2,'document','New family','AAA=',$3,2)",[lease,host,sid]);
+  expect((await select(1,lease)).rows[0]).toEqual({room:null});
+  expect((await select(2,lease)).rows[0]).toMatchObject({room:{resource_id:lease}});
 });
 it("denies raw data and RPC access to anon and authenticated callers",async()=>{
   for(const role of ["anon","authenticated"]) {

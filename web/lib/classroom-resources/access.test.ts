@@ -31,6 +31,13 @@ describe('native activity admission reuses classroom authorization', () => {
     mocks.authorize.mockResolvedValue(null);
     await expect(resourceAccess('vcs_fixture')).rejects.toThrow('admission');
   });
+  it('carries only the trusted trial seat generation from runtime authorization',async()=>{
+    mocks.getRoom.mockResolvedValue({id:'vcs_trial_fixture',createdBy:teacher,trialNative:true});
+    mocks.authorize.mockResolvedValue({role:'member',userId:'lease',trialGeneration:2});
+    expect(await resourceAccess('vcs_trial_fixture')).toEqual({teacherId:teacher,host:false,trialSessionId:'vcs_trial_fixture',trialGeneration:2,actorId:'lease'});
+    mocks.authorize.mockResolvedValue({role:'member',userId:'lease'});
+    await expect(resourceAccess('vcs_trial_fixture')).rejects.toThrow('Trial admission required');
+  });
   it('permits approved Light/Beta teachers to prepare content without granting live hosting', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: teacher, app_metadata: { role: 'teacher', teacher_tier: 'light', teacher_experience: 'beta', teacher_access_status: 'approved' } } } });
     expect(await resourceAccess()).toEqual({ teacherId: teacher, host: true });

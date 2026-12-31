@@ -1,4 +1,4 @@
-import { trialEnabled } from '@/lib/trial-classroom/server';
+import { excludeTemporaryResources, resourceVisibleInTrial } from '@/lib/classroom-resources/scope';
 import { sameOriginTrialRequest } from '@/lib/trial-classroom/policy';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -42,9 +42,11 @@ export async function POST(request: Request) {
     if (body.action === 'room') return respond({ room });
     if (['list', 'create', 'select', 'slide'].includes(body.action) && !access.host) throw new ResourceError('Teacher controls only');
     if (body.action === 'list') {
-      let query = db.from('classroom_resources').select('id,title,kind').eq('teacher_id',access.teacherId);
-      if(trialEnabled())query=query.is('trial_session_id',null);
-      const result=await query.order('updated_at',{ascending:false}).limit(200);
+      const list = () => db.from('classroom_resources').select('id,title,kind').eq('teacher_id',access.teacherId);
+      const ordered = (query: ReturnType<typeof list>) => query.order('updated_at',{ascending:false}).limit(200);
+      const result=access.trialSessionId
+        ? await ordered(list().is('trial_session_id',null))
+        : await excludeTemporaryResources(() => ordered(list().is('trial_session_id',null)), () => ordered(list()));
       if (result.error) throw result.error;
       return respond({ resources: result.data });
     }
@@ -52,7 +54,7 @@ export async function POST(request: Request) {
       const doc = createResourceDocument(body.kind);
       const state = toBase64(Y.encodeStateAsUpdate(doc));
       doc.destroy();
-      const result = await db.from('classroom_resources').insert({ teacher_id: access.teacherId, title: body.title, kind: body.kind, state, ...(access.trialSessionId ? {trial_session_id:access.trialSessionId} : {}) }).select(fields).single();
+      const result = await db.from('classroom_resources').insert({ teacher_id: access.teacherId, title: body.title, kind: body.kind, state, ...(access.trialSessionId ? {trial_session_id:access.trialSessionId,trial_generation:access.trialGeneration} : {}) }).select(fields).single();
       if (result.error) throw result.error;
       return respond({ resource: result.data });
     }
@@ -62,18 +64,24 @@ export async function POST(request: Request) {
       if (used.error || !used.data) throw new ResourceError('This activity is not open in your classroom');
     }
     const read = async () => {
-      const result = await db.from('classroom_resources').select<string,ResourceRecord & {trial_session_id?:string}>(trialEnabled() ? 'id,title,kind,state,revision,trial_session_id' : fields).eq('id', id!).eq('teacher_id', access.teacherId).maybeSingle();
+      const normal = () => db.from('classroom_resources').select<string,ResourceRecord>(fields).eq('id', id!).eq('teacher_id', access.teacherId);
+      const result = access.trialSessionId
+        ? await db.from('classroom_resources')
+          .select<string,ResourceRecord & {trial_session_id:string|null;trial_generation:number|null}>(fields+',trial_session_id,trial_generation')
+          .eq('id', id!).eq('teacher_id', access.teacherId).maybeSingle()
+        : await excludeTemporaryResources(() => normal().is('trial_session_id',null).maybeSingle(), () => normal().maybeSingle());
       if (result.error) throw result.error;
       if (!result.data) throw new ResourceError('Activity unavailable', 404);
-      if ('trial_session_id' in result.data && result.data.trial_session_id && result.data.trial_session_id !== access.trialSessionId) throw new ResourceError('This temporary resource belongs to another trial');
-      return result.data as ResourceRecord;
+      if (access.trialSessionId && (!('trial_session_id' in result.data) ||
+        !resourceVisibleInTrial(result.data as ResourceRecord & {trial_session_id:string|null;trial_generation:number|null}, access.trialSessionId, access.trialGeneration!, access.host)))
+        throw new ResourceError('This temporary resource belongs to another trial seat');
+      return result.data as ResourceRecord & {trial_session_id?:string|null;trial_generation?:number|null};
     };
     if (body.action === 'select' || body.action === 'slide') {
-      let resource = id ? await read() : null;
+      let resource: (ResourceRecord & {trial_session_id?:string|null;trial_generation?:number|null}) | null = id ? await read() : null;
       if (body.action==='select' && resource && access.trialSessionId) {
-        const {data:original}=await db.from('classroom_resources').select('trial_session_id').eq('id',id!).single();
-        if(original?.trial_session_id!==access.trialSessionId) {
-          const copy=await db.from('classroom_resources').insert({teacher_id:access.teacherId,title:resource.title,kind:resource.kind,state:resource.state,trial_session_id:access.trialSessionId}).select(fields).single();
+        if(resource.trial_session_id!==access.trialSessionId) {
+          const copy=await db.from('classroom_resources').insert({teacher_id:access.teacherId,title:resource.title,kind:resource.kind,state:resource.state,trial_session_id:access.trialSessionId,trial_generation:access.trialGeneration}).select(fields).single();
           if(copy.error || !copy.data)throw new ResourceError('Could not prepare trial activity',503);
           resource=copy.data as ResourceRecord;id=resource.id;
         }
@@ -91,7 +99,7 @@ export async function POST(request: Request) {
       const next = { resource_id: id, slide_index: index, slide_id: slideId,
         slide_content_revision: resource?.revision ?? 0, revision: room.revision + 1 };
       if(access.trialSessionId){
-        const {data,error}=await db.rpc('select_trial_resource',{p_session:access.trialSessionId,p_host:access.teacherId,p_id:id,
+        const {data,error}=await db.rpc('select_trial_resource',{p_session:access.trialSessionId,p_host:access.teacherId,p_generation:access.trialGeneration,p_id:id,
           p_revision:room.revision,p_index:index,p_slide_id:slideId,p_content_revision:resource?.revision??0});
         if(error||!data)throw new ResourceError('Trial changed or ended. Retry your selection.',409);
         return respond({room:data});

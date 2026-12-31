@@ -15,6 +15,7 @@ export type VirtualClassroomRuntimeReader = {
   role: "host" | "member";
   userId: string | null;
   displayName: string | null;
+  trialGeneration?: number;
 };
 
 /**
@@ -72,7 +73,7 @@ export async function authorizeVirtualClassroomRuntimeReader(input: {
     const { authorizeTrial } = await import("@/lib/trial-classroom/server");
     const access = await authorizeTrial(input.session.id, input.allowEndedMetadata);
     if (!access || (!input.allowEndedMetadata && access.role === "member" && access.trial.state !== "live")) return null;
-    return { role: access.role, userId: access.userId, displayName: access.displayName };
+    return { role: access.role, userId: access.userId, displayName: access.displayName, trialGeneration: access.trial.generation };
   }
   if (!input.allowEndedMetadata && !input.session.standaloneNativeRealtime && !input.session.classLinkedNativeRealtime) return null;
   if (!input.allowEndedMetadata && (input.session.status !== "active" || input.session.endedAt)) return null;

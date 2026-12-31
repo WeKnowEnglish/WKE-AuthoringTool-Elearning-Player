@@ -1,0 +1,10 @@
+.surface {
+  display: contents;
+}
+
+/* The native empty-video roster can cover the Meeting action bar. Keep the
+   trial teacher's actual controls clickable without changing normal rooms. */
+.surface :global([data-teacher-meetingbar]) {
+  position: relative;
+  z-index: 1;
+}

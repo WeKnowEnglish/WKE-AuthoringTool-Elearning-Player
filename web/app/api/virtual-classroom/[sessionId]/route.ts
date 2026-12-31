@@ -46,6 +46,19 @@ export async function POST(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
 
+  if (session.trialNative) {
+    const { sameOriginTrialRequest } = await import("@/lib/trial-classroom/policy");
+    const { requireTrialHost, getTrial, transitionTrial } = await import("@/lib/trial-classroom/server");
+    if (!sameOriginTrialRequest(request)) return NextResponse.json({error:"Invalid origin"},{status:403});
+    try {
+      const host = await requireTrialHost();
+      const trial = await getTrial(sessionId);
+      const body = await request.json();
+      if (!trial || trial.host_id !== host.userId || body.type !== "END_SESSION") return NextResponse.json({error:"Denied"},{status:403});
+      const clean = await transitionTrial(trial,"end");
+      return NextResponse.json({ok:true,ended:true,mediaCleanupPending:!clean});
+    } catch { return NextResponse.json({error:"Could not end trial. Retry."},{status:503}); }
+  }
   if (!session.standaloneNativeRealtime && !session.classLinkedNativeRealtime) return NextResponse.json({error:"Historical classroom is read-only."},{status:410});
   let body: { type?: string } = {};
   try {

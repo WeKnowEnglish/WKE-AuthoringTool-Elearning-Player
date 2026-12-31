@@ -1,7 +1,7 @@
 // Local component acceptance surface. All HTTP/SSE, identity, persistence and
 // Daily media are synthetic. Real routes/RLS are tested separately by Vitest.
 // No environment files, credentials, devices or remote connections are used.
-import { build } from 'esbuild';
+import { build, stop } from 'esbuild';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
@@ -10,16 +10,19 @@ import postcss from 'postcss';
 import tailwind from '@tailwindcss/postcss';
 import ts from 'typescript';
 const require = createRequire(import.meta.url);
+const trialMode=process.argv.includes('--trial');
 const web = path.resolve(import.meta.dirname, '..');
-const out = path.resolve(web, '../output/native-classroom-local');
+const out = path.resolve(web, trialMode?'../output/trial-classroom-local':'../output/native-classroom-local');
 await fs.mkdir(out, { recursive: true });
 const entry = path.join(out, 'entry.tsx');
 await fs.writeFile(entry, `
 import React from 'react';import {createRoot} from 'react-dom/client';
+import {TrialJourney} from '@/components/trial-classroom/TrialJourney';
+import {TrialAdmin} from '@/components/trial-classroom/TrialAdmin';
 import {VirtualClassroomSessionGate} from '@/components/virtual-classroom/VirtualClassroomSessionView';
 import {VirtualClassroomJoinClient} from '@/components/virtual-classroom/VirtualClassroomJoinClient';
 import {VirtualClassroomHostClient} from '@/components/virtual-classroom/VirtualClassroomHostClient';
-createRoot(document.getElementById('root')).render(location.pathname.endsWith('/join')?<VirtualClassroomJoinClient/>:location.pathname.endsWith('/host')?<VirtualClassroomHostClient/>:<VirtualClassroomSessionGate/>);
+createRoot(document.getElementById('root')).render(${trialMode}? (location.pathname.startsWith('/teacher/')?<TrialAdmin/>:<TrialJourney sessionId='vcs_trial_11111111111111111111111111111111'/>):location.pathname.endsWith('/join')?<VirtualClassroomJoinClient/>:location.pathname.endsWith('/host')?<VirtualClassroomHostClient/>:<VirtualClassroomSessionGate/>);
 `);
 const synthetic = {
   dynamic: `import React,{lazy,Suspense} from 'react';export default function dynamic(load){const View=lazy(()=>load().then(m=>({default:m.default||m})));return p=><Suspense fallback={<p>Opening…</p>}><View {...p}/></Suspense>}`,
@@ -62,7 +65,9 @@ const contracts = require(path.join(out, 'contracts/virtual-classroom/server/run
 const { createClassroomInk, applyInkCommand, inkCommand } = require(path.join(out, 'contracts/virtual-classroom/ink.js'));
 const { createResourceDocument, mergeResource, savedDeckSlides } = require(path.join(out, 'contracts/classroom-resources/crdt.js'));
 const Y = require('yjs');
-const sessionId = 'vcs_LOCAL1', teacher = 'teacher';
+stop();
+const sessionId = trialMode?'vcs_trial_11111111111111111111111111111111':'vcs_LOCAL1', teacher = 'teacher';
+const trialFixture=trialMode?(await import('./fixtures/trial-classroom-local.mjs')).createTrialLocalFixture(sessionId):null;
 const activity = { id: 'local-true-false', title: 'Animal facts', format: 'true_false', playPath: '/local-activity' };
 const activityPack = { version: 1, kind: 'lessonplayer-games-pack', format: 'true_false', quiz_group_id: 'local', quiz_group_title: 'Animal facts', activity_name: 'Animal facts',
   screens: [{ type: 'interaction', subtype: 'true_false', statement: 'A cat is an animal.', correct: true }] };
@@ -89,8 +94,14 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/__')) {
     let raw = ''; for await (const chunk of req) raw += chunk;
     const body = raw ? JSON.parse(raw) : {};
-    if (url.pathname === '/__reset') { reset(); return send({ ok: true }); }
+    if(trialMode && url.pathname==='/__shutdown') {
+      send({ok:true});
+      setTimeout(()=>{server.closeAllConnections();server.close();process.exit(0);},50);
+      return;
+    }
+    if (url.pathname === '/__reset') { reset();trialFixture?.reset(); return send({ ok: true }); }
     if (url.pathname === '/__state') return send({ snapshot, ink, binding, attendance: [...attendance] });
+    if(trialFixture && await trialFixture.handle({req,res,url,body,identity,host,send,snapshot,setSnapshot:value=>{snapshot=value;}}))return;
     if (identity === 'signed-out' || identity === 'outsider') return send({ error: 'Synthetic admission denied' }, identity === 'signed-out' ? 401 : 403);
     if (url.pathname === '/__presence') {
       attendance.set(identity, { ...attendance.get(identity), presence: body, active: true }); presence(); return send({ ok: true });

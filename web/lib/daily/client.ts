@@ -14,6 +14,7 @@ export async function dailyRequest<T>(
     method?: string;
     body?: unknown;
     fetchImpl?: DailyFetch;
+    timeoutMs?: number;
   } = {},
 ): Promise<T> {
   const apiKey = assertDailyApiKey();
@@ -21,6 +22,7 @@ export async function dailyRequest<T>(
   const method = init.method ?? "GET";
   const response = await fetchImpl(`${DAILY_API_BASE}${path}`, {
     method,
+    signal: init.timeoutMs ? AbortSignal.timeout(init.timeoutMs) : undefined,
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",

@@ -1,3 +1,4 @@
+import { requireTrialEnvironment, trustedTrialEnvironment } from "@/lib/trial-classroom/environment";
 import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
@@ -139,7 +140,7 @@ export function createInitialClassroomRuntimeSnapshot(input: {
 export async function seedClassroomRuntimeSnapshot(
   snapshot: ClassroomRuntimeSnapshot,
 ): Promise<{ ok: true; snapshot: ClassroomRuntimeSnapshot } | { ok: false; error: string }> {
-  if (isPrivateTrialSessionId(snapshot.sessionId)) return {ok:false,error:"Private trial unavailable."};
+  if(isPrivateTrialSessionId(snapshot.sessionId))return {ok:false,error:"Private trial runtime must be created by its own RPC."};
   const supabase = createServiceRoleSupabase();
   if (!supabase) return { ok: false, error: "Service-role Supabase is not configured." };
 
@@ -170,7 +171,11 @@ export async function seedClassroomRuntimeSnapshot(
 export async function getClassroomRuntimeSnapshot(
   sessionId: string,
 ): Promise<ClassroomRuntimeSnapshot | null> {
-  if (isPrivateTrialSessionId(sessionId)) return null;
+  if(isPrivateTrialSessionId(sessionId)){
+    if (!sessionId.startsWith("vcs_trial_") || process.env.NATIVE_TRIAL_ENABLED !== "true" || !trustedTrialEnvironment()) return null;
+    const {getTrial}=await import("@/lib/trial-classroom/server");
+    if(!(await getTrial(sessionId)))return null;
+  }
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase
@@ -300,12 +305,13 @@ async function advanceClassroomRuntimeSnapshot(input: {
   snapshot: ClassroomRuntimeSnapshot;
   actorUserId: string;
 }): Promise<ClassroomRuntimeSnapshot | null> {
-  if (isPrivateTrialSessionId(input.snapshot.sessionId)) return null;
+  const trial=isPrivateTrialSessionId(input.snapshot.sessionId);
+  if (trial && (!input.snapshot.sessionId.startsWith("vcs_trial_") || process.env.NATIVE_TRIAL_ENABLED !== "true" || !trustedTrialEnvironment())) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase
-    .rpc("advance_class_session_runtime_snapshot", {
-      p_session_id: input.snapshot.sessionId,
+    .rpc(trial?"advance_native_trial_runtime_snapshot":"advance_class_session_runtime_snapshot", {
+      ...(trial?{p_environment:requireTrialEnvironment()}:{}),p_session_id: input.snapshot.sessionId,
       p_expected_state_version: input.expectedVersion,
       p_snapshot: input.snapshot,
       p_updated_by: input.actorUserId,

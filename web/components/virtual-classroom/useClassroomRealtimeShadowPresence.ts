@@ -1,4 +1,5 @@
 "use client";
+import { startTrialRoomStream } from "./useTrialRoomStream";
 
 import { useEffect, useState } from "react";
 import {
@@ -28,6 +29,7 @@ type Input = {
   initialSnapshot?: ClassroomRuntimeSnapshot | null;
   /** True only after server readiness chose the native shell. */
   nativeShell?: boolean;
+  trial?: boolean;
 };
 
 export type ClassroomRealtimeShadowHealth = {
@@ -65,6 +67,7 @@ export function useClassroomRealtimeShadowPresence(
       return;
     }
 
+    if (input.trial) return startTrialRoomStream(input.sessionId,setHealth);
     const supabase = createClient();
     const topic = classroomRealtimeTopic(input.sessionId);
     const channel = supabase.channel(topic, classroomRealtimeChannelConfig(input.userId));
@@ -373,7 +376,7 @@ export function useClassroomRealtimeShadowPresence(
       window.removeEventListener("online", handleOnline);
       void supabase.removeChannel(channel);
     };
-  }, [enabled, initialSnapshot, input.classId, input.displayName, input.nativeShell, input.role, input.sessionId, input.userId]);
+  }, [enabled, initialSnapshot, input.classId, input.displayName, input.nativeShell, input.trial, input.role, input.sessionId, input.userId]);
 
   return health;
 }

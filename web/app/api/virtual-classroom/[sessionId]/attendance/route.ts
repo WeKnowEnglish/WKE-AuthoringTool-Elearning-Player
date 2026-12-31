@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { NextResponse } from "next/server";
 import { authorizeDailyMeetingToken } from "@/lib/daily/authorize-token";
 import {
@@ -22,6 +23,7 @@ type PostBody = {
  */
 export async function POST(request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   const session = await getVirtualClassroomSessionWithDaily(sessionId);
   if (!session) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
@@ -35,6 +37,10 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  if (session.trialNative) {
+    // Browser reports are not verified media joins; no normal attendance/Auth FK writes.
+    return NextResponse.json({ok:true,provisional:true});
+  }
   if (!(await allowDailyAttendanceRequest(auth.userId, sessionId))) {
     return NextResponse.json(
       {

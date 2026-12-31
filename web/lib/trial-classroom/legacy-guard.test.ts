@@ -14,11 +14,18 @@ vi.mock('@/lib/supabase/service-role-client',()=>({createServiceRoleSupabase:ser
 import {getVirtualClassroomSessionById,updateVirtualClassroomSessionPhase,setVirtualClassroomSessionLesson,endVirtualClassroomSession} from '@/lib/virtual-classroom/server/session';
 import {getClassroomRuntimeSnapshot} from '@/lib/virtual-classroom/server/runtime-snapshot';
 it('fails closed on legacy read/phase/lesson/end/runtime calls without accessing database',async()=>{
+  vi.stubEnv('NATIVE_TRIAL_ENABLED','false');
   const id='vcs_trial_abcdef';
+  try {
   await expect(getVirtualClassroomSessionById(id)).resolves.toBeNull();
   await expect(updateVirtualClassroomSessionPhase(id,'ended')).resolves.toBeNull();
   await expect(setVirtualClassroomSessionLesson({sessionId:id,classLessonId:null})).resolves.toBeNull();
   await expect(endVirtualClassroomSession(id)).resolves.toBeNull();
   await expect(getClassroomRuntimeSnapshot(id)).resolves.toBeNull();
+  for (const reserved of [id.toUpperCase(),id]) {
+    await expect(getVirtualClassroomSessionById(reserved)).resolves.toBeNull();
+    await expect(getClassroomRuntimeSnapshot(reserved)).resolves.toBeNull();
+  }
   expect(service).not.toHaveBeenCalled();
+  } finally { vi.unstubAllEnvs(); }
 });

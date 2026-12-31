@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import { dailyRequest, type DailyFetch } from "@/lib/daily/client";
@@ -118,6 +119,7 @@ export async function markSessionTranscriptionEnabled(
   sessionId: string,
   enabled: boolean,
 ): Promise<void> {
+  if (isPrivateTrialSessionId(sessionId)) return;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return;
   await supabase

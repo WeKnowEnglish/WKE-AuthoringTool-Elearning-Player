@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId, isPrivateTrialSessionRow } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import type {
@@ -104,6 +105,7 @@ export type CreateVirtualClassroomSessionInput = {
 export async function createVirtualClassroomSession(
   input: CreateVirtualClassroomSessionInput,
 ): Promise<void> {
+  if (isPrivateTrialSessionId(input.id)) throw new Error('Reserved private trial session.');
   if (input.classId ? input.classLinkedNativeRealtime !== true || input.standaloneNativeRealtime === true : input.standaloneNativeRealtime !== true || input.classLinkedNativeRealtime === true) throw new Error("Only new native classroom sessions may be created.");
   const supabase = requireServiceRoleClient();
 
@@ -139,6 +141,7 @@ export async function updateVirtualClassroomSessionPhase(
   sessionId: string,
   classPhase: ClassSessionPhase,
 ): Promise<VirtualClassroomSessionRecord | null> {
+  if (isPrivateTrialSessionId(sessionId)) return null;
   const supabase = requireServiceRoleClient();
   const patch: Record<string, unknown> = {
     class_phase: classPhase,
@@ -154,7 +157,7 @@ export async function updateVirtualClassroomSessionPhase(
     .select("*")
     .maybeSingle();
   if (error) throw error;
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -162,6 +165,7 @@ export async function setVirtualClassroomSessionLesson(input: {
   sessionId: string;
   classLessonId: string | null;
 }): Promise<VirtualClassroomSessionRecord | null> {
+  if (isPrivateTrialSessionId(input.sessionId)) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data } = await supabase
@@ -171,7 +175,7 @@ export async function setVirtualClassroomSessionLesson(input: {
     .eq("status", "active")
     .select("*")
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -185,13 +189,14 @@ export async function getVirtualClassroomSessionByJoinCode(
     .select("*")
     .eq("join_code", joinCode.toUpperCase())
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
 export async function getVirtualClassroomSessionById(
   sessionId: string,
 ): Promise<VirtualClassroomSessionRecord | null> {
+  if (isPrivateTrialSessionId(sessionId)) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data } = await supabase
@@ -199,7 +204,7 @@ export async function getVirtualClassroomSessionById(
     .select("*")
     .eq("id", sessionId)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -217,7 +222,7 @@ export async function getActiveVirtualClassroomForClass(
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -294,6 +299,7 @@ export async function hasEndedSessionForOccurrence(input: {
 export async function endVirtualClassroomSession(
   sessionId: string,
 ): Promise<VirtualClassroomSessionRecord | null> {
+  if (isPrivateTrialSessionId(sessionId)) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const endedAt = new Date().toISOString();
@@ -307,7 +313,7 @@ export async function endVirtualClassroomSession(
     .eq("id", sessionId)
     .select("*")
     .maybeSingle();
-  if (!data) return null;
+  if (!data || isPrivateTrialSessionRow(data as Record<string, unknown>)) return null;
   return mapRow(data as Record<string, unknown>);
 }
 

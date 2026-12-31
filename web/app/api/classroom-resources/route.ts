@@ -1,3 +1,4 @@
+import { excludeTemporaryResources } from "@/lib/classroom-resources/scope";
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import * as Y from 'yjs';
@@ -39,7 +40,9 @@ export async function POST(request: Request) {
     if (body.action === 'room') return respond({ room });
     if (['list', 'create', 'select', 'slide'].includes(body.action) && !access.host) throw new ResourceError('Teacher controls only');
     if (body.action === 'list') {
-      const result = await db.from('classroom_resources').select('id,title,kind').eq('teacher_id', access.teacherId).order('updated_at', { ascending: false }).limit(200);
+      const query = () => db.from('classroom_resources').select('id,title,kind').eq('teacher_id', access.teacherId);
+      const ordered = (q: ReturnType<typeof query>) => q.order('updated_at', { ascending: false }).limit(200);
+      const result = await excludeTemporaryResources(() => ordered(query().is('trial_session_id',null)), () => ordered(query()));
       if (result.error) throw result.error;
       return respond({ resources: result.data });
     }
@@ -57,7 +60,8 @@ export async function POST(request: Request) {
       if (used.error || !used.data) throw new ResourceError('This activity is not open in your classroom');
     }
     const read = async () => {
-      const result = await db.from('classroom_resources').select(fields).eq('id', id!).eq('teacher_id', access.teacherId).maybeSingle();
+      const query=()=>db.from('classroom_resources').select(fields).eq('id', id!).eq('teacher_id', access.teacherId);
+      const result=await excludeTemporaryResources(()=>query().is('trial_session_id',null).maybeSingle(),()=>query().maybeSingle());
       if (result.error) throw result.error;
       if (!result.data) throw new ResourceError('Activity unavailable', 404);
       return result.data as ResourceRecord;

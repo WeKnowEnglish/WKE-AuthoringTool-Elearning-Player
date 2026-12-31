@@ -54,6 +54,17 @@ jobs:
           [realtime]
           enabled = true
           EOF
+          # The first exact baseline run identified migration 086's changed OUT type (42P13).
+          # Diagnostic local-copy-only repair, mirroring historical 087/139's DROP+CREATE.
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('project/supabase/migrations/086_class_student_tab_settings.sql')
+          s=p.read_text()
+          old='create or replace function public.student_class_memberships()'
+          assert s.count(old)==1
+          p.write_text(s.replace(old,'drop function if exists public.student_class_memberships();\n\n'+old,1))
+          print('DIAGNOSTIC baseline repair: DROP exact student_class_memberships() before migration 086 redefinition')
+          PY
           printf 'Baseline migration files: '; find project/supabase/migrations -name '*.sql' | wc -l
       - name: Start local baseline and validate all connection endpoints
         shell: bash

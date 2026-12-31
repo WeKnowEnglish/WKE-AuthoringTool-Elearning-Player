@@ -18,7 +18,7 @@ const before = digest(), start = performance.now();
 // Deliberately do not load dotenv or pass service credentials/acceptance switches.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(path|systemroot|windir|temp|tmp|comspec|pathext|appdata|localappdata|programfiles|programfiles\(x86\)|userprofile|homedrive|homepath|processor_architecture|number_of_processors)$/i.test(key)));
 Object.assign(env, { CI: "true", NO_COLOR: "1", NEXT_TELEMETRY_DISABLED: "1" });
-const result = spawnSync(process.execPath, [path.join(root,"node_modules/vitest/vitest.mjs"), "run", "--config", "vitest.quality.config.mts", "--coverage", "--reporter=json", "--outputFile=.quality-artifacts/private/coverage-tests.json"], { cwd: web, env, encoding: "utf8", timeout: 25 * 60 * 1000, maxBuffer: 32 * 1024 * 1024 });
+const result = spawnSync(process.execPath, [path.join(root,"node_modules/vitest/vitest.mjs"), "run", "--config", "vitest.quality.config.mts", "--coverage", "--reporter=json", `--outputFile=${path.join(out,"private/coverage-tests.json")}`], { cwd: web, env, encoding: "utf8", timeout: 25 * 60 * 1000, maxBuffer: 32 * 1024 * 1024 });
 fs.writeFileSync(path.join(out,"private/coverage.local.log"), `${result.stdout || ""}\n${result.stderr || ""}`);
 const rawSummaryPath = path.join(out,"coverage/coverage-summary.json");
 if (fs.existsSync(rawSummaryPath)) {

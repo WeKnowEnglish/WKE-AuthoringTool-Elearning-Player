@@ -25,7 +25,7 @@ const areaFor = file => {
   if (file.startsWith("web/lib/")) return file.split("/").slice(0, 3).join("/");
   return file.split("/").slice(0, 2).join("/");
 };
-const pct = metric => metric.total ? Math.round(metric.covered / metric.total * 10000) / 100 : 100;
+const pct = metric => metric.total ? Math.round(metric.covered / metric.total * 10000) / 100 : null;
 const coverageFile = path.resolve(web, arg("coverage") || ".quality-artifacts/coverage-summary.json");
 if (fs.existsSync(coverageFile)) {
   const summary = JSON.parse(fs.readFileSync(coverageFile, "utf8"));
@@ -41,7 +41,7 @@ if (fs.existsSync(coverageFile)) {
       sum.total += data[metric].total; sum.covered += data[metric].covered; sum.skipped += data[metric].skipped;
     }
   }
-  const total = {};
+  const total = Object.fromEntries(["statements","branches","functions","lines"].map(metric=>[metric,{total:0,covered:0,skipped:0,pct:null}]));
   for (const area of Object.values(areas)) for (const [metric, data] of Object.entries(area)) {
     data.pct = pct(data);
     const sum = total[metric] ||= { total: 0, covered: 0, skipped: 0 };
@@ -77,7 +77,7 @@ const counts = {};
 for (const finding of report.findings) counts[finding.rule] = (counts[finding.rule] || 0) + 1;
 report.counts = counts;
 const lines = ["# WKE quality report", "", `Commit: \`${report.provenance.sha}\`; dirty: ${report.provenance.dirty}; Node: ${process.version}; scan: ${report.seconds}s.`, "", "Read-only diagnostics. Existing debt is reported; optional delta enforcement requires review. Coverage is execution evidence, not learning quality.", "", `Eligible source files: ${report.inventory.eligible.length}. Default unit files: ${report.inventory.unitDefault.length}. Tests outside default glob: ${report.inventory.testsOutsideDefault.length}. Browser spec files: ${report.inventory.browser.length}.`, "", "## Diagnostics", "", "| Rule | Findings |", "|---|---:|", ...Object.entries(counts).map(([rule, count]) => `| ${rule} | ${count} |`), "", `Delta regressions: ${regressions.length}. Baseline available: ${baselineAvailable}.`, "", "## Coverage by area", "", "| Area | Statements | Branches | Functions | Lines |", "|---|---:|---:|---:|---:|"];
-if (report.coverage) for (const [area, data] of Object.entries({ TOTAL: report.coverage.total, ...report.coverage.areas }).sort(([a], [b]) => a.localeCompare(b))) lines.push(`| ${area} | ${["statements", "branches", "functions", "lines"].map(m => `${data[m].pct}% (${data[m].covered}/${data[m].total})`).join(" | ")} |`);
+if (report.coverage) for (const [area, data] of Object.entries({ TOTAL: report.coverage.total, ...report.coverage.areas }).sort(([a], [b]) => a.localeCompare(b))) lines.push(`| ${area} | ${["statements", "branches", "functions", "lines"].map(m => `${data[m].total ? `${data[m].pct}%` : "n/a"} (${data[m].covered}/${data[m].total})`).join(" | ")} |`);
 else lines.push("| Not measured in this run | — | — | — | — |");
 if (report.coverage) {
   const evidence=report.coverage.evidence, tests=evidence?.tests;

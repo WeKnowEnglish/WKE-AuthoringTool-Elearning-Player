@@ -132,6 +132,33 @@ test("require.resolve and implicit tool/type consumers reduce dependency false a
   assert.deepEqual(current.dependencyCandidates.map(f=>f.name),["unused-tool"]);
   assert.equal(current.implicitDependencies.length,2);
 });
+test("coverage root includes an untested sibling package while preserving the test working directory",{timeout:180000},()=>{
+  const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."), repo=path.resolve(web,"..");
+  const parent=path.join(repo,".local-checks/quality-fixtures"); fs.mkdirSync(parent,{recursive:true});
+  const root=fs.mkdtempSync(path.join(parent,"workspace-")), project=path.join(root,"web");
+  fs.mkdirSync(project,{recursive:true}); fs.mkdirSync(path.join(root,"packages/shared/src"),{recursive:true});
+  fs.writeFileSync(path.join(project,"source.ts"),"export const answer=()=>1;");
+  fs.writeFileSync(path.join(root,"packages/shared/src/helper.ts"),"export const unused=()=>2;");
+  fs.writeFileSync(path.join(project,"smoke.test.ts"),`import {test,expect} from 'vitest'; import {answer} from './source'; test('roots',()=>{expect(process.cwd()).toBe(${JSON.stringify(project)});expect(answer()).toBe(1);});`);
+  const config={root,test:{maxWorkers:1,minWorkers:1,projects:[{root:project,test:{include:["smoke.test.ts"],name:"web"}}],coverage:{provider:"v8",all:true,include:["web/source.ts","packages/shared/src/helper.ts"],reporter:["json-summary"],reportsDirectory:path.join(root,"coverage")}}};
+  fs.writeFileSync(path.join(root,"config.mjs"),"export default "+JSON.stringify(config));
+  const result=spawnSync(process.execPath,[path.join(repo,"node_modules/vitest/vitest.mjs"),"run","--config",path.join(root,"config.mjs"),"--coverage"],{cwd:project,encoding:"utf8",timeout:80000,maxBuffer:2*1024*1024});
+  assert.equal(result.status,0,"Disposable multi-root coverage run must pass");
+  const summary=JSON.parse(fs.readFileSync(path.join(root,"coverage/coverage-summary.json"),"utf8"));
+  const sibling=Object.entries(summary).find(([file])=>file.replaceAll("\\","/").endsWith("packages/shared/src/helper.ts"));
+  assert(sibling,"Unexecuted sibling package must appear in the denominator"); assert.equal(sibling[1].statements.covered,0);
+});
+test("actual report CLI rejects empty coverage without crashing or claiming a percentage",{timeout:180000},()=>{
+  const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."), repo=path.resolve(web,"..");
+  const parent=path.join(repo,".local-checks/quality-fixtures"); fs.mkdirSync(parent,{recursive:true});
+  const root=fs.mkdtempSync(path.join(parent,"empty-coverage-")), file=path.join(root,"empty.json");
+  fs.writeFileSync(file,JSON.stringify({total:{}}));
+  const result=spawnSync(process.execPath,[path.join(web,"quality/report.mjs"),"--check","--require-coverage",`--coverage=${file}`],{cwd:repo,encoding:"utf8",timeout:120000,maxBuffer:2*1024*1024});
+  assert.equal(result.status,1); assert(!result.stderr.includes("TypeError"));
+  const report=JSON.parse(fs.readFileSync(path.join(web,".quality-artifacts/report.json"),"utf8"));
+  assert.equal(report.coverage.incomplete,true); assert(report.coverage.missingEligible.length>0); assert.equal(report.coverage.total.branches.pct,null);
+  assert(fs.readFileSync(path.join(web,".quality-artifacts/report.md"),"utf8").includes("INCOMPLETE"));
+});
 test("measured V8 branch regression in disposable source is denied", {timeout:180000}, ()=>{
   const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
   // Keep synthetic TS/config files outside the web lint/typecheck roots.

@@ -23,13 +23,13 @@ const areaFor = file => {
   return file.split("/").slice(0, 2).join("/");
 };
 const pct = metric => metric.total ? Math.round(metric.covered / metric.total * 10000) / 100 : 100;
-const coverageFile = path.resolve(web, arg("coverage") || ".quality-artifacts/coverage/coverage-summary.json");
+const coverageFile = path.resolve(web, arg("coverage") || ".quality-artifacts/coverage-summary.json");
 if (fs.existsSync(coverageFile)) {
   const summary = JSON.parse(fs.readFileSync(coverageFile, "utf8"));
   const areas = {}, coverageFiles = {};
   for (const [file, data] of Object.entries(summary)) {
     if (file === "total") continue;
-    const relative = path.relative(root, file).replaceAll("\\", "/");
+    const relative = (path.isAbsolute(file) ? path.relative(root, file) : file).replaceAll("\\", "/");
     if (!report.inventory.eligible.includes(relative)) continue;
     coverageFiles[relative] = data;
     const area = areas[areaFor(relative)] ||= {};

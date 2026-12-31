@@ -210,8 +210,9 @@ export function compare(current, baseline, { changedPaths, requireCoverage = fal
   const coverage = current.coverage, old = baseline.coverage;
   if (requireCoverage && (!coverage?.total || !old?.total)) regressions.push({ kind: "coverage-missing" });
   if (coverage?.total && old?.total) {
-    for (const [area, data] of Object.entries(old.areas || {})) for (const metric of ["statements", "branches", "functions", "lines"]) {
-      const before = data[metric]?.pct, after = coverage.areas?.[area]?.[metric]?.pct;
+    for (const [area, data] of Object.entries({ TOTAL: old.total, ...old.areas })) for (const metric of ["statements", "branches", "functions", "lines"]) {
+      if (area !== "TOTAL" && !coverage.areas?.[area] && !current.inventory.eligible.some(p=>p===area || p.startsWith(`${area}/`))) continue;
+      const before = data[metric]?.pct, after = (area === "TOTAL" ? coverage.total : coverage.areas?.[area])?.[metric]?.pct;
       if (typeof before === "number" && (typeof after !== "number" || after + 0.01 < before)) regressions.push({ kind: "coverage", area, metric, before, after: after ?? null });
     }
     for (const [path, data] of Object.entries(old.files || {})) {

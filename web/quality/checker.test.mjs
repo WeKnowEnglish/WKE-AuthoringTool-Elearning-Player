@@ -97,6 +97,14 @@ test("per-file loss cannot be concealed by aggregate improvement",()=>{
   after.coverage.files["web/lib/example.ts"].branches.pct=60;
   assert(compare(after,before).some(f=>f.kind==="coverage-file"));
 });
+test("new uncovered areas cannot bypass total coverage and removed areas are permitted",()=>{
+  const before=covered(80), after=covered(80);
+  after.coverage.total=metric(70);
+  assert(compare(after,before).some(f=>f.kind==="coverage" && f.area==="TOTAL"));
+  const deleted=covered(80);
+  deleted.coverage.areas={}; deleted.coverage.files={}; deleted.inventory={...deleted.inventory,eligible:[]};
+  assert.deepEqual(compare(deleted,before),[]);
+});
 test("deleting an executable file is distinct from missing eligible coverage",()=>{
   const before=covered(80), after=covered(80);
   after.coverage.files={};

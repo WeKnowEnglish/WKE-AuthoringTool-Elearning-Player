@@ -33,11 +33,16 @@ export function WorldExplorerShell({ title, countryId, summary, children }: {
         <ul aria-label="Available country profiles" className="grid grid-cols-2 gap-2 rounded-2xl sm:grid-cols-3 lg:grid-cols-4">
           {COUNTRIES.map(country => <li key={country.id}>
             <Link href={countryPath(country.slug)} className="block rounded-xl border border-[#dcded8] bg-white px-3 py-3 font-bold text-[#226784] hover:border-[#226784] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#226784]" aria-current={countryId === country.id ? "page" : undefined}>
-              {country.name}<span className="block text-xs font-semibold text-[#526876]">{country.region}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                {/* Bundled data URI: no external asset requests, correct inherent aspect ratio. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={"data:image/svg+xml;base64," + country.culture.flagBase64} alt={"Flag of " + country.name} width={32} height={24} className="h-6 w-8 shrink-0 rounded-sm object-contain" />
+                <span className="min-w-0">{country.name}<span className="block text-xs font-semibold text-[#526876]">{country.region}</span></span>
+              </span>
             </Link>
           </li>)}
         </ul>
-        <p className="mt-6 text-xs leading-relaxed text-[#526876]">Map: Natural Earth 1:110m (public domain; follows the dataset’s de facto boundaries). Some small islands and states are not shown at this scale. Country labels and borders do not endorse territorial claims. Learning content cites dated population estimates and original reference sources.</p>
+        <p className="mt-6 text-xs leading-relaxed text-[#526876]">Map: Natural Earth 1:110m (public domain; follows the dataset’s de facto boundaries). Some small islands and states are not shown at this scale. Country labels and borders do not endorse territorial claims. Learning content cites dated population estimates and original reference sources. Flag icons: flag-icons (MIT), normalized classroom icons.</p>
       </section>
     </main>
   </div>;

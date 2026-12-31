@@ -1,6 +1,7 @@
 import {geoOrthographic,geoPath,geoGraticule10,geoContains,geoDistance} from 'd3-geo';
 import {openVietnam,vietnamQAState} from './vietnam.js';
 import {openCountry} from './country-guide.js';
+import {flagHTML} from './culture.js';
 import world from './countries.json';
 import rawProfiles from './profiles.json';
 const features=world.features;
@@ -136,7 +137,7 @@ function profileHTML(){
  }
  const f=findFeature(selected.id),p=profiles.get(selected.id);if(!f)return '';
  if(!p)return '<span class="eyebrow">Atlas entry · profile coming</span><h2>'+clean(titleFor(f))+'</h2><span class="region">'+clean(f.properties.region)+'</span><p>This place is on the map. Its learning profile is still in development.</p>';
- const flag=p.id==='VNM'?'<div class="country-flag" role="img" aria-label="Flag of Vietnam"><span></span></div>':'';
+ const flag=flagHTML(p.code,p.name,'profile');
  const extra=p.id==='ZAF'?'<div class="note">Administrative · legislative · judicial <a href="https://www.gov.za/about-sa/south-africa-glance" target="_blank" rel="noopener noreferrer">source</a></div>':p.id==='EGY'?'<div class="note">Sinai Peninsula lies in Asia.</div>':'';
  return '<div class="profile-head"><span class="eyebrow">Country profile</span><span class="profile-status">'+'8 chapters'+'</span></div><div class="title-row"><h2>'+clean(p.name)+'</h2>'+flag+'</div><span class="region">'+clean(p.region)+'</span><div class="stat-grid"><div><span class="fact-label">'+(p.id==='ZAF'?'Capitals':'Capital')+'</span><span class="fact-value '+(p.id==='ZAF'?'long':'')+'">'+clean(p.capital)+'</span></div><div><span class="fact-label">People · 2025 est.</span><span class="fact-value">'+clean(p.pop)+' million</span></div></div>'+extra+ '<button class="primary" id="explore-country">Explore '+clean(p.name)+' <span aria-hidden="true">→</span></button>' +'<div class="source-links"><a href="https://data.un.org/legacy/en/iso/'+p.code+'.html" target="_blank" rel="noopener noreferrer">UNData</a><a href="https://whc.unesco.org/en/statesparties/'+p.code+'" target="_blank" rel="noopener noreferrer">UNESCO</a></div>';
 }
@@ -144,7 +145,7 @@ function renderProfile(){profile.innerHTML=profileHTML();profile.classList.toggl
 function makeRow(kind,id,name,subtitle,pending=false){
  const b=document.createElement('button');b.type='button';b.dataset.kind=kind;b.dataset.id=id;b.className=pending?'pending':'';
  b.setAttribute('aria-current',String(selected?.kind===kind&&selected.id===id));
- const n=document.createElement('span');n.textContent=name;b.append(n);
+ const n=document.createElement('span');n.className='place-name';const p=profiles.get(id);if(kind==='country'&&p)n.insertAdjacentHTML('beforeend',flagHTML(p.code,p.name,'small'));n.append(document.createTextNode(name));b.append(n);
  const s=document.createElement('small');s.textContent=subtitle;b.append(s);
  b.addEventListener('click',()=>select(kind,id,{center:true,fromList:true}));return b;
 }

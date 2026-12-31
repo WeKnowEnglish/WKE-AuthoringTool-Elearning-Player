@@ -29,3 +29,21 @@ body.embedded .wordmark,body.embedded .header-end>a,body.embedded .header-end .d
 body.embedded .earth-scene{height:calc(100dvh - 40px)}
 body.embedded .topbar .icon-btn{height:30px;width:30px;min-height:30px}
 body.embedded .guide-shell{min-height:calc(100dvh - 40px)}
+/* Accessible, normalized national flag icons. The original 4:3 assets are embedded. */
+.country-icon{display:inline-block;object-fit:contain;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(45,72,78,.17);background:white;vertical-align:middle}
+.flag-small{width:25px;height:19px}.flag-profile{width:54px;height:40px;margin-top:8px}.flag-guide{width:48px;height:36px}
+.place-name{display:flex;gap:8px;align-items:center;min-width:0}.place-name img{flex:none}
+.guide-country-title{display:flex;align-items:center;gap:12px}
+.language-bite{margin:14px 0 16px;padding:14px;border:1px solid #bfd0cb;border-radius:14px;background:#eaf1ee;color:#294a55}
+.language-bite-title{display:flex;gap:9px;align-items:center;margin-bottom:8px}.language-bite-title h3{font-family:Nunito,system-ui,sans-serif;font-size:18px;font-weight:800;line-height:1.2;color:#142e42}
+.language-bite p{font-size:13px;line-height:1.45}
+.language-phrases{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.language-phrases div{min-width:0;background:#fffdfa;border:1px solid #d3e0dc;border-radius:10px;padding:10px}
+.language-phrases dt{font-family:system-ui,"Noto Sans",Arial,sans-serif;font-size:clamp(17px,2vw,23px);font-weight:700;overflow-wrap:anywhere;color:#205b78;margin:0 0 3px;line-height:1.4}
+.language-phrases dd{font-size:12px;margin:0;line-height:1.35}
+.language-bite .language-prompt{font-weight:800;margin:9px 0}
+.language-bite details{font-size:12px;margin-top:6px}.language-bite summary{min-height:32px;cursor:pointer;font-weight:800;color:#226784}
+@media(max-width:800px){.flag-guide{width:37px;height:28px}.flag-profile{width:44px;height:33px}.guide-country-title{gap:8px}.language-phrases{grid-template-columns:1fr}.language-phrases dt{font-size:20px}}
+.chapter-art>.language-bite{margin:0;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vw,28px)}
+.chapter-art>.language-bite .language-phrases{margin:16px 0}
+.chapter-art>.language-bite .language-bite-title{margin-bottom:12px}

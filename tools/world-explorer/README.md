@@ -16,3 +16,7 @@ All 20 country slugs use a shared static Next route, unique descriptions and can
 ## Verification
 
 Use `python qa.py` with Python Playwright and Chromium available (set `CHROMIUM_PATH`). Optionally set `WORLD_URL=http://127.0.0.1:4187` to exercise WKE entry routes instead of the local standalone artifact. `WORLD_SCREEN_DIR` sets screenshot output path. No real account or credentials are needed.
+
+## Country culture layer
+
+`web/lib/world-explorer/country-culture.json` is the single source for 20 national flag icons and two sourced native-language expressions per country. It retains the exact SVG bytes (base64) from MIT-licensed flag-icons v7.10.0 `flags/4x3` and explicit license notices; normalized classroom icons are recognizable rather than a claim of official proportions. Both the independent player and server-rendered country directory/fallback use this data. Phrases are contextual examples, not assertions that one language represents everyone; the language card uses native script, language tags and bidirectional text. Source links are optional and only open when selected.

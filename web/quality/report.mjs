@@ -81,4 +81,6 @@ fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.md"), lines.join("\n"));
 console.log(`Quality report: ${report.inventory.eligible.length} source files; ${report.findings.length} findings; ${regressions.length} regressions; ${report.seconds}s. Artifacts: web/.quality-artifacts/report.{md,json}`);
+if (process.argv.includes("--check") && !baselineAvailable) console.error("Quality check: baseline is missing; no baseline was created or accepted.");
+if (process.argv.includes("--check") && process.argv.includes("--require-coverage") && (!report.coverage || report.coverage.incomplete)) console.error("Quality check: coverage is missing, stale, incomplete, or from a failing test run.");
 if (process.argv.includes("--check") && (!baselineAvailable || regressions.length || (process.argv.includes("--require-coverage") && (!report.coverage || report.coverage.incomplete)))) process.exitCode = 1;

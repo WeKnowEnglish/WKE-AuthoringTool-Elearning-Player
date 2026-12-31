@@ -94,7 +94,10 @@ jobs:
           export HOME="$d/home" SUPABASE_HOME="$d/supabase-home" TMPDIR="$d/tmp"
           unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL SUPABASE_DB_PASSWORD
           cd "$d/project"
-          cp "$GITHUB_WORKSPACE/web/supabase/migrations/20261231230000_private_native_trials.sql" supabase/migrations/
+          # Fetch only the reviewed, public revised migration into this disposable local project.
+          git -C "$GITHUB_WORKSPACE" fetch --depth=1 origin 81c04cb15c709212a66a585de014ec625da5cf95
+          git -C "$GITHUB_WORKSPACE" show 81c04cb15c709212a66a585de014ec625da5cf95:web/supabase/migrations/20261231230000_private_native_trials.sql > supabase/migrations/20261231230000_private_native_trials.sql
+          test "$(git hash-object supabase/migrations/20261231230000_private_native_trials.sql)" = ce8edff13118db945c74b3aa7eb97b8bc1390d4f
           "$d/supabase" migration up --local
       - name: Rehearse actual local Auth and PostgREST access with synthetic fixtures
         shell: bash
@@ -121,22 +124,87 @@ jobs:
           status,session=call('/auth/v1/token?grant_type=password',anon,method='POST',body={'email':email,'password':password})
           assert status==200 and session['access_token'], 'local verified account login failed'
           token=session['access_token']; sid='vcs_trial_'+uuid.uuid4().hex
-          args={'p_session':sid,'p_host':admin['id'],'p_request':str(uuid.uuid4()),'p_hash':'synthetic-invite','p_minutes':30,'p_qa':True,'p_snapshot':{}}
-          # Baseline rehearsal only. Later revised branch must use environment-qualified RPC signatures.
+          args={'p_environment':'preview','p_session':sid,'p_host':admin['id'],'p_request':str(uuid.uuid4()),'p_hash':'synthetic-invite','p_minutes':30,'p_qa':True,'p_snapshot':{}}
           status,created=call('/rest/v1/rpc/create_native_trial',service,method='POST',body=args)
           assert status==200 and created==sid, 'local service-role trial create failed'
+          prod='vcs_trial_'+uuid.uuid4().hex
+          status,created=call('/rest/v1/rpc/create_native_trial',service,method='POST',body=dict(args,p_environment='production',p_session=prod,p_hash='production-synthetic-invite'))
+          assert status==200 and created==prod, 'same host/request separate env create failed'
+          admission={'p_environment':'preview','p_session':sid,'p_invite':'synthetic-invite','p_credential':'synthetic-browser','p_id':str(uuid.uuid4()),'p_email':'trial@example.test'}
+          status,wrong=call('/rest/v1/rpc/admit_native_trial',service,method='POST',body=dict(admission,p_environment='production'))
+          assert status==200 and wrong is None, 'cross-environment admission accepted'
+          status,lease=call('/rest/v1/rpc/admit_native_trial',service,method='POST',body=admission)
+          assert status==200 and lease==admission['p_id'], 'correct environment admission failed'
+          status,wrong=call('/rest/v1/rpc/transition_native_trial',service,method='POST',body={'p_environment':'production','p_session':sid,'p_host':admin['id'],'p_action':'end'})
+          assert status==200 and wrong is False, 'cross-environment lifecycle accepted'
+          print('PASS actual local same actor cross-environment SQL gates')
           for key,jwt,label in [(anon,None,'anon'),(anon,token,'authenticated')]:
               for table in ('native_trials','native_trial_leases','native_trial_events','classroom_resources'):
                   status,data=call('/rest/v1/'+table+'?select=*',key,jwt)
                   assert status in (401,403), label+' unexpectedly allowed direct '+table
-              status,data=call('/rest/v1/rpc/admit_native_trial',key,jwt,method='POST',body={'p_session':sid,'p_invite':'synthetic-invite','p_credential':'synthetic-browser','p_id':str(uuid.uuid4()),'p_email':'trial@example.test'})
+              status,data=call('/rest/v1/rpc/admit_native_trial',key,jwt,method='POST',body=admission)
               assert status in (401,403), label+' unexpectedly allowed admission RPC'
           print('PASS actual local Auth + direct browser table/RPC denial')
           status,rows=call('/rest/v1/class_sessions?select=id&id=eq.'+sid,anon,token)
-          # Draft #82 may expose this row; do not promote it if the guard test fails.
-          assert status in (401,403) or (status==200 and not rows), 'FAIL: old normal authenticated session API exposes private trial row'
-          print('PASS direct authenticated class-session RLS exclusion')
+          assert status in (401,403) or (status==200 and not rows), 'FAIL: authenticated session API exposes private trial row'
+          # Positive control: actual teacher with permissive legacy own-room policy.
+          status,teacher=call('/auth/v1/admin/users',service,method='POST',body={'email':'qa-trial-teacher-'+uuid.uuid4().hex+'@example.test','password':password,'email_confirm':True,'app_metadata':{'role':'teacher','teacher_access_status':'approved'}})
+          assert status in (200,201), 'teacher fixture creation failed'
+          status,teacher_session=call('/auth/v1/token?grant_type=password',anon,method='POST',body={'email':teacher['email'],'password':password})
+          assert status==200
+          teacher_token=teacher_session['access_token']; teacher_trial='vcs_trial_'+uuid.uuid4().hex
+          status,created=call('/rest/v1/rpc/create_native_trial',service,method='POST',body=dict(args,p_session=teacher_trial,p_host=teacher['id'],p_request=str(uuid.uuid4())))
+          assert status==200 and created==teacher_trial
+          normal='vcs_'+uuid.uuid4().hex[:6].upper()
+          status,_=call('/rest/v1/class_sessions',service,method='POST',body={'id':normal,'title':'Synthetic regular classroom','created_by':teacher['id'],'status':'active','class_phase':'live','session_kind':'extra','join_code':normal[4:],'standalone_native_realtime':True})
+          assert status in (200,201), 'normal-room positive fixture failed'
+          status,rows=call('/rest/v1/class_sessions?select=id&id=in.('+normal+','+teacher_trial+')',anon,teacher_token)
+          assert status==200 and rows==[{'id':normal}], 'normal row missing or trial row leaked to permissive teacher role'
+          print('PASS direct authenticated class-session RLS exclusion with positive normal-room control')
+          # Synthetic private storage: no trial state is actually stored in Storage.
+          bucket='wke-isolated-trial-qa'
+          status,_=call('/storage/v1/bucket',service,method='POST',body={'id':bucket,'name':bucket,'public':False})
+          assert status in (200,201), 'private storage fixture could not be created'
+          def storage(key,token=None,post=False):
+              req=urllib.request.Request(base+('/storage/v1/object/' if post else '/storage/v1/object/authenticated/')+bucket+'/synthetic.txt',method='POST' if post else 'GET',headers={'apikey':key,'Authorization':'Bearer '+(token or key),'Content-Type':'text/plain'},data=b'isolated synthetic sample' if post else None)
+              try:
+                  with urllib.request.urlopen(req,timeout=75) as res: return res.status
+              except urllib.error.HTTPError as ex:return ex.code
+          assert storage(service,post=True) in (200,201), 'private storage service upload failed'
+          assert storage(service)==200, 'private storage positive service read failed'
+          assert storage(anon) in (400,401,403,404) and storage(anon,teacher_token) in (400,401,403,404), 'browser accessed unassigned private storage'
+          print('PASS actual local Storage service positive/browser negative')
+          with open(d+'/realtime-fixtures.json','w') as f: json.dump({'base':base,'anon':anon,'teacher_token':teacher_token,'trial':teacher_trial,'normal':normal},f)
+          os.chmod(d+'/realtime-fixtures.json',0o600)
           PY
+      - name: Verify private Realtime trial-topic denial using a local WebSocket
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wke-private-trial-rehearsal"
+          cd "$d"
+          node --version
+          if ! node -e 'if (typeof WebSocket === "undefined") process.exit(1)'; then
+            npm install --prefix "$d/realtime-client" --ignore-scripts --no-audit --no-fund ws@8.18.3
+          fi
+          node --input-type=commonjs <<'JS'
+          const fs=require('fs'),assert=require('assert');
+          const fixture=JSON.parse(fs.readFileSync('realtime-fixtures.json','utf8'));
+          const Socket=globalThis.WebSocket||require('./realtime-client/node_modules/ws');
+          const base=new URL(fixture.base);assert(['127.0.0.1','localhost','[::1]'].includes(base.hostname));
+          const socketBase=fixture.base.replace(/^http/,'ws').replace(/\/$/,'')+'/realtime/v1/websocket?apikey='+encodeURIComponent(fixture.anon)+'&vsn=1.0.0';
+          async function join(id,token){
+            return await new Promise((resolve,reject)=>{
+              const ws=new Socket(socketBase),timeout=setTimeout(()=>{ws.close();reject(Error('Realtime no explicit join reply'))},75000);
+              ws.addEventListener('open',()=>ws.send(JSON.stringify({topic:'realtime:classroom:'+id,event:'phx_join',ref:'1',payload:{config:{broadcast:{ack:false,self:false},presence:{key:'qa'},postgres_changes:[],private:true},access_token:token}})));
+              ws.addEventListener('message',ev=>{
+                const m=JSON.parse(ev.data.toString());if(m.event==='phx_reply'&&String(m.ref)==='1'){clearTimeout(timeout);ws.close();resolve(m.payload.status)}
+              });
+              ws.addEventListener('error',()=>{clearTimeout(timeout);reject(Error('Realtime connection failed'))});
+            });
+          }
+          (async()=>{const status=await join(fixture.trial,fixture.teacher_token);assert.strictEqual(status,'error','private teacher trial topic not explicitly denied');console.log('PASS actual local private trial Realtime topic denied');})().catch(e=>{console.error(e.message);process.exitCode=1});
+          JS
       - name: Stop only the disposable isolated stack
         if: always()
         shell: bash

@@ -23,18 +23,18 @@ const structuredData = [
 ];
 
 export default function TeacherTrainingModuleOnePage() {
-  return <TrainingPageShell breadcrumbs={breadcrumbs}>
+  return <TrainingPageShell breadcrumbs={breadcrumbs} lesson>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     <section aria-labelledby="module-title" className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="text-xs font-bold uppercase tracking-wider text-[#216580]">Teacher Learning Portal · Module 1 of 10 planned</p>
-        <h1 id="module-title" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">What is ESL teaching?</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#4b646d] sm:text-base">Move from explaining English to creating opportunities for learners to use English for a purpose.</p>
+      <div><p className="text-xs font-bold uppercase tracking-wider text-[#216580]">Module 1 of 10 planned</p>
+        <h1 id="module-title" className="mt-1 text-2xl font-extrabold tracking-tight sm:text-4xl">What is ESL teaching?</h1>
+        <p className="mt-2 hidden max-w-3xl text-sm leading-relaxed text-[#4b646d] sm:block sm:text-base">Move from explaining English to creating opportunities for learners to use English for a purpose.</p>
         <p className="mt-2 text-xs font-bold text-[#526d69]">70 minutes · Beginner · Self-paced · No account or software needed</p></div>
-      <Link href={TEACHER_TRAINING_PATH} className="inline-flex min-h-11 items-center text-sm font-bold text-[#216580] underline underline-offset-4">← Back to all modules</Link>
+      <a href={TEACHER_TRAINING_PATH} className="inline-flex min-h-8 items-center text-sm font-bold sm:min-h-11 text-[#216580] underline underline-offset-4">← Back to all modules</a>
     </section>
     <noscript><style>{`#guided-player { display:none }`}</style><p className="mt-4 rounded-xl bg-[#eaf2ed] p-4 text-sm">The interactive player requires JavaScript. Open the complete reading guide below; you can use the portfolio template and check your answers in your own notebook.</p></noscript>
     <TrainingModulePlayer />
-    <details id="module-guide" className="mt-7 rounded-2xl border border-[#d6e1dc] bg-white p-4 sm:p-6">
+    <details id="module-guide" suppressHydrationWarning className="mt-7 rounded-2xl border border-[#d6e1dc] bg-white p-4 sm:p-6">
       <summary className="min-h-11 cursor-pointer text-lg font-extrabold text-[#216580]">Read the complete module guide</summary>
       <div className="marketing-prose mx-auto mt-4 max-w-3xl">
         <section aria-labelledby="guide-outcomes" className="rounded-xl bg-[#eaf2ed] p-4">

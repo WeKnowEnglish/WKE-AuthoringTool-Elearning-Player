@@ -47,7 +47,7 @@ export default function TeacherTrainingPage() {
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {TEACHER_TRAINING_MODULES.filter(module => module.stage === stage.number).map(module => <li key={module.number} className={`min-w-0 rounded-2xl border p-4 ${module.href ? "border-[#9dc1ba] bg-white shadow-sm" : "border-[#dce3e2] bg-white/60"}`}>
             <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wider text-[#4d6973]">Module {String(module.number).padStart(2,"0")} · {module.minutes} min</span><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${module.href ? "bg-[#deeee3] text-[#315b43]" : "bg-[#e9eeef] text-[#53666d]"}`}>{module.href ? "Available" : "Coming soon"}</span></div>
-            <h4 className="mt-2 text-base font-extrabold leading-snug">{module.href ? <Link href={module.href} className="text-[#216580] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#216580]">{module.title} <span aria-hidden="true">→</span></Link> : module.title}</h4>
+            <h4 className="mt-2 text-base font-extrabold leading-snug">{module.href ? <a href={module.href} className="text-[#216580] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#216580]">{module.title} <span aria-hidden="true">→</span></a> : module.title}</h4>
             <p className="mt-2 text-sm leading-relaxed text-[#506773]">{module.summary}</p>
             <p className="mt-3 border-t border-[#e1e9e6] pt-3 text-xs font-semibold text-[#49665d]">Create: {artifacts[module.number - 1]}</p>
           </li>)}

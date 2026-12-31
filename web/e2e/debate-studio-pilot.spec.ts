@@ -2,16 +2,21 @@ import { expect, test } from "@playwright/test";
 
 const path = "/pilots/debate-studio";
 
-test("primary solo: objective check, private draft recovery, contrasting idea and final verdict", async ({page})=>{
-  await page.goto(path);
+test("primary solo: objective check, private draft recovery, contrasting idea and final verdict", async ({page},testInfo)=>{
+  const uploaded: string[] = [];
+  page.on("request",request=>{ if(request.postData()) uploaded.push(request.postData()!); });
+  const response = await page.goto(path);
+  expect(response?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByRole("heading",{name:"The Library Basket"})).toBeVisible();
+  if(process.env.WKE_DEBATE_CAPTURE) await page.screenshot({path:testInfo.outputPath("debate-home.png"),fullPage:true,animations:"disabled"});
   await page.getByRole("button",{name:"Start lesson"}).first().click();
   await page.getByRole("radio",{name:"Two sets of six books"}).check();
   await expect(page.getByRole("status")).toContainText("Try again");
   await expect(page.getByRole("button",{name:"Continue"})).toBeDisabled();
   await page.getByRole("radio",{name:"One set of six books"}).check();
   await expect(page.getByRole("status")).toContainText("Correct!");
+  if(process.env.WKE_DEBATE_CAPTURE) await page.screenshot({path:testInfo.outputPath("debate-primary.png"),fullPage:true,animations:"disabled"});
   await page.getByRole("button",{name:"Continue"}).click();
   await page.getByRole("radio",{name:/Funny storybooks/}).check();
   await page.getByRole("button",{name:"Continue"}).click();
@@ -38,9 +43,12 @@ test("primary solo: objective check, private draft recovery, contrasting idea an
   await page.getByRole("button",{name:"Back to lessons"}).click();
   await expect(page.getByRole("button",{name:"Review lesson"})).toHaveCount(1);
   await expect(page.getByRole("button",{name:"Start lesson"})).toHaveCount(1);
+  expect(uploaded.join("\n")).not.toContain("A funny story about a dog.");
+  expect(uploaded.join("\n")).not.toContain("They want animal facts.");
+  expect(uploaded.join("\n")).not.toContain("I choose animal books because I want to learn facts.");
 });
 
-test("secondary teacher-guided mode has honest cues, role cards, no horizontal overflow, and clear local draft",async ({page})=>{
+test("secondary teacher-guided mode has honest cues, role cards, no horizontal overflow, and clear local draft",async ({page},testInfo)=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(path);
   await page.getByRole("button",{name:"Start lesson"}).last().click();
@@ -50,6 +58,7 @@ test("secondary teacher-guided mode has honest cues, role cards, no horizontal o
   await page.getByRole("radio",{name:/Mina/}).check();
   await page.getByRole("radio",{name:/Before school/}).check();
   await expect(page.getByText("Fictional examples, not survey data.",{exact:false})).toBeVisible();
+  if(process.env.WKE_DEBATE_CAPTURE) await page.screenshot({path:testInfo.outputPath("debate-secondary-mobile.png"),fullPage:true,animations:"disabled"});
   await page.getByRole("button",{name:"6. Final Verdict"}).click();
   await expect(page.getByLabel("One missing fact that would help us decide")).toBeVisible();
   await expect(page.getByRole("button",{name:"Finish practice"})).toBeDisabled();
@@ -61,4 +70,32 @@ test("secondary teacher-guided mode has honest cues, role cards, no horizontal o
   await page.getByRole("button",{name:"Clear practice"}).click();
   await expect(page.getByRole("heading",{name:"Conundrum"})).toBeVisible();
   expect(await page.evaluate(()=>localStorage.getItem("wke-debate-pilot-v1:SB01"))).toBeNull();
+});
+
+test("secondary solo: role and claim evidence, opposite recommendation and independent verdict",async ({page})=>{
+  await page.setViewportSize({width:320,height:820});
+  await page.goto(path);
+  await page.getByRole("button",{name:"Start lesson"}).last().click();
+  await page.getByRole("radio",{name:"One 30-minute club"}).check();
+  await page.getByRole("button",{name:"Continue"}).click();
+  await page.getByRole("radio",{name:/Before school/}).check();
+  await expect(page.getByRole("button",{name:"Continue"})).toBeDisabled();
+  await page.getByRole("radio",{name:/Mina/}).check();
+  await page.getByRole("button",{name:"Continue"}).click();
+  await page.getByLabel("One reason is…").fill("Early arrivals can use their waiting time well.");
+  await page.getByLabel("For example…").fill("Mina arrives 35 minutes before school.");
+  await page.getByRole("button",{name:"Continue"}).click();
+  await expect(page.getByText("My position is to run it after school.",{exact:false})).toBeVisible();
+  await page.getByLabel("Your main point is…").fill("The fictional speaker recommends after school for students who travel far.");
+  await page.getByRole("button",{name:"Continue"}).click();
+  await page.getByRole("button",{name:"What time do the afternoon buses leave?"}).click();
+  await page.getByRole("button",{name:"Continue"}).click();
+  await page.getByRole("radio",{name:/Before school/}).check();
+  await page.getByLabel("My position, reason and example").fill("Before school would help Mina use the waiting time.");
+  await page.getByLabel("One idea from the fictional speaker").fill("After school can help students who travel far.");
+  await expect(page.getByRole("button",{name:"Finish practice"})).toBeDisabled();
+  await page.getByLabel("One missing fact that would help us decide").fill("We need to know when buses leave.");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole("button",{name:"Finish practice"}).click();
+  await expect(page.getByRole("heading",{name:"Thinking complete!"})).toBeVisible();
 });

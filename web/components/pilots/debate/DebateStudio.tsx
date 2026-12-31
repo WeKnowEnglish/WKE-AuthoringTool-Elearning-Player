@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, Headphones, MessageCircle, Mic, Pencil, Users, Volume2 } from "lucide-react";
-import { LESSONS, draftKey, freshDraft, parseDraft, objectiveFeedback, opposite, type DebateDraft, type DebateLesson, type LessonId, type Side } from "@/lib/debate/pilot";
+import { LESSONS, draftKey, parseDraft, objectiveFeedback, opposite, type DebateDraft, type DebateLesson, type LessonId, type Side } from "@/lib/debate/pilot";
 import styles from "./debate.module.css";
 
 const noSubscribe = () => () => {};
@@ -119,7 +119,7 @@ function LessonPlayer({lesson,leave}:{lesson: DebateLesson;leave:()=>void}) {
         <p className={styles.modeNote}>{teacher?"Your teacher leads the real discussion. No live connection or partner chat is built into this pilot.":"Work with fictional examples. No real partner is connected."}</p>
         <nav aria-label="Lesson activities" className={styles.steps}>{lesson.steps.map((name,i)=><button key={name} aria-label={`${i+1}. ${name}`} aria-current={step===i?"step":undefined} disabled={!teacher&&i>step} onClick={()=>move(i)}><span aria-hidden="true">{i+1}</span>{name}</button>)}</nav>
         <details><summary>Learning goals</summary><ul>{lesson.outcomes.map(o=><li key={o}>{o}</li>)}</ul></details>
-        <p className={styles.small}>No uploads. {storage?"Draft saved only in this browser.":"Browser storage unavailable. Keep this tab open."}</p><button className={styles.ghost} onClick={()=>{if(window.confirm("Clear all practice for this lesson on this device?")){setStorage(clearDraft(key));setAudioMessage("");}}}>Clear practice</button>
+        <p className={styles.storageNote}>No uploads. {storage?"Draft saved only in this browser.":"Browser storage unavailable. Keep this tab open; clear site data before leaving a shared device."}</p><button className={styles.ghost} onClick={()=>{if(window.confirm("Clear all practice for this lesson on this device?")){setStorage(clearDraft(key));setAudioMessage("");}}}>Clear practice</button>
       </aside>
       <section className={styles.stage}>
         {d.done ? <div className={styles.finish}><CheckCircle2 size={52}/><h2>{teacher?"Practice ended":"Thinking complete!"}</h2><p>Your decision may stay the same or change. What matters is how you explain it and listen to others.</p><div className={styles.summary}><div><strong>First choice</strong><p>{d.initial ? lesson.choices[d.initial].title:"Not recorded"}</p></div><div><strong>Final choice</strong><p>{d.final ? lesson.choices[d.final].title:"Not recorded"}</p></div></div><h3>Next time, try…</h3><p>{lesson.transfer}</p><details><summary>Reflect on your learning</summary><ul>{lesson.rubric.map(r=><li key={r}>{r}: independently / with help / not yet</li>)}</ul><p>No debate winner or automated opinion score.</p></details><button className={styles.action} onClick={()=>patch({done:false})}>Review final verdict</button><button className={styles.ghost} onClick={leave}>Back to lessons</button></div> : <>

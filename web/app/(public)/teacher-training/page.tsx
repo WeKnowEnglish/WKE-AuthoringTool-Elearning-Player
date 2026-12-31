@@ -1,58 +1,62 @@
 import Link from "next/link";
-import { MarketingPageShell } from "@/components/marketing/MarketingPageShell";
+import { TrainingPageShell } from "@/components/marketing/training/TrainingPageShell";
+import { TrainingStartLink } from "@/components/marketing/training/TrainingStartLink";
 import { buildPublicMetadata } from "@/lib/seo/build-metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { MODULE_ONE_PATH, TEACHER_TRAINING_MODULES, TEACHER_TRAINING_PATH, TEACHER_TRAINING_STAGES } from "@/lib/marketing/teacher-training";
+import { TEACHER_TRAINING_MODULES, TEACHER_TRAINING_PATH, TEACHER_TRAINING_STAGES } from "@/lib/marketing/teacher-training";
 
 const title = "Free Online ESL Teacher Training: A Beginner Course";
 const description = "Learn how to teach ESL online through a free, self-paced practical course. Start with a 70-minute guide and create your first learner-centered teaching activity.";
 export const metadata = buildPublicMetadata({ title, description, pathname: TEACHER_TRAINING_PATH });
 export const dynamic = "force-static";
 const breadcrumbs = [{ name: "Home", path: "/" }, { name: "Teacher training", path: TEACHER_TRAINING_PATH }];
+const stageNames = ["Understand the learner", "Design better lessons", "Put teaching into practice"];
+const artifacts = ["10-minute activity plan", "Learner profile + diagnostic", "Aligned objectives", "Language-learning sequence", "Lesson timeline", "Reusable resource kit", "Classroom routine", "Feedback plan", "Four-lesson course map", "Teaching portfolio"];
 
 export default function TeacherTrainingPage() {
-  return <MarketingPageShell breadcrumbs={breadcrumbs}>
+  return <TrainingPageShell breadcrumbs={breadcrumbs}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildBreadcrumbJsonLd(breadcrumbs)).replace(/</g, "\\u003c") }} />
-    <section aria-labelledby="training-title" className="rounded-2xl border border-[#d8e0df] bg-[#eaf1ef] p-5 sm:p-7">
-      <p className="!mt-0 text-xs font-bold uppercase tracking-wide text-[#205b78]">Teacher Learning Portal · Free beginner course</p>
-      <h1 id="training-title" className="!mt-2">How to teach ESL online</h1>
-      <p>Build the confidence and practical skills to teach meaningful online English lessons. Start with real examples, then create teaching materials and plans you can use.</p>
-      <div className="not-prose mt-4 flex flex-wrap gap-2 text-xs font-bold text-[#17354a]">
-        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">Self-paced</span>
-        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">10 planned modules</span>
-        <span className="rounded-full border border-[#b8cbd0] bg-white px-3 py-1.5">1 module available</span>
+    <section aria-labelledby="training-title" className="grid gap-5 overflow-hidden rounded-3xl border border-[#d2e2df] bg-[#eaf2f0] p-5 sm:p-8 lg:grid-cols-[1.5fr_1fr]">
+      <div className="self-center">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#226784]">Teacher Learning Portal · Free beginner course</p>
+        <h1 id="training-title" className="mt-3 text-3xl font-extrabold tracking-tight text-[#173d50] sm:text-5xl">How to teach ESL online</h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-[#385762] sm:text-lg">Learn by trying real teaching decisions, planning activities and building a portfolio you can put into practice.</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-[#254959]">
+          {["Self-paced", "10 planned modules", "1 module available"].map(label => <span key={label} className="rounded-full border border-[#bed1ce] bg-white/80 px-3 py-1.5">{label}</span>)}
+        </div>
+        <TrainingStartLink />
+        <p className="mt-3 text-sm leading-relaxed text-[#415b63]">Module 1 is open to everyone, with no account or paid software needed. The remaining modules are planned to be free for signed-in teachers as each is released.</p>
       </div>
-      <Link href={MODULE_ONE_PATH} className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#226784] px-5 py-3 font-bold !text-white !no-underline hover:bg-[#19536c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#236580]">Start Module 1 →</Link>
-      <p className="!mb-0 !mt-3 !text-sm">Module 1 is open to everyone, with no class, paid software, or account needed. The remaining modules are planned to be free for signed-in teachers as each is released. This is professional development, not an accredited qualification.</p>
+      <aside className="min-w-0 rounded-2xl border border-[#d2e2df] bg-white/85 p-5 sm:p-6">
+        <p className="text-sm font-bold text-[#3c5f6a]">Your first teaching challenge</p>
+        <div className="mt-4 grid gap-3">
+          {[
+            ["01", "Discover", "Notice what helps students use English."],
+            ["02", "Try it", "Choose what to do in a classroom scenario."],
+            ["03", "Create", "Build a ten-minute activity and export it."],
+          ].map(([n, label, copy]) => <div key={n} className="flex gap-3 rounded-xl bg-[#f6f8f6] p-3"><span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-content-center rounded-lg bg-[#dcebe5] font-bold text-[#345b51]">{n}</span><div><p className="font-bold text-[#213e4d]">{label}</p><p className="text-sm leading-snug text-[#4c6470]">{copy}</p></div></div>)}
+        </div>
+        <p className="mt-4 text-xs text-[#48606b]">Practical professional development, not an accredited qualification.</p>
+      </aside>
     </section>
-
     <section aria-labelledby="pathway-heading" className="mt-8">
-      <h2 id="pathway-heading">Your learning pathway</h2>
-      <p>Read a guide, see a classroom example, try a task, then reflect and build your own teaching portfolio. More modules will be added after review.</p>
-      {TEACHER_TRAINING_STAGES.map(stage => (
-        <section key={stage.number} aria-labelledby={`stage-${stage.number}`} className="mt-6">
-          <h3 id={`stage-${stage.number}`} className="!text-lg">Stage {stage.number} · {stage.title}</h3>
-          <ol className="not-prose !mt-2 !list-none !pl-0 space-y-2">
-            {TEACHER_TRAINING_MODULES.filter(module => module.stage === stage.number).map(module => (
-              <li key={module.number} className="rounded-xl border border-[#d8e0df] bg-white p-3 sm:p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="!m-0 text-xs font-bold uppercase tracking-wide text-[#205b78]">Module {module.number} · {module.minutes} min</p>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${module.href ? "bg-[#e0eee5] text-[#244b38]" : "bg-slate-100 text-slate-600"}`}>{module.href ? "Available" : "Coming soon"}</span>
-                </div>
-                <h4 className="mt-1 text-base font-extrabold text-[#17354a]">{module.href ? <Link href={module.href} className="!text-[#205b78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#236580]">{module.title} →</Link> : module.title}</h4>
-                <p className="!mb-0 !mt-1 !text-sm text-[#526876]">{module.summary}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <h2 id="pathway-heading" className="text-2xl font-extrabold tracking-tight">Your learning pathway</h2>
+      <p className="mt-2 text-sm text-[#47616d]">Three stages. Build something useful after each module.</p>
+      {TEACHER_TRAINING_STAGES.map(stage => <section key={stage.number} aria-labelledby={`stage-${stage.number}`} className="mt-7">
+        <div className="mb-3 flex items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-content-center rounded-xl border border-[#d3e2dc] bg-[#e6efea] font-bold text-[#355b52]">{stage.number}</span><div><p className="text-xs font-bold uppercase tracking-wider text-[#526d68]">Stage {stage.number}</p><h3 id={`stage-${stage.number}`} className="text-lg font-bold">{stageNames[stage.number - 1]}</h3><p className="sr-only">{stage.title}</p></div></div>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TEACHER_TRAINING_MODULES.filter(module => module.stage === stage.number).map(module => <li key={module.number} className={`min-w-0 rounded-2xl border p-4 ${module.href ? "border-[#9dc1ba] bg-white shadow-sm" : "border-[#dce3e2] bg-white/60"}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wider text-[#4d6973]">Module {String(module.number).padStart(2,"0")} · {module.minutes} min</span><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${module.href ? "bg-[#deeee3] text-[#315b43]" : "bg-[#e9eeef] text-[#53666d]"}`}>{module.href ? "Available" : "Coming soon"}</span></div>
+            <h4 className="mt-2 text-base font-extrabold leading-snug">{module.href ? <a href={module.href} className="text-[#216580] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#216580]">{module.title} <span aria-hidden="true">→</span></a> : module.title}</h4>
+            <p className="mt-2 text-sm leading-relaxed text-[#506773]">{module.summary}</p>
+            <p className="mt-3 border-t border-[#e1e9e6] pt-3 text-xs font-semibold text-[#49665d]">Create: {artifacts[module.number - 1]}</p>
+          </li>)}
+        </ol>
+      </section>)}
     </section>
-
-    <aside aria-labelledby="training-tools-heading" className="mt-7 rounded-xl border border-[#d8e0df] bg-[#f1ece5] p-5">
-      <h2 id="training-tools-heading" className="!mt-0 !text-xl">Put your learning into practice</h2>
-      <p>Use the examples with any suitable tools. Explore <Link href="/resources">free teaching resources</Link> or see the <Link href="/english-teaching-platform">WeKnow English online classroom</Link>.</p>
-      <Link href="/teacher/signup" className="inline-flex min-h-11 items-center gap-2 font-extrabold">Start free Teacher Beta →</Link>
-      <p className="!mb-0 !text-sm">Free Teacher Beta supports one teacher with up to three students.</p>
+    <aside aria-labelledby="training-tools-heading" className="mt-9 flex flex-col gap-4 rounded-2xl border border-[#dfdfd6] bg-[#f1ece5] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div><h2 id="training-tools-heading" className="text-lg font-extrabold">Put your learning into practice</h2><p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#50616b]">Explore <Link href="/resources" className="font-semibold underline">free resources</Link> or the <Link href="/english-teaching-platform" className="font-semibold underline">online classroom</Link>. Free Teacher Beta supports one teacher with up to three students.</p></div>
+      <Link href="/teacher/signup" className="inline-flex min-h-11 shrink-0 items-center font-bold text-[#216580] underline underline-offset-4">Start free Teacher Beta →</Link>
     </aside>
-  </MarketingPageShell>;
+  </TrainingPageShell>;
 }

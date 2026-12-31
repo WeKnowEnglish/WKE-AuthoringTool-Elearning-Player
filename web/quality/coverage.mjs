@@ -13,6 +13,7 @@ const digest = () => {
   return hash(files.map(p => `${p}\0${hash(fs.readFileSync(path.join(root,p),"utf8"))}`).join("\n"));
 };
 fs.mkdirSync(path.join(out, "private"), { recursive: true });
+for (const file of ["coverage-summary.json","coverage-evidence.json","coverage/coverage-summary.json","private/coverage-tests.json"]) fs.rmSync(path.join(out,file),{force:true});
 const before = digest(), start = performance.now();
 // Deliberately do not load dotenv or pass service credentials/acceptance switches.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(path|systemroot|windir|temp|tmp|comspec|pathext|appdata|localappdata|programfiles|programfiles\(x86\)|userprofile|homedrive|homepath|processor_architecture|number_of_processors)$/i.test(key)));

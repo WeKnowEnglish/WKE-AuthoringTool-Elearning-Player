@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = 3100;
 const baseURL = `http://127.0.0.1:${port}`;
+// Release CI exercises the same managed standalone artifact that is shipped.
+// The normal local Playwright command retains its development server.
+const useStandalone = process.env.WKE_PLAYWRIGHT_TARGET === "standalone";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -18,11 +21,12 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: `npm run dev:webpack -- --hostname 127.0.0.1 --port ${port}`,
+    command: useStandalone ? "node dist/server.js" : `npm run dev:webpack -- --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
+      ...(useStandalone ? { PORT: String(port), HOSTNAME: "127.0.0.1", WKE_MANAGED_HOSTING: "true" } : {}),
       NEXT_PUBLIC_STUDENT_SELF_REGISTRATION_ENABLED: "false",
       // Public released media only. Authentication stays on the placeholder project.
       NEXT_PUBLIC_MEDIA_BASE_URL: "https://vmqvhzghfbwcfnxittta.supabase.co/storage/v1/object/public/site_media",

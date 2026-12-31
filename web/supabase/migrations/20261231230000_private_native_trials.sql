@@ -2,8 +2,12 @@
 alter table public.class_sessions add column trial_native boolean not null default false;
 alter table public.class_sessions add column trial_environment text;
 alter table public.class_sessions add constraint trial_session_environment_key unique(id,trial_environment);
-create policy class_sessions_hide_private_trials on public.class_sessions as restrictive for select
- to anon, authenticated using (not trial_native);
+create policy class_sessions_hide_private_trials on public.class_sessions as restrictive for all
+ to anon, authenticated using (not trial_native) with check (not trial_native);
+-- Trial viewers use the authorized server snapshot stream, never public/private Realtime channels.
+create policy realtime_deny_private_trial_topics on realtime.messages as restrictive for all
+ to anon, authenticated using (coalesce(realtime.topic(),'') !~* '^classroom:vcs_trial_')
+ with check (coalesce(realtime.topic(),'') !~* '^classroom:vcs_trial_');
 alter table public.class_sessions add constraint trial_provider_exclusive check
   ((not trial_native and trial_environment is null and id !~* '^vcs_trial_') or
  (trial_native and trial_environment is not null and trial_environment in ('preview','production','local')

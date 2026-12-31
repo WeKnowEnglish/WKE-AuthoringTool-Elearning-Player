@@ -18,8 +18,13 @@ beforeAll(async()=>{
       ended_at timestamptz,daily_room_name text,daily_room_url text,daily_room_expires_at timestamptz);
     insert into auth.users values('${host}');
     alter table public.class_sessions enable row level security;
-    grant select on public.class_sessions to authenticated;
-    create policy legacy_own_teacher_fixture on public.class_sessions for select to authenticated using(true);`);
+    grant select,insert,update on public.class_sessions to authenticated;
+    create policy legacy_own_teacher_fixture on public.class_sessions for all to authenticated using(true) with check(true);
+    create schema realtime; create table realtime.messages(id text primary key);
+    create function realtime.topic() returns text language sql stable as $$select current_setting('request.realtime_topic',true)$$;
+    alter table realtime.messages enable row level security;
+    grant usage on schema realtime to authenticated;grant select,insert on realtime.messages to authenticated;
+    create policy legacy_realtime_fixture on realtime.messages for all to authenticated using(true) with check(true);`);
   await db.exec(migration("127_class_session_runtime_snapshots"));
   await db.exec(migration("129_class_session_runtime_snapshot_advance"));
   await db.exec(migration("20261227010000_classroom_resources"));
@@ -152,6 +157,10 @@ it("isolates the same host and request ID across environment boundaries and hide
   await db.exec("insert into class_sessions(id) values('vcs_NORMAL')");
   const visible=await db.transaction(async tx=>{await tx.exec("set local role authenticated");return (await tx.query("select id from class_sessions")).rows;});
   expect(visible).toEqual([{id:"vcs_NORMAL"}]);
+  const cross=await db.transaction(async tx=>{await tx.exec("set local role authenticated");return (await tx.query("update class_sessions set status='ended' where id=$1 returning id",[sid])).rows;});
+  expect(cross).toEqual([]);
+  await expect(db.transaction(async tx=>{await tx.exec("set local role authenticated; set local request.realtime_topic='classroom:vcs_trial_11111111111111111111111111111111'");await tx.exec("insert into realtime.messages values('private')");})).rejects.toThrow();
+  await db.transaction(async tx=>{await tx.exec("set local role authenticated; set local request.realtime_topic='classroom:vcs_NORMAL'");await tx.exec("insert into realtime.messages values('normal')");});
 });
 it("locks discriminator, cleans answers at 24h and unverified email at 30d",async()=>{
   await admit();

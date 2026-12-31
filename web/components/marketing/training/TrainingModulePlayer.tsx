@@ -28,6 +28,8 @@ const read = () => {
   try { return localStorage.getItem(TRAINING_DRAFT_KEY); } catch { return ephemeralDraft; }
 };
 const readServer = () => null;
+const clientReady = () => true;
+const serverNotReady = () => false;
 const persist = (draft: TrainingDraft) => {
   const data = JSON.stringify(draft);
   ephemeralDraft = data;
@@ -179,6 +181,7 @@ function StepContent({ draft, patch, onStep }: { draft: TrainingDraft; patch: (c
 }
 
 export function TrainingModulePlayer() {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverNotReady);
   const raw = useSyncExternalStore(subscribe, read, readServer);
   const draft = parseTrainingDraft(raw);
   const [storageError, setStorageError] = useState(false);
@@ -220,7 +223,7 @@ export function TrainingModulePlayer() {
     return () => window.removeEventListener("hashchange", revealGuide);
   }, []);
 
-  return <div id="guided-player" className="mt-3 grid min-w-0 gap-3 lg:mt-5 lg:gap-4 lg:grid-cols-[minmax(13.5rem,0.85fr)_minmax(0,2.7fr)]">
+  return <div id="guided-player" inert={!ready} aria-busy={!ready} className="mt-3 grid min-w-0 gap-3 lg:mt-5 lg:gap-4 lg:grid-cols-[minmax(13.5rem,0.85fr)_minmax(0,2.7fr)]">
     <aside className="min-w-0 lg:self-start lg:sticky lg:top-24">
       <nav aria-label="Learning steps" className="rounded-2xl border border-[#d6e1dc] bg-white p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wider text-[#536b6e]">Your progress</p><span className="text-xs font-bold text-[#315f54]">{done} / 6</span></div>

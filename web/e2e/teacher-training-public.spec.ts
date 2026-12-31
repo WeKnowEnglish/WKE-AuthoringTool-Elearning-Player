@@ -23,7 +23,7 @@ test("signed-out teacher can find the training portal, study Module 1 and return
   await page.getByText("Read the complete module guide", { exact: true }).click();
   await expect(page.getByText("Portfolio assignment A01.", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Practice check", exact: true })).toBeVisible();
-  await expect(page.locator("details").filter({ hasText: "Reveal answer guide" })).not.toHaveAttribute("open", "");
+  await expect(page.locator("#check details").filter({ hasText: "Reveal answer guide" })).not.toHaveAttribute("open", "");
   await page.getByText("Reveal answer guide", { exact: true }).click();
   await expect(page.getByText("Skill in reading does not determine skill in speaking.", { exact: false })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

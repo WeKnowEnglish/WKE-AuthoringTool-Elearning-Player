@@ -59,6 +59,7 @@ export default function PrivacyPage() {
             Teachers and parents aged 18 or older can optionally request a one-time reply about
             Teacher Beta or English classes. We store the email address you submit, the selected
             purpose, consent date and coarse acquisition source in an administrator-only record.
+            If you request a parent class quote, we also store the selected class format, lesson duration and estimated eight-lesson price to respond to your inquiry. We do not collect a child’s name, age or email in this form.
             Submitting this form does not create an account or subscribe you to marketing emails.
             An email used to unlock teaching materials is recorded separately for resource access
             and does not give us permission to contact you. Neither form sends email addresses to

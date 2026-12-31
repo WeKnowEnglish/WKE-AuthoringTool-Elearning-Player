@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { contactLabels, type ContactPlacement, type ContactPurpose } from "@/lib/leads/contact-purpose";
+import type { ClassFormat, LessonMinutes } from "@/lib/marketing/parent-quote";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
 
 const vietnameseParentLabels = {
@@ -10,12 +11,13 @@ const vietnameseParentLabels = {
   consent: "Tôi đã đủ 18 tuổi và đồng ý nhận phản hồi về lớp tiếng Anh qua địa chỉ email này.",
 };
 
-export function AdultContactForm({ purpose, placement, locale = "en", prominent = false, inline = false }: {
+export function AdultContactForm({ purpose, placement, locale = "en", prominent = false, inline = false, quote }: {
   purpose: ContactPurpose;
   placement: Exclude<ContactPlacement, "resource_unlock">;
   locale?: "en" | "vi";
   prominent?: boolean;
   inline?: boolean;
+  quote?: { format: ClassFormat; minutes: LessonMinutes };
 }) {
   const id = useId();
   const hydrated = useClientHydrated();
@@ -48,6 +50,7 @@ export function AdultContactForm({ purpose, placement, locale = "en", prominent 
           placement,
           consent: data.get("consent") === "yes",
           website: data.get("website") ?? "",
+          ...(quote && purpose === "parent_classes" && placement === "families" ? { quote } : {}),
         }),
       });
       const result = await response.json() as { ok?: boolean; error?: string };

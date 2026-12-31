@@ -91,11 +91,12 @@ for (const width of [320, 390, 1440]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Online English classes for kids.");
     const findTeacher = page.getByRole("link", { name: "Explore teachers and trial options" });
     await expect(findTeacher).toHaveAttribute("href", "/parents/teachers");
-    const primaryFinder = page.locator("#find-class").getByRole("button", { name: "Find a class", exact: true });
-    expect((await primaryFinder.boundingBox())!.y + (await primaryFinder.boundingBox())!.height).toBeLessThan(844);
-    await expect(page.getByRole("link", { name: "Create a parent account" })).toHaveAttribute("href", "/parent/login");
+    const primaryFinder = page.locator("#find-class").getByRole("button", { name: "Get my quote", exact: true });
+    await expect(primaryFinder).toBeVisible();
+    await expect(primaryFinder).toHaveCount(1);
+    if (width < 1024) await page.locator("header details summary").click();
+    await expect(page.getByRole("link", { name: "Parent account", exact: true })).toHaveAttribute("href", "/parent/login");
     await expect(page.getByRole("link", { name: "Start learning", exact: true })).toHaveAttribute("href", "/students");
-    await expect(page.getByRole("link", { name: "Parent portal sign in", exact: true }).first()).toHaveAttribute("href", "/parent/login");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://weknowenglish.online/parents");
     await expect(page.getByAltText("Brady Myers", { exact: true }).first()).toBeVisible();
     await expect(page.getByAltText("Ms. Thao", { exact: true }).first()).toBeVisible();

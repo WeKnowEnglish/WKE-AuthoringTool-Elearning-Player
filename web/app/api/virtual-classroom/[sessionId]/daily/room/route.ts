@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { NextResponse } from "next/server";
 import { authorizeDailyMeetingToken } from "@/lib/daily/authorize-token";
 import {
@@ -58,6 +59,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function POST(_request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(_request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   if (!isDailyEnabled()) {
     return NextResponse.json(
       { error: "Daily video is not enabled.", code: "daily_disabled" },
@@ -70,6 +72,7 @@ export async function POST(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
 
+  if (session.trialNative) return NextResponse.json({error:"Use trial video entry",code:"room_missing"},{status:409});
   if (session.status === "ended" || session.endedAt) {
     return NextResponse.json(
       { error: "Session has ended.", code: "session_ended" },

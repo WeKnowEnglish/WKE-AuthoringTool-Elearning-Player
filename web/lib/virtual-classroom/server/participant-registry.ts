@@ -27,5 +27,13 @@ export function activeClassroomStudentIds(records: SessionAttendanceRecord[]): s
 
 /** Server-readable roster for teacher tools; Presence itself remains browser-only. */
 export async function listActiveClassroomStudentIds(sessionId: string): Promise<string[]> {
+  if (sessionId.startsWith("vcs_trial_")) {
+    const { getTrial, trialDb } = await import("@/lib/trial-classroom/server");
+    const trial = await getTrial(sessionId);
+    if (!trial || trial.state !== "live" || Date.parse(trial.expires_at)<=Date.now()) return [];
+    const { data,error } = await trialDb().from("native_trial_leases").select("id").eq("session_id",sessionId).eq("generation",trial.generation).is("revoked_at",null).gt("last_seen_at",new Date(Date.now()-90000).toISOString());
+    if (error) throw new Error("Trial roster unavailable");
+    return (data ?? []).map(row=>row.id as string);
+  }
   return activeClassroomStudentIds(await listSessionAttendanceRecords(sessionId));
 }

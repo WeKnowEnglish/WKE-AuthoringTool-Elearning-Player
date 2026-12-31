@@ -23,6 +23,7 @@ function mapRow(row: Record<string, unknown>): VirtualClassroomSessionRecord {
   return {
     id: row.id as string,
     classId: (row.class_id as string | null) ?? null,
+    trialNative: row.trial_native === true,
     standaloneNativeRealtime: row.standalone_native_realtime === true,
     classLinkedNativeRealtime: row.class_linked_native_realtime === true,
     classLessonId: (row.class_lesson_id as string | null) ?? null,

@@ -14,6 +14,7 @@ export type VirtualClassroomSessionRecord = {
   /** Null for one-off stress / guest sessions. */
   classId: string | null;
   /** Immutable opt-in for newly created signed-in standalone rooms. */
+  trialNative?: boolean;
   standaloneNativeRealtime?: boolean;
   classLinkedNativeRealtime?: boolean;
   /** Staged Create Lesson playlist bound for this live session (nullable). */

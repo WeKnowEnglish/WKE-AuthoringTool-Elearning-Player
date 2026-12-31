@@ -126,6 +126,7 @@ async function processTranscriptWebhook(input: {
   }
 
   const sessionId = await findSessionIdByDailyRoomName(transcript.roomName);
+  if (sessionId?.startsWith("vcs_trial_")) return {ok:true,status:"ignored",eventType:input.eventType,sessionId};
   if (!sessionId) {
     if (input.eventId) {
       await finalizeWebhookEvent({
@@ -214,6 +215,7 @@ async function processRecordingWebhook(input: {
   }
 
   const sessionId = await findSessionIdByDailyRoomName(recording.roomName);
+  if (sessionId?.startsWith("vcs_trial_")) return {ok:true,status:"ignored",eventType:input.eventType,sessionId};
   if (!sessionId) {
     if (input.eventId) {
       await finalizeWebhookEvent({
@@ -354,6 +356,16 @@ export async function processDailyWebhookBody(
     return { ok: true, status: "ignored", eventType, sessionId: null };
   }
 
+  if (sessionId.startsWith("vcs_trial_")) {
+    const {getTrial,trialDb,trialEvent,trialMediaRoomName}=await import("@/lib/trial-classroom/server");
+    const trial=await getTrial(sessionId);
+    if(trial && trial.state==="live" && Date.parse(trial.expires_at)>Date.now() && participant.room===trialMediaRoomName(sessionId,trial.generation)) {
+      const {data:lease}=await trialDb().from("native_trial_leases").select("id").eq("id",participant.user_id).eq("session_id",sessionId).eq("generation",trial.generation).is("revoked_at",null).maybeSingle();
+      if(lease && eventType==="participant.joined")await trialEvent(trial,lease.id,"media_join");
+    }
+    if(eventId)await finalizeWebhookEvent({eventId,sessionId,status:"processed"});
+    return {ok:true,status:"processed",eventType,sessionId};
+  }
   const role = dailyRoleFromWebhook({
     owner: Boolean(participant.owner),
     userId: participant.user_id,

@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { NextResponse } from "next/server";
 import { authorizeDailyMeetingToken } from "@/lib/daily/authorize-token";
 import { allowDailyTokenRequest } from "@/lib/daily/rate-limit";
@@ -25,6 +26,7 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 /** Teacher/host: latest transcript status (+ signed URL / plain text when ready). */
 export async function GET(_request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_")) return NextResponse.json({ error: "Unavailable in a trial" }, { status: 403 });
   if (!isDailyEnabled()) {
     return NextResponse.json(
       { error: "Daily video is not enabled.", code: "daily_disabled" },
@@ -77,6 +79,8 @@ type Body = { action?: "start" | "stop" };
 /** Host-only start/stop Daily real-time transcription (opt-in). */
 export async function POST(request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_")) return NextResponse.json({ error: "Unavailable in a trial" }, { status: 403 });
+  if (sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   if (!isDailyEnabled()) {
     return NextResponse.json(
       { error: "Daily video is not enabled.", code: "daily_disabled" },

@@ -1,3 +1,4 @@
+import { requireTrialHost } from "@/lib/trial-classroom/server";
 import { TeacherPageHeader } from "@/components/teacher/workspace/TeacherWorkspaceUI";
 import Link from "next/link";
 import { AdminSubnav } from "@/components/teacher/admin/AdminSubnav";
@@ -11,6 +12,7 @@ export const metadata = {
 };
 
 export default async function TeacherAdminHubPage() {
+  const trialHost = await requireTrialHost().then(()=>true).catch(()=>false);
   const [pendingCount, teachersResult, libraryPending] = await Promise.all([
     countPendingAccessRequests(),
     listAdminTeachers(),
@@ -23,6 +25,7 @@ export default async function TeacherAdminHubPage() {
       <TeacherPageHeader title="Admin" description="Manage teacher access requests, teacher tiers, student PIN recovery, parent lesson packages, teacher communications, and WKE Library contributions." />
 
       <AdminSubnav active="hub" />
+      {trialHost ? <Link href="/teacher/admin/trials" className="block rounded-xl border bg-white p-4 font-bold">Private family trials</Link> : null}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/teacher/admin/history" className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm hover:border-neutral-400">

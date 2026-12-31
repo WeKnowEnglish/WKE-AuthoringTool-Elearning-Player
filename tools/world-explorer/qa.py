@@ -7,7 +7,7 @@ cards=json.loads((base/'web/lib/world-explorer/country-chapters.json').read_text
 profiles=json.loads((base/'tools/world-explorer/profiles.json').read_text())
 url=os.environ.get('WORLD_URL')
 standalone=(base/'web/public/world-explorer-player/index.html').as_uri()
-screens=Path(os.environ.get('WORLD_SCREEN_DIR','/workspace/scratch/34ae0843ec88/world-explorer-wke-screens'))
+screens=Path(os.environ.get('WORLD_SCREEN_DIR','/tmp/world-explorer-wke-screens'))
 screens.mkdir(exist_ok=True)
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-zygote','--renderer-process-limit=1'],headless=True)
@@ -73,16 +73,21 @@ with sync_playwright() as p:
   assert mt.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   ms=mt.evaluate('window.__worldExplorer.state().view');mgl=mf.locator('#world').bounding_box()
-  if width==390:
-   cd=mobile.context.new_cdp_session(mobile)
-   x=mgl['x']+mgl['width']/2;y=mgl['y']+mgl['height']*.48
-   cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
-   cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+45,'y':y+10}]})
-   cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-   cd.detach()
-   assert mt.evaluate('window.__worldExplorer.state().view')!=ms
+  cd=mobile.context.new_cdp_session(mobile)
+  x=mgl['x']+mgl['width']/2;y=mgl['y']+mgl['height']*.48
+  cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});mobile.wait_for_timeout(100)
+  cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+45,'y':y+10}]});mobile.wait_for_timeout(80)
+  cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});mobile.wait_for_timeout(250)
+  assert mt.evaluate('window.__worldExplorer.state().view')!=ms
   mobile.screenshot(path=screens/f'world-mobile-{width}.png')
-  mf.locator('#search').fill('Japan');mf.locator('#list button[data-id="JPN"]').tap();mf.locator('#explore-country').tap();assert mf.locator('#country-guide').is_visible()
+  def tap(sel):
+   a=mf.locator(sel);a.scroll_into_view_if_needed();g=a.bounding_box();x=g['x']+g['width']/2;y=g['y']+g['height']/2
+   cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});mobile.wait_for_timeout(80)
+   cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});mobile.wait_for_timeout(250)
+  mf.locator('#search').fill('Japan');mobile.wait_for_timeout(200);tap('#list button[data-id=JPN]')
+  mt.wait_for_function("window.__worldExplorer.state().selected?.id==='JPN'")
+  tap('#explore-country');assert mf.locator('#country-guide').is_visible()
+  cd.detach()
   assert mt.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   mobile.screenshot(path=screens/f'japan-mobile-{width}.png')
   mobile.close()

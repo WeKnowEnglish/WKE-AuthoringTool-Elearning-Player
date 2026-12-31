@@ -26,6 +26,18 @@ Default unit discovery is `web/lib/**/*.test.ts`; a component test with four ass
 
 ## Coverage
 
+### Independent-review evidence revision
+
+The original source-only evidence contract did not invalidate a measurement after test/configuration changes. It is superseded by schema 2: a deterministic SHA256 digest of 4,638 tracked coverage inputs (source, tests/helpers/fixtures, configuration, lockfile and indirect tracked data/assets), plus exact sanitized coverage-summary and test-summary SHA256 hashes. Strict validation rejects legacy/missing evidence, changed inputs during the run, invalid or failed test counters and missing eligible files. Ordinary unreferenced prose is excluded; see README for the conservative inclusion contract and its non-hermetic limits.
+
+Fresh measurement at `dc0b1ac19b6a27235c4600a7fdbe7c575e931d3e`: 833 files, 4,353 tests passed, 38 skipped, zero failed/retries; 582.21s; all 2,912 eligible source files present, no provenance validation errors. Statements/lines remain 100088/344203 (29.07%); functions remain 4848/8025 (60.41%); branches measured 21496/30624 (70.19%), compared with historical 21498/30626. The current producer-input digest is `0dbd2b87d68b7c739f5cebea1559b70369fbbf9ef95bf1d595f709b982b87c4f`.
+
+The source digest and all test counts are unchanged. Fifteen files have different V8 branch denominators/covered counts; the cause has not been isolated. Eight file percentages declined (including progress/sticker-library 70% to 62.5%), generating 16 area/file regressions in the strict command. The historical thresholds below and in baseline.json remain unchanged: no reset or tolerance increase was made to obtain green. Machine-readable `evidenceRevision` records this valid remeasurement separately; the latest final-head reports remain ignored artifacts. Investigate provider/run-order variability before accepting a revised branch baseline.
+
+The checker now has 37 passing tests, including fresh evidence and stale test-only/config-only/lock/fixture inputs, swapped summary bytes, invalid test counters and incomplete coverage negatives. Final-head coverage and unchanged release CI are re-run after this documentation commit; see PR checks and returned artifact ledgers for the exact head.
+
+GitHub scheduled workflows execute from the default branch. Normal later integration into main may be needed for nightly execution; merging to preview alone does not establish that schedule. This task does not change main or deployment settings.
+
 The final all-source table is generated only after every eligible file is accounted for, the source digest matches, and the expanded tests pass. Earlier partial/empty provider reports were rejected and are not the baseline. `baseline.json` stores the validated per-area/per-file numerators, denominators and percentages; ignored `report.md` / `report.json` provide the full diagnostics.
 
 Validated measurement: all 2,912 eligible files, zero missing; source digest `b13efa5dd15f5eaa5dd2`, unchanged during the run. The expanded run collected 833 files / 4,391 tests: 4,353 passed, 38 skipped, zero failed/retries, in 582.39s. It includes the four previously omitted component assertions. Coverage-run commit: `038710ee7c73887b0639be55a33c53c7786c9cb4`; application source remains identical to the approved preview. Local toolchain: Windows x64, Node 24.14.1, npm 11.11.0, TypeScript 5.9.3, Vitest/V8 provider 3.2.7.

@@ -1,3 +1,5 @@
+import { trustedTrialEnvironment } from "@/lib/trial-classroom/environment";
+import { isPrivateTrialDailyRoom } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import {
@@ -114,6 +116,7 @@ async function processTranscriptWebhook(input: {
     return { ok: true, status: "ignored", eventType: input.eventType };
   }
 
+  if (isPrivateTrialDailyRoom(transcript.roomName)) return { ok:true,status:"ignored",eventType:input.eventType };
   if (input.eventId) {
     const claim = await claimWebhookEvent({
       eventId: input.eventId,
@@ -202,6 +205,7 @@ async function processRecordingWebhook(input: {
     return { ok: true, status: "ignored", eventType: input.eventType };
   }
 
+  if (isPrivateTrialDailyRoom(recording.roomName)) return { ok:true,status:"ignored",eventType:input.eventType };
   if (input.eventId) {
     const claim = await claimWebhookEvent({
       eventId: input.eventId,
@@ -285,6 +289,9 @@ export async function processDailyWebhookBody(
   }
 
   const eventType = envelope.type;
+  const reportedRoom=envelope.payload?.room ?? envelope.payload?.room_name;
+  if(isPrivateTrialDailyRoom(reportedRoom) && !["participant.joined","participant.left"].includes(eventType))
+    return {ok:true,status:"ignored",eventType};
   const eventId =
     typeof envelope.id === "string" && envelope.id.trim()
       ? envelope.id.trim()
@@ -327,6 +334,24 @@ export async function processDailyWebhookBody(
     return { ok: true, status: "ignored", eventType };
   }
 
+  if (isPrivateTrialDailyRoom(participant.room)) {
+    const environment=trustedTrialEnvironment();
+    if (!environment || !participant.room.startsWith(`wke-trial-${environment}-`) || eventType!=="participant.joined")
+      return {ok:true,status:"ignored",eventType};
+    const {getTrial,trialDb,trialEnabled,trialEvent,trialMediaRoomName}=await import("@/lib/trial-classroom/server");
+    if(!trialEnabled())return {ok:true,status:"ignored",eventType};
+    const {data:session,error}=await trialDb().from("class_sessions").select("id")
+      .eq("daily_room_name",participant.room).eq("trial_native",true).eq("trial_environment",environment).maybeSingle();
+    if(error)throw new Error("Trial webhook unavailable");
+    const trial=session?.id?await getTrial(session.id):null;
+    if(!trial || trial.state!=="live" || Date.parse(trial.expires_at)<=Date.now() || participant.room!==trialMediaRoomName(trial.session_id,trial.generation))
+      return {ok:true,status:"ignored",eventType};
+    const {data:lease,error:leaseError}=await trialDb().from("native_trial_leases").select("id")
+      .eq("id",participant.user_id).eq("session_id",trial.session_id).eq("environment",environment).eq("generation",trial.generation).is("revoked_at",null).maybeSingle();
+    if(leaseError)throw new Error("Trial webhook unavailable");
+    if(lease)await trialEvent(trial,lease.id,"media_join");
+    return {ok:true,status:"processed",eventType,sessionId:trial.session_id};
+  }
   if (eventId) {
     const claim = await claimWebhookEvent({
       eventId,

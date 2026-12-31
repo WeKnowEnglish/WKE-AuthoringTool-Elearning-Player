@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { NextResponse } from "next/server";
 import {
   recordProvisionalAttendanceJoin,
@@ -21,6 +22,7 @@ type Body = {
  */
 export async function POST(request: Request, context: RouteContext) {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   if (!isDailyEnabled()) {
     return NextResponse.json(
       { error: "Daily video is not enabled.", code: "daily_disabled" },
@@ -45,6 +47,10 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  if (session.trialNative) {
+    // Browser reports are not verified media joins; no normal attendance/Auth FK writes.
+    return NextResponse.json({ok:true,provisional:true});
+  }
   if (!(await allowDailyAttendanceRequest(auth.userId, sessionId))) {
     return NextResponse.json(
       {

@@ -19,22 +19,25 @@ const deckId = '30000000-0000-4000-8000-000000000002';
 type Row = Record<string, unknown>;
 let tables: Record<string, Row[]>;
 let collide: (() => void) | null;
+let scopeError: {code:string;message:string}|null;
 // Minimal fluent database fixture, scoped to the actual route's filtering/CAS contract.
 function table(name: string) {
   const filters: [string, unknown][] = [];
   let operation = 'read', value: Row | null = null;
   const execute = () => {
+    if (scopeError && filters.some(([key])=>key==='trial_session_id')) return {data:[],error:scopeError};
     if (operation === 'update' && collide) { const run = collide; collide = null; run(); }
     let rows = tables[name].filter(row => filters.every(([key, expected]) => row[key] === expected));
     if (operation === 'update') rows.forEach(row => Object.assign(row, value));
     if (operation === 'insert' || operation === 'upsert') {
       if (operation === 'upsert' && tables[name].some(row => row.room_id === value?.room_id && row.resource_id === value?.resource_id)) return { data: [], error: null };
-      const row = { id: crypto.randomUUID(), revision: 0, ...value }; tables[name].push(row); rows = [row];
+      const row = { id: crypto.randomUUID(), revision: 0, trial_session_id:null, trial_generation:null, ...value }; tables[name].push(row); rows = [row];
     }
     return { data: rows.map(row => ({ ...row })), error: null };
   };
   const query = {
     select: () => query, order: () => query, limit: () => query,
+    is: (key: string, expected: unknown) => { filters.push([key, expected]); return query; },
     eq: (key: string, expected: unknown) => { filters.push([key, expected]); return query; },
     insert: (row: Row) => { operation = 'insert'; value = row; return query; },
     upsert: (row: Row) => { operation = 'upsert'; value = row; return query; },
@@ -56,13 +59,13 @@ beforeEach(() => {
   const deck = new Y.Doc(), slide = blankSlide(); deck.getMap('slides').set(slide.id, slide);
   tables = {
     classroom_resources: [
-      { id: documentId, title: 'Writing', kind: 'document', teacher_id: teacher, revision: 0, state: encode(doc) },
-      { id: deckId, title: 'Slides', kind: 'presentation', teacher_id: teacher, revision: 0, state: encode(deck) },
+      { id: documentId, title: 'Writing', kind: 'document', teacher_id: teacher, revision: 0, state: encode(doc), trial_session_id:null, trial_generation:null },
+      { id: deckId, title: 'Slides', kind: 'presentation', teacher_id: teacher, revision: 0, state: encode(deck), trial_session_id:null, trial_generation:null },
     ],
     classroom_resource_rooms: [{ room_id: room, teacher_id: teacher, resource_id: documentId, slide_index: 0, revision: 1 }],
     classroom_resource_uses: [],
   };
-  doc.destroy(); deck.destroy(); collide = null;
+  doc.destroy(); deck.destroy(); collide = null; scopeError=null;
   fixtures.access.mockResolvedValue({ teacherId: teacher, host: true });
   fixtures.service.mockReturnValue({ from: table });
 });
@@ -79,6 +82,26 @@ describe('native activity API authorization and durability', () => {
     expect((await request({ action: 'select', roomId: room, id: documentId, revision: 2 })).status).toBe(403);
     expect((await request({ action: 'list', roomId: room })).status).toBe(403);
     expect((await request({ action: 'create', roomId: room, kind: 'document', title: 'Blocked' })).status).toBe(403);
+  });
+  it('does not list or read retained private trial resources even with the trial flag off',async()=>{
+    vi.stubEnv('NATIVE_TRIAL_ENABLED','false');
+    const hidden='40000000-0000-4000-8000-000000000001';
+    tables.classroom_resources.push({...tables.classroom_resources[0],id:hidden,trial_session_id:'vcs_trial_fixture',trial_generation:1});
+    const list=await request({action:'list'});
+    expect(list.status).toBe(200);
+    expect(list.body.resources.map((row:Row)=>row.id)).not.toContain(hidden);
+    expect((await request({action:'read',id:hidden})).status).toBe(404);
+    expect((await request({action:'update',id:hidden,update:tables.classroom_resources[0].state})).status).toBe(404);
+    expect((await request({action:'read',id:documentId})).status).toBe(200);
+    scopeError={code:'PGRST204',message:'trial_session_id in stale schema cache'};
+    expect((await request({action:'list'})).status).toBe(503);
+    expect((await request({action:'read',id:hidden})).status).toBe(503);
+  });
+  it('keeps ordinary list/read usable in a genuinely unmigrated schema',async()=>{
+    vi.stubEnv('NATIVE_TRIAL_ENABLED','false');
+    scopeError={code:'42703',message:'column classroom_resources.trial_session_id does not exist'};
+    expect((await request({action:'list'})).body.resources).toHaveLength(2);
+    expect((await request({action:'read',id:documentId})).status).toBe(200);
   });
   it('pins the actual slide ID for late-join/reconnect after reorder and resolves legacy numeric navigation', async () => {
     const doc = new Y.Doc();

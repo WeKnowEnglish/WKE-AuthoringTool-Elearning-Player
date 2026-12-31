@@ -1,10 +1,287 @@
 {
   "version": 1,
-  "reviewedThroughMigration": "20261228130000",
+  "reviewedThroughMigration": "20261231230000",
   "reviewEvidence": "docs/database/migration-review-20261228.md",
   "reviewScope": "Reviewed source migrations and runtime consumers; deployment parity is separately blocked where linked migrations are missing or divergent.",
   "scope": "Learning-critical public objects plus storage and realtime policy surfaces for the first 100 active students.",
   "objects": [
+    {
+      "name": "public.select_trial_resource",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery"
+      ],
+      "owner": "Atomic private trial resource navigation",
+      "sensitivity": "Selected ephemeral family resource",
+      "authority": "Current entitled host through server; SQL host, scope, revision and lifecycle under row lock",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "classroom_resource_rooms",
+        "classroom_resources",
+        "classroom_resource_uses"
+      ],
+      "access": "Service-role only; browser EXECUTE revoked; fixed search_path",
+      "usage": "confirmed",
+      "callSites": [
+        "app/api/classroom-resources/route.ts"
+      ]
+    },
+    {
+      "name": "public.native_trials",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private native family trial",
+      "sensitivity": "Pseudonymous session lifecycle and deduplicated events",
+      "authority": "Exact server-entitled active admin; temporary room-specific lease, never Auth enrollment",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "session_id -> class_sessions/native_trials; only host_id references auth.users"
+      ],
+      "access": "RLS enabled; all anon/authenticated/public table grants revoked; service role only",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/trial-classroom/server.ts",
+        "app/api/admin/trial-classroom/route.ts",
+        "app/api/trial-classroom/[sessionId]/route.ts"
+      ]
+    },
+    {
+      "name": "public.native_trial_leases",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private native family trial",
+      "sensitivity": "Unverified adult lead email, private follow-up and temporary credential digest",
+      "authority": "Exact server-entitled active admin; temporary room-specific lease, never Auth enrollment",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "session_id -> class_sessions/native_trials; only host_id references auth.users"
+      ],
+      "access": "RLS enabled; all anon/authenticated/public table grants revoked; service role only",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/trial-classroom/server.ts",
+        "app/api/admin/trial-classroom/route.ts",
+        "app/api/trial-classroom/[sessionId]/route.ts"
+      ]
+    },
+    {
+      "name": "public.native_trial_events",
+      "kind": "table",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private native family trial",
+      "sensitivity": "Pseudonymous session lifecycle and deduplicated events",
+      "authority": "Exact server-entitled active admin; temporary room-specific lease, never Auth enrollment",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "session_id -> class_sessions/native_trials; only host_id references auth.users"
+      ],
+      "access": "RLS enabled; all anon/authenticated/public table grants revoked; service role only",
+      "usage": "confirmed",
+      "callSites": [
+        "lib/trial-classroom/server.ts",
+        "app/api/admin/trial-classroom/route.ts",
+        "app/api/trial-classroom/[sessionId]/route.ts"
+      ]
+    },
+    {
+      "name": "public.lock_trial_provider",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
+    {
+      "name": "public.create_native_trial",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
+    {
+      "name": "public.admit_native_trial",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
+    {
+      "name": "public.transition_native_trial",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
+    {
+      "name": "public.claim_trial_media",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
+    {
+      "name": "public.save_trial_resource",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
+    {
+      "name": "public.cleanup_native_trials",
+      "kind": "function",
+      "journeys": [
+        "classroom-recovery",
+        "parent-access"
+      ],
+      "owner": "Private trial transactional lifecycle",
+      "sensitivity": "Temporary seat, selected resource and lifecycle metadata; no guardian grants",
+      "authority": "Service-role server calls only, row locks and lifecycle/lease checks; exact host entitlement checked in server",
+      "migration": "supabase/migrations/20261231230000_private_native_trials.sql",
+      "relationships": [
+        "native_trials",
+        "native_trial_leases",
+        "class_sessions",
+        "class_session_runtime_snapshots",
+        "classroom_resources"
+      ],
+      "access": "Fixed empty search_path; browser EXECUTE revoked; service role only (trigger is not client callable)",
+      "usage": "confirmed",
+      "callSites": [
+        "supabase/migrations/20261231230000_private_native_trials.sql",
+        "lib/trial-classroom/server.ts",
+        "lib/trial-classroom/media.ts",
+        "lib/trial-classroom/maintenance.ts"
+      ]
+    },
     {
       "name": "public.curriculum_maps",
       "kind": "table",

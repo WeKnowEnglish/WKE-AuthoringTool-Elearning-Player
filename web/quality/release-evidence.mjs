@@ -25,7 +25,7 @@ const steps = [
   ["controller", "web", ["run", "test:hostinger:release-controller"]],
   ["metadata", "web", ["run", "test:hostinger:release-metadata"]],
   ["media", "web", ["run", "test:hostinger:released-media"]],
-  ["canonical", "web", ["exec", "--", "node", "--test", "scripts/canonical-redirects.test.mjs"]],
+  ["canonical", "web", ["--test", "scripts/canonical-redirects.test.mjs"]],
   ["build", root, ["run", "build"]],
   ["browser-install", "web", ["exec", "--", "playwright", "install", "chromium"]],
   ["browser", "web", ["run", "test:e2e"]],
@@ -40,11 +40,12 @@ for (const [name, cwd, args] of steps) {
   const start = performance.now();
   // Raw local diagnostics are deliberately separate from uploadable summaries.
   const logPath = path.join(out, `${name}.local.log`), descriptor = fs.openSync(logPath,"w");
-  const result = spawnSync(process.execPath, [npm, ...args], { cwd: path.resolve(root, cwd), env, stdio:["ignore",descriptor,descriptor], timeout: 25 * 60 * 1000 });
+  const directNode = name === "canonical";
+  const result = spawnSync(process.execPath, directNode ? args : [npm, ...args], { cwd: path.resolve(root, cwd), env, stdio:["ignore",descriptor,descriptor], timeout: 25 * 60 * 1000 });
   fs.closeSync(descriptor);
   const output = fs.readFileSync(logPath,"utf8");
   const counts = output.replace(/\x1b\[[0-9;]*m/g, "").split(/\r?\n/).filter(line => /^\s*(Test Files|Tests\s|Duration|# tests |# pass |# fail |# skipped |# duration_ms|ℹ (tests|suites|pass|fail|skipped|duration_ms) |\d+ (passed|failed|skipped|flaky))/.test(line)).map(line => line.trim());
-  const record = { name, command: `npm ${args.join(" ")}`, exitCode: result.status, signal: result.signal, timedOut: result.error?.code === "ETIMEDOUT", seconds: Math.round((performance.now() - start) / 10) / 100, counts };
+  const record = { name, command: `${directNode ? "node" : "npm"} ${args.join(" ")}`, exitCode: result.status, signal: result.signal, timedOut: result.error?.code === "ETIMEDOUT", seconds: Math.round((performance.now() - start) / 10) / 100, counts };
   evidence.steps.push(record);
   fs.writeFileSync(evidencePath, JSON.stringify(evidence, null, 2) + "\n");
   console.log(JSON.stringify(record));

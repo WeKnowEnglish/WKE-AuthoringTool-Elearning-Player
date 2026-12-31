@@ -85,7 +85,12 @@ describe("teacher search intent routes", () => {
     expect(renderToStaticMarkup(createElement(Articles))).toContain(path);
     const urls = toSitemapEntries(collectSitemapSources()).map(item => item.url);
     expect(urls.filter(url => url === "https://weknowenglish.online" + path)).toHaveLength(1);
-    expect(urls).toHaveLength(75);
+    const worldPrefix = "https://weknowenglish.online/world-explorer";
+    const worldUrls = urls.filter(url => url === worldPrefix || url.startsWith(worldPrefix + "/"));
+    expect(worldUrls).toHaveLength(21);
+    expect(new Set(worldUrls).size).toBe(21);
+    expect(urls.filter(url => url !== worldPrefix && !url.startsWith(worldPrefix + "/"))).toHaveLength(75);
+    expect(urls).toHaveLength(96);
     for (const trainingPath of ["/teacher-training", "/teacher-training/what-is-esl-teaching"]) {
       expect(urls.filter(url => url === "https://weknowenglish.online" + trainingPath)).toHaveLength(1);
     }

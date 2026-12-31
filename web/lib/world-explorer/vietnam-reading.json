@@ -1,0 +1,163 @@
+{
+  "iso2": "vn",
+  "name": "Vietnam",
+  "region": "Southeast Asia",
+  "chapters": [
+    {
+      "id": "find",
+      "title": "Find Vietnam",
+      "reading": {
+        "basic": "Vietnam is in Asia. It has a long coast. Hanoi is the capital.",
+        "explore": "Vietnam lies in Southeast Asia. It borders China, Laos and Cambodia and stretches south from Hanoi along a long coastline.",
+        "investigate": "Compare northern Hanoi with coastal places farther south. A map helps you consider how geography shapes transport, but it does not tell you how every person travels."
+      },
+      "sources": [
+        {
+          "title": "Natural Earth map",
+          "url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/"
+        },
+        {
+          "title": "UNData: Vietnam (2025)",
+          "url": "https://data.un.org/legacy/en/iso/vn.html"
+        }
+      ]
+    },
+    {
+      "id": "facts",
+      "title": "Fast facts",
+      "reading": {
+        "basic": "The flag is red with a yellow star. About 101.6 million people lived in Vietnam in 2025. The money is the Vietnamese đồng.",
+        "explore": "UNData estimates 101.598 million people in Vietnam in 2025. The reported surface area is 331,317 km². Vietnam’s currency is the đồng.",
+        "investigate": "Compare 2025 population estimates: Vietnam, 101.598 million; Japan, 123.104 million. Japan’s estimate is 21.506 million higher. Estimates are dated, not exact live counts."
+      },
+      "sources": [
+        {
+          "title": "UNData: Vietnam (2025)",
+          "url": "https://data.un.org/legacy/en/iso/vn.html"
+        },
+        {
+          "title": "UNData: Japan (2025)",
+          "url": "https://data.un.org/legacy/en/iso/jp.html"
+        },
+        {
+          "title": "Constitution of Vietnam, Arts. 5 & 13",
+          "url": "https://xaydungchinhsach.chinhphu.vn/toan-van-hien-phap-nuoc-cong-hoa-xa-hoi-chu-nghia-viet-nam-119231225213002261.htm"
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Land & water",
+      "reading": {
+        "basic": "Vietnam has mountains, a long coast and wide river deltas. The Red River delta is in the north. The Mekong Delta is in the south.",
+        "explore": "Water carries sediment toward a river mouth. Over time, sediment can build a delta. The Red River delta is in the north, and the Mekong Delta is in the south.",
+        "investigate": "Deltas can support farming and communities. Flooding can also affect towns and fields. Think about how living near water offers both opportunities and challenges."
+      },
+      "sources": [
+        {
+          "title": "World Bank: Vietnam water report",
+          "url": "https://documents1.worldbank.org/curated/en/739761505200117739/pdf/119677-WP-P095390-PUBLIC-Vietnamfinalreport.pdf#page=21"
+        },
+        {
+          "title": "Natural Earth map",
+          "url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/"
+        }
+      ]
+    },
+    {
+      "id": "climate",
+      "title": "Climate",
+      "reading": {
+        "basic": "Sa Pa in northern Vietnam can be cool in winter. Ho Chi Minh City in the south is warm and has wetter and drier seasons.",
+        "explore": "Vietnam’s climate varies by region. Northern Sa Pa can be cool in winter. Southern Ho Chi Minh City is warm with wetter and drier seasons. The central coast can experience tropical storms.",
+        "investigate": "Climate describes usual patterns over time; weather describes day-to-day conditions. A cool day is weather and does not, by itself, establish climate. Use the regional example to explain a difference."
+      },
+      "sources": [
+        {
+          "title": "Vietnam Tourism: weather and climate",
+          "url": "https://vietnam.travel/things-to-do/weather-and-climate-vietnam/"
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "title": "People & languages",
+      "reading": {
+        "basic": "Vietnamese is the national language. Communities also have other languages and traditions. People live in cities, towns and villages.",
+        "explore": "Vietnamese is the national language. Vietnam also has diverse communities with other languages and traditions. A country’s people may have very different daily lives.",
+        "investigate": "Ask the same questions about fictional pupils in different settings: How do they get to school? What hobbies do they have? What might differ? Fictional examples cannot represent every person or community."
+      },
+      "sources": [
+        {
+          "title": "Constitution of Vietnam, Arts. 5 & 13",
+          "url": "https://xaydungchinhsach.chinhphu.vn/toan-van-hien-phap-nuoc-cong-hoa-xa-hoi-chu-nghia-viet-nam-119231225213002261.htm"
+        },
+        {
+          "title": "Vietnam Tourism: travel experiences",
+          "url": "https://vietnam.travel/things-to-do/vietnam-ultimate-travel-experience/"
+        }
+      ]
+    },
+    {
+      "id": "halong",
+      "title": "Ha Long–Cat Ba",
+      "reading": {
+        "basic": "Tall limestone rocks rise from the sea at Ha Long Bay–Cat Ba. There are caves too. It is a natural World Heritage site.",
+        "explore": "Ha Long Bay–Cat Ba lies in northeast Vietnam. Its limestone forms and caves are part of a natural World Heritage site. Water can dissolve limestone over time.",
+        "investigate": "Karst landscapes form as water dissolves soluble rock such as limestone. Investigate why the shapes differ, and ask what evidence would help explain a cave or limestone tower."
+      },
+      "sources": [
+        {
+          "title": "UNESCO: Ha Long Bay–Cat Ba",
+          "url": "https://whc.unesco.org/en/list/672/"
+        }
+      ]
+    },
+    {
+      "id": "hoian",
+      "title": "Hoi An & food",
+      "reading": {
+        "basic": "Hoi An is an old trading town. Phở is a rice noodle soup. Cao lầu is associated with Hoi An.",
+        "explore": "Hoi An was a trading port from the 15th to the 19th centuries. Its old buildings show connections with Asia and the wider world. Phở is a rice noodle soup, and cao lầu is associated with Hoi An.",
+        "investigate": "A historic trading port can tell us about movement of people, goods and ideas. Hoi An’s buildings preserve links to regional and wider trade. One dish is not the whole food culture of a place."
+      },
+      "sources": [
+        {
+          "title": "UNESCO: Hoi An Ancient Town",
+          "url": "https://whc.unesco.org/en/list/948"
+        },
+        {
+          "title": "Vietnam Tourism: noodles",
+          "url": "https://vietnam.travel/things-to-do/must-try-noodles-vietnam/"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review Vietnam",
+      "reading": {
+        "basic": "Vietnam is in Asia. Hanoi is its capital. Ha Long Bay and Hoi An are two interesting places.",
+        "explore": "Review what you discovered about Vietnam: location, population, landscapes, life and heritage. Which fact will you remember?",
+        "investigate": "Explain how a map, a population estimate and a heritage source answer different geographic questions. Compare what each can show and what it cannot tell you."
+      },
+      "sources": [
+        {
+          "title": "Natural Earth map",
+          "url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/"
+        },
+        {
+          "title": "UNData: Vietnam (2025)",
+          "url": "https://data.un.org/legacy/en/iso/vn.html"
+        },
+        {
+          "title": "UNESCO: Ha Long Bay–Cat Ba",
+          "url": "https://whc.unesco.org/en/list/672/"
+        },
+        {
+          "title": "UNESCO: Hoi An Ancient Town",
+          "url": "https://whc.unesco.org/en/list/948"
+        }
+      ]
+    }
+  ]
+}

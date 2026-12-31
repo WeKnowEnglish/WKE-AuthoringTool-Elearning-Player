@@ -22,6 +22,7 @@
     "Duplication detects exact token-equivalent function bodies, ignoring comments/spacing. Renamed or partly duplicated algorithms need review.",
     "Unused exports/dependencies are candidates only: dynamic imports, frameworks, reflection and external consumers can invalidate them.",
     "Client/server boundaries inspect direct imports and re-exports; cycles cover resolved local static and literal dynamic imports. Nonliteral imports are reported as unresolved.",
-    "Coverage measures execution, not assertion strength, learning efficacy, accessibility or live-service correctness. Passes B-D remain separate."
+    "Coverage measures execution, not assertion strength, learning efficacy, accessibility or live-service correctness. Passes B-D remain separate.",
+    "This pinned V8 provider uses a synthetic empty coverage range for never-loaded files. Branch/function denominators are coarser for those files; review zero-covered files and AST complexity alongside the provider percentages."
   ]
 }

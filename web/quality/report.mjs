@@ -25,7 +25,8 @@ const areaFor = file => {
   if (file.startsWith("web/lib/")) return file.split("/").slice(0, 3).join("/");
   return file.split("/").slice(0, 2).join("/");
 };
-const pct = metric => metric.total ? Math.round(metric.covered / metric.total * 10000) / 100 : null;
+// Match Istanbul/V8's two-decimal truncation rather than inflating provider values.
+const pct = metric => metric.total ? Math.floor(metric.covered / metric.total * 10000) / 100 : null;
 const coverageFile = path.resolve(web, arg("coverage") || ".quality-artifacts/coverage-summary.json");
 if (fs.existsSync(coverageFile)) {
   const summary = JSON.parse(fs.readFileSync(coverageFile, "utf8"));

@@ -6,6 +6,8 @@ import { getPublicLessonPlans } from "@/lib/lesson-plans/public-lesson-plans";
 import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
 import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
 import { describe, expect, it } from "vitest";
+import { COUNTRIES, countryPath, getCountry, WORLD_EXPLORER_PATH } from "@/lib/world-explorer/catalog";
+import { generateStaticParams as generateCountryParams, generateMetadata as generateCountryMetadata, dynamicParams as countryDynamicParams } from "@/app/(public)/world-explorer/country/[slug]/page";
 import {
   collectSitemapSources,
   filterSitemapSources,
@@ -52,6 +54,14 @@ describe("sitemap registry", () => {
         expect(existsSync(join(app, "(public)", "resources", "lesson-plans", "[slug]", "page.tsx")), path).toBe(true);
         continue;
       }
+      if (parts.length === 3 && root === "world-explorer" && slug === "country") {
+        const country = getCountry(parts[2]);
+        expect(country?.content?.chapters, path).toHaveLength(8);
+        expect(countryPath(country!.slug), path).toBe(path);
+        expect(generateCountryParams().map(params => params.slug), path).toContain(parts[2]);
+        expect(existsSync(join(app, "(public)", "world-explorer", "country", "[slug]", "page.tsx")), path).toBe(true);
+        continue;
+      }
       const catalogHasSlug = parts.length === 2 && ((root === "grammar" && modules.has(slug)) || (root === "articles" && articles.has(slug)) || (root === "resources" && packs.has(slug)));
       const group = root === "grammar" ? "(student)" : "(public)";
       expect(catalogHasSlug || (path === "/grammar" && existsSync(join(app, "(student)", "grammar", "page.tsx"))), path).toBe(true);
@@ -65,6 +75,29 @@ describe("sitemap registry", () => {
       expect(paths).toContain(reader);
       expect(hub).toContain(reader);
       expect(readFileSync(join(app, reader.slice(1), "page.tsx"), "utf8")).toContain("canonicalUrl(" + JSON.stringify(reader) + ")");
+    }
+  });
+
+  it("publishes exactly the globe and twenty real country pages, with their actual static parameters and canonical metadata", async () => {
+    const expectedSlugs = ["canada", "united-states", "mexico", "brazil", "peru", "chile", "united-kingdom", "france", "norway", "egypt", "ghana", "kenya", "south-africa", "vietnam", "india", "japan", "philippines", "saudi-arabia", "australia", "new-zealand"];
+    const params = generateCountryParams();
+    expect(params.map(param => param.slug).sort()).toEqual([...expectedSlugs].sort());
+    expect(COUNTRIES.map(country => country.slug).sort()).toEqual([...expectedSlugs].sort());
+    expect(countryDynamicParams).toBe(false);
+    const urls = toSitemapEntries(collectSitemapSources()).map(entry => new URL(entry.url).pathname);
+    const worldPaths = urls.filter(path => path === WORLD_EXPLORER_PATH || path.startsWith(WORLD_EXPLORER_PATH + "/"));
+    expect(worldPaths.sort()).toEqual([WORLD_EXPLORER_PATH, ...expectedSlugs.map(countryPath)].sort());
+    expect(urls.filter(path => path !== WORLD_EXPLORER_PATH && !path.startsWith(WORLD_EXPLORER_PATH + "/"))).toHaveLength(75);
+    expect(new Set(urls).size).toBe(96);
+    expect(urls.some(path => path.startsWith("/world-explorer-player"))).toBe(false);
+    for (const slug of expectedSlugs) {
+      const country = getCountry(slug);
+      expect(country?.content?.chapters, slug).toHaveLength(8);
+      expect(country?.culture.phrases, slug).toHaveLength(2);
+      expect(country?.culture.flagBase64, slug).toBeTruthy();
+      const meta = await generateCountryMetadata({ params: Promise.resolve({ slug }) });
+      expect(meta.alternates?.canonical, slug).toBe("https://weknowenglish.online" + countryPath(slug));
+      expect(meta.robots, slug).toEqual({ index: true, follow: true });
     }
   });
 

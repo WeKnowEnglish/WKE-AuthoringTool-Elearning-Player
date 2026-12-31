@@ -55,6 +55,11 @@ test("new unsafe suppression denied; source examples in strings ignored",()=>{
   const safe=scan({"web/lib/example.ts":"export const sample='// @ts-ignore';"});
   assert(!safe.findings.some(f=>f.rule==="suppression"));
 });
+test("new global lint disabling is denied and warning policy remains visible",()=>{
+  const current=scan({"web/eslint.config.mjs":"export default [{rules:{'@typescript-eslint/no-explicit-any':'off', 'prefer-const':'warn'}}];"});
+  assert(compare(current,baseline).some(f=>f.key.startsWith("lint-rule-disabled|")));
+  assert(current.inventory.lintOverrides.some(f=>f.level==="warn"));
+});
 test("comments, line moves and small harmless refactors preserve delta identity",()=>{
   const original=scan({"web/lib/example.ts":badComplexity});
   const current=scan({"web/lib/example.ts":"// explanation\n\n"+badComplexity.replace("return -1;","return (-1);")});

@@ -37,7 +37,7 @@ export function stronglyConnected(graph) {
 
 /** Pure scanner: inputs are in-memory Git-tracked code, output never contains source text. */
 export function analyze(files, policy, manifests = {}) {
-  const findings = [], metrics = [], duplicates = new Map(), imports = [], exports = [], candidates = [], inventory = { eligible: [], excluded: {}, unitDefault: [], testsOutsideDefault: [], browser: [], skips: [], typecheckExcluded: [] };
+  const findings = [], metrics = [], duplicates = new Map(), imports = [], exports = [], candidates = [], inventory = { eligible: [], excluded: {}, unitDefault: [], testsOutsideDefault: [], browser: [], skips: [], typecheckExcluded: [], lintOverrides: [] };
   const sourceMap = new Map(files.map(file => [norm(file.path), file.text]));
   const eligible = new Set([...sourceMap.keys()].filter(path => exclusion(path) === null));
   const clientFiles = new Set(), serverActions = new Set();
@@ -86,8 +86,16 @@ export function analyze(files, policy, manifests = {}) {
     }
     const functionNames = new Map();
     function visit(node) {
+      if (/eslint\.config\.[cm]?js$/.test(path) && ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.parent) && ts.isPropertyAssignment(node.parent.parent) && node.parent.parent.name.getText(sf) === "rules") {
+        const rule = ts.isStringLiteralLike(node.name) || ts.isIdentifier(node.name) ? node.name.text : "computed";
+        const severity = ts.isArrayLiteralExpression(node.initializer) ? node.initializer.elements[0] : node.initializer;
+        const level = severity && (ts.isStringLiteralLike(severity) || ts.isNumericLiteral(severity)) ? severity.text : "dynamic";
+        inventory.lintOverrides.push({path,rule,level});
+        if (level === "off" || level === "0") add("lint-rule-disabled",path,rule,1,{line:lineOf(node),severe:true});
+      }
       if (node.kind === ts.SyntaxKind.AnyKeyword) fileMetrics.any++;
       if (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) fileMetrics.assertions++;
+      if (!excluded && (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) && (ts.isAsExpression(node.expression) || ts.isTypeAssertionExpression(node.expression))) add("double-assertion",path,"casts",1,{line:lineOf(node),severe:false});
       if (ts.isNonNullExpression(node)) fileMetrics.nonNull++;
       if (node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) {
         fileMetrics.exports++;
@@ -110,7 +118,7 @@ export function analyze(files, policy, manifests = {}) {
         const callee = node.expression.getText(sf);
         if (/^(React\.)?use(State|Reducer)$/.test(callee)) fileMetrics.stateHooks++;
         if (/^(React\.)?use(LayoutEffect|Effect)$/.test(callee)) fileMetrics.effectHooks++;
-        if (/\b(?:it|test|describe)\.(skip|todo|only|fixme)\b/.test(callee) && /\.(test|spec)\./.test(path)) inventory.skips.push({ path, line: lineOf(node), kind: callee.split(".").slice(-1)[0] });
+        if (/\b(?:it|test|describe)\.(skipIf|runIf|skip|todo|only|fixme)\b/.test(callee) && /\.(test|spec)\./.test(path)) inventory.skips.push({ path, line: lineOf(node), kind: callee.split(".").slice(-1)[0] });
       }
       if (specifier) {
         fileMetrics.imports++;

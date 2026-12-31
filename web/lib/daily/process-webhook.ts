@@ -1,3 +1,4 @@
+import { isPrivateTrialDailyRoom } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import {
@@ -114,6 +115,7 @@ async function processTranscriptWebhook(input: {
     return { ok: true, status: "ignored", eventType: input.eventType };
   }
 
+  if (isPrivateTrialDailyRoom(transcript.roomName)) return { ok:true,status:"ignored",eventType:input.eventType };
   if (input.eventId) {
     const claim = await claimWebhookEvent({
       eventId: input.eventId,
@@ -202,6 +204,7 @@ async function processRecordingWebhook(input: {
     return { ok: true, status: "ignored", eventType: input.eventType };
   }
 
+  if (isPrivateTrialDailyRoom(recording.roomName)) return { ok:true,status:"ignored",eventType:input.eventType };
   if (input.eventId) {
     const claim = await claimWebhookEvent({
       eventId: input.eventId,
@@ -285,6 +288,7 @@ export async function processDailyWebhookBody(
   }
 
   const eventType = envelope.type;
+  if (isPrivateTrialDailyRoom(envelope.payload?.room) || isPrivateTrialDailyRoom(envelope.payload?.room_name)) return {ok:true,status:'ignored',eventType};
   const eventId =
     typeof envelope.id === "string" && envelope.id.trim()
       ? envelope.id.trim()
@@ -327,6 +331,7 @@ export async function processDailyWebhookBody(
     return { ok: true, status: "ignored", eventType };
   }
 
+  if (isPrivateTrialDailyRoom(participant.room)) return {ok:true,status:"ignored",eventType};
   if (eventId) {
     const claim = await claimWebhookEvent({
       eventId,

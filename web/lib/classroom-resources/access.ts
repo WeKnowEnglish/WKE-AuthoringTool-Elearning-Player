@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import 'server-only';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
@@ -12,6 +13,7 @@ export class ResourceError extends Error {
   constructor(message: string, public status = 403) { super(message); }
 }
 export async function resourceAccess(room?: string): Promise<ResourceAccess> {
+  if (isPrivateTrialSessionId(room)) throw new ResourceError('Classroom unavailable');
   if (room?.startsWith('vcs_')) {
     const session = await getVirtualClassroomSessionById(room);
     if (!session) throw new ResourceError('Classroom unavailable');

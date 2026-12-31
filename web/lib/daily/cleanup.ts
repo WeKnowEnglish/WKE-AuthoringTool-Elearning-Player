@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId, isPrivateTrialDailyRoom } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import { logDaily } from "@/lib/daily/log";
@@ -33,12 +34,14 @@ export async function cleanupExpiredDailyRooms(
       supabase
         .from("class_sessions")
         .select("id, daily_room_name")
+        .not("id", "like", "vcs\\_trial\\_%")
         .not("daily_room_name", "is", null)
         .lt("daily_room_expires_at", nowIso)
         .limit(cap),
       supabase
         .from("class_sessions")
         .select("id, daily_room_name")
+        .not("id", "like", "vcs\\_trial\\_%")
         .not("daily_room_name", "is", null)
         .eq("status", "ended")
         .limit(cap),
@@ -56,7 +59,7 @@ export async function cleanupExpiredDailyRooms(
     id: string;
     daily_room_name: string | null;
   }>) {
-    if (row.daily_room_name) byId.set(row.id, row.daily_room_name);
+    if (!isPrivateTrialSessionId(row.id) && row.daily_room_name && !isPrivateTrialDailyRoom(row.daily_room_name)) byId.set(row.id, row.daily_room_name);
   }
 
   let roomsCleared = 0;

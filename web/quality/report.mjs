@@ -65,8 +65,8 @@ if (fs.existsSync(baselinePath)) {
   regressions = compare(report, baseline, { changedPaths, requireCoverage: process.argv.includes("--require-coverage") });
   const currentFindings = new Map(report.findings.map(f=>[f.key,f.value]));
   improvements = baseline.findings.filter(f=>(currentFindings.get(f.key)||0)<f.value).map(f=>({key:f.key,before:f.value,after:currentFindings.get(f.key)||0}));
-  if (baseline.coverage?.areas && report.coverage?.areas) for (const [area,data] of Object.entries(baseline.coverage.areas)) for (const metric of ["statements","branches","functions","lines"]) {
-    const before=data[metric]?.pct, after=report.coverage.areas[area]?.[metric]?.pct;
+  if (baseline.coverage?.areas && report.coverage?.areas) for (const [area,data] of Object.entries({TOTAL:baseline.coverage.total,...baseline.coverage.areas})) for (const metric of ["statements","branches","functions","lines"]) {
+    const before=data[metric]?.pct, after=(area==="TOTAL" ? report.coverage.total : report.coverage.areas[area])?.[metric]?.pct;
     if (typeof before==="number" && typeof after==="number") coverageDeltas.push({area,metric,before,after,delta:Math.round((after-before)*100)/100});
   }
 }
@@ -82,6 +82,11 @@ else lines.push("| Not measured in this run | — | — | — | — |");
 if (report.coverage) {
   const evidence=report.coverage.evidence, tests=evidence?.tests;
   lines.push("", `Coverage status: ${report.coverage.incomplete ? "INCOMPLETE / not accepted by --require-coverage" : "complete; source digest verified"}. Test exit: ${evidence?.exitCode ?? "unavailable"}; duration: ${evidence?.seconds ?? "unavailable"}s.`, `Executed tests: ${tests?.numPassedTests ?? "unavailable"} passed, ${tests?.numFailedTests ?? "unavailable"} failed, ${tests?.numPendingTests ?? "unavailable"} pending/skipped; files: ${tests?.files ?? "unavailable"}; recorded retries: ${tests?.retries ?? "unavailable"}.`);
+}
+if (baselineAvailable) {
+  lines.push("", "## Baseline delta", "", `Severe regressions: ${regressions.length}. Improved diagnostic keys: ${improvements.length}. Full changes are in report.json.`, "", "| Kind | Scope | Before | After |", "|---|---|---:|---:|", ...regressions.slice(0,30).map(item=>`| ${item.kind} | ${(item.key || [item.area,item.path,item.metric].filter(Boolean).join(" / ") || "coverage").replaceAll("|"," / ")} | ${item.before ?? "n/a"} | ${item.after ?? "n/a"} |`));
+  const changedCoverage=coverageDeltas.filter(item=>item.delta!==0);
+  if (changedCoverage.length) lines.push("", "| Area | Metric | Percentage-point change |", "|---|---|---:|", ...changedCoverage.slice(0,40).map(item=>`| ${item.area} | ${item.metric} | ${item.delta>0?"+":""}${item.delta} |`));
 }
 lines.push("", `Coverage missing eligible files: ${report.coverage?.missingEligible.length ?? "not measured"}.`, "", "## Highest complexity functions", "", "| Path | Function | Complexity |", "|---|---|---:|", ...report.findings.filter(f => f.rule === "complexity").sort((a,b) => b.value-a.value).slice(0, 20).map(f => `| ${f.path}:${f.line} | ${f.symbol.replaceAll("|", " ")} | ${f.value} |`), "", "## Exclusions", "", ...policy.exclusions.map(e => `- ${e.pattern}: ${e.reason}`), "", "## Limits", "", ...policy.limitations.map(item => `- ${item}`), "", "Full path-level diagnostics and review candidates are in report.json. No source bodies, comments, credentials or environment values are included.", "");
 fs.mkdirSync(out, { recursive: true });

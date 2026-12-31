@@ -12,6 +12,7 @@ export default mergeConfig(base, defineConfig({
     coverage: {
       provider: "v8",
       all: true,
+      allowExternal: true,
       include: coverageInclude,
       exclude: coverageExclude,
       reporter: ["json-summary"],

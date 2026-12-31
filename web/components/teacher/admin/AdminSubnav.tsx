@@ -15,7 +15,8 @@ export function AdminSubnav({
     | "guardians"
     | "packages"
     | "diagnostics"
-    | "wke-library";
+    | "wke-library"
+    | "training-discussions";
 }) {
   const items = [
     { id: "hub" as const, href: "/teacher/admin", label: "Overview" },
@@ -37,6 +38,7 @@ export function AdminSubnav({
       href: "/teacher/admin/wke-library",
       label: "WKE Library",
     },
+    { id: "training-discussions" as const, href: "/teacher/admin/training-discussions", label: "Training discussions" },
     { id: "diagnostics" as const, href: "/teacher/admin/diagnostics", label: "Diagnostics" },
   ];
 

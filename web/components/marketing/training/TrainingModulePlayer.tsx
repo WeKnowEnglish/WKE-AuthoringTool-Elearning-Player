@@ -10,6 +10,7 @@ import {
   type ChoiceQuestion, type TrainingDraft,
 } from "@/lib/marketing/teacher-training-player";
 import { TEACHER_TRAINING_PATH } from "@/lib/marketing/teacher-training";
+import { TrainingDiscussion } from "./TrainingDiscussion";
 import { MODULE_ONE_OUTCOMES } from "@/lib/marketing/teacher-training-module-one";
 
 const UPDATE_EVENT = "wke-training-draft-update";
@@ -151,6 +152,7 @@ function StepContent({ draft, patch, onStep }: { draft: TrainingDraft; patch: (c
           <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-white p-4"><p className="text-xs font-semibold text-[#52727a]">Knowing English</p><p className="mt-2 text-lg font-bold">water</p><p className={`mt-2 ${textTone}`}>Recognize a word or recall a rule.</p></div><div className="rounded-xl bg-[#d9e9e4] p-4"><p className="text-xs font-semibold text-[#365e53]">Using English</p><p className="mt-2 text-lg font-bold">“I’d like some water, please.”</p><p className={`mt-2 ${textTone}`}>Communicate for a purpose and understand a response.</p></div></div>
         </div>
         <TextPrompt id="opening-reflection" title="What helped you move from recognizing a language to actually using it?" help="Think of your own experience. One or two sentences is enough. You will revisit this response at the end." value={draft.opening} onChange={opening => patch({ opening })} />
+        <TrainingDiscussion key="m01-learning-reflection" promptId="m01-learning-reflection" />
         <details className={card}><summary className="cursor-pointer font-bold text-[#216580]">What will I learn?</summary><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">{MODULE_ONE_OUTCOMES.map(outcome => <li key={outcome}>{outcome}</li>)}</ul></details>
       </div>;
     case 1:
@@ -166,6 +168,7 @@ function StepContent({ draft, patch, onStep }: { draft: TrainingDraft; patch: (c
       return <div className="space-y-4">
         <div className="rounded-2xl border border-[#d0e1d8] bg-[#e9f2ea] p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#416557]">Fictional classroom scenario</p><p className="mt-2 font-bold">A 10-year-old A1 learner · Daily routines</p><p className={`mt-1 ${textTone}`}>Target: “What time do you ___?” / “I ___ at ___.” Choose your next teaching move, then use its feedback to think about the next decision.</p></div>
         {SCENARIO.map((q, i) => (i === 0 || SCENARIO.slice(0, i).every((_, j) => draft.scenario[j] !== undefined)) && <Choice key={i} group={"scenario-" + i} question={q} value={draft.scenario[i]} onChange={answer => patch({ scenario: { ...draft.scenario, [i]: answer } })} />)}
+        <TrainingDiscussion key="m01-classroom-approach" promptId="m01-classroom-approach" />
         <details className={card}><summary className="cursor-pointer font-bold text-[#216580]">Worked example: My morning (10 minutes)</summary><ol className="mt-3 space-y-2 text-sm text-[#405a65]">{["0–2: Show three routine pictures and model each phrase.", "2–4: Match routines to times and rehearse with a sentence frame.", "4–8: Alternate asking and answering about hidden times.", "8–10: Use fresh choices for one independent question and one answer; give feedback."].map(s => <li key={s}>{s}</li>)}</ol><p className={`mt-3 ${textTone}`}>With weak audio, use typed questions or pictures, then revisit spoken practice. Allow thinking time or a choice if needed; for older beginners use an age-appropriate timetable.</p></details>
       </div>;
     case 3: return <PlanBuilder draft={draft} patch={patch} />;
@@ -174,6 +177,7 @@ function StepContent({ draft, patch, onStep }: { draft: TrainingDraft; patch: (c
         <p className={textTone}>Try independently first. Choose an answer to reveal feedback. Open responses have model examples, not automated grading.</p>
         {CHECK_QUESTIONS.map((q, i) => <Choice key={i} group={"check-" + i} question={q} value={draft.checkChoices[i]} onChange={answer => patch({ checkChoices: { ...draft.checkChoices, [i]: answer } })} />)}
         {OPEN_CHECKS.map(({ prompt, example }, i) => <div key={i} className={card}><TextPrompt id={"check-open-" + i} title={(i + 3) + ". " + prompt} value={draft.checkOpen[i] || ""} onChange={answer => patch({ checkOpen: { ...draft.checkOpen, [i]: answer } })} /><details className="mt-3 rounded-xl border border-[#c9d9d2] bg-white p-3"><summary className="cursor-pointer font-bold text-[#216580]">Compare with an example</summary><p className={`mt-2 ${textTone}`}>{example}</p></details></div>)}
+        <TrainingDiscussion key="m01-lesson-repair" promptId="m01-lesson-repair" />
       </div>;
     case 5: return <Review draft={draft} patch={patch} onStep={onStep} />;
     default: return null;

@@ -15,6 +15,7 @@ import {
 } from "@/lib/teacher-theme";
 
 type Props = {
+  allowCapture?: boolean;
   sessionId: string;
   userId: string;
   isHost: boolean;
@@ -67,6 +68,7 @@ export function DailyVideoDock({
   endSessionBusy = false,
   navigationBusy = false,
   onLeaveClassroom,
+  allowCapture = true,
 }: Props) {
   const isStage = layout === "stage";
   const onShareFocus = useClassroomShareFocus();
@@ -214,7 +216,7 @@ export function DailyVideoDock({
   };
 
   const toggleTranscription = async () => {
-    if (!isHost || transcriptBusy) return;
+    if (!allowCapture || !isHost || transcriptBusy) return;
     setTranscriptBusy(true);
     setHostNote(null);
     setHostNoteKind(null);
@@ -253,7 +255,7 @@ export function DailyVideoDock({
   };
 
   const toggleRecording = async () => {
-    if (!isHost || recordBusy) return;
+    if (!allowCapture || !isHost || recordBusy) return;
     setRecordBusy(true);
     setHostNote(null);
     setHostNoteKind(null);
@@ -331,7 +333,7 @@ export function DailyVideoDock({
 
   const controlButtons = (
     <div data-classroom-call-actions className="flex flex-wrap items-center justify-end gap-2">
-      {isHost && (joined || (customMedia && (recording || transcribing))) ? (
+      {allowCapture && isHost && (joined || (customMedia && (recording || transcribing))) ? (
         <>
           <button
             type="button"

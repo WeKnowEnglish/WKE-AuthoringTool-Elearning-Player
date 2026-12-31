@@ -16,12 +16,9 @@
   font-size:13px;
   color:#526c74
 }
-.top strong{
+.brand{
   font-size:21px;
   color:#234b63
-}
-.top strong span{
-  color:#729584
 }
 .hero{
   max-width:700px;
@@ -461,7 +458,7 @@
     height:24px;
     font-size:12px
   }
-  .sidebar>.small{
+  .sidebar>.small,.sidebar .subtle{
     display:none
   }
   .sidebar .mode{
@@ -525,4 +522,15 @@
   font-size:12px;
   color:#526b75;
   margin:8px 0
+}
+
+.utilities{display:grid;gap:8px}
+.roles{border:0;padding:0}
+.roles label{align-items:center;min-height:44px}
+@media(max-width:720px){
+  .utilities{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .utilities details{padding:8px 10px}
+  .utilities details[open]{grid-column:1/-1}
+  .brand{font-size:17px}
+  .sidebar .modeNote{margin-top:3px}
 }

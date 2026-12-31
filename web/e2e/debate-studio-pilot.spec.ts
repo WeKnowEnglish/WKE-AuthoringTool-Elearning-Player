@@ -9,6 +9,7 @@ test("primary solo: objective check, private draft recovery, contrasting idea an
   expect(response?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByRole("heading",{name:"The Library Basket"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Start lesson"}).first()).toBeEnabled();
   if(process.env.WKE_DEBATE_CAPTURE) await page.screenshot({path:testInfo.outputPath("debate-home.png"),fullPage:true,animations:"disabled"});
   await page.getByRole("button",{name:"Start lesson"}).first().click();
   await page.getByRole("radio",{name:"Two sets of six books"}).check();
@@ -16,7 +17,7 @@ test("primary solo: objective check, private draft recovery, contrasting idea an
   await expect(page.getByRole("button",{name:"Continue"})).toBeDisabled();
   await page.getByRole("radio",{name:"One set of six books"}).check();
   await expect(page.getByRole("status")).toContainText("Correct!");
-  if(process.env.WKE_DEBATE_CAPTURE) await page.screenshot({path:testInfo.outputPath("debate-primary.png"),fullPage:true,animations:"disabled"});
+  if(process.env.WKE_DEBATE_CAPTURE) { await page.evaluate(()=>window.scrollTo(0,0)); await page.screenshot({path:testInfo.outputPath("debate-primary.png"),fullPage:true,animations:"disabled"}); }
   await page.getByRole("button",{name:"Continue"}).click();
   await page.getByRole("radio",{name:/Funny storybooks/}).check();
   await page.getByRole("button",{name:"Continue"}).click();
@@ -56,9 +57,10 @@ test("secondary teacher-guided mode has honest cues, role cards, no horizontal o
   await expect(page.getByText("No live connection or partner chat",{exact:false})).toBeVisible();
   await page.getByRole("button",{name:"2. Secret Roles"}).click();
   await page.getByRole("radio",{name:/Mina/}).check();
+  await expect(page.getByText("You usually arrive 35 minutes before the first lesson",{exact:false})).toBeVisible();
   await page.getByRole("radio",{name:/Before school/}).check();
   await expect(page.getByText("Fictional examples, not survey data.",{exact:false})).toBeVisible();
-  if(process.env.WKE_DEBATE_CAPTURE) await page.screenshot({path:testInfo.outputPath("debate-secondary-mobile.png"),fullPage:true,animations:"disabled"});
+  if(process.env.WKE_DEBATE_CAPTURE) { await page.getByRole("heading",{name:"Secret Roles"}).scrollIntoViewIfNeeded(); await page.screenshot({path:testInfo.outputPath("debate-secondary-mobile.png"),animations:"disabled"}); }
   await page.getByRole("button",{name:"6. Final Verdict"}).click();
   await expect(page.getByLabel("One missing fact that would help us decide")).toBeVisible();
   await expect(page.getByRole("button",{name:"Finish practice"})).toBeDisabled();

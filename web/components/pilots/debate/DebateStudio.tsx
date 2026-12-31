@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, Headphones, MessageCircle, Mic, Pencil, Users, Volume2 } from "lucide-react";
 import { LESSONS, draftKey, parseDraft, objectiveFeedback, opposite, type DebateDraft, type DebateLesson, type LessonId, type Side } from "@/lib/debate/pilot";
+import { BrandLockup } from "@/components/landing/BrandMark";
 import styles from "./debate.module.css";
 
 const noSubscribe = () => () => {};
@@ -73,7 +74,7 @@ export function DebateStudio() {
   const secondary = useSyncExternalStore(subscribe,()=>read(draftKey("SB01")),()=>null);
   if (selected) return <LessonPlayer key={selected} lesson={LESSONS[selected]} leave={()=>setSelected(null)}/>;
   return <main className={styles.shell}>
-    <header className={styles.top}><strong>W<span>e</span>Know English</strong><span>Debate Studio · Pilot</span></header>
+    <header className={styles.top}><span className={styles.brand}><BrandLockup /></span><span>Debate Studio · Pilot</span></header>
     <section className={styles.hero}><div className={styles.kicker}>LOOK · THINK · SHARE · LISTEN · RESPOND</div><h1>Every idea starts with a question.</h1><p>Explore two dilemmas, explain your thinking and listen to a different point of view. There is no winning side.</p></section>
     <section className={styles.catalog} aria-label="Available lessons">{Object.values(LESSONS).map(l=>{
       const raw = l.id==="PB01" ? primary : secondary;
@@ -118,8 +119,7 @@ function LessonPlayer({lesson,leave}:{lesson: DebateLesson;leave:()=>void}) {
         <div className={styles.mode}><button aria-pressed={!teacher} onClick={()=>patch({mode:"solo"})}>Solo practice</button><button aria-pressed={teacher} onClick={()=>patch({mode:"teacher"})}><Users size={15}/> With teacher</button></div>
         <p className={styles.modeNote}>{teacher?"Your teacher leads the real discussion. No live connection or partner chat is built into this pilot.":"Work with fictional examples. No real partner is connected."}</p>
         <nav aria-label="Lesson activities" className={styles.steps}>{lesson.steps.map((name,i)=><button key={name} aria-label={`${i+1}. ${name}`} aria-current={step===i?"step":undefined} disabled={!teacher&&i>step} onClick={()=>move(i)}><span aria-hidden="true">{i+1}</span>{name}</button>)}</nav>
-        <details><summary>Learning goals</summary><ul>{lesson.outcomes.map(o=><li key={o}>{o}</li>)}</ul></details>
-        <p className={styles.storageNote}>No uploads. {storage?"Draft saved only in this browser.":"Browser storage unavailable. Keep this tab open; clear site data before leaving a shared device."}</p><button className={styles.ghost} onClick={()=>{if(window.confirm("Clear all practice for this lesson on this device?")){setStorage(clearDraft(key));setAudioMessage("");}}}>Clear practice</button>
+        <p className={styles.storageNote}>No uploads. {storage?"Draft saved only in this browser.":"Browser storage unavailable. Keep this tab open; clear site data before leaving a shared device."}</p><div className={styles.utilities}><details><summary>Learning goals</summary><ul>{lesson.outcomes.map(o=><li key={o}>{o}</li>)}</ul></details><button className={styles.ghost} onClick={()=>{if(window.confirm("Clear all practice for this lesson on this device?")){setStorage(clearDraft(key));setAudioMessage("");}}}>Clear practice</button></div>
       </aside>
       <section className={styles.stage}>
         {d.done ? <div className={styles.finish}><CheckCircle2 size={52}/><h2>{teacher?"Practice ended":"Thinking complete!"}</h2><p>Your decision may stay the same or change. What matters is how you explain it and listen to others.</p><div className={styles.summary}><div><strong>First choice</strong><p>{d.initial ? lesson.choices[d.initial].title:"Not recorded"}</p></div><div><strong>Final choice</strong><p>{d.final ? lesson.choices[d.final].title:"Not recorded"}</p></div></div><h3>Next time, try…</h3><p>{lesson.transfer}</p><details><summary>Reflect on your learning</summary><ul>{lesson.rubric.map(r=><li key={r}>{r}: independently / with help / not yet</li>)}</ul><p>No debate winner or automated opinion score.</p></details><button className={styles.action} onClick={()=>patch({done:false})}>Review final verdict</button><button className={styles.ghost} onClick={leave}>Back to lessons</button></div> : <>
@@ -132,7 +132,7 @@ function LessonPlayer({lesson,leave}:{lesson: DebateLesson;leave:()=>void}) {
           {feedback&&<p role="status" className={feedback.correct?styles.good:styles.tryAgain}>{feedback.correct?"Correct! ":"Try again. "}{feedback.explanation}</p>}</fieldset>
         </>}
         {step===1&&<>
-          {lesson.roles.length>0?<><p className={styles.lead}>Choose a fictional person. What might matter to them?</p><div className={styles.roles}>{lesson.roles.map((r,i)=><label key={r.name} data-chosen={d.role===i}><input type="radio" name="role" checked={d.role===i} onChange={()=>patch({role:i})}/><span><strong>{r.name}</strong><br/>{r.detail}</span></label>)}</div><p className={styles.small}>These are fictional examples, not survey data. A person may defend either choice.</p></>:<p className={styles.lead}>Which basket would you choose first? Place your marker on either choice.</p>}
+          {lesson.roles.length>0?<><p className={styles.lead}>Choose a fictional person. What might matter to them?</p><fieldset className={styles.roles}><legend className={styles.sr}>Choose a fictional role</legend>{lesson.roles.map((r,i)=><label key={r.name} data-chosen={d.role===i}><input type="radio" name="role" checked={d.role===i} onChange={()=>patch({role:i})}/><strong>{r.name}</strong></label>)}</fieldset><div className={styles.case} aria-live="polite">{d.role!==null?<><strong>{lesson.roles[d.role].name}’s perspective</strong><p>{lesson.roles[d.role].detail}</p></>:<p>Select a name to read their perspective. Explore the cards before choosing.</p>}</div><p className={styles.small}>These are fictional examples, not survey data. A person may defend either choice.</p></>:<p className={styles.lead}>Which basket would you choose first? Place your marker on either choice.</p>}
           <ChoiceCards lesson={lesson} value={d.initial} change={s=>patch({initial:s})}/><p className={styles.small}>Both positions are valid. Give your own reason next.</p>
         </>}
         {step===2&&<>

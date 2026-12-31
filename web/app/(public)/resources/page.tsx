@@ -21,6 +21,7 @@ export default function ResourcesPage() {
       <Link href="/easy-readers/the-new-student" className="inline-flex min-h-11 items-center hover:underline">The New Student</Link>
       <Link href="/easy-readers/where-is-milo" className="inline-flex min-h-11 items-center hover:underline">Where Is Milo?</Link>
       <Link href="/articles" className="inline-flex min-h-11 items-center hover:underline">Teaching articles</Link>
+      <Link href="/world-explorer" className="inline-flex min-h-11 items-center hover:underline">World Explorer: interactive globe</Link>
       <Link href="/teacher-training" className="inline-flex min-h-11 items-center hover:underline">Teacher training</Link>
     </nav>}>
       <LessonPlanDownloadGate sourcePage="/resources" catalog="mini-series" />

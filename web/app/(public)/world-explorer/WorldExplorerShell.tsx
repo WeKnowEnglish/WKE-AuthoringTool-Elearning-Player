@@ -16,16 +16,17 @@ export function WorldExplorerShell({ title, countryId, summary, children }: {
       </nav>
     </header>
     <main>
-      <header className="mx-auto max-w-6xl px-5 py-5 sm:py-7">
-        <p className="text-xs font-extrabold uppercase tracking-widest text-[#226784]">World Explorer · Geography in English</p>
-        <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#526876] sm:text-base">{summary}</p>
-      </header>
+      <h1 className="sr-only">{title}</h1>
       <section aria-label="Interactive exploration" className="mx-auto max-w-[1600px] border-y border-[#dcded8] bg-[#e6ebe5]">
         <iframe title={countryId ? title + " interactive guide" : "Interactive Earth globe and country lessons"}
-          src={src} loading="lazy" className="block h-[min(86dvh,860px)] min-h-[620px] w-full border-0" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" />
+          src={src} loading="lazy" className="block h-[calc(100dvh-3.5rem)] min-h-[620px] w-full border-0" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" />
       </section>
       <section className="mx-auto max-w-6xl px-5 py-7">
+        <div className="mb-7 max-w-3xl">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-[#226784]">World Explorer · Geography in English</p>
+          <h2 className="mt-1 font-serif text-2xl font-bold">{title}</h2>
+          <p className="mt-2 text-base leading-relaxed text-[#526876]">{summary}</p>
+        </div>
         {children}
         <h2 className="mb-3 font-serif text-2xl font-bold">Choose a country</h2>
         <p className="mb-4 text-sm text-[#526876]">All 20 featured countries have interactive chapters and three reading levels. Browse directly without using the globe.</p>

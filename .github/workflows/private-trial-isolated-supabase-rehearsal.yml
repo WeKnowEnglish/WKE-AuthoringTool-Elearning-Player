@@ -1,0 +1,138 @@
+name: Private trial isolated Supabase rehearsal
+on:
+  push:
+    branches: [review/trial-supabase-rehearsal-20261231]
+  pull_request:
+    branches: [review/trial-generation-privacy-20261231]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    if: github.ref == 'refs/heads/review/trial-supabase-rehearsal-20261231' || github.head_ref == 'review/trial-supabase-rehearsal-20261231'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_LOCAL_LISTEN_ADDRESS: '127.0.0.1'
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download verified public CLI and prepare synthetic local project
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wke-private-trial-rehearsal"
+          mkdir -p "$d/project/supabase/migrations" "$d/home" "$d/tmp" "$d/supabase-home"
+          cd "$d"
+          curl -fLsS --max-time 120 https://github.com/supabase/cli/releases/download/v3.8.0/supabase_3.8.0_linux_amd64.tar.gz -o cli.tar.gz
+          echo '2400039a779e802bd6b347e153162b6bc22e9961d160e3fabe14d032a9dffc96  cli.tar.gz' | sha256sum -c -
+          tar xzf cli.tar.gz
+          ./supabase --version
+          for f in "$GITHUB_WORKSPACE"/web/supabase/migrations/*.sql; do
+            if [[ "$(basename "$f")" != "20261231230000_private_native_trials.sql" ]]; then
+              cp "$f" project/supabase/migrations/
+            fi
+          done
+          cat > project/supabase/config.toml <<'EOF'
+          project_id = "wke-trial-synthetic-rehearsal"
+          [local]
+          listen_address = "127.0.0.1"
+          [api]
+          enabled = true
+          [db]
+          major_version = 17
+          health_timeout = "2m"
+          [db.seed]
+          enabled = false
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          [storage]
+          enabled = true
+          [realtime]
+          enabled = true
+          EOF
+          printf 'Baseline migration files: '; find project/supabase/migrations -name '*.sql' | wc -l
+      - name: Start local baseline and validate all connection endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wke-private-trial-rehearsal"
+          export HOME="$d/home" SUPABASE_HOME="$d/supabase-home" TMPDIR="$d/tmp"
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL SUPABASE_DB_PASSWORD NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_ANON_KEY
+          cd "$d/project"
+          "$d/supabase" stack start --runtime native --preparation on-demand --exclude studio,analytics,functions,pooler --output-format json > "$d/status.json"
+          chmod 600 "$d/status.json"
+          python - <<'PY'
+          import json,os,urllib.parse
+          d=os.environ['RUNNER_TEMP']+'/wke-private-trial-rehearsal'
+          p=json.load(open(d+'/status.json'))
+          assert p['runtime']=='native'
+          for name in ('API_URL','DB_URL'):
+              u=urllib.parse.urlsplit(p['env'][name])
+              assert u.hostname in ('localhost','127.0.0.1','::1'), 'nonlocal endpoint: '+name
+          print('Verified native loopback-only API and database')
+          PY
+      - name: Apply only proposed migration to local baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wke-private-trial-rehearsal"
+          export HOME="$d/home" SUPABASE_HOME="$d/supabase-home" TMPDIR="$d/tmp"
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL SUPABASE_DB_PASSWORD
+          cd "$d/project"
+          cp "$GITHUB_WORKSPACE/web/supabase/migrations/20261231230000_private_native_trials.sql" supabase/migrations/
+          "$d/supabase" migration up --local
+      - name: Rehearse actual local Auth and PostgREST access with synthetic fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wke-private-trial-rehearsal"
+          python - <<'PY'
+          import json,os,urllib.request,urllib.error,urllib.parse,uuid,secrets
+          d=os.environ['RUNNER_TEMP']+'/wke-private-trial-rehearsal'
+          e=json.load(open(d+'/status.json'))['env']
+          base=e['API_URL'].rstrip('/')
+          assert urllib.parse.urlsplit(base).hostname in ('127.0.0.1','localhost','::1')
+          service=e['SERVICE_ROLE_KEY']; anon=e['ANON_KEY']
+          email='qa-trial-admin-'+uuid.uuid4().hex+'@example.test'; password=secrets.token_urlsafe(32)
+          def call(path,key,token=None,method='GET',body=None):
+              request=urllib.request.Request(base+path,method=method,headers={'apikey':key,'Authorization':'Bearer '+(token or key),'Content-Type':'application/json'},data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(request,timeout=75) as r:
+                      raw=r.read(); return r.status,json.loads(raw) if raw else None
+              except urllib.error.HTTPError as ex:
+                  return ex.code,None
+          status,admin=call('/auth/v1/admin/users',service,method='POST',body={'email':email,'password':password,'email_confirm':True,'app_metadata':{'role':'admin'}})
+          assert status in (200,201) and admin and admin['id'], 'local Auth admin fixture creation failed'
+          status,session=call('/auth/v1/token?grant_type=password',anon,method='POST',body={'email':email,'password':password})
+          assert status==200 and session['access_token'], 'local verified account login failed'
+          token=session['access_token']; sid='vcs_trial_'+uuid.uuid4().hex
+          args={'p_session':sid,'p_host':admin['id'],'p_request':str(uuid.uuid4()),'p_hash':'synthetic-invite','p_minutes':30,'p_qa':True,'p_snapshot':{}}
+          # Baseline rehearsal only. Later revised branch must use environment-qualified RPC signatures.
+          status,created=call('/rest/v1/rpc/create_native_trial',service,method='POST',body=args)
+          assert status==200 and created==sid, 'local service-role trial create failed'
+          for key,jwt,label in [(anon,None,'anon'),(anon,token,'authenticated')]:
+              for table in ('native_trials','native_trial_leases','native_trial_events','classroom_resources'):
+                  status,data=call('/rest/v1/'+table+'?select=*',key,jwt)
+                  assert status in (401,403), label+' unexpectedly allowed direct '+table
+              status,data=call('/rest/v1/rpc/admit_native_trial',key,jwt,method='POST',body={'p_session':sid,'p_invite':'synthetic-invite','p_credential':'synthetic-browser','p_id':str(uuid.uuid4()),'p_email':'trial@example.test'})
+              assert status in (401,403), label+' unexpectedly allowed admission RPC'
+          print('PASS actual local Auth + direct browser table/RPC denial')
+          status,rows=call('/rest/v1/class_sessions?select=id&id=eq.'+sid,anon,token)
+          # Draft #82 may expose this row; do not promote it if the guard test fails.
+          assert status in (401,403) or (status==200 and not rows), 'FAIL: old normal authenticated session API exposes private trial row'
+          print('PASS direct authenticated class-session RLS exclusion')
+          PY
+      - name: Stop only the disposable isolated stack
+        if: always()
+        shell: bash
+        run: |
+          d="$RUNNER_TEMP/wke-private-trial-rehearsal"
+          if [[ -x "$d/supabase" && -d "$d/project" ]]; then
+            export HOME="$d/home" SUPABASE_HOME="$d/supabase-home" TMPDIR="$d/tmp"
+            cd "$d/project"
+            "$d/supabase" stack stop || true
+          fi

@@ -6,7 +6,7 @@ Approved preview source: `6918b5cc4333f2028655e63439e326097a515403`. Branch: `qu
 
 ## Test and release evidence
 
-Initial clean-checkout CI head: `ab9060f98895389b1dfe359ee33e3eb2f220f1cc`; GitHub PR checkout: `9d608b57831b1630015bcd894b6832589d6aef1f`. [Existing release workflow run](https://github.com/WeKnowEnglish/WKE-AuthoringTool-Elearning-Player/actions/runs/53039245834) passed every required step. Its log span was 876.391 seconds (14m36s), on Windows / Node 24.24.0 / npm 11.21.3. Final-commit CI evidence is recorded in `validation.json` when available.
+Initial clean-checkout CI head: `ab9060f98895389b1dfe359ee33e3eb2f220f1cc`; GitHub PR checkout: `9d608b57831b1630015bcd894b6832589d6aef1f`. [Existing release workflow run](https://github.com/WeKnowEnglish/WKE-AuthoringTool-Elearning-Player/actions/runs/53039245834) passed every required step. Its log span was 876.391 seconds (14m36s), on Windows / Node 24.24.0 / npm 11.21.3. Sanitized local validation and final-head CI measurements are returned in ignored `web/.quality-artifacts/validation.json` and `ci-final.json`; use the PR checks for the current head. These run artifacts are deliberately not committed.
 
 | Check | Measured result |
 |---|---|
@@ -66,7 +66,7 @@ Counts are diagnostic keys, not a combined quality score; repeated occurrences c
 
 ## Runtime and policy
 
-The [initial report-only CI job](https://github.com/WeKnowEnglish/WKE-AuthoringTool-Elearning-Player/actions/runs/53039245822) had a 107.116s log span, including a 52s clean install. Its 21 then-current self-tests passed in 2.645s; the two source scans measured 9.06s / 8.88s. Its optional baseline check correctly failed because the initial WIP had no baseline yet. This is not a passing baseline check. The final job, with 25 tests and immutable Node 24 action pins, is measured separately in `validation.json`.
+The [initial report-only CI job](https://github.com/WeKnowEnglish/WKE-AuthoringTool-Elearning-Player/actions/runs/53039245822) had a 107.116s log span, including a 52s clean install. Its 21 then-current self-tests passed in 2.645s; the two source scans measured 9.06s / 8.88s. Its optional baseline check correctly failed because the initial WIP had no baseline yet. This is not a passing baseline check. The final job, with 25 tests and immutable Node 24 action pins, is measured separately in the returned ignored run artifacts.
 
 The clean local static scan measured 29.08s; a later warm scan measured 12.33s. Concurrent heavy runs took longer (48.5–76.58s), so those are not standalone performance promises. Full coverage runs on demand/nightly; PRs use the fast source report/check. No paid service was added. Runner time is measured; monetary billing and hosted acceptance cost were not estimated.
 

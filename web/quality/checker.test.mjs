@@ -124,7 +124,8 @@ test("export uses through alias and re-export are consumers; candidates never bl
 });
 test("measured V8 branch regression in disposable source is denied", {timeout:180000}, ()=>{
   const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-  const fixtureParent=path.join(web,".quality-artifacts/fixtures");
+  // Keep synthetic TS/config files outside the web lint/typecheck roots.
+  const fixtureParent=path.resolve(web,"../.local-checks/quality-fixtures");
   fs.mkdirSync(fixtureParent,{recursive:true});
   const fixture=fs.mkdtempSync(path.join(fixtureParent,"coverage-"));
   fs.writeFileSync(path.join(fixture,"sample.ts"),"export function classify(n:number) { if(n>0) return 'positive'; return 'other'; }\n");

@@ -1,8 +1,8 @@
 ﻿import type { Metadata } from "next";
 import { canonicalUrl } from "@/lib/seo/canonical";
-import { robotsIndexFollow } from "@/lib/seo/robots-policy";
+import { isNonIndexableAppPath, robotsIndexFollow } from "@/lib/seo/robots-policy";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
-import { findSocialCard } from "@/lib/seo/social-cards";
+import { DEFAULT_SOCIAL_CARD, findSocialCard } from "@/lib/seo/social-cards";
 
 type BuildPublicMetadataInput = {
   /** Page title segment; root layout template appends `| We Know English`. */
@@ -34,7 +34,10 @@ export function buildPublicMetadata({
   const socialTitle =
     openGraphTitle ?? (absoluteTitle ? title : `${title} | ${SITE_NAME}`);
 
-  const card = findSocialCard(pathname);
+  // Public marketing pages get a neutral brand fallback; app/noindex pages do not.
+  const indexable = !isNonIndexableAppPath(pathname) &&
+    (typeof robots === "string" ? !/(?:^|[\s,])noindex(?:$|[\s,])/i.test(robots) : robots?.index !== false);
+  const card = findSocialCard(pathname) ?? (indexable ? DEFAULT_SOCIAL_CARD : undefined);
   // Explicit article artwork still wins; configured cards are site-owned assets.
   const image = openGraphImage
     ? { url: openGraphImage.startsWith("http") ? openGraphImage : `${SITE_URL}${openGraphImage}` }
@@ -59,7 +62,7 @@ export function buildPublicMetadata({
       card: "summary_large_image",
       title: socialTitle,
       description,
-      ...(card && image && !openGraphImage ? { images: [{ url: image.url, alt: card.alt }] } : {}),
+      ...(image ? { images: [{ url: image.url, ...("alt" in image ? { alt: image.alt } : {}) }] } : {}),
     },
     robots,
   };

@@ -1,3 +1,4 @@
+import { isPrivateTrialSessionId } from "@/lib/trial-classroom/legacy-guard";
 import "server-only";
 
 import type {
@@ -138,6 +139,7 @@ export function createInitialClassroomRuntimeSnapshot(input: {
 export async function seedClassroomRuntimeSnapshot(
   snapshot: ClassroomRuntimeSnapshot,
 ): Promise<{ ok: true; snapshot: ClassroomRuntimeSnapshot } | { ok: false; error: string }> {
+  if (isPrivateTrialSessionId(snapshot.sessionId)) return {ok:false,error:"Private trial unavailable."};
   const supabase = createServiceRoleSupabase();
   if (!supabase) return { ok: false, error: "Service-role Supabase is not configured." };
 
@@ -168,6 +170,7 @@ export async function seedClassroomRuntimeSnapshot(
 export async function getClassroomRuntimeSnapshot(
   sessionId: string,
 ): Promise<ClassroomRuntimeSnapshot | null> {
+  if (isPrivateTrialSessionId(sessionId)) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase
@@ -297,6 +300,7 @@ async function advanceClassroomRuntimeSnapshot(input: {
   snapshot: ClassroomRuntimeSnapshot;
   actorUserId: string;
 }): Promise<ClassroomRuntimeSnapshot | null> {
+  if (isPrivateTrialSessionId(input.snapshot.sessionId)) return null;
   const supabase = createServiceRoleSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase

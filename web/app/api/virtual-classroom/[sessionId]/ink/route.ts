@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { usesUnifiedClassroom } from "@/lib/virtual-classroom/room-policy";
@@ -38,6 +39,8 @@ export async function GET(_request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
+  const {sessionId}=await context.params;
+  if(sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(request))return reply({error:"Invalid origin"},403);
   const command = inkCommand.safeParse(await request.json().catch(() => null));
   if (!command.success) return reply({ error: "Invalid drawing command." }, 400);
   const access = await getAccess(context);

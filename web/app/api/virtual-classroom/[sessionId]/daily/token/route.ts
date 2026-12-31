@@ -1,3 +1,4 @@
+import { sameOriginTrialRequest } from "@/lib/trial-classroom/policy";
 import { NextResponse } from "next/server";
 import { authorizeDailyMeetingToken } from "@/lib/daily/authorize-token";
 import { computeMeetingTokenExpUnix } from "@/lib/daily/join-window";
@@ -18,6 +19,11 @@ type RouteContext = { params: Promise<{ sessionId: string }> };
 export async function POST(request: Request, context: RouteContext) {
   return withCollabServerTiming("vc.daily_token", async (timer) => {
   const { sessionId } = await context.params;
+  if (sessionId.startsWith("vcs_trial_") && !sameOriginTrialRequest(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  if (sessionId.startsWith("vcs_trial_")) {
+    const { trialMediaToken } = await import("@/lib/trial-classroom/media");
+    return trialMediaToken(request,sessionId).catch(()=>NextResponse.json({error:"Trial video is temporarily unavailable. Please retry.",code:"daily_api_error"},{status:503}));
+  }
   timer.setContext({ activity: "classroom", sessionId });
   if (!isDailyEnabled()) {
     return NextResponse.json(

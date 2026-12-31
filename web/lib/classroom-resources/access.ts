@@ -7,7 +7,7 @@ import { authorizeVirtualClassroomRuntimeReader } from '@/lib/virtual-classroom/
 import { VC_HOST_COOKIE, VC_MEMBER_COOKIE } from '@/lib/virtual-classroom/session-cookie';
 import type { BetaLiveSession } from '@/lib/beta-live/types';
 
-export type ResourceAccess = { teacherId: string; host: boolean };
+export type ResourceAccess = { teacherId: string; host: boolean; trialSessionId?: string; actorId?: string };
 export class ResourceError extends Error {
   constructor(message: string, public status = 403) { super(message); }
 }
@@ -19,7 +19,7 @@ export async function resourceAccess(room?: string): Promise<ResourceAccess> {
     const reader = await authorizeVirtualClassroomRuntimeReader({ session,
       hostCookie: jar.get(VC_HOST_COOKIE)?.value, memberCookie: jar.get(VC_MEMBER_COOKIE)?.value });
     if (!reader || !session.createdBy) throw new ResourceError('Classroom admission required');
-    return { teacherId: session.createdBy, host: reader.role === 'host' };
+    return { teacherId: session.createdBy, host: reader.role === 'host', ...(session.trialNative ? {trialSessionId:session.id,actorId:reader.userId!} : {}) };
   }
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();

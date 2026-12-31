@@ -29,6 +29,8 @@ export default async function ParentSecureLayout(props: { children: React.ReactN
     getParentAccountSettings().catch(() => null),
   ]);
 
+  const { observeTrialConversion } = await import("@/lib/trial-classroom/conversion");
+  await observeTrialConversion(user,students.length).catch(()=>undefined);
   const cookieStore = await cookies();
   const cookieLocale = readParentLangCookie(cookieStore.get(PARENT_LANG_COOKIE)?.value);
   const locale = settings?.preferredLanguage

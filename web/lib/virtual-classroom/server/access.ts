@@ -37,6 +37,12 @@ export async function requireVirtualClassroomTeacher(): Promise<{
 export async function requireVirtualClassroomSessionHost(
   session: VirtualClassroomSessionRecord,
 ): Promise<{ userId: string; displayName: string }> {
+  if (session.trialNative) {
+    const { requireTrialHost } = await import("@/lib/trial-classroom/server");
+    const host = await requireTrialHost();
+    if (host.userId !== session.createdBy) throw new Error("Trial host access required");
+    return host;
+  }
   if (session.classId) {
     return requireWhiteboardTeacher(session.classId, { allowArchived: false });
   }

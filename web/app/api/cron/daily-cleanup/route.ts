@@ -65,6 +65,8 @@ export async function POST(request: Request) {
     // empty body is fine
   }
 
+  const {maintainNativeTrials}=await import("@/lib/trial-classroom/maintenance");
+  await maintainNativeTrials();
   const result = await runDailyMaintenanceCleanup({
     roomLimit,
     webhookRetentionDays,

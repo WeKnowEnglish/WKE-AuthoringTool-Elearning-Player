@@ -345,6 +345,9 @@
   overflow-wrap:anywhere;
 }
 .engine :global([data-free-memory-card="shown"]) { background:#fff8e9 !important; border-color:#c8a984 !important; color:var(--ink); }
+.engine :global([data-free-memory-art]) { display:flex; align-items:center; flex-direction:column; gap:5px; }
+.engine :global([data-free-memory-art] img) { width:100%; height:clamp(78px,12vw,124px); object-fit:contain; border-radius:6px; }
+.engine :global([data-free-memory-art] span) { font-size:clamp(12px,2vw,15px); line-height:1.25; font-weight:700; }
 .engine :global([data-free-memory-card="matched"]) { background:#dcead6 !important; border:2px solid #6b935f !important; color:#244b2a; opacity:1; box-shadow:none; }
 
 .engine :global([data-free-quiz-choices]) { max-width:780px; margin:0 auto; gap:10px; }
@@ -405,7 +408,8 @@
 .gameCard[data-tone="blue"] .gameCardHeader { background:#dbe8ec; }
 .gameCard[data-tone="gold"] .gameCardHeader { background:#f2dfb8; }
 .gameCard[data-tone="lavender"] .gameCardHeader { background:#e8e1ec; }
-.gameIcon { width:36px; height:36px; flex:none; stroke-width:1.8; }
+.gameCover { width:88px; height:88px; flex:none; object-fit:cover; border-radius:9px; border:3px solid #fff9ee; box-shadow:0 2px 4px #76563730; }
+.gameCardHeader > div { min-width:0; overflow-wrap:anywhere; }
 .gameFormat { font-size:11px; text-transform:uppercase; letter-spacing:.05em; font-weight:800; }
 .gameCardHeader h3 { font:700 clamp(21px,2.6vw,27px)/1.15 Georgia,"Times New Roman",serif; margin:4px 0 0; }
 .gameCardBody { padding:14px; display:flex; flex-direction:column; gap:9px; flex:1; min-width:0; }
@@ -455,6 +459,9 @@
   .engine :global([aria-label="Memory cards"]) { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px; }
   .engine :global([data-free-memory-card]) { min-height:102px; padding:8px; }
   .catalog { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .gameCover { width:76px; height:76px; }
+  .gameCardHeader { padding:11px; gap:10px; }
+  .engine :global([data-free-memory-art] img) { height:82px; }
   .teacher,.teacherHome { padding:8px 11px; margin-top:16px; }
   .complete { padding:26px 6px; }
 }

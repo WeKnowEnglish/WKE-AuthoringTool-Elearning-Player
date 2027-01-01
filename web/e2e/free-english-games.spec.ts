@@ -68,6 +68,7 @@ test("memory game can be completed and restarted", async ({page}) => {
   await page.goto("/free-english-games");
   await page.getByRole("button",{name:"Play Animal memory"}).click();
   await expect(page.getByRole("button",{name:"Hidden memory card"})).toHaveCount(8);
+  await expect(page.locator('[data-free-memory-art] img')).toHaveCount(0);
   // Discover paired cards by their visible labels; never inspect or inject app state.
   // The core player keeps its card order deterministic. Reveal one at a time by position,
   // match using the actual text on screen and let the timers settle between attempts.
@@ -78,6 +79,7 @@ test("memory game can be completed and restarted", async ({page}) => {
   const key = async (i:number) => (await tiles.nth(i).innerText()).trim();
   const known=new Map<string,number>();
   const matched=new Set<number>();
+  let mismatches = 0;
   for(let attempt=0;attempt<48&&matched.size<8;attempt++){
     const first=Array.from({length:8},(_,i)=>i).find(i=>!matched.has(i)&&![...known.values()].includes(i)) ?? Array.from({length:8},(_,i)=>i).find(i=>!matched.has(i))!;
     await tiles.nth(first).click(); const label=await key(first); known.set(label,first);
@@ -87,13 +89,30 @@ test("memory game can be completed and restarted", async ({page}) => {
     if(other===target){matched.add(first);matched.add(second);}
     await expect(tiles.nth(first)).toHaveAttribute("aria-label", other===target?label:"Hidden memory card");
     if(other===target) await expect(tiles.nth(first)).toBeDisabled();
-    else await expect(tiles.nth(first)).toBeEnabled();
+    else {
+      mismatches++;
+      await expect(tiles.nth(first)).toBeEnabled();
+    }
   }
   expect(matched.size).toBe(8);
+  expect(mismatches).toBeGreaterThan(0);
+  // The visible clue, not the hidden answer or a duplicate image name, remains
+  // the accessible card label. Picture cards load only after being revealed.
+  for (const [animal, clue] of Object.entries(pairs)) {
+    const matchedCard = board.getByRole("button", { name: clue, exact: true });
+    const picture = matchedCard.locator('img');
+    await expect(picture).toHaveAttribute("src", "/free-notebook-art/animals/" + animal + ".webp");
+    await expect(picture).toHaveAttribute("alt", "");
+    await expect.poll(()=>picture.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
+  }
+  await page.getByText("Teacher tips",{exact:true}).click();
+  await expect(page.getByText("After matching a pair, ask: What can this animal do?")).toBeVisible();
+  if (process.env.WKE_NOTEBOOK_CAPTURE) await page.screenshot({path:test.info().outputPath("notebook-memory-illustrated.png"),fullPage:true,animations:"disabled"});
   await page.getByRole("button",{name:"Finish",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Great work!"})).toBeVisible();
   await page.getByRole("button",{name:"Play again"}).click();
   await expect(page.getByRole("button",{name:"Hidden memory card"})).toHaveCount(8);
+  await expect(page.locator("[data-free-memory-art] img")).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -118,6 +137,16 @@ for (const width of [320,390,768,1440]) {
       expect(await page.locator("input[type=email],input[type=file]").count()).toBe(0);
     };
     await expect(page.getByRole("button",{name:"Play Build your day"})).toBeEnabled();
+    const covers=page.locator("[data-free-cover]");
+    await expect(covers).toHaveCount(4);
+    for(const [i,id] of ["animal-memory","bakery-spelling","routine-sentences","bakery-quiz"].entries()){
+      const cover=covers.nth(i);
+      await cover.scrollIntoViewIfNeeded();
+      await expect(cover).toHaveAttribute("src","/free-notebook-art/covers/"+id+".webp");
+      await expect(cover).toHaveAttribute("alt","");
+      await expect.poll(()=>cover.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+    }
+    await page.evaluate(()=>window.scrollTo(0,0));
     if(process.env.WKE_NOTEBOOK_CAPTURE) await page.screenshot({path:testInfo.outputPath("notebook-catalog.png"),fullPage:true,animations:"disabled"});
     await fits();
 
@@ -141,6 +170,14 @@ for (const width of [320,390,768,1440]) {
     if(process.env.WKE_NOTEBOOK_CAPTURE && width===1440) await page.screenshot({path:testInfo.outputPath("notebook-sentence-feedback.png"),fullPage:true,animations:"disabled"});
     await page.getByRole("button",{name:"Next",exact:true}).press("Enter");
     await expect(page.getByText("2 of 3", {exact:true})).toBeVisible();
+    await expect(picture).toHaveAttribute("src", /walk-to-school\.webp/);
+    await expect.poll(()=>picture.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
+    await fits();
+    for(const word of ["She","walks","to","school."]) await page.getByRole("button",{name:word,exact:true}).press("Enter");
+    await page.getByRole("button",{name:"Check",exact:true}).press("Enter");
+    await page.getByRole("button",{name:"Next",exact:true}).click();
+    await expect(picture).toHaveAttribute("src", /eat-dinner\.webp/);
+    await expect.poll(()=>picture.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
     await fits();
     await page.getByRole("button",{name:"All games",exact:true}).press("Enter");
 

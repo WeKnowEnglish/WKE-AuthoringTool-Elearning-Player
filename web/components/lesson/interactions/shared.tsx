@@ -195,6 +195,8 @@ export type NavProps = {
 
 type LessonChromeContextValue = {
   controlsPlacement?: InteractionControlsPlacement;
+  /** Opt-in visual treatment for the account-free player only. */
+  appearance?: "notebook";
 };
 
 const LessonChromeContext = createContext<LessonChromeContextValue>({});
@@ -202,13 +204,15 @@ const LessonChromeContext = createContext<LessonChromeContextValue>({});
 /** Lets immersive embeds (e.g. LTC preview) keep Next inside the player, not the page. */
 export function LessonChromeProvider({
   controlsPlacement,
+  appearance,
   children,
 }: {
   controlsPlacement?: InteractionControlsPlacement;
+  appearance?: "notebook";
   children: ReactNode;
 }) {
   return (
-    <LessonChromeContext.Provider value={{ controlsPlacement }}>
+    <LessonChromeContext.Provider value={{ controlsPlacement, appearance }}>
       {children}
     </LessonChromeContext.Provider>
   );

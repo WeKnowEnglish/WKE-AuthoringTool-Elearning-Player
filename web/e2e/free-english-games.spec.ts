@@ -96,3 +96,108 @@ test("memory game can be completed and restarted", async ({page}) => {
   await expect(page.getByRole("button",{name:"Hidden memory card"})).toHaveCount(8);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+for (const width of [320,390,768,1440]) {
+  test(`notebook stays responsive across all four real engines at ${width}px`, async ({page, context, baseURL}, testInfo) => {
+    const origin=new URL(baseURL!).origin;
+    await page.setViewportSize({width,height:900});
+    const prohibited:string[]=[];
+    page.on("request", request => {
+      const u=new URL(request.url());
+      if (/\/api\/(?:traffic|diagnostics|leads|auth)|google-analytics\.com|googletagmanager\.com|supabase\.co/.test(u.href) || u.origin !== origin && /^https?:$/.test(u.protocol)) prohibited.push(u.href);
+    });
+    await page.addInitScript(()=>{
+      // Playable public games must not ask for microphone/camera access.
+      let mediaRequests=0;
+      if(navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:async()=>{mediaRequests++;throw new Error("Public practice must not request capture");}});
+      Object.defineProperty(window,"__freePlayCaptureRequests",{get:()=>mediaRequests});
+    });
+    await page.goto("/free-english-games?utm_source=notebook-qa");
+    const fits=async()=>{
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await page.locator("input[type=email],input[type=file]").count()).toBe(0);
+    };
+    await expect(page.getByRole("button",{name:"Play Build your day"})).toBeEnabled();
+    if(process.env.WKE_NOTEBOOK_CAPTURE) await page.screenshot({path:testInfo.outputPath("notebook-catalog.png"),fullPage:true,animations:"disabled"});
+    await fits();
+
+    await page.getByRole("button",{name:"Play Build your day"}).press("Enter");
+    await expect(page.getByRole("heading",{name:"Build your day",exact:true})).toBeFocused();
+    await expect(page.getByText("Put the words in order.")).toBeVisible();
+    await expect(page.getByRole("button",{name:"Check",exact:true})).toBeDisabled();
+    const picture=page.locator("[data-free-drag-image] img");
+    await expect(picture).toBeVisible();
+    await expect.poll(()=>picture.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
+    for(const word of ["I","brush"]) await page.getByRole("button",{name:word,exact:true}).press("Enter");
+    await expect(page.getByRole("button",{name:"Check",exact:true})).toBeDisabled();
+    if(process.env.WKE_NOTEBOOK_CAPTURE) {await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:testInfo.outputPath("notebook-sentence.png"),fullPage:true,animations:"disabled"});}
+    await fits();
+    await page.getByRole("button",{name:"Remove word 2: brush",exact:true}).press("Enter");
+    await page.getByRole("button",{name:"brush",exact:true}).press("Enter");
+    for(const word of ["my","teeth."]) await page.getByRole("button",{name:word,exact:true}).press("Enter");
+    await page.getByRole("button",{name:"Check",exact:true}).press("Enter");
+    await expect(page.getByRole("status").filter({hasText:"Well done!"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Next",exact:true})).toBeFocused();
+    if(process.env.WKE_NOTEBOOK_CAPTURE && width===1440) await page.screenshot({path:testInfo.outputPath("notebook-sentence-feedback.png"),fullPage:true,animations:"disabled"});
+    await page.getByRole("button",{name:"Next",exact:true}).press("Enter");
+    await expect(page.getByText("2 of 3", {exact:true})).toBeVisible();
+    await fits();
+    await page.getByRole("button",{name:"All games",exact:true}).press("Enter");
+
+    await page.getByRole("button",{name:"Play Bakery spelling"}).press("Enter");
+    await expect(page.getByRole("button",{name:/Add letter /})).toHaveCount(5);
+    await fits();
+    if(process.env.WKE_NOTEBOOK_CAPTURE) await page.screenshot({path:testInfo.outputPath("notebook-spelling.png"),fullPage:true,animations:"disabled"});
+    for(const letter of "bread") await page.getByRole("button",{name:new RegExp("^Add letter "+letter+"$","i")}).first().press("Enter");
+    await expect(page.getByRole("button",{name:"Next",exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"Next",exact:true}).click();
+    await expect(page.getByText("2 of 3",{exact:true})).toBeVisible();
+    await fits();
+    for(const letter of "cake") await page.getByRole("button",{name:new RegExp("^Add letter "+letter+"$","i")}).first().press("Enter");
+    await page.getByRole("button",{name:"Next",exact:true}).click();
+    await expect(page.getByText("3 of 3",{exact:true})).toBeVisible();
+    await fits();
+    await page.getByRole("button",{name:"All games",exact:true}).click();
+
+    await page.getByRole("button",{name:"Play Animal memory"}).press("Enter");
+    await expect(page.getByRole("button",{name:"Hidden memory card"})).toHaveCount(8);
+    await fits();
+    if(process.env.WKE_NOTEBOOK_CAPTURE) await page.screenshot({path:testInfo.outputPath("notebook-memory.png"),fullPage:true,animations:"disabled"});
+    await page.getByRole("button",{name:"Hidden memory card"}).first().press("Enter");
+    await expect(page.getByRole("button",{name:"Hidden memory card"})).toHaveCount(7);
+    await page.getByRole("button",{name:"All games",exact:true}).click();
+
+    await page.getByRole("button",{name:"Play At the bakery"}).press("Enter");
+    await expect(page.getByText("Which place sells bread and cakes?")).toBeVisible();
+    await page.getByRole("button",{name:"library",exact:true}).press("Enter");
+    await expect(page.getByTestId("mc-quiz-feedback")).toBeVisible();
+    await page.getByRole("button",{name:"bakery",exact:true}).press("Enter");
+    await expect(page.getByTestId("mc-quiz-next")).toBeFocused();
+    await fits();
+    if(process.env.WKE_NOTEBOOK_CAPTURE) await page.screenshot({path:testInfo.outputPath("notebook-quiz.png"),fullPage:true,animations:"disabled"});
+    await page.getByTestId("mc-quiz-next").press("Enter");
+    await expect(page.getByText("2 of 3",{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"All games",exact:true}).click();
+
+    // Teacher tools are optional local practice tips, not an email or signup gate.
+    await expect(page.getByRole("heading",{name:"Pick a game"})).toBeVisible();
+    expect(prohibited).toEqual([]);
+    expect((await context.cookies()).filter(cookie=>/^wke_attr|^_ga|^sb-/.test(cookie.name))).toEqual([]);
+    expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>/^wke:app-diagnostics|^wke_attr|^_ga/.test(key)))).toEqual([]);
+    expect(await page.evaluate(()=>Reflect.get(window,"__freePlayCaptureRequests"))).toBe(0);
+  });
+}
+
+
+// SSR still offers a readable catalogue and adult resources, but game launch
+// controls become enabled only when React can actually handle activation.
+test("catalogue cannot lose an early game launch before hydration", async ({browser, baseURL}) => {
+  const context = await browser.newContext({javaScriptEnabled:false});
+  try {
+    const page = await context.newPage();
+    await page.goto(baseURL + "/free-english-games");
+    await expect(page.getByRole("heading",{name:"Pick a game"})).toBeVisible();
+    for (const button of await page.getByRole("button",{name:/^Play /}).all()) await expect(button).toBeDisabled();
+    await expect(page.getByRole("link",{name:"Resources",exact:true})).toBeVisible();
+  } finally { await context.close(); }
+});

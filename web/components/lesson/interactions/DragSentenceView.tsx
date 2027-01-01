@@ -40,6 +40,7 @@ import {
   interactionNavReservePaddingClass,
   NavProps,
   unopt,
+  useLessonChrome,
 } from "./shared";
 
 const KICK_MS = 480;
@@ -64,6 +65,7 @@ export function DragSentenceView({
   onPass: () => void;
   onWrong: () => void;
 } & NavProps) {
+  const notebook = useLessonChrome().appearance === "notebook";
   const slotCount = parsed.correct_order.length;
   const puzzleKey = useMemo(
     () =>
@@ -317,30 +319,33 @@ export function DragSentenceView({
   const filledUnlockedCount = slots.filter((c) => c && !c.locked).length;
 
   return (
-    <div className={interactionNavReservePaddingClass}>
+    <div className={interactionNavReservePaddingClass} data-free-drag-layout>
+      {notebook && parsed.body_text ? <p data-free-prompt className={gamesBodyTextClass}>{parsed.body_text}</p> : null}
       {parsed.image_url ? (
-        <div className={gamesHeroImageFrameClass} style={interactionHeroImageHeightStyle}>
+        <div data-free-drag-image className={gamesHeroImageFrameClass} style={interactionHeroImageHeightStyle}>
           <Image
             src={mediaUrl(parsed.image_url)}
             alt=""
             fill
+            sizes={notebook ? "(max-width: 768px) 100vw, 35vw" : undefined}
             className={interactionImageFitClass(parsed.image_fit)}
             unoptimized={unopt(parsed.image_url)}
           />
         </div>
       ) : null}
-      <KidPanel>
-        {parsed.body_text ? <p className={gamesBodyTextClass}>{parsed.body_text}</p> : null}
-        <p className={gamesHintTextClass}>
+      <KidPanel data-free-panel>
+        {!notebook && parsed.body_text ? <p className={gamesBodyTextClass}>{parsed.body_text}</p> : null}
+        {!notebook && <p className={gamesHintTextClass}>
           Tap words to build the sentence
           {slotCount > 6 ? " · long sentence — chips wrap; numbers show order" : ""}
-        </p>
+        </p>}
 
         <div
           ref={stageRef}
           className="max-h-[min(40dvh,18rem)] overflow-x-auto overflow-y-auto overscroll-contain rounded-lg border-4 border-kid-ink bg-kid-surface-muted/30 p-3 [-webkit-overflow-scrolling:touch]"
-          role="list"
+          role={notebook?"group":"list"}
           aria-label="Sentence staging area"
+          data-free-answer-area
         >
           <div className="flex min-h-14 flex-wrap content-start gap-2">
             {slots.map((cell, i) => {
@@ -350,8 +355,9 @@ export function DragSentenceView({
                 <button
                   key={`slot-${i}`}
                   data-slot-index={i}
+                  data-free-slot-state={locked ? "correct" : isKicking ? "wrong" : cell ? "filled" : "empty"}
                   type="button"
-                  role="listitem"
+                  role={notebook?undefined:"listitem"}
                   disabled={passed || locked || !cell || kicking.size > 0}
                   onClick={() => clearSlot(i)}
                   aria-label={
@@ -387,8 +393,8 @@ export function DragSentenceView({
             })}
           </div>
         </div>
-        <p className="mt-4 mb-2 text-base font-semibold text-kid-ink/80">Word box</p>
-        <div className="flex flex-wrap gap-2">
+        <p data-free-instruction className="mt-4 mb-2 text-base font-semibold text-kid-ink/80">{notebook ? "Tap a word to add it." : "Word box"}</p>
+        <div data-free-bank className="flex flex-wrap gap-2">
           {bank.map((tile) => (
             <KidButton
               key={tile.id}
@@ -406,7 +412,7 @@ export function DragSentenceView({
           ) : null}
         </div>
 
-        {wrongHint ? <p className={gamesWrongHintClass}>{wrongHint}</p> : null}
+        {wrongHint ? <p data-free-wrong role={notebook?"status":undefined} className={gamesWrongHintClass}>{wrongHint}</p> : null}
         {helped && !wrongHint ? (
           <p className="mt-2 text-sm font-bold text-emerald-800">
             Helper filled a word for you — keep building.
@@ -435,7 +441,7 @@ export function DragSentenceView({
           </div>
         ) : null}
 
-        <div className={clsx(gamesCheckActionRowClass, "flex-wrap")}>
+        <div data-free-actions className={clsx(gamesCheckActionRowClass, "flex-wrap")}>
           <KidButton
             type="button"
             variant="secondary"
@@ -448,7 +454,7 @@ export function DragSentenceView({
             onOpen={() => setHelpOpen(true)}
             className={passed ? "pointer-events-none opacity-40" : undefined}
           />
-          <KidButton type="button" disabled={passed || kicking.size > 0} onClick={check}>
+          <KidButton data-free-check type="button" disabled={passed || kicking.size > 0 || (notebook && slots.some(cell=>!cell))} onClick={check}>
             Check
           </KidButton>
         </div>

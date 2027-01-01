@@ -157,6 +157,7 @@ export function MemoryView({
     <div className={clsx(interactionLessonShellClass(controlsPlacement), stageFooter && "!px-2 sm:!px-4")}>
       <div
         ref={panelRef}
+        data-free-memory-frame
         className={clsx(
           "min-h-0",
           stageFooter ? "shrink-0" : "h-[min(72dvh,44rem)]",
@@ -171,14 +172,14 @@ export function MemoryView({
             : undefined
         }
       >
-      <KidPanel className="flex h-full min-h-0 flex-col overflow-hidden !p-3 sm:!p-4">
+      <KidPanel data-free-panel className="flex h-full min-h-0 flex-col overflow-hidden !p-3 sm:!p-4">
         <div className="shrink-0 text-center">
-          <h2 className="text-xl font-extrabold text-kid-ink sm:text-2xl">{parsed.prompt}</h2>
+          <h2 data-free-prompt className="text-xl font-extrabold text-kid-ink sm:text-2xl">{parsed.prompt}</h2>
           <p className="mt-1 text-sm font-bold text-kid-ink/65">
             {passed ? `All pairs found in ${moves} moves!` : `${matched.size}/${parsed.pairs.length} pairs · ${moves} moves`}
           </p>
         </div>
-        <div ref={gridHostRef} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={gridHostRef} data-free-memory-host className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div
             className="mx-auto grid h-full w-full max-w-5xl gap-2 sm:gap-3"
             role="group"
@@ -196,6 +197,7 @@ export function MemoryView({
               return (
                 <button
                   key={card.id}
+                  data-free-memory-card={matched.has(card.pairId) ? "matched" : visible ? "shown" : "hidden"}
                   type="button"
                   onClick={() => flip(card)}
                   disabled={passed || checking || matched.has(card.pairId)}

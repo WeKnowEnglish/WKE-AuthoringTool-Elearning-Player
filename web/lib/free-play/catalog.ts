@@ -31,8 +31,8 @@ function screens(raw: readonly unknown[]): FreeGameScreen[] {
   });
 }
 
-function sentence(order: string[], bank: string[]) {
-  return {type: "interaction", subtype: "drag_sentence", body_text: "Put the words in order.", correct_order: order, word_bank: bank, sentence_slots: order.map(() => "")};
+function sentence(order: string[], bank: string[], image?: string) {
+  return {...(image ? {image_url:image,image_fit:"contain"} : {}),type: "interaction", subtype: "drag_sentence", body_text: "Put the words in order.", correct_order: order, word_bank: bank, sentence_slots: order.map(() => "")};
 }
 
 export const FREE_GAMES: readonly FreeGame[] = [
@@ -61,7 +61,7 @@ export const FREE_GAMES: readonly FreeGame[] = [
     description: "Make sentences about things you do every day.", topic: "Daily routines", minutes: "3–5 min", tone: "blue",
     teacherTip: "After each sentence, invite learners to say when they do the activity.",
     screens: screens([
-      sentence(["I", "brush", "my", "teeth."], ["teeth.", "my", "I", "brush"]),
+      sentence(["I", "brush", "my", "teeth."], ["teeth.", "my", "I", "brush"], "/wke-preview/daily-routines/brush-my-teeth.webp"),
       sentence(["She", "walks", "to", "school."], ["school.", "to", "She", "walks"]),
       sentence(["We", "eat", "dinner", "at", "six."], ["six.", "eat", "We", "at", "dinner"]),
     ]),

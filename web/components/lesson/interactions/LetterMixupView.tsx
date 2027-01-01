@@ -40,6 +40,7 @@ import {
   interactionNavReservePaddingClass,
   NavProps,
   unopt,
+  useLessonChrome,
 } from "./shared";
 
 /**
@@ -124,6 +125,7 @@ export function LetterMixupView({
   spellSprintMode?: boolean;
   onWordComplete?: () => void;
 } & NavProps) {
+  const notebook = useLessonChrome().appearance === "notebook";
   const immersive = embeddedMode || controlsPlacement === "stage-footer";
   const vocabImmersive = immersive && vocabStageTint;
   const vocabImgOpts = vocabStageTint ? { vocabStage: true as const } : undefined;
@@ -230,9 +232,9 @@ export function LetterMixupView({
   const letterColumnMeasureRef = useRef<HTMLDivElement>(null);
   const [letterTileSizePx, setLetterTileSizePx] = useState<number | null>(null);
   // Allow smaller tiles so long words fit the 2/3 letter column without scrolling.
-  const tileMinPx = vocabImmersive ? 28 : 22;
-  const tileMaxPx = vocabImmersive ? 72 : 48;
-  const tilePreferredPx = vocabImmersive ? 56 : 44;
+  const tileMinPx = notebook ? 28 : vocabImmersive ? 28 : 22;
+  const tileMaxPx = notebook ? 68 : vocabImmersive ? 72 : 48;
+  const tilePreferredPx = notebook ? 56 : vocabImmersive ? 56 : 44;
 
   useLayoutEffect(() => {
     const n = sizingLetterCount;
@@ -549,6 +551,8 @@ export function LetterMixupView({
     return (
       <div
         key={`slot-${slotIndex}`}
+        data-free-letter-slot
+        data-free-slot-state={cell?.locked ? "correct" : shakingSlotIndices.has(slotIndex) ? "wrong" : cell ? "filled" : "empty"}
         className={
           exploreCloud ? cloudSlotClass
           : vocabImmersive ?
@@ -575,6 +579,7 @@ export function LetterMixupView({
             )}
             style={{ fontSize: fs }}
             onClick={() => returnToTray(slotIndex)}
+            data-free-letter-tile
             aria-label={
               cell.locked ? `Letter ${cell.char} locked` : `Remove ${cell.char} from word`
             }
@@ -620,6 +625,7 @@ export function LetterMixupView({
             fontSize: fs,
           }}
           onClick={() => choose(ch, i)}
+          data-free-letter-tile
           aria-label={`Add letter ${ch}`}
         >
           {ch}
@@ -648,6 +654,7 @@ export function LetterMixupView({
     <div
       className={clsx(answerFrameClass, !immersive && "mt-3")}
       aria-label="Your word"
+      data-free-letter-answer
     >
       <div
         ref={letterColumnMeasureRef}
@@ -670,7 +677,7 @@ export function LetterMixupView({
   );
 
   const actionButtons = (
-    <div className={clsx("flex w-full gap-2", immersive ? "justify-center" : "")}>
+    <div data-free-actions className={clsx("flex w-full gap-2", immersive ? "justify-center" : "")}>
       <KidButton type="button" variant="secondary" disabled={passed || passing} onClick={clear}>
         Clear
       </KidButton>
@@ -678,6 +685,7 @@ export function LetterMixupView({
         type="button"
         disabled={passed || passing || wordSlots.length === 0 || wordSlots.every((s) => s === null)}
         onClick={check}
+        data-free-check
         className={immersive ? "!min-h-12 !px-6 !text-lg sm:!text-xl" : undefined}
       >
         Check
@@ -687,6 +695,7 @@ export function LetterMixupView({
 
   const promptBlock = (
     <p
+      data-free-prompt
       className={clsx(
         "font-semibold text-kid-ink",
         immersive ? "text-center text-2xl sm:text-3xl" : "mb-4 text-xl",
@@ -846,7 +855,7 @@ export function LetterMixupView({
               ) : null}
             </button>
           </div>
-          <KidPanel className="flex min-w-0 flex-1 flex-col justify-center sm:w-2/3">
+          <KidPanel data-free-panel className="flex min-w-0 flex-1 flex-col justify-center sm:w-2/3">
             {promptBlock}
             <p className="sr-only">
               Fill each slot left to right. Tap Check or fill every slot to verify letters. Green
@@ -861,7 +870,7 @@ export function LetterMixupView({
           </KidPanel>
         </div>
       ) : (
-        <KidPanel>
+        <KidPanel data-free-panel>
           {promptBlock}
           <p className="sr-only">
             Fill each slot left to right. Tap Check or fill every slot to verify letters. Green

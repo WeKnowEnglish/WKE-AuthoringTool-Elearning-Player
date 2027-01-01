@@ -306,6 +306,7 @@ export function McQuizView({
 
   const optionButtons = (
     <div
+      data-free-quiz-choices
       data-homework-mcq-choices={homeworkPresentation || undefined}
       className={clsx(
         "grid grid-cols-2 gap-3",
@@ -356,11 +357,11 @@ export function McQuizView({
       {audioUrl ? (
         <audio ref={audioRef} src={mediaUrl(audioUrl)} preload="auto" className="hidden" />
       ) : null}
-      <KidPanel className={panelClass} data-homework-mcq-panel={homeworkPresentation || undefined}>
+      <KidPanel data-free-panel className={panelClass} data-homework-mcq-panel={homeworkPresentation || undefined}>
         {parsed.body_text?.trim() ? (
           <p className="mb-2 text-base font-semibold text-kid-ink/70">{parsed.body_text.trim()}</p>
         ) : null}
-        <p data-homework-mcq-prompt={homeworkPresentation || undefined}
+        <p data-free-prompt data-homework-mcq-prompt={homeworkPresentation || undefined}
           className={clsx(
             "mb-3 font-extrabold leading-snug text-kid-ink",
             stageFooter ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl",
@@ -369,7 +370,7 @@ export function McQuizView({
           {prompt.question}
         </p>
         {progressLabel ? (
-          <p className="-mt-2 mb-3 text-sm font-bold text-kid-ink/60">{progressLabel}</p>
+          <p data-free-inner-progress className="-mt-2 mb-3 text-sm font-bold text-kid-ink/60">{progressLabel}</p>
         ) : null}
         {audioUrl || speakAnswerAsPrompt ? (
           <div className="mb-4 flex justify-center sm:justify-start">

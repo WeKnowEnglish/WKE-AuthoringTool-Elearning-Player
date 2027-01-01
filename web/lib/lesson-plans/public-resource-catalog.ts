@@ -1,3 +1,4 @@
+import { FREE_PLAY_PATH } from "@/lib/free-play/path";
 import { TEACHER_COMPANIONS } from "@/lib/lesson-plans/teacher-companions";
 import { getPublicLessonPlans } from "@/lib/lesson-plans/public-lesson-plans";
 import { SEASONAL_PACKS } from "@/lib/lesson-plans/seasonal-printables";
@@ -60,6 +61,7 @@ export function getPublicResourceCatalog(): ResourceCard[] {
     {id:"reader:milo", title:"Where Is Milo?", summary:"An illustrated mystery for beginner English learners.", href:"/easy-readers/where-is-milo", category:"Easy readers", levels:["A1"], ages:["Primary"], audience:"Primary", formats:["Online"], access:"Open access"},
   ];
   const games: ResourceCard[] = [
+    {id:"game:free-play",title:"Free English games",summary:"Play memory, letter scramble, sentence building and quizzes without an account.",href:FREE_PLAY_PATH,category:"Games & activities",levels:["A1"],ages:["Primary"],audience:"Kids and teachers",formats:["Online"],access:"Open access",featured:0},
     {id:"guide:no-prep", title:"No-prep English games", summary:"Eleven speaking and classroom games for online or in-person ESL lessons.", href:"/articles/no-prep-english-games", category:"Games & activities", levels:[], ages:["Primary"], audience:"Primary", formats:["Online"], access:"Open access", image:{src:"/articles/no-prep-games/classroom-categories-v1.webp", alt:"English classroom game categories"}, featured:3},
     ...TEACHER_COMPANIONS.map((pack): ResourceCard => ({
       id:"activity:" + pack.slug, title:pack.title + " · interactive practice", summary:pack.skillTarget,

@@ -1,5 +1,6 @@
 "use client";
 
+import { isFreePlayPath } from "@/lib/free-play/path";
 import { resolveAppReleaseVersion } from "@/lib/build/app-release";
 import { resolveServerMs } from "@/lib/collab-diagnostics/server-timing-parse";
 import type {
@@ -28,7 +29,8 @@ function randomId(prefix: string) {
 }
 
 export function appDiagnosticsEnabled() {
-  return process.env.NEXT_PUBLIC_APP_DIAGNOSTICS !== "0";
+  return process.env.NEXT_PUBLIC_APP_DIAGNOSTICS !== "0" &&
+    (typeof window === "undefined" || !isFreePlayPath(window.location.pathname));
 }
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -86,7 +88,7 @@ function scheduleDiagnosticFlush() {
 }
 
 export function shouldDeferAppDiagnosticFlush(pathname: string): boolean {
-  return pathname === "/login" ||
+  return isFreePlayPath(pathname) || pathname === "/login" ||
     pathname === "/primary/login" ||
     pathname === "/secondary/login";
 }

@@ -1,3 +1,4 @@
+import { FREE_PLAY_PATH } from "@/lib/free-play/path";
 import { WORLD_EXPLORER_PATH, COUNTRIES, countryPath } from "@/lib/world-explorer/catalog";
 import { COMMUNICATION_PACKS } from "@/lib/digital-packs/communication-catalog";
 import { SEASONAL_ROUTES } from "@/lib/lesson-plans/seasonal-printables";
@@ -53,6 +54,7 @@ export function getStaticPublicSitemapSources(): SitemapEntrySource[] {
     { path: "/terms", published: true, indexable: true },
     { path: "/child-safety", published: true, indexable: true },
     { path: "/esl-activities-for-kids", published: true, indexable: true },
+    { path: FREE_PLAY_PATH, published: true, indexable: true },
     { path: "/teach-english-online", published: true, indexable: true, lastModified: "2026-12-28" },
     { path: "/articles/create-esl-vocabulary-activities", published: true, indexable: true },
     { path: "/english-teaching-platform", published: true, indexable: true },

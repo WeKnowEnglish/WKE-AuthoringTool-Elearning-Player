@@ -87,8 +87,9 @@ describe("sitemap registry", () => {
     const urls = toSitemapEntries(collectSitemapSources()).map(entry => new URL(entry.url).pathname);
     const worldPaths = urls.filter(path => path === WORLD_EXPLORER_PATH || path.startsWith(WORLD_EXPLORER_PATH + "/"));
     expect(worldPaths.sort()).toEqual([WORLD_EXPLORER_PATH, ...expectedSlugs.map(countryPath)].sort());
-    expect(urls.filter(path => path !== WORLD_EXPLORER_PATH && !path.startsWith(WORLD_EXPLORER_PATH + "/"))).toHaveLength(75);
-    expect(new Set(urls).size).toBe(96);
+    expect(urls.filter(path => path !== WORLD_EXPLORER_PATH && !path.startsWith(WORLD_EXPLORER_PATH + "/"))).toHaveLength(76);
+    expect(urls.filter(path => path === "/free-english-games")).toHaveLength(1);
+    expect(new Set(urls).size).toBe(97);
     expect(urls.some(path => path.startsWith("/world-explorer-player"))).toBe(false);
     for (const slug of expectedSlugs) {
       const country = getCountry(slug);

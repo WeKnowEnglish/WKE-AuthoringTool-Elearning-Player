@@ -25,12 +25,13 @@ function inputsDigest() {
 // Deliberately omit inherited credentials, service URLs and live-acceptance flags.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(path|systemroot|windir|temp|tmp|comspec|pathext|appdata|localappdata|programfiles|programfiles\(x86\)|userprofile|homedrive|homepath|processor_architecture|number_of_processors)$/i.test(key)));
 Object.assign(env, { CI: "true", NO_COLOR: "1", NEXT_TELEMETRY_DISABLED: "1" });
-function runTests(id, selected = tests, coverage = false) {
+function runTests(id, selected = tests, coverage = false, pattern = null) {
   const json = path.join(privateDir, `${id}.json`);
   if (fs.existsSync(json)) fs.unlinkSync(json);
   const started = performance.now();
   const args = [path.join(root, "node_modules/vitest/vitest.mjs"), "run", ...selected, "--maxWorkers=2", "--minWorkers=1", "--reporter=json", `--outputFile=${json}`];
   if (coverage) args.push("--config=vitest.critical.config.mts", "--coverage");
+  if (pattern) args.push(`--testNamePattern=${pattern}`);
   const result = spawnSync(process.execPath, args, { cwd: web, env, encoding: "utf8", timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
   fs.writeFileSync(path.join(privateDir, `${id}.log`), `${result.stdout || ""}\n${result.stderr || ""}`);
   let stats = null;
@@ -57,6 +58,9 @@ if (fs.existsSync(journalPath)) throw Error("Unfinished mutation journal; use --
 const before = inputsDigest(), started = performance.now();
 const evidence = { schemaVersion: 1, head: git(["rev-parse", "HEAD"]), runtime: { node: process.version, platform: process.platform, arch: process.arch }, inputContract: "All tracked file bytes except secret-like paths; stage new tests first. No raw contents emitted.", inputs: before };
 const mode = process.argv.includes("--mutants") ? "mutants" : process.argv.includes("--coverage") ? "coverage" : "tests";
+if (mode === "coverage") {
+  for (const file of [path.join(out, "coverage/coverage-summary.json"), path.join(out, "coverage-summary.json")]) if (fs.existsSync(file)) fs.unlinkSync(file);
+}
 let failed = false;
 if (mode === "mutants") {
   if (git(["rev-parse", "--show-toplevel"]).replaceAll("\\", "/") !== root.replaceAll("\\", "/") || !git(["branch", "--show-current"]).startsWith("quality/critical-path-")) throw Error("Mutations require the isolated critical-path feature worktree");
@@ -69,30 +73,22 @@ if (mode === "mutants") {
   evidence.mutants = [];
   for (const mutant of mutants) {
     const target = path.join(web, mutant.source), original = fs.readFileSync(target);
-    const text = original.toString("utf8");
+    const text = original.toString("utf8").replaceAll("\r\n", "\n");
     if (text.split(mutant.before).length !== 2) throw Error(`Mutation anchor changed or ambiguous: ${mutant.id}`);
     const changed = Buffer.from(text.replace(mutant.before, mutant.after));
     fs.writeFileSync(journalPath, JSON.stringify({ source: mutant.source, originalBase64: original.toString("base64"), originalHash: hash(original), mutantHash: hash(changed) }), { flag: "wx" });
     let result;
-    try { fs.writeFileSync(target, changed); result = runTests(mutant.id, [mutant.test]); }
+    try { fs.writeFileSync(target, changed); result = runTests(mutant.id, [mutant.test], false, mutant.pattern); }
     finally { restoreJournal(); }
     const status = result.passing ? "survived" : result.valid && result.exitCode !== 0 && result.tests.assertionFailures > 0 && !result.timedOut ? "killed" : "invalid";
-    evidence.mutants.push({ id: mutant.id, source: `web/${mutant.source}`, test: `web/${mutant.test}`, expectedEquivalent: mutant.equivalent, status, ...result });
+    evidence.mutants.push({ id: mutant.id, source: `web/${mutant.source}`, test: `web/${mutant.test}`, testNamePattern: mutant.pattern || null, expectedEquivalent: mutant.equivalent, status, ...result });
     console.log(`${mutant.id}: ${status} (${result.seconds}s)`);
     if (status === "invalid" || !mutant.equivalent && status !== "killed") failed = true;
   }
   evidence.restoredControl = runTests("control-after");
   if (!evidence.restoredControl.passing) failed = true;
-  // Evaluate the proposed one-line repair only temporarily; never commit it.
-  const repairSource = sources[0], target = path.join(web, repairSource), original = fs.readFileSync(target);
-  const text = original.toString("utf8"), anchor = "draft.confirmCompletion();";
-  if (text.split(anchor).length !== 2) throw Error("Proposed repair anchor changed");
-  const changed = Buffer.from(text.replace(anchor, "inFlight.current = null;\n      draft.confirmCompletion();"));
-  fs.writeFileSync(journalPath, JSON.stringify({ source: repairSource, originalBase64: original.toString("base64"), originalHash: hash(original), mutantHash: hash(changed) }), { flag: "wx" });
-  try { fs.writeFileSync(target, changed); evidence.temporaryProposedRepair = runTests("proposed-repair", [...tests, ...regressions]); }
-  finally { restoreJournal(); }
-  if (!evidence.temporaryProposedRepair.passing) failed = true;
   evidence.restoredProductRegression = runTests("restored-product-regression", regressions);
+  if (!evidence.restoredProductRegression.passing) failed = true;
 } else {
   evidence.control = runTests(mode, [...tests, ...regressions], mode === "coverage");
   if (!evidence.control.passing) failed = true;

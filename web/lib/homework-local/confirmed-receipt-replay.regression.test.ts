@@ -10,8 +10,8 @@ import { HomeworkClozeOpenPlayer } from "@/components/primary/HomeworkClozeOpenP
 import { createSampleClozeOpenDocument } from "@/lib/cloze-open";
 import { homeworkAnswerDraftKey } from "./use-homework-answer-draft";
 
-// Intentionally a normal, enabled regression test. Current preview fails this
-// assertion; Pass B reports the product defect rather than changing its code.
+// Normal enabled regression: this failed on verified preview 664f7157 before
+// the completion fix. Keep the original one-acceptance assertion intact.
 it("does not replay a confirmed reward receipt when the learner clicks Try again", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const key = homeworkAnswerDraftKey("synthetic-learner", "synthetic-homework", "cloze_open");

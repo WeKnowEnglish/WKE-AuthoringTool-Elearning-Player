@@ -17,7 +17,12 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkVerbTablePlayer({
+export function HomeworkVerbTablePlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkVerbTablePlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkVerbTablePlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -67,6 +72,7 @@ export function HomeworkVerbTablePlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

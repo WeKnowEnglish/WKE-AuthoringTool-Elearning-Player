@@ -23,7 +23,11 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkFlashcardsPlayer({
+export function HomeworkFlashcardsPlayer(props: Props) {
+  return <HomeworkFlashcardsPlayerAttempt key={props.homeworkId} {...props} />;
+}
+
+function HomeworkFlashcardsPlayerAttempt({
   homeworkId,
   title,
   cards,
@@ -38,25 +42,36 @@ export function HomeworkFlashcardsPlayer({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const recordedRef = useRef(alreadyCompleted);
+  const inFlight = useRef<Promise<Awaited<ReturnType<typeof recordPackFlashcardsHomeworkCompletion>>> | null>(null);
 
   const total = cards.length;
   const current = cards[index];
 
   useEffect(() => {
-    if (!finished || recordedRef.current) return;
+    if (!finished || (recordedRef.current && !inFlight.current)) return;
+    let active = true;
     recordedRef.current = true;
     setSaving(true);
     setSaveError(null);
-    void recordPackFlashcardsHomeworkCompletion({ homeworkId }).then((result) => {
+    const request = inFlight.current ??= recordPackFlashcardsHomeworkCompletion({ homeworkId });
+    void request.then((result) => {
+      if (!active) return;
       setSaving(false);
       if (!result.ok) {
+        inFlight.current = null;
         recordedRef.current = false;
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);
+    }).catch(() => {
+      if (!active) return;
+      inFlight.current = null; recordedRef.current = false; setSaving(false);
+      setSaveError("We couldn't confirm completion. Check your connection and try again.");
     });
+    return () => { active = false; };
   }, [finished, homeworkId]);
 
   function goTo(nextIndex: number) {

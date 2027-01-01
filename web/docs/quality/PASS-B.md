@@ -1,4 +1,33 @@
-# Pass B: critical-path test challenge
+# Pass B: confirmed-completion reliability patch
+
+## Current amendment on preview `664f7157`
+
+The original receipt regression was reproduced after merging verified current `origin/preview` (`664f71572562f78ca4a7d13b58aaf18c61c524fa`) into the existing isolated branch. PR #99 stays a draft targeting preview. No other worktree, deployment configuration, auth rule, migration or Pass A #94 baseline is changed. The remote main ref was read for inventory only; it is not a claim about the deployed production SHA.
+
+The patch clears a successful completion promise before accepting its receipt, allowing the existing recorded-completion guard to prevent another notification. Pending retries still share one request; rejected or failed responses remain explicitly retryable. A keyed inner attempt scopes recovered answers and completion refs to learner/assignment identity (plus format/activity for Studio), so a reused route cannot attach an old response to a new attempt. The keys add no DOM or new user-facing feature.
+
+Independent component reproduction, with real parsers, draft storage and completion panels:
+
+- All 12 draft-backed wrappers reproduced receipt replay and attempt-state reuse. The unfixed matrix collected 84 cases: 36 controls passed, 48 assertions failed. Setup errors were excluded before recording that evidence.
+- Quiz and flashcards did not reproduce receipt replay under their existing recorded guards. Dedicated tests separately reproduced stale callbacks, reused assignment state and uncaught lost responses. Only those completion paths were corrected; practice-again behavior remains intact.
+- Assigned `PracticeTrackPlayer` (the delegated Studio learning-track path) likewise passed its no-replay control but reproduced stale callbacks, assignment reuse and lost-response failure. It received the same narrow request/cleanup handling. Non-homework practice behavior is retained.
+- Graded collection/graded-track flows use event-driven saves and scoped finalization rather than the cached resolved promise. Their existing server-action authorization, grading, stale-revision and immutable-submission checks are retained; no graded submission implementation is changed by this patch. Broader live behavior is not inferred from code inspection.
+
+The critical suite now includes 154 cases across nine files: original 45 retained, 84 wrapper cases, 15 quiz/flashcard/assigned-track controls, one real notification-client test and nine in-memory SQL cases. No regression is skipped, marked expected-failure or weakened. The real notification client suppresses duplicate server receipts while still accepting the authoritative progress profile and distinct successive event IDs.
+
+The synthetic server tests execute the unchanged checked-in reward/completion SQL (134, 135 and effective 136) inside a transient in-memory PGlite engine. They verify lost-response retries produce one completion and ledger event, distinct assignments stay distinct, legacy completions do not mint a new reward, and anonymous/non-student/unenrolled/untargeted/unassigned requests fail before effects. No external database, project URL, credentials, disk database or migration operation is used. Queued in-memory calls do not prove multi-connection PostgreSQL isolation or real JWT/RLS interoperability.
+
+Mutation and coverage remain on demand. The 54 reviewable probes include removal of each changed settled-request and attempt-identity guard, targeted stale-response guards, the earlier non-equivalent receipt-guard survivor, and the explicitly equivalent null-comparison control. Targeted name patterns limit individual probes; full controls and the original receipt regression run before and after the challenge. The runner normalizes line endings only in temporary mutant copies, restores exact original bytes, rejects modified source, and records invalid setup/compile outcomes separately from assertion-based kills. The former temporary repair experiment is retired because the repair is now application code.
+
+Coverage accounts for all 21 explicitly eligible shipping files used by these tests, including the changed wrappers and receipt client. It is not whole-app coverage and does not replace Pass A's unchanged historical thresholds. Failed runs remain failed even if diagnostic counters are available. Markdown/JSON evidence binds current tracked inputs, test counts, exact summary bytes, command runtimes and source restoration; output stays ignored under `.local-checks/pass-b`. Initial Pass B artifacts are retained locally under `initial-pass-b` for historical comparison.
+
+Run the commands in the reproduction section below. Current-head results and CI links are returned in the PR description and sanitized artifacts rather than repeatedly changing the measured commit to update a ledger. Existing release workflows and their assertions/flags stay unchanged. Independent review is required; there is no merge or automatic release step.
+
+## Historical initial Pass B record at `9fa87f7b`
+
+Focused lint still reports the pre-existing `react-hooks/set-state-in-effect` warning in the practice-track focus-beat effect. Running the same lint check on preview's original file reproduces it. No rule, warning level or suppression was changed; the existing release lint command is unchanged.
+
+The following sections describe the earlier test-only draft and its then-red results, before the authorized application fix above. They remain historical evidence, not current claims.
 
 Students need their work to survive refreshes and failed saves; teachers and parents need trustworthy grades; classroom members need recovery without stale or unauthorized state. This change adds synthetic tests around those outcomes. It changes no application implementation, schema, deployment setting or existing release gate. Pass A #94 remains separate and report-only.
 

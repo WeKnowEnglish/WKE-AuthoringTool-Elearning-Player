@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, GraduationCap, Puzzle, Gamepad2, RotateCcw, Volume2, VolumeX, Layers, SpellCheck, ListOrdered } from "lucide-react";
 import type { FreeGame } from "@/lib/free-play/catalog";
@@ -11,6 +11,8 @@ import { mcQuizScreenSignature } from "@/lib/games-mc-quiz/mc-quiz-feedback";
 import { stopSpeaking } from "@/lib/audio/tts";
 import styles from "./free-lesson-notebook.module.css";
 
+// Avoid a click being lost before Next has hydrated server-rendered controls.
+const subscribeReady = () => () => {};
 const loading = () => <p className={styles.loading} role="status">Get ready…</p>;
 const Memory = dynamic(() => import("@/components/lesson/interactions/MemoryView").then(m => m.MemoryView), {ssr: false, loading});
 const Letters = dynamic(() => import("@/components/lesson/interactions/LetterMixupView").then(m => m.LetterMixupView), {ssr: false, loading});
@@ -91,6 +93,7 @@ function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExi
 }
 
 export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
+  const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
   const [game,setGame] = useState<FreeGame|null>(null);
   const [muted,setMuted] = useState(true);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -101,7 +104,7 @@ export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
       <div className={styles.siteHeaderInner}>
         <BrandLockup className={styles.brand}/>
         <div className={styles.siteControls}>
-          <button type="button" className={styles.headerButton} aria-pressed={!muted} onClick={()=>{ if(!muted) stopSpeaking(); setMuted(value=>!value); }}>
+          <button type="button" className={styles.headerButton} disabled={!ready} aria-pressed={!muted} onClick={()=>{ if(!muted) stopSpeaking(); setMuted(value=>!value); }}>
             {muted ? <VolumeX size={19} aria-hidden/> : <Volume2 size={19} aria-hidden/>}
             <span>{muted ? "Sound off" : "Sound on"}</span>
           </button>
@@ -131,7 +134,7 @@ export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
               <div className={styles.gameCardBody}>
                 <p>{item.description}</p>
                 <p className={styles.gameMeta}>{item.level} · {item.topic} · {item.minutes}</p>
-                <button onClick={()=>setGame(item)} className={styles.primary} aria-label={`Play ${item.title}`}>Play <ArrowRight size={18} aria-hidden/></button>
+                <button disabled={!ready} onClick={()=>setGame(item)} className={styles.primary} aria-label={`Play ${item.title}`}>Play <ArrowRight size={18} aria-hidden/></button>
               </div>
             </article>;
           })}

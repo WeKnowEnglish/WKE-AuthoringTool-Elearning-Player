@@ -187,3 +187,17 @@ for (const width of [320,390,768,1440]) {
     expect(await page.evaluate(()=>Reflect.get(window,"__freePlayCaptureRequests"))).toBe(0);
   });
 }
+
+
+// SSR still offers a readable catalogue and adult resources, but game launch
+// controls become enabled only when React can actually handle activation.
+test("catalogue cannot lose an early game launch before hydration", async ({browser, baseURL}) => {
+  const context = await browser.newContext({javaScriptEnabled:false});
+  try {
+    const page = await context.newPage();
+    await page.goto(baseURL + "/free-english-games");
+    await expect(page.getByRole("heading",{name:"Pick a game"})).toBeVisible();
+    for (const button of await page.getByRole("button",{name:/^Play /}).all()) await expect(button).toBeDisabled();
+    await expect(page.getByRole("link",{name:"Resources",exact:true})).toBeVisible();
+  } finally { await context.close(); }
+});

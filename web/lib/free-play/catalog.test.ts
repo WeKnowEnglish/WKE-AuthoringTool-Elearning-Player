@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { mediaUrl } from "@/lib/media/public-media-url";
 import { FREE_GAMES, getFreeGame } from "./catalog";
 import { FREE_PLAY_PATH, isFreePlayPath } from "./path";
 import { isDocumentNavigation, type ArrivalSignals } from "@/lib/traffic/attribution";
@@ -38,6 +40,22 @@ describe("free game room", () => {
       if (screen.subtype === "letter_mixup") {
         expect(screen.items.every(item => /^[a-z]+$/.test(item.target_word) && item.hint)).toBe(true);
       }
+    }
+  });
+  it("ships only local, optimized WebP art referenced by the four games", () => {
+    const paths = FREE_GAMES.flatMap(game => [game.coverImage, ...game.screens.flatMap(screen =>
+      screen.subtype === "memory" ? screen.pairs.map(pair => pair.image_url) :
+      screen.subtype === "drag_sentence" ? [screen.image_url] : []
+    )]);
+    expect(paths).toHaveLength(11);
+    expect(new Set(paths).size).toBe(11);
+    for (const path of paths) {
+      expect(path).toMatch(/^\/free-notebook-art\/(covers|animals|routines)\/[a-z-]+\.webp$/);
+      expect(mediaUrl(path)).toBe(path);
+      const bytes = readFileSync(new URL("../../public" + path, import.meta.url));
+      expect(bytes.length).toBeLessThan(100_000);
+      expect(bytes.subarray(0, 4).toString()).toBe("RIFF");
+      expect(bytes.subarray(8, 12).toString()).toBe("WEBP");
     }
   });
   it("excludes anonymous learning from adult tracking while preserving resource discovery", () => {

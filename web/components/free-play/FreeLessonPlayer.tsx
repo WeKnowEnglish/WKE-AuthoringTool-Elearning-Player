@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, GraduationCap, Puzzle, Gamepad2, RotateCcw, Volume2, VolumeX, Layers, SpellCheck, ListOrdered } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, GraduationCap, Gamepad2, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { FreeGame } from "@/lib/free-play/catalog";
 import { BrandLockup } from "@/components/landing/BrandMark";
 import { LessonChromeProvider } from "@/components/lesson/interactions/shared";
@@ -18,7 +18,6 @@ const Memory = dynamic(() => import("@/components/lesson/interactions/MemoryView
 const Letters = dynamic(() => import("@/components/lesson/interactions/LetterMixupView").then(m => m.LetterMixupView), {ssr: false, loading});
 const Sentences = dynamic(() => import("@/components/lesson/interactions/DragSentenceView").then(m => m.DragSentenceView), {ssr: false, loading});
 const Quiz = dynamic(() => import("@/components/lesson/interactions/McQuizView").then(m => m.McQuizView), {ssr: false, loading});
-const icons = {sage: Layers, blue: ListOrdered, gold: SpellCheck, lavender: Puzzle};
 
 function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExit:()=>void}) {
   const [index,setIndex] = useState(0);
@@ -125,10 +124,10 @@ export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
         <h2 className={styles.catalogSubheading}>Pick a game</h2>
         <div className={styles.catalog}>
           {games.map(item => {
-            const Icon=icons[item.tone];
             return <article key={item.id} className={styles.gameCard} data-tone={item.tone}>
               <div className={styles.gameCardHeader}>
-                <Icon className={styles.gameIcon} aria-hidden/>
+                {/* eslint-disable-next-line @next/next/no-img-element -- local, already optimized notebook art; decorative title companion */}
+                <img className={styles.gameCover} src={item.coverImage} alt="" width={506} height={506} loading="lazy" decoding="async" data-free-cover/>
                 <div><span className={styles.gameFormat}>{item.format}</span><h3>{item.title}</h3></div>
               </div>
               <div className={styles.gameCardBody}>

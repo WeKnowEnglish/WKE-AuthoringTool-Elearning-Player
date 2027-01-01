@@ -12,6 +12,7 @@ import {
   GuideBlock,
   interactionLessonShellClass,
   InteractionShellNav,
+  useLessonChrome,
   isStageFooterNav,
   type NavProps,
 } from "./shared";
@@ -40,6 +41,7 @@ export function MemoryView({
   showBack,
   controlsPlacement,
 }: { parsed: Parsed; muted: boolean; passed: boolean; onPass: () => void; onWrong: () => void } & NavProps) {
+  const notebook = useLessonChrome().appearance === "notebook";
   const stageFooter = isStageFooterNav(controlsPlacement);
   const cards = useMemo(() => deterministicShuffle(
     parsed.pairs.flatMap((pair): Card[] => [
@@ -201,7 +203,7 @@ export function MemoryView({
                   type="button"
                   onClick={() => flip(card)}
                   disabled={passed || checking || matched.has(card.pairId)}
-                  aria-label={visible ? (card.kind === "text" ? card.text ?? card.word : (card.imageUrl ? `Picture for ${card.word}` : card.clue || card.word)) : "Hidden memory card"}
+                  aria-label={visible ? (card.kind === "text" ? card.text ?? card.word : (notebook && card.clue ? card.clue : card.imageUrl ? `Picture for ${card.word}` : card.clue || card.word)) : "Hidden memory card"}
                   className={clsx(
                     "relative h-full min-h-0 w-full overflow-hidden rounded-xl border-2 border-kid-ink bg-kid-cta p-1 text-kid-ink shadow-md transition [container-type:inline-size] hover:-translate-y-0.5 disabled:hover:translate-y-0 sm:border-4 sm:p-1.5",
                     visible && "bg-white",
@@ -219,6 +221,12 @@ export function MemoryView({
                         <span className="text-[clamp(0.875rem,11cqw,1.25rem)] font-black leading-tight">
                           {card.text ?? card.word}
                         </span>
+                      </span>
+                    ) : notebook && card.imageUrl && card.clue ? (
+                      <span data-free-memory-art>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- local optimized art; the visible clue supplies the accessible name */}
+                        <img src={mediaUrl(card.imageUrl)} alt="" width={506} height={506} decoding="async" />
+                        <span>{card.clue}</span>
                       </span>
                     ) : card.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- activity media can be remote or a data URL

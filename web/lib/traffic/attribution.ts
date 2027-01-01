@@ -1,3 +1,4 @@
+import { isFreePlayPath } from "@/lib/free-play/path";
 /**
  * First-touch arrival record. The referring site is only visible on the first
  * document load, so the proxy stores it before later pages replace it.
@@ -43,7 +44,7 @@ const UTM_KEYS = [
 export function isDocumentNavigation(signals: ArrivalSignals): boolean {
   const method = signals.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") return false;
-  if (signals.pathname.startsWith("/api")) return false;
+  if (signals.pathname.startsWith("/api") || isFreePlayPath(signals.pathname)) return false;
   // A fresh device opening a signup code page is not an acquisition visit.
   // The existing auth trigger attributes confirmation to the original signup.
   if (signals.pathname === "/auth/verify-email" || signals.pathname.startsWith("/auth/verify-email/")) return false;

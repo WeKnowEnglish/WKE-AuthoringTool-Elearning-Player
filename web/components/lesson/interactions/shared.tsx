@@ -181,7 +181,7 @@ function wordMatchToken(
   );
 }
 
-export type InteractionControlsPlacement = "fixed" | "stage-footer";
+export type InteractionControlsPlacement = "fixed" | "stage-footer" | "external";
 
 export type NavProps = {
   muted: boolean;
@@ -189,7 +189,7 @@ export type NavProps = {
   onNext: () => void;
   onBack: () => void;
   showBack: boolean;
-  /** Vocab overlay: Back/Next in orange stage footer instead of fixed viewport nav. */
+  /** Vocab overlay uses stage-footer; external lets a host own accessible in-flow controls. */
   controlsPlacement?: InteractionControlsPlacement;
 };
 
@@ -226,6 +226,7 @@ export function isStageFooterNav(controlsPlacement?: InteractionControlsPlacemen
 export function interactionLessonShellClass(
   controlsPlacement?: InteractionControlsPlacement,
 ): string {
+  if (controlsPlacement === "external") return "";
   return isStageFooterNav(controlsPlacement)
     ? interactionImmersiveStageClass
     : interactionNavReservePaddingClass;
@@ -341,6 +342,7 @@ export function InteractionLessonNav({
 }) {
   const chrome = useLessonChrome();
   const placement = controlsPlacementProp ?? chrome.controlsPlacement ?? "fixed";
+  if (placement === "external") return null;
   const contained = placement === "stage-footer";
   const nextBtnDisabled = nextDisabled !== undefined ? nextDisabled : !passed;
   const nextAvailable = !nextBtnDisabled;

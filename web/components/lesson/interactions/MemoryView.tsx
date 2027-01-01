@@ -181,6 +181,8 @@ export function MemoryView({
         <div ref={gridHostRef} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div
             className="mx-auto grid h-full w-full max-w-5xl gap-2 sm:gap-3"
+            role="group"
+            aria-label="Memory cards"
             style={{
               // Keep pictures and sentences readable on short/narrow screens;
               // the board scrolls instead of compressing cards into strips.
@@ -197,7 +199,7 @@ export function MemoryView({
                   type="button"
                   onClick={() => flip(card)}
                   disabled={passed || checking || matched.has(card.pairId)}
-                  aria-label={visible ? (card.kind === "text" ? card.text ?? card.word : `Picture for ${card.word}`) : "Hidden memory card"}
+                  aria-label={visible ? (card.kind === "text" ? card.text ?? card.word : (card.imageUrl ? `Picture for ${card.word}` : card.clue || card.word)) : "Hidden memory card"}
                   className={clsx(
                     "relative h-full min-h-0 w-full overflow-hidden rounded-xl border-2 border-kid-ink bg-kid-cta p-1 text-kid-ink shadow-md transition [container-type:inline-size] hover:-translate-y-0.5 disabled:hover:translate-y-0 sm:border-4 sm:p-1.5",
                     visible && "bg-white",

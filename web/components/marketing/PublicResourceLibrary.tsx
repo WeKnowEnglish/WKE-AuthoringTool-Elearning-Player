@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useId, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { FREE_PLAY_PATH } from "@/lib/free-play/path";
 import { ArrowRight, BookOpen, ChevronDown, ChevronUp, ClipboardList, FileText, Gamepad2, Layers, Mail, Search, SlidersHorizontal, Users, X } from "lucide-react";
 import { AdultContactForm } from "@/components/marketing/AdultContactForm";
 import { useClientHydrated } from "@/lib/react/use-client-hydrated";
@@ -26,8 +27,9 @@ function Thumbnail({item}: {item:ResourceCard}) {
 }
 
 function ResourceTile({item}: {item:ResourceCard}) {
+  const TileLink = item.href === FREE_PLAY_PATH ? "a" : Link;
   return <li className="min-w-0">
-    <Link href={item.href} aria-label={"View " + item.title} className={"group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#d4dedf] bg-white shadow-sm transition-colors hover:border-[#7399aa] hover:shadow-md " + focus}>
+    <TileLink href={item.href} aria-label={"View " + item.title} className={"group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#d4dedf] bg-white shadow-sm transition-colors hover:border-[#7399aa] hover:shadow-md " + focus}>
       <Thumbnail item={item} />
       <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-4">
         <div className="flex flex-wrap gap-1 text-[10px] leading-tight font-semibold sm:text-xs">
@@ -39,7 +41,7 @@ function ResourceTile({item}: {item:ResourceCard}) {
         <p className="mt-2 text-[10px] font-medium leading-relaxed text-[#526876] sm:text-xs">{item.audience} · {item.formats.join(" · ")}</p>
         <span className="mt-auto flex min-h-10 flex-wrap items-end justify-between gap-x-2 pt-2 text-xs font-bold text-[#205b78] sm:text-sm"><span className="flex items-center gap-1">View resource <ArrowRight size={14} aria-hidden="true" className="shrink-0" /></span><span className="text-[10px] leading-snug font-normal text-[#526876]">{item.access}</span></span>
       </div>
-    </Link>
+    </TileLink>
   </li>;
 }
 
@@ -111,6 +113,8 @@ export function PublicResourceLibrary({items, children, navigation}: {items: Res
         <nav aria-label="Breadcrumb" className="mb-2 text-xs font-medium text-[#526876]"><Link href="/" className="hover:underline">Home</Link> <span aria-hidden="true">/</span> Resources</nav>
         <h1 id="resources-page-heading" className="font-serif text-[clamp(2rem,4.5vw,3.3rem)] leading-tight font-bold text-[#142e42]">Free English teaching resources</h1>
         <p className="mt-2 text-sm leading-relaxed text-[#385367] sm:text-lg">Ready-to-use materials for online and in-person tutors.</p>
+        <a href={FREE_PLAY_PATH} className={"mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#226784] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#174c65] " + focus}><Gamepad2 size={22} aria-hidden="true"/> Play free English games <ArrowRight size={17} aria-hidden="true"/></a>
+        <p className="mt-2 text-xs text-[#385367]">For kids and teachers · No email or account needed to play.</p>
         <div className="mt-4 flex min-h-12 max-w-3xl items-center gap-2 rounded-xl border border-[#aec6d1] bg-white px-3 focus-within:outline-2 focus-within:outline-[#236580]">
           <Search size={21} aria-hidden="true" className="shrink-0 text-[#205b78]" />
           <label htmlFor="public-resource-search" className="sr-only">Search resources, topics or skills</label>
@@ -145,7 +149,7 @@ export function PublicResourceLibrary({items, children, navigation}: {items: Res
         <ResourceDownloadCollection>{children}</ResourceDownloadCollection>
         <details className="rounded-xl border border-[#d4dedf] bg-white px-3 sm:px-5">
           <summary className={"min-h-12 cursor-pointer py-3 text-sm font-bold " + focus}>Full resource index</summary>
-          <ul className="grid gap-x-6 gap-y-0 pb-4 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><li key={item.id}><Link href={item.href} className={link+" text-sm"}>{item.title}</Link></li>)}</ul>
+          <ul className="grid gap-x-6 gap-y-0 pb-4 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><li key={item.id}>{item.href===FREE_PLAY_PATH ? <a href={item.href} className={link+" text-sm"}>{item.title}</a> : <Link href={item.href} className={link+" text-sm"}>{item.title}</Link>}</li>)}</ul>
         </details>
         {navigation}
       </div>

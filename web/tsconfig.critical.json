@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false, "types": ["next", "node"] },
+  "include": [
+    "next-env.d.ts",
+    "lib/homework-local/completion-recovery.ui.test.ts",
+    "lib/homework-local/confirmed-receipt-replay.regression.test.ts",
+    "lib/homework-local/wrapper-receipts.ui.test.ts",
+    "lib/homework-local/other-completion-wrappers.ui.test.ts",
+    "lib/homework-local/completion-notifications.ui.test.ts",
+    "lib/homework-local/completion-server-idempotency.test.ts",
+    "lib/homework-collections/scoring-boundaries.test.ts",
+    "lib/actions/critical-attempt.integration.test.ts",
+    "lib/virtual-classroom/critical-reconnect.ui.test.ts",
+    "vitest.critical.config.mts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

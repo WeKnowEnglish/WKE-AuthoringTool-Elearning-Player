@@ -20,7 +20,12 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkReadAndAnswerPlayer({
+export function HomeworkReadAndAnswerPlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkReadAndAnswerPlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkReadAndAnswerPlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -74,6 +79,7 @@ export function HomeworkReadAndAnswerPlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

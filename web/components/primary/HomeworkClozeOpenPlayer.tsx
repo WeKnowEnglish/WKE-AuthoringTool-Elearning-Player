@@ -21,7 +21,12 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkClozeOpenPlayer({
+export function HomeworkClozeOpenPlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkClozeOpenPlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkClozeOpenPlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -75,6 +80,7 @@ export function HomeworkClozeOpenPlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

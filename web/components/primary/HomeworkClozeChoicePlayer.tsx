@@ -21,7 +21,12 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkClozeChoicePlayer({
+export function HomeworkClozeChoicePlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkClozeChoicePlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkClozeChoicePlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -75,6 +80,7 @@ export function HomeworkClozeChoicePlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

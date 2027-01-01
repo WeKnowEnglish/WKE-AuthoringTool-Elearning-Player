@@ -20,7 +20,12 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkPictureWritingPlayer({
+export function HomeworkPictureWritingPlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkPictureWritingPlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkPictureWritingPlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -74,6 +79,7 @@ export function HomeworkPictureWritingPlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

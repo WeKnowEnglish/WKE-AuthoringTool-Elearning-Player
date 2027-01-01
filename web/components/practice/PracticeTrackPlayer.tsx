@@ -65,7 +65,11 @@ function segmentBadge(segment: PracticeTrackSegment) {
   return { label: "Explore", className: "bg-stone-100 text-stone-700" };
 }
 
-export function PracticeTrackPlayer({
+export function PracticeTrackPlayer(props: Props) {
+  return <PracticeTrackPlayerAttempt key={JSON.stringify([props.homeworkId])} {...props} />;
+}
+
+function PracticeTrackPlayerAttempt({
   pack,
   lessonId: lessonIdProp,
   mode = "student",
@@ -109,6 +113,7 @@ export function PracticeTrackPlayer({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const recordedRef = useRef(alreadyCompleted);
+  const inFlight = useRef<Promise<Awaited<ReturnType<typeof recordStudioActivityHomeworkCompletion>>> | null>(null);
   const practiceSessionIdRef = useRef<string | null>(null);
   const exitPracticeSessionRef = useRef<(() => void) | null>(null);
 
@@ -140,22 +145,32 @@ export function PracticeTrackPlayer({
   }, [focusBeatId, pack.beat_plan]);
 
   useEffect(() => {
-    if (!finished || !assignedHomework || recordedRef.current) return;
+    if (!finished || !assignedHomework || (recordedRef.current && !inFlight.current)) return;
+    let active = true;
     recordedRef.current = true;
     setSaving(true);
     setSaveError(null);
-    void recordStudioActivityHomeworkCompletion({ homeworkId: homeworkId! }).then(
+    const request = inFlight.current ??= recordStudioActivityHomeworkCompletion({ homeworkId: homeworkId! });
+    void request.then(
       (result) => {
+        if (!active) return;
         setSaving(false);
         if (!result.ok) {
+          inFlight.current = null;
           recordedRef.current = false;
           setSaveError(result.error);
           return;
         }
+        inFlight.current = null;
         setCompletedAt(result.finishedAt);
         if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);
       },
-    );
+    ).catch(() => {
+      if (!active) return;
+      inFlight.current = null; recordedRef.current = false; setSaving(false);
+      setSaveError("We couldn't confirm completion. Check your connection and try again.");
+    });
+    return () => { active = false; };
   }, [assignedHomework, finished, homeworkId]);
 
   const jumpToBeat = (beat: LearningTrackBeatPlan) => {

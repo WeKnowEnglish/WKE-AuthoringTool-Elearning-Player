@@ -22,7 +22,12 @@ type Props = {
   homeHref?: string;
 };
 
-export function HomeworkPictureClozePlayer({
+export function HomeworkPictureClozePlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkPictureClozePlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkPictureClozePlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -74,6 +79,7 @@ export function HomeworkPictureClozePlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

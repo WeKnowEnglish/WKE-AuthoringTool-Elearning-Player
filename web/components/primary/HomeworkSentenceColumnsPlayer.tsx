@@ -20,7 +20,12 @@ type Props = {
   alreadyCompleted: boolean;
 };
 
-export function HomeworkSentenceColumnsPlayer({
+export function HomeworkSentenceColumnsPlayer(props: Props) {
+  // Completion promises and recovered answers belong to one learner/assignment.
+  return <HomeworkSentenceColumnsPlayerAttempt key={JSON.stringify([props.studentId, props.homeworkId])} {...props} />;
+}
+
+function HomeworkSentenceColumnsPlayerAttempt({
   homeworkId,
   studentId,
   title,
@@ -72,6 +77,7 @@ export function HomeworkSentenceColumnsPlayer({
         setSaveError(result.error);
         return;
       }
+      inFlight.current = null;
       draft.confirmCompletion();
       setCompletedAt(result.finishedAt);
       if (result.rewardReceipt) acceptPrimaryRewardReceipt(result.rewardReceipt);

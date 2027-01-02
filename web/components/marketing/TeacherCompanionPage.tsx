@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { companionPlayHref } from "@/lib/free-play/path";
 import { COMMUNICATION_PACKS } from "@/lib/digital-packs/communication-catalog";
 import { SCHOOL_THINGS_PRACTICE_PATH } from "@/lib/digital-packs/school-things";
 import { WHOLE_DAY_PATH } from "@/lib/digital-packs/day-in-my-life";
@@ -12,6 +13,7 @@ import { TEACHER_COMPANIONS, type TeacherCompanion } from "@/lib/lesson-plans/te
 
 export function TeacherCompanionPage({ pack }: { pack: TeacherCompanion }) {
   const pathname = `/resources/${pack.slug}`;
+  const playHref = companionPlayHref(pack.slug);
   const relatedPlans = getRelatedLessonPlans(pack.slug);
   const hasPublicQuiz = pack.slug === "daily-routines";
   const digital = Object.values(COMMUNICATION_PACKS).find(entry => entry.companionPath === pathname);
@@ -22,6 +24,11 @@ export function TeacherCompanionPage({ pack }: { pack: TeacherCompanion }) {
         <p className="text-xs font-extrabold uppercase tracking-wider text-teal-800">{pack.cefr ?? "A1"} English lesson for primary learners</p>
         <h1 className="mt-3">{pack.seoTitle}</h1>
         <p>{pack.description} Teach one short lesson with the slides and printables, or try the speaking task on its own.</p>
+        {playHref && <div className="mt-4 flex flex-wrap items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- isolate the anonymous practice document */}
+          <a href={playHref} aria-label={"Play " + pack.title + " online"} className="inline-flex min-h-11 items-center rounded-lg border border-teal-700 bg-white px-4 py-3 text-sm font-extrabold text-teal-900 !no-underline">Play online</a>
+          <span className="text-sm font-semibold text-teal-900">No account or email needed to play.</span>
+        </div>}
         {hasPublicQuiz && <a href="#daily-routines-listening" className="mr-3 mt-4 inline-flex min-h-11 items-center rounded-lg border border-teal-700 bg-white px-4 py-3 text-sm font-extrabold text-teal-900 !no-underline">Try the listening activity</a>}
         <a href="#teacher-lesson-plans" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-3 text-sm font-extrabold !text-white !no-underline">Get the slides and printables</a>
       </header>

@@ -9,6 +9,7 @@ import { KidPanel } from "@/components/kid-ui/KidPanel";
 import { playSfx } from "@/lib/audio/sfx";
 import { speakText, stopSpeaking } from "@/lib/audio/tts";
 import type { ScreenPayload } from "@/lib/lesson-schemas";
+import type { NotebookPresentation } from "@/lib/free-play/game-schema";
 import {
   findMcQuizPosition,
   mcQuizAnswerState,
@@ -97,6 +98,7 @@ export function McQuizView({
   showBack,
   controlsPlacement,
   homeworkPresentation = false,
+  notebookPresentation,
 }: {
   parsed: Extract<ScreenPayload, { type: "interaction"; subtype: "mc_quiz" }>;
   muted: boolean;
@@ -107,6 +109,8 @@ export function McQuizView({
   snappyCorrect?: boolean;
   /** Only pack-quiz homework opts into compact page presentation. */
   homeworkPresentation?: boolean;
+  /** Curated local art/feedback used only by the anonymous notebook player. */
+  notebookPresentation?: NotebookPresentation;
 } & NavProps) {
   const stageFooter = isStageFooterNav(controlsPlacement);
   const shellClass = interactionLessonShellClass(controlsPlacement);
@@ -154,7 +158,10 @@ export function McQuizView({
             (opt: { id: string }) => opt.id === wrongOptionIds[wrongOptionIds.length - 1],
           )?.label ?? null)
         : null;
-  const statusText = mcQuizStatusText({ answerState, correctLabel, lastWrongLabel });
+  const defaultStatusText = mcQuizStatusText({ answerState, correctLabel, lastWrongLabel });
+  const statusText = answerState === "correct" && notebookPresentation?.feedback
+    ? notebookPresentation.feedback
+    : answerState === "wrong" && notebookPresentation?.retry ? notebookPresentation.retry : defaultStatusText;
   const nextLabel = mcQuizNextLabel(position);
   const progressLabel = mcQuizProgressLabel(position);
 
@@ -320,6 +327,7 @@ export function McQuizView({
           answerState,
           wrongOptionIds,
         });
+        const pictures = notebookPresentation?.optionImages?.[opt.id] ?? [];
         return (
           <KidButton
             key={opt.id}
@@ -339,10 +347,17 @@ export function McQuizView({
               homeworkPresentation ? "!flex !min-h-12 !min-w-0 h-full w-full items-center justify-start gap-2 px-3 py-2 text-left" : "!flex !min-h-[4.5rem] !min-w-0 h-full w-full items-center justify-center px-2 py-3 text-center sm:px-3 sm:py-4",
               homeworkPresentation && (visual === "idle" || visual === "dimmed") ? "bg-[var(--pl-card)] hover:bg-[var(--pl-bg)]" : OPTION_VISUAL_CLASS[visual],
               wrongOptionId === opt.id && "kid-animate-shake",
+              pictures.length > 0 && "!flex-col gap-1.5",
             )}
             onClick={() => pickOption(opt)}
           >
             {homeworkPresentation && (visual === "idle" || visual === "dimmed") ? <span aria-hidden data-homework-choice-circle/> : <OptionMark visual={visual} />}
+            {pictures.length > 0 && <span data-free-quiz-pictures aria-hidden="true">
+              {pictures.map((src, index) => (
+                // eslint-disable-next-line @next/next/no-img-element -- reviewed local WebP, text label supplies accessible name
+                <img key={src + ":" + index} src={src} alt="" width={56} height={56} decoding="async" />
+              ))}
+            </span>}
             <span className={clsx("max-w-full break-words hyphens-auto", optionLabelClass(opt.label))}>
               {opt.label}
             </span>

@@ -27,6 +27,29 @@ function Thumbnail({item}: {item:ResourceCard}) {
 }
 
 function ResourceTile({item}: {item:ResourceCard}) {
+  if (item.playHref) return <li className="min-w-0">
+    <article data-resource-topic={item.id} className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#d4dedf] bg-white shadow-sm">
+      <Thumbnail item={item}/>
+      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-4">
+        <div className="flex flex-wrap gap-1 text-[10px] leading-tight font-semibold sm:text-xs">
+          {item.levels.map(level=><span key={level} className="rounded-md bg-[#e0edf2] px-1.5 py-1 text-[#205b78]">{level}</span>)}
+          <span className="rounded-md bg-[#e8efe5] px-1.5 py-1 text-[#3e6548]">Classroom pack</span>
+          <span className="rounded-md bg-[#e0edf2] px-1.5 py-1 text-[#205b78]">Online play</span>
+        </div>
+        <h3 className="mt-2 break-words font-serif text-base leading-tight font-bold text-[#17354a] sm:text-xl">{item.title}</h3>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#526876] sm:text-sm">{item.summary}</p>
+        <p className="mt-2 text-[10px] font-medium leading-relaxed text-[#526876] sm:text-xs">{item.audience} · {item.formats.join(" · ")}</p>
+        <div className="mt-auto grid gap-1 pt-3">
+          {/* Full document transition keeps the anonymous notebook separate from adult marketing. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href={item.playHref} aria-label={"Play " + item.title + " online"} className={"inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-[#226784] px-2 text-center text-xs font-extrabold text-white hover:bg-[#174c65] sm:text-sm " + focus}><Gamepad2 size={17} aria-hidden="true" className="shrink-0"/> Play online</a>
+          <span className="text-center text-[10px] text-[#526876]">No account or email</span>
+          <Link href={item.href} aria-label={"View " + item.title + " teaching pack"} className={"inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[#8cabb8] px-2 text-center text-xs font-bold text-[#205b78] hover:bg-[#e8f0f4] sm:text-sm " + focus}>View teaching pack <ArrowRight size={14} aria-hidden="true" className="shrink-0"/></Link>
+          <span className="text-center text-[10px] text-[#526876]">Free email unlock for files</span>
+        </div>
+      </div>
+    </article>
+  </li>;
   const TileLink = item.href === FREE_PLAY_PATH ? "a" : Link;
   return <li className="min-w-0">
     <TileLink href={item.href} aria-label={"View " + item.title} className={"group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#d4dedf] bg-white shadow-sm transition-colors hover:border-[#7399aa] hover:shadow-md " + focus}>
@@ -149,7 +172,14 @@ export function PublicResourceLibrary({items, children, navigation}: {items: Res
         <ResourceDownloadCollection>{children}</ResourceDownloadCollection>
         <details className="rounded-xl border border-[#d4dedf] bg-white px-3 sm:px-5">
           <summary className={"min-h-12 cursor-pointer py-3 text-sm font-bold " + focus}>Full resource index</summary>
-          <ul className="grid gap-x-6 gap-y-0 pb-4 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><li key={item.id}>{item.href===FREE_PLAY_PATH ? <a href={item.href} className={link+" text-sm"}>{item.title}</a> : <Link href={item.href} className={link+" text-sm"}>{item.title}</Link>}</li>)}</ul>
+          <ul className="grid gap-x-6 gap-y-0 pb-4 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><li key={item.id}>
+            {item.href===FREE_PLAY_PATH ? <a href={item.href} className={link+" text-sm"}>{item.title}</a> : <Link href={item.href} className={link+" text-sm"}>{item.title}</Link>}
+            {item.playHref && <span className="block">
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- isolate child practice from adult document */}
+              <a href={item.playHref} className={link+" text-xs"}>Play {item.title} online</a>
+              {item.legacyPracticeHref && <Link href={item.legacyPracticeHref} className={link+" ml-2 text-xs"}>Original interactive practice</Link>}
+            </span>}
+          </li>)}</ul>
         </details>
         {navigation}
       </div>

@@ -17,6 +17,7 @@ import {
   NavProps,
   unopt,
   deterministicShuffle,
+  useLessonChrome,
 } from "./shared";
 
 export function SortingGameView({
@@ -35,6 +36,8 @@ export function SortingGameView({
   onPass: () => void;
   onWrong: () => void;
 } & NavProps) {
+  const notebook = useLessonChrome().appearance === "notebook";
+  const [notebookFeedback, setNotebookFeedback] = useState("");
   const objects = useMemo(
     () => (parsed.shuffle_objects ? deterministicShuffle(parsed.objects, parsed.prompt) : parsed.objects),
     [parsed.shuffle_objects, parsed.objects, parsed.prompt],
@@ -83,6 +86,7 @@ export function SortingGameView({
     setLockedCorrectIds(nextLocked);
     if (allLocked) onPass();
     else onWrong();
+    if (notebook) setNotebookFeedback(allLocked ? "All clothes sorted!" : "Keep the green choices. Try the remaining clothes again.");
 
     setWrongIds(new Set(wrongNow));
     if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -110,10 +114,10 @@ export function SortingGameView({
 
   return (
     <div className={interactionNavReservePaddingClass}>
-      <KidPanel>
-        <p className="text-xl font-semibold">{parsed.prompt}</p>
+      <KidPanel data-free-panel={notebook || undefined}>
+        <p data-free-prompt={notebook || undefined} className="text-xl font-semibold">{parsed.prompt}</p>
         <p className="mt-2 text-sm text-neutral-700">Tap an object, then tap a container. Drag-and-drop also works.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2" data-free-sort-objects={notebook || undefined}>
           {objects.map((o) => (
             <button
               key={o.id}
@@ -126,6 +130,8 @@ export function SortingGameView({
                 setSelectedObject(o.id);
               }}
               disabled={passed || lockedCorrectIds.has(o.id)}
+              aria-pressed={notebook ? selectedObject === o.id : undefined}
+              aria-label={notebook ? o.display.text ?? o.id : undefined}
               className={clsx(
                 "rounded border-2 px-3 py-2 text-sm font-semibold transition-all",
                 selectedObject === o.id ? "border-kid-ink bg-kid-accent/40" : "border-neutral-300 bg-white",
@@ -152,13 +158,14 @@ export function SortingGameView({
             </button>
           ))}
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-free-sort-containers={notebook || undefined}>
           {parsed.containers.map((c) => {
             const inContainer = objects.filter((o) => placement[o.id] === c.id);
             return (
               <button
                 key={c.id}
                 type="button"
+                aria-label={notebook ? [c.display.text ?? c.id, ...inContainer.map(o => o.display.text ?? o.id)].join(", ") : undefined}
                 className="min-h-28 rounded-lg border-2 border-dashed border-kid-ink/60 bg-white p-2 text-left"
                 onClick={() => place(c.id)}
                 onDragOver={(e) => e.preventDefault()}
@@ -208,7 +215,8 @@ export function SortingGameView({
             );
           })}
         </div>
-        <div className="mt-4">
+        {notebook && <p role="status" className="mt-3 text-sm font-semibold text-kid-ink">{notebookFeedback}</p>}
+        <div className="mt-4" data-free-sort-check={notebook || undefined}>
           <KidButton type="button" disabled={passed} onClick={check}>Check</KidButton>
         </div>
       </KidPanel>

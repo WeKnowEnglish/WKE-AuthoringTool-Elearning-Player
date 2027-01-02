@@ -468,3 +468,28 @@
 @media (prefers-reduced-motion:reduce) {
   .page *, .page *::before, .page *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
 }
+
+/* Curated companion games reuse the existing engines without changing their
+   authenticated presentation. The longer catalogue and controls fit 320px. */
+.steps[data-many] { gap: clamp(5px, 2vw, 18px); flex-wrap:wrap; }
+.steps[data-many]::before { display:none; }
+.notice { background:#fff9ee; border:1px solid #c8a984; border-radius:10px; padding:10px; color:var(--ink); }
+.talk { max-width:680px; width:100%; background:#e7ebd1; color:#365134; text-align:left; padding:16px; border:1px solid #a8b68f; border-radius:14px; }
+.talk h2 { font:700 24px/1.2 Georgia,"Times New Roman",serif; margin:0 0 8px; }
+.talk ul { padding-inline-start:20px; margin-block:10px; list-style:disc; }
+.talkNote { font-size:13px; margin-top:10px; }
+.engine :global([data-free-flashcard]) {
+  min-height:0 !important; max-width:520px; margin-inline:auto; border:1px solid #c8a984!important;
+  border-radius:14px; background:#fff9ee; padding:16px; box-shadow:var(--paper-shadow);
+}
+.engine :global([data-free-flashcard] img) { max-height:clamp(132px,28vh,240px); object-fit:contain; }
+.engine :global([data-free-flashcard-actions] button) { min-height:44px; }
+.engine :global([data-free-quiz-pictures]) { display:flex; justify-content:center; flex-wrap:wrap; gap:3px; width:100%; }
+.engine :global([data-free-quiz-pictures] img) { width:clamp(24px,7vw,56px); height:clamp(24px,7vw,56px); object-fit:contain; }
+.engine :global([data-free-sort-objects]) { gap:8px; }
+.engine :global([data-free-sort-objects] > button) { min-height:44px; padding:8px; white-space:normal; max-width:100%; border-color:#b7aa90; }
+.engine :global([data-free-sort-objects] > button[aria-pressed=true]) { outline:3px solid #286981; outline-offset:1px; }
+.engine :global([data-free-sort-containers] > button) { min-height:92px; border-color:#a8b68f; border-radius:10px; background:#fff9ee; }
+.engine :global([data-free-sort-check] > button) { min-height:44px; background:#286981; color:white; border-color:#285a6c; }
+
+.talkImage { display:block; width:100%; max-width:540px; height:auto; margin:10px auto; }

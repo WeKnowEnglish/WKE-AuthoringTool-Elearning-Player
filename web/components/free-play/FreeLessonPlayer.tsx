@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, GraduationCap, Gamepad2, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { FreeGame } from "@/lib/free-play/catalog";
+import { FREE_PLAY_PATH, freePlayHref, freePlayPackId } from "@/lib/free-play/path";
 import { BrandLockup } from "@/components/landing/BrandMark";
 import { LessonChromeProvider } from "@/components/lesson/interactions/shared";
 import { McQuizProgressProvider } from "@/components/lesson/interactions/McQuizProgressContext";
@@ -17,7 +18,30 @@ const loading = () => <p className={styles.loading} role="status">Get ready…</
 const Memory = dynamic(() => import("@/components/lesson/interactions/MemoryView").then(m => m.MemoryView), {ssr: false, loading});
 const Letters = dynamic(() => import("@/components/lesson/interactions/LetterMixupView").then(m => m.LetterMixupView), {ssr: false, loading});
 const Sentences = dynamic(() => import("@/components/lesson/interactions/DragSentenceView").then(m => m.DragSentenceView), {ssr: false, loading});
+const Flashcards = dynamic(() => import("@/components/lesson/interactions/FlashcardsView").then(m => m.FlashcardsView), {ssr: false, loading});
+const Sort = dynamic(() => import("@/components/lesson/interactions/SortingGameView").then(m => m.SortingGameView), {ssr: false, loading});
 const Quiz = dynamic(() => import("@/components/lesson/interactions/McQuizView").then(m => m.McQuizView), {ssr: false, loading});
+
+// Keep navigation on the same child-only document; browser Back and Forward
+// select the same allowlisted pack without restoring any previous answers.
+const navigationEvent = "wke:free-play-navigation";
+function subscribeNavigation(listener: () => void) {
+  window.addEventListener("popstate", listener);
+  window.addEventListener(navigationEvent, listener);
+  return () => {
+    window.removeEventListener("popstate", listener);
+    window.removeEventListener(navigationEvent, listener);
+  };
+}
+const readSearch = () => window.location.search;
+const emptySearch = () => "";
+function navigatePack(id?: string) {
+  const href = id ? freePlayHref(id) : FREE_PLAY_PATH;
+  if (!href || window.location.pathname + window.location.search === href) return;
+  stopSpeaking();
+  window.history.pushState(null, "", href);
+  window.dispatchEvent(new Event(navigationEvent));
+}
 
 function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExit:()=>void}) {
   const [index,setIndex] = useState(0);
@@ -53,6 +77,16 @@ function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExi
       <CheckCircle2 className={styles.completeIcon} aria-hidden/>
       <h1 tabIndex={-1} ref={heading} className={styles.finishTitle}>Great work!</h1>
       <p>You finished {game.title}. Keep practising or try another game.</p>
+      {game.talk && <section className={styles.talk} aria-label="Say it out loud">
+        <h2>Say it out loud</h2>
+        <p>{game.talk.prompt}</p>
+        {game.talk.image && (
+          // eslint-disable-next-line @next/next/no-img-element -- reviewed local map; its description supports nonvisual practice
+          <img src={game.talk.image.src} alt={game.talk.image.alt} className={styles.talkImage} width={540} height={280} />
+        )}
+        {game.talk.examples && <ul>{game.talk.examples.map(example=><li key={example}>{example}</li>)}</ul>}
+        <p className={styles.talkNote}>An optional speaking task. You can have a different answer. Nothing is recorded or scored.</p>
+      </section>}
       <div className={styles.completeActions}>
         <button onClick={restart} className={styles.paperButton}><RotateCcw size={19} aria-hidden/> Play again</button>
         <button onClick={onExit} className={styles.primary}>Choose another game <ArrowRight size={19} aria-hidden/></button>
@@ -67,7 +101,7 @@ function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExi
       </header>
       <div className={styles.progressWrap}>
         <progress aria-label="Game progress" value={index + (passed ? 1 : 0)} max={game.screens.length} className={styles.sr}/>
-        <ol className={styles.steps} aria-hidden="true">{game.screens.map((_,i)=><li key={i} data-step={i<index ? "complete" : i===index ? (passed?"complete":"current") : "upcoming"}>{i<index || (i===index&&passed) ? <CheckCircle2 size={22}/> : i+1}</li>)}</ol>
+        <ol className={styles.steps} data-many={game.screens.length > 4 || undefined} aria-hidden="true">{game.screens.map((_,i)=><li key={i} data-step={i<index ? "complete" : i===index ? (passed?"complete":"current") : "upcoming"}>{i<index || (i===index&&passed) ? <CheckCircle2 size={22}/> : i+1}</li>)}</ol>
       </div>
       <div key={generation + ":" + index} className={styles.engine} data-free-engine={active.subtype} data-passed={passed}>
         <LessonChromeProvider controlsPlacement="external" appearance="notebook">
@@ -75,11 +109,13 @@ function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExi
             {active.subtype === "memory" && <Memory parsed={active} {...props}/>}
             {active.subtype === "letter_mixup" && <Letters parsed={active} {...props}/>}
             {active.subtype === "drag_sentence" && <Sentences parsed={active} {...props}/>}
-            {active.subtype === "mc_quiz" && <Quiz parsed={active} {...props}/>}
+            {active.subtype === "mc_quiz" && <Quiz parsed={active} {...props} notebookPresentation={active.notebook}/>}
+            {active.subtype === "flashcards" && !passed && <Flashcards parsed={active} {...props}/>}
+            {active.subtype === "sorting_game" && <Sort parsed={active} {...props}/>}
           </McQuizProgressProvider>
         </LessonChromeProvider>
         {active.subtype !== "mc_quiz" && (passed ? <div className={styles.success}>
-          <p role="status"><CheckCircle2 size={22} aria-hidden/> {active.subtype === "memory" ? "All pairs matched!" : "Well done!"}</p>
+          <p role="status"><CheckCircle2 size={22} aria-hidden/> {active.subtype === "memory" ? "All pairs matched!" : active.subtype === "flashcards" ? "Deck reviewed!" : "Well done!"}</p>
           <button ref={advance} type="button" onClick={next} className={styles.primary}>{index===game.screens.length-1?"Finish":"Next"}<ArrowRight size={19} aria-hidden/></button>
         </div> : active.subtype === "memory" ? <div className={styles.awaiting}><button type="button" disabled className={styles.primary}>Finish <ArrowRight size={19} aria-hidden/></button></div> : null)}
       </div>
@@ -93,10 +129,13 @@ function GameSession({game, muted, onExit}: {game:FreeGame; muted:boolean; onExi
 
 export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
   const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
-  const [game,setGame] = useState<FreeGame|null>(null);
+  const search = useSyncExternalStore(subscribeNavigation, readSearch, emptySearch);
+  const gameId = freePlayPackId(search);
+  const game = games.find(item => item.id === gameId) ?? null;
+  const unknownGame = ready && !game && new URLSearchParams(search).has("pack");
   const [muted,setMuted] = useState(true);
   const heading = useRef<HTMLHeadingElement>(null);
-  function exit() { stopSpeaking(); setGame(null); }
+  function exit() { navigatePack(); }
   useEffect(() => { if(!game) heading.current?.focus(); },[game]);
   return <div className={styles.page}>
     <header className={styles.siteHeader}>
@@ -121,6 +160,7 @@ export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
           <p>Choose a game and practise English. Play on your own or with your teacher.</p>
           <span className={styles.label}>Free · No account or email needed</span>
         </div>
+        {unknownGame && <p role="status" className={styles.notice}>This game is not available. Choose a game below.</p>}
         <h2 className={styles.catalogSubheading}>Pick a game</h2>
         <div className={styles.catalog}>
           {games.map(item => {
@@ -133,7 +173,7 @@ export function FreeLessonPlayer({games}: {games: readonly FreeGame[]}) {
               <div className={styles.gameCardBody}>
                 <p>{item.description}</p>
                 <p className={styles.gameMeta}>{item.level} · {item.topic} · {item.minutes}</p>
-                <button disabled={!ready} onClick={()=>setGame(item)} className={styles.primary} aria-label={`Play ${item.title}`}>Play <ArrowRight size={18} aria-hidden/></button>
+                <button disabled={!ready} onClick={()=>navigatePack(item.id)} className={styles.primary} aria-label={`Play ${item.title}`}>Play <ArrowRight size={18} aria-hidden/></button>
               </div>
             </article>;
           })}

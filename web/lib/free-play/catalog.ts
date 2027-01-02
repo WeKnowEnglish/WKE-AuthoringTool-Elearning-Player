@@ -1,35 +1,11 @@
-import { interactionPayloadSchema, type ScreenPayload } from "@/lib/lesson-schemas";
+import { parseFreeGameScreen, type FreeGame, type FreeGameScreen } from "./game-schema";
+import { COMPANION_GAMES } from "./companion-games";
+export type { FreeGame, FreeGameScreen } from "./game-schema";
 import bakeryQuiz from "@/content/pilots/games-mc-quiz/bakery-quick-check.json";
 import bakeryLetters from "@/content/pilots/games-letter-mixup/bakery-letter-mixup.json";
 
-type GameSubtype = "memory" | "letter_mixup" | "drag_sentence" | "mc_quiz";
-export type FreeGameScreen = Extract<ScreenPayload, {type: "interaction"; subtype: GameSubtype}>;
-export type FreeGame = {
-  id: string;
-  title: string;
-  format: string;
-  level: "A1" | "A2";
-  description: string;
-  topic: string;
-  minutes: string;
-  tone: "sage" | "blue" | "gold" | "lavender";
-  teacherTip: string;
-  coverImage: string;
-  screens: FreeGameScreen[];
-};
-
 function screens(raw: readonly unknown[]): FreeGameScreen[] {
-  return raw.map(item => {
-    const parsed = interactionPayloadSchema.parse(item);
-    switch (parsed.subtype) {
-      case "memory":
-      case "letter_mixup":
-      case "drag_sentence":
-      case "mc_quiz":
-        return parsed;
-      default: throw new Error("Unsupported free game interaction");
-    }
-  });
+  return raw.map(item => parseFreeGameScreen(item));
 }
 
 const NOTEBOOK_ART = "/free-notebook-art";
@@ -75,6 +51,7 @@ export const FREE_GAMES: readonly FreeGame[] = [
     teacherTip: "Ask learners to explain why they chose their answer or act out buying bread together.",
     screens: screens(bakeryQuiz.screens),
   },
+  ...COMPANION_GAMES,
 ] as const;
 
 export function getFreeGame(id: string): FreeGame | undefined {

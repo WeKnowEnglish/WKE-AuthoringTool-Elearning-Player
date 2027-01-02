@@ -6,7 +6,7 @@ test("resource visitors can open the account-free game room without submitting e
   await page.getByRole("link",{name:"Play free English games",exact:true}).click();
   await expect(page).toHaveURL(/\/free-english-games$/);
   await expect(page.getByRole("heading",{name:"Let's play and learn!"})).toBeVisible();
-  await expect(page.getByRole("button",{name:/^Play /})).toHaveCount(4);
+  await expect(page.getByRole("button",{name:/^Play /})).toHaveCount(10);
   await expect(page.getByText("Free · No account or email needed")).toBeVisible();
   await expect(page.locator("input[type=email]")).toHaveCount(0);
 });
@@ -138,7 +138,7 @@ for (const width of [320,390,768,1440]) {
     };
     await expect(page.getByRole("button",{name:"Play Build your day"})).toBeEnabled();
     const covers=page.locator("[data-free-cover]");
-    await expect(covers).toHaveCount(4);
+    await expect(covers).toHaveCount(10);
     for(const [i,id] of ["animal-memory","bakery-spelling","routine-sentences","bakery-quiz"].entries()){
       const cover=covers.nth(i);
       await cover.scrollIntoViewIfNeeded();

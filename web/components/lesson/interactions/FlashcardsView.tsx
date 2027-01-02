@@ -28,6 +28,7 @@ import {
   InteractionShellNav,
   isStageFooterNav,
   NavProps,
+  useLessonChrome,
 } from "./shared";
 
 type FlashcardsPayload = Extract<
@@ -217,6 +218,7 @@ export function FlashcardsView({
   onPass: () => void;
   onWrong: () => void;
 } & NavProps) {
+  const notebook = useLessonChrome().appearance === "notebook";
   const stageFooter = isStageFooterNav(controlsPlacement);
   const shellClass = interactionLessonShellClass(controlsPlacement);
   const panelClass = stageFooter ? "flex min-h-0 flex-1 flex-col overflow-hidden" : undefined;
@@ -471,7 +473,8 @@ export function FlashcardsView({
 
   return (
     <div className={shellClass}>
-      <KidPanel className={panelClass}>
+      <KidPanel className={panelClass} data-free-panel={notebook || undefined}>
+        {notebook && parsed.body_text ? <p data-free-prompt>{parsed.body_text}</p> : null}
         <p
           className={clsx(
             "mb-4 text-center font-extrabold tabular-nums text-kid-ink",
@@ -507,7 +510,12 @@ export function FlashcardsView({
               stageFooter ? "max-w-full" : "w-full min-h-[min(70vh,40rem)]",
             )}
             style={stageFooter ? proportionalCardSizeStyle(STUDY_CARD_ASPECT) : undefined}
-            aria-label={flipped ? "Card back. Tap to flip." : "Card front. Tap to flip."}
+            data-free-flashcard={notebook || undefined}
+            aria-label={notebook
+              ? flipped
+                ? "Card back. " + [current.faces.word, current.faces.example].filter(Boolean).join(". ") + ". Tap to flip."
+                : "Card front. " + (current.faces.definition ?? "") + " Tap to flip."
+              : flipped ? "Card back. Tap to flip." : "Card front. Tap to flip."}
           >
           {!flipped ? (
             <>
@@ -584,7 +592,7 @@ export function FlashcardsView({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3" data-free-flashcard-actions={notebook || undefined}>
           <KidButton
             type="button"
             variant="secondary"
@@ -610,7 +618,7 @@ export function FlashcardsView({
               />
             </button>
           ) : null}
-          <KidButton type="button" variant="accent" onClick={goNext}>
+          <KidButton type="button" variant="accent" disabled={notebook && !flipped} onClick={goNext}>
             {index >= total - 1 ? "Finish" : "Next"}
           </KidButton>
         </div>

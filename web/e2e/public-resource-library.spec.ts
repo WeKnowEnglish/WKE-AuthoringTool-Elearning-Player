@@ -23,7 +23,7 @@ for (const width of [320,390,1440]) {
     await page.getByRole("button",{name:"Clear filters"}).first().click();
     await expect(page.getByRole("button",{name:/Show more resources/})).toBeVisible();
     await page.getByRole("button",{name:/Show more resources/}).click();
-    await expect(page.getByRole("list",{name:"Matching teaching resources"}).getByRole("link")).toHaveCount(24);
+    await expect(page.getByRole("list",{name:"Matching teaching resources"}).getByRole("listitem")).toHaveCount(24);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const tab=page.getByRole("button",{name:"Get free teaching resources"});
     await expect(tab).toBeEnabled();
